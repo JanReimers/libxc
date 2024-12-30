@@ -174,6 +174,18 @@ np2 := w ->
   + 729*ea6*w^6/(64*wpbeh_A^2)
   - 6561*ea8*w^8/(256*wpbeh_A^3):
 
+(* This function appears in the expressions below *)
+xc_erfcx_orig := x -> exp(x^2)*erfc(x):
+xc_erfcx_small := x -> eval( convert( series(xc_erfcx_orig(y), y=0, 12), polynom), y=x):
+xc_erfcx_big := x -> eval( convert( series(xc_erfcx_orig(y), y=infinity, 12), polynom), y=x):
+(* This yields an accuracy of better than 1e-20 *)
+xc_erfcx_xmin := 0.01:
+xc_erfcx_xmax := 100.0:
+xc_erfcx := x -> my_piecewise5(x < xc_erfcx_xmin, xc_erfcx_small(m_min(x, xc_erfcx_xmin)),
+                               x > xc_erfcx_xmax, xc_erfcx_big(m_max(x, xc_erfcx_xmax)),
+                               xc_erfcx_orig(m_min(m_max(x, xc_erfcx_xmin), xc_erfcx_xmax))):
+
+
 t1 := (w, s) ->
   1/2*(np1(w)*Pi*xc_erfcx(sqrt(wpbeh_aux5(w, s))) - np2(w)*xc_E1_scaled(wpbeh_aux5(w, s))):
 

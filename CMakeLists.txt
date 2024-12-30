@@ -139,7 +139,6 @@ message(STATUS "SO Version: Full ${${PROJECT_NAME}_SOVERSION} Major ${${PROJECT_
 set(raw_sources_list
   bessel.c
   expint_e1.c
-  faddeeva.c
   func_info.c
   func_reference.c
   functionals.c
