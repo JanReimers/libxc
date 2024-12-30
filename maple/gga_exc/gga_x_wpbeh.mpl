@@ -1,5 +1,6 @@
 (*
  Copyright (C) 2017 M.A.L. Marques
+               2024 Susi Lehtola
 
  This Source Code Form is subject to the terms of the Mozilla Public
  License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -105,8 +106,7 @@ wpbeh_EG := s -> my_piecewise5(s < EGsmin, wpbeh_EGs_smalls_taylor(m_min(s, EGsm
                                wpbeh_EGs(m_min(m_max(s, EGsmin), EGsmax))):
 wpbeh_EG := s -> wpbeh_EGs(s):
 
-(* Define more wpbeh_auxiliary variables *)
-eb1  := w -> my_piecewise3(w < wcutoff, 1.455915450052607, 2):
+(* Define more auxiliary variables *)
 wpbeh_aux3 := (w, s) -> wpbeh_aux1(s) + w^2:
 wpbeh_aux4 := (w, s) -> s^2*wpbeh_H(s) + eb1(w)*w^2:
 wpbeh_aux5 := (w, s) -> 9*wpbeh_aux4(w, s)/(4*wpbeh_A):
@@ -151,7 +151,12 @@ term5 := (w, s) -> -w^5*(
 t10 := (w, s) ->
   1/2*wpbeh_A*log(wpbeh_aux4(w, s)/wpbeh_aux6(w, s)):
 
-(* For everything else use the full blown expression *)
+(* The expansion for erfc(x) from eqn 12 of Heyd and Scuseria 2004:
+
+   erfc(x) = (1 + a1 x + a2 x^2 + ... + a8 x^8) exp(-b x^2)
+
+   with the parameters given in the text between eqn 12 and 13
+*)
 ea1 := -1.128223946706117:
 ea2 :=  1.452736265762971:
 ea3 := -1.243162299390327:
@@ -161,18 +166,8 @@ ea6 :=  0.246880514820192:
 ea7 := -0.065032363850763:
 ea8 :=  0.008401793031216:
 
-np1 := w ->
-  - 1.5*ea1*sqrt(wpbeh_A)*w
-  + 27*ea3*w^3/(8*sqrt(wpbeh_A))
-  - 243*ea5*w^5/(32*(wpbeh_A)^(3/2))
-  + 2187*ea7*w^7/(128*(wpbeh_A)^(5/2)):
-
-np2 := w ->
-  - wpbeh_A
-  + 9*ea2*w^2/4.0
-  - 81*ea4*w^4/(16*wpbeh_A)
-  + 729*ea6*w^6/(64*wpbeh_A^2)
-  - 6561*ea8*w^8/(256*wpbeh_A^3):
+(* This implements eqs 12 and 13 in Heyd and Scuseria 2004 *)
+eb1  := w -> my_piecewise3(w < wcutoff, 1.455915450052607, 2):
 
 (* This function appears in the expressions below *)
 xc_erfcx_orig := x -> exp(x^2)*erfc(x):
@@ -185,6 +180,19 @@ xc_erfcx := x -> my_piecewise5(x < xc_erfcx_xmin, xc_erfcx_small(m_min(x, xc_erf
                                x > xc_erfcx_xmax, xc_erfcx_big(m_max(x, xc_erfcx_xmax)),
                                xc_erfcx_orig(m_min(m_max(x, xc_erfcx_xmin), xc_erfcx_xmax))):
 
+(* These expressions probably originate from Heyd's reference implementation *)
+np1 := w ->
+  - 1.5*ea1*sqrt(wpbeh_A)*w
+  + 27*ea3*w^3/(8*sqrt(wpbeh_A))
+  - 243*ea5*w^5/(32*(wpbeh_A)^(3/2))
+  + 2187*ea7*w^7/(128*(wpbeh_A)^(5/2)):
+
+np2 := w ->
+  - wpbeh_A
+  + 9*ea2*w^2/4.0
+  - 81*ea4*w^4/(16*wpbeh_A)
+  + 729*ea6*w^6/(64*wpbeh_A^2)
+  - 6561*ea8*w^8/(256*wpbeh_A^3):
 
 t1 := (w, s) ->
   1/2*(np1(w)*Pi*xc_erfcx(sqrt(wpbeh_aux5(w, s))) - np2(w)*xc_E1_scaled(wpbeh_aux5(w, s))):
