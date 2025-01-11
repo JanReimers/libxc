@@ -678,3 +678,7 @@
 #define  XC_MGGA_X_RMSRPBEL                764 /* regularized MS-RPBEl */
 #define  XC_MGGA_X_MSB86BL                 765 /* MS-B86bl, a B86b-like meta-GGA exchange */
 #define  XC_MGGA_X_RMSB86BL                766 /* regularized MS-B86bl */
+#define  XC_HYB_MGGA_X_PI_M06_2X_DL        767 /* Dispersionless physically-informed Minnesota M06-2X hybrid exchange functional */
+#define  XC_MGGA_C_PI_M06_2X_DL            768 /* Dispersionless physically-informed Minnesota M06-2X correlation functional */
+#define  XC_HYB_MGGA_X_PI_M06_2X           769 /* Physically-informed Minnesota M06-2X hybrid exchange functional */
+#define  XC_MGGA_C_PI_M06_2X               770 /* Physically-informed Minnesota M06-2X correlation functional */
