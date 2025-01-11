@@ -181,6 +181,8 @@ extern xc_func_info_type xc_func_info_mgga_x_msrpbel;
 extern xc_func_info_type xc_func_info_mgga_x_rmsrpbel;
 extern xc_func_info_type xc_func_info_mgga_x_msb86bl;
 extern xc_func_info_type xc_func_info_mgga_x_rmsb86bl;
+extern xc_func_info_type xc_func_info_mgga_c_pi_m06_2x_dl;
+extern xc_func_info_type xc_func_info_mgga_c_pi_m06_2x;
 
 const xc_func_info_type *xc_mgga_known_funct[] = {
   &xc_func_info_mgga_c_dldf,
@@ -364,5 +366,7 @@ const xc_func_info_type *xc_mgga_known_funct[] = {
   &xc_func_info_mgga_x_rmsrpbel,
   &xc_func_info_mgga_x_msb86bl,
   &xc_func_info_mgga_x_rmsb86bl,
+  &xc_func_info_mgga_c_pi_m06_2x_dl,
+  &xc_func_info_mgga_c_pi_m06_2x,
   NULL
 };

@@ -1623,6 +1623,13 @@ func_reference_type xc_ref_Loos2017_114108 = {
   "Loos2017_114108"
 };
 
+func_reference_type xc_ref_Losev2024_10921 = {
+  "T. V. Losev, I. D. Ivanov, I. S. Gerasimov, N. V. Krivoshchapov, and M. G. Medvedev.,  J. Phys. Chem. A 128, 10921-10928 (2024)",
+  "10.1021/acs.jpca.4c05085",
+  "@Article{Losev2024_10921,\n  author = {Losev, Timofey V. and Ivanov, Ilya D. and Gerasimov, Igor S. and Krivoshchapov, Nikolai V. and Medvedev, Michael G.},\n  title = {Informing Empirically Fitted Density Functionals about the Physics of Interelectronic Interactions},\n  journal = {J. Phys. Chem. A},\n  year = {2024},\n  month = {Dec},\n  day = {19},\n  publisher = {American Chemical Society},\n  volume = {128},\n  number = {50},\n  pages = {10921-10928},\n  issn = {1089-5639},\n  doi = {10.1021/acs.jpca.4c05085},\n  url = {https://doi.org/10.1021/acs.jpca.4c05085}\n}\n",
+  "Losev2024_10921"
+};
+
 func_reference_type xc_ref_Lu2013_64 = {
   "L. Lu, H. Hu, H. Hou, and B. Wang.,  Comput. Theor. Chem. 1015, 64 (2013)",
   "10.1016/j.comptc.2013.04.009",

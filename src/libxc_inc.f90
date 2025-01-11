@@ -2038,3 +2038,15 @@
  ! regularized MS-B86bl
  integer(c_int), parameter, public :: XC_MGGA_X_RMSB86BL  =    766
 
+ ! Dispersionless physically-informed Minnesota M06-2X hybrid exchange functional
+ integer(c_int), parameter, public :: XC_HYB_MGGA_X_PI_M06_2X_DL  =    767
+
+ ! Dispersionless physically-informed Minnesota M06-2X correlation functional
+ integer(c_int), parameter, public :: XC_MGGA_C_PI_M06_2X_DL  =    768
+
+ ! Physically-informed Minnesota M06-2X hybrid exchange functional
+ integer(c_int), parameter, public :: XC_HYB_MGGA_X_PI_M06_2X  =    769
+
+ ! Physically-informed Minnesota M06-2X correlation functional
+ integer(c_int), parameter, public :: XC_MGGA_C_PI_M06_2X  =    770
+
