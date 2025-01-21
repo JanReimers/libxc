@@ -512,7 +512,7 @@
 #define  XC_GGA_C_W94                      561 /* Wilson 94 (Eq. 25) */
 #define  XC_MGGA_C_KCIS                    562 /* Krieger, Chen, Iafrate, and Savin */
 #define  XC_HYB_MGGA_XC_B0KCIS             563 /* Hybrid based on KCIS */
-#define  XC_MGGA_XC_LP90                   564 /* Lee & Parr, Eq. (56) */
+#define  XC_MGGA_XC_LP90                   564 /* Lee & Parr, Eq. (60) */
 #define  XC_GGA_C_CS1                      565 /* A dynamical correlation functional */
 #define  XC_HYB_MGGA_XC_MPW1KCIS           566 /* MPW1KCIS for barrier heights */
 #define  XC_HYB_MGGA_XC_MPWKCIS1K          567 /* MPWKCIS1K for barrier heights */

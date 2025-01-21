@@ -1540,7 +1540,7 @@
  ! Hybrid based on KCIS
  integer(c_int), parameter, public :: XC_HYB_MGGA_XC_B0KCIS  =    563
 
- ! Lee & Parr, Eq. (56)
+ ! Lee & Parr, Eq. (60)
  integer(c_int), parameter, public :: XC_MGGA_XC_LP90  =    564
 
  ! A dynamical correlation functional
