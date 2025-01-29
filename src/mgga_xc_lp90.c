@@ -20,7 +20,7 @@ static const char  *desc[N_PAR]   = {
 };
 
 static const double lp90_values[N_PAR] =
-  {0.80569, 3.0124e-3, 4.0743e-3};
+  {0.80569, 2.4271e-2, 4.0743e-3};
 
 typedef struct{
   double c0, d0, k;
@@ -47,7 +47,7 @@ const xc_func_info_type xc_func_info_mgga_xc_lp90 = {
   XC_EXCHANGE_CORRELATION,
   "Lee & Parr, Eq. (60)",
   XC_FAMILY_MGGA,
-  {&xc_ref_Lee1990_193, NULL, NULL, NULL, NULL},
+  {&xc_ref_Lee1990_193, &xc_ref_Zhao1993_918, NULL, NULL, NULL},
   XC_FLAGS_3D | XC_FLAGS_NEEDS_LAPLACIAN | MAPLE2C_FLAGS,
   1e-15,
   {N_PAR, names, desc, lp90_values, set_ext_params_cpy},
