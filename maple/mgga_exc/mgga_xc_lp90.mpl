@@ -7,14 +7,16 @@
 *)
 
 (* type: mgga_exc *)
+(* prefix:
+  mgga_xc_lp90_params *params;
 
-lp90_c0 := 0.80569:
-lp90_d0 := 3.0124e-3:
-lp90_k  := 4.0743e-3:
+  assert(p->params != NULL);
+  params = (mgga_xc_lp90_params * )(p->params);
+*)
 
 (* Equation (60) *)
 lp90_f := (rs, z, xt, us0, us1) ->
-  - (lp90_c0 + lp90_d0*t_vw(z, xt, us0, us1))/(rs/RS_FACTOR + lp90_k):
+  - (params_a_c0 + params_a_d0*t_vw(z, xt, us0, us1))/(rs/RS_FACTOR + params_a_k):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->
   lp90_f(rs, z, xt, us0, us1):
