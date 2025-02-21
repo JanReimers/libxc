@@ -2267,6 +2267,13 @@ func_reference_type xc_ref_Rasanen2010_044112 = {
   "Rasanen2010_044112"
 };
 
+func_reference_type xc_ref_Rehman2025_1098 = {
+  "A. U. Rehman and K. Szalewicz.,  J. Chem. Theory Comput. 21, 1098–1118 (2025)",
+  "10.1021/acs.jctc.4c00941",
+  "@article{Rehman2025_1098,\n  author = {Rehman, Atta Ur and Szalewicz, Krzysztof},\n  title = {Dispersionless Nonhybrid Density Functional},\n  journal = {J. Chem. Theory Comput.},\n  volume = {21},\n  number = {3},\n  pages = {1098--1118},\n  year = {2025},\n  doi = {10.1021/acs.jctc.4c00941},\n  URL = {https://doi.org/10.1021/acs.jctc.4c00941}\n}\n",
+  "Rehman2025_1098"
+};
+
 func_reference_type xc_ref_Reiher2001_48 = {
   "M. Reiher, O. Salomon, and B. A. Hess.,  Theor. Chem. Acc. 107, 48–55 (2001)",
   "10.1007/s00214-001-0300-3",

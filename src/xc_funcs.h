@@ -329,6 +329,7 @@
 #define  XC_LDA_C_EPC17_2                  329 /* epc17-2: electron-proton correlation 2017 for proton affinities */
 #define  XC_LDA_C_EPC18_1                  330 /* epc18-1: electron-proton correlation 2018 */
 #define  XC_LDA_C_EPC18_2                  331 /* epc18-2: electron-proton correlation 2018 for proton affinities */
+#define  XC_GGA_XC_DLB97                   332 /* dispersionless-optimized B97 */
 #define  XC_GGA_X_BKL1                     338 /* Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee */
 #define  XC_GGA_X_BKL2                     339 /* Exchange part of type-II band gap functional by Bhattacharjee, Koshi and Lee */
 #define  XC_HYB_MGGA_X_CF22D               340 /* Minnesota CF22D hybrid exchange functional */

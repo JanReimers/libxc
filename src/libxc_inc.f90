@@ -991,6 +991,9 @@
  ! epc18-2: electron-proton correlation 2018 for proton affinities
  integer(c_int), parameter, public :: XC_LDA_C_EPC18_2  =    331
 
+ ! dispersionless-optimized B97
+ integer(c_int), parameter, public :: XC_GGA_XC_DLB97  =    332
+
  ! Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL1  =    338
 
