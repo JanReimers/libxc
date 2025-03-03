@@ -56,9 +56,9 @@ func_reference_type xc_ref_Adamson1998_6 = {
 };
 
 func_reference_type xc_ref_Ai2021_1207 = {
-  "W. Ai, W.-H. Fang, and N. Q. Su.,  J. Phys. Chem. Lett. 12, 1207-1213 (2021)",
+  "W. Ai, W.-H. Fang, and N. Q. Su.,  J. Phys. Chem. Lett. 12, 1207–1213 (2021)",
   "10.1021/acs.jpclett.0c03621",
-  "@article{Ai2021_1207,\n  author = {Ai, Wenna and Fang, Wei-Hai and Su, Neil Qiang},\n  title = {The Role of Range-Separated Correlation in Long-Range Corrected Hybrid Functionals},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {12},\n  pages = {1207-1213},\n  year = {2021},\n  doi = {10.1021/acs.jpclett.0c03621},\n  url = {https://doi.org/10.1021/acs.jpclett.0c03621}\n}\n",
+  "@article{Ai2021_1207,\n  author = {Ai, Wenna and Fang, Wei-Hai and Su, Neil Qiang},\n  title = {The Role of Range-Separated Correlation in Long-Range Corrected Hybrid Functionals},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {12},\n  pages = {1207--1213},\n  year = {2021},\n  doi = {10.1021/acs.jpclett.0c03621},\n  url = {https://doi.org/10.1021/acs.jpclett.0c03621}\n}\n",
   "Ai2021_1207"
 };
 
@@ -70,9 +70,9 @@ func_reference_type xc_ref_Akinaga2008_348 = {
 };
 
 func_reference_type xc_ref_Anderson2017_1656 = {
-  "L. N. Anderson, M. B. Oviedo, and B. M. Wong.,  J. Chem. Theory Comput. 13, 1656-1666 (2017)",
+  "L. N. Anderson, M. B. Oviedo, and B. M. Wong.,  J. Chem. Theory Comput. 13, 1656–1666 (2017)",
   "10.1021/acs.jctc.6b01249",
-  "@article{Anderson2017_1656,\n  author = {Anderson, Lindsey N. and Oviedo, M. Bel\\'{e}n and Wong, Bryan M.},\n  title = {Accurate Electron Affinities and Orbital Energies of Anions from a Nonempirically Tuned Range-Separated Density Functional Theory Approach},\n  journal = {J. Chem. Theory Comput.},\n  volume = {13},\n  number = {4},\n  pages = {1656-1666},\n  year = {2017},\n  doi = {10.1021/acs.jctc.6b01249},\n  url = {https://doi.org/10.1021/acs.jctc.6b01249}\n}\n",
+  "@article{Anderson2017_1656,\n  author = {Anderson, Lindsey N. and Oviedo, M. Bel\\'{e}n and Wong, Bryan M.},\n  title = {Accurate Electron Affinities and Orbital Energies of Anions from a Nonempirically Tuned Range-Separated Density Functional Theory Approach},\n  journal = {J. Chem. Theory Comput.},\n  volume = {13},\n  number = {4},\n  pages = {1656--1666},\n  year = {2017},\n  doi = {10.1021/acs.jctc.6b01249},\n  url = {https://doi.org/10.1021/acs.jctc.6b01249}\n}\n",
   "Anderson2017_1656"
 };
 
@@ -112,9 +112,9 @@ func_reference_type xc_ref_Attaccalite2002_256601 = {
 };
 
 func_reference_type xc_ref_Austin2012_4989 = {
-  "A. Austin, G. A. Petersson, M. J. Frisch, F. J. Dobek, G. Scalmani, and K. Throssell.,  J. Chem. Theory Comput. 8, 4989-5007 (2012)",
+  "A. Austin, G. A. Petersson, M. J. Frisch, F. J. Dobek, G. Scalmani, and K. Throssell.,  J. Chem. Theory Comput. 8, 4989–5007 (2012)",
   "10.1021/ct300778e",
-  "@article{Austin2012_4989,\n  author = {Austin, Amy and Petersson, George A. and Frisch, Michael J. and Dobek, Frank J. and Scalmani, Giovanni and Throssell, Kyle},\n  title = {A Density Functional with Spherical Atom Dispersion Terms},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {12},\n  pages = {4989-5007},\n  year = {2012},\n  doi = {10.1021/ct300778e},\n  url = {https://doi.org/10.1021/ct300778e}\n}\n",
+  "@article{Austin2012_4989,\n  author = {Austin, Amy and Petersson, George A. and Frisch, Michael J. and Dobek, Frank J. and Scalmani, Giovanni and Throssell, Kyle},\n  title = {A Density Functional with Spherical Atom Dispersion Terms},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {12},\n  pages = {4989--5007},\n  year = {2012},\n  doi = {10.1021/ct300778e},\n  url = {https://doi.org/10.1021/ct300778e}\n}\n",
   "Austin2012_4989"
 };
 
@@ -126,9 +126,9 @@ func_reference_type xc_ref_Baer2005_043002 = {
 };
 
 func_reference_type xc_ref_Baltin1972_1176 = {
-  "R. Baltin.,  Z. Naturforsch. A 27, 1176 - 1186 (1972)",
+  "R. Baltin.,  Z. Naturforsch. A 27, 1176–1186 (1972)",
   "10.1515/zna-1972-8-903",
-  "@article{Baltin1972_1176,\n  author = {Baltin, R.},\n  title = {The Energy-Density Functional of an Electron Gas in Locally Linear Approximation of the One-Body Potential},\n  journal = {Z. Naturforsch. A},\n  year = {1972},\n  publisher = {De Gruyter},\n  address = {Berlin, Boston},\n  volume = {27},\n  number = {8-9},\n  doi = {10.1515/zna-1972-8-903},\n  pages = {1176 - 1186},\n  url = {https://www.degruyter.com/view/journals/zna/27/8-9/article-p1176.xml}\n}\n",
+  "@article{Baltin1972_1176,\n  author = {Baltin, R.},\n  title = {The Energy-Density Functional of an Electron Gas in Locally Linear Approximation of the One-Body Potential},\n  journal = {Z. Naturforsch. A},\n  year = {1972},\n  publisher = {De Gruyter},\n  address = {Berlin, Boston},\n  volume = {27},\n  number = {8-9},\n  doi = {10.1515/zna-1972-8-903},\n  pages = {1176--1186},\n  url = {https://www.degruyter.com/view/journals/zna/27/8-9/article-p1176.xml}\n}\n",
   "Baltin1972_1176"
 };
 
@@ -154,9 +154,9 @@ func_reference_type xc_ref_Becke1986_7184 = {
 };
 
 func_reference_type xc_ref_Becke1988_1053 = {
-  "A. D. Becke.,  J. Chem. Phys. 88, 1053-1062 (1988)",
+  "A. D. Becke.,  J. Chem. Phys. 88, 1053–1062 (1988)",
   "10.1063/1.454274",
-  "@article{Becke1988_1053,\n  author = {Becke, A. D.},\n  title = {Correlation energy of an inhomogeneous electron gas: A coordinate-space model},\n  journal = {J. Chem. Phys.},\n  volume = {88},\n  number = {2},\n  pages = {1053-1062},\n  year = {1988},\n  doi = {10.1063/1.454274},\n  url = {https://doi.org/10.1063/1.454274}\n}\n",
+  "@article{Becke1988_1053,\n  author = {Becke, A. D.},\n  title = {Correlation energy of an inhomogeneous electron gas: A coordinate-space model},\n  journal = {J. Chem. Phys.},\n  volume = {88},\n  number = {2},\n  pages = {1053--1062},\n  year = {1988},\n  doi = {10.1063/1.454274},\n  url = {https://doi.org/10.1063/1.454274}\n}\n",
   "Becke1988_1053"
 };
 
@@ -189,9 +189,9 @@ func_reference_type xc_ref_Becke1993_5648 = {
 };
 
 func_reference_type xc_ref_Becke1994_625 = {
-  "A. D. Becke.,  Int. J. Quantum Chem. 52, 625-632 (1994)",
+  "A. D. Becke.,  Int. J. Quantum Chem. 52, 625–632 (1994)",
   "10.1002/qua.560520855",
-  "@article{Becke1994_625,\n  author = {Becke, Axel D.},\n  title = {Thermochemical tests of a kinetic-energy dependent exchange-correlation approximation},\n  journal = {Int. J. Quantum Chem.},\n  volume = {52},\n  number = {S28},\n  pages = {625-632},\n  doi = {10.1002/qua.560520855},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/qua.560520855},\n  year = {1994}\n}\n",
+  "@article{Becke1994_625,\n  author = {Becke, Axel D.},\n  title = {Thermochemical tests of a kinetic-energy dependent exchange-correlation approximation},\n  journal = {Int. J. Quantum Chem.},\n  volume = {52},\n  number = {S28},\n  pages = {625--632},\n  doi = {10.1002/qua.560520855},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/qua.560520855},\n  year = {1994}\n}\n",
   "Becke1994_625"
 };
 
@@ -210,16 +210,16 @@ func_reference_type xc_ref_Becke1997_8554 = {
 };
 
 func_reference_type xc_ref_Becke1998_2092 = {
-  "A. D. Becke.,  J. Chem. Phys. 109, 2092-2098 (1998)",
+  "A. D. Becke.,  J. Chem. Phys. 109, 2092–2098 (1998)",
   "10.1063/1.476722",
-  "@article{Becke1998_2092,\n  author = {Becke, Axel D.},\n  title = {A new inhomogeneity parameter in density-functional theory},\n  journal = {J. Chem. Phys.},\n  volume = {109},\n  number = {6},\n  pages = {2092-2098},\n  year = {1998},\n  doi = {10.1063/1.476722},\n  url = {https://doi.org/10.1063/1.476722}\n}\n",
+  "@article{Becke1998_2092,\n  author = {Becke, Axel D.},\n  title = {A new inhomogeneity parameter in density-functional theory},\n  journal = {J. Chem. Phys.},\n  volume = {109},\n  number = {6},\n  pages = {2092--2098},\n  year = {1998},\n  doi = {10.1063/1.476722},\n  url = {https://doi.org/10.1063/1.476722}\n}\n",
   "Becke1998_2092"
 };
 
 func_reference_type xc_ref_Becke2000_4020 = {
-  "A. D. Becke.,  J. Chem. Phys. 112, 4020-4026 (2000)",
+  "A. D. Becke.,  J. Chem. Phys. 112, 4020–4026 (2000)",
   "10.1063/1.480951",
-  "@article{Becke2000_4020,\n  author = {Becke, Axel D.},\n  title = {Simulation of delocalized exchange by local density functionals},\n  journal = {J. Chem. Phys.},\n  year = {2000},\n  volume = {112},\n  number = {9},\n  pages = {4020-4026},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/112/9/10.1063/1.480951},\n  doi = {10.1063/1.480951}\n}\n",
+  "@article{Becke2000_4020,\n  author = {Becke, Axel D.},\n  title = {Simulation of delocalized exchange by local density functionals},\n  journal = {J. Chem. Phys.},\n  year = {2000},\n  volume = {112},\n  number = {9},\n  pages = {4020--4026},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/112/9/10.1063/1.480951},\n  doi = {10.1063/1.480951}\n}\n",
   "Becke2000_4020"
 };
 
@@ -245,9 +245,9 @@ func_reference_type xc_ref_Bernard2012_204103 = {
 };
 
 func_reference_type xc_ref_Besley2009_10350 = {
-  "N. A. Besley, M. J. G. Peach, and D. J. Tozer.,  Phys. Chem. Chem. Phys. 11, 10350-10358 (2009)",
+  "N. A. Besley, M. J. G. Peach, and D. J. Tozer.,  Phys. Chem. Chem. Phys. 11, 10350–10358 (2009)",
   "10.1039/B912718F",
-  "@article{Besley2009_10350,\n  author = {Besley, Nicholas A. and Peach, Michael J. G. and Tozer, David J.},\n  title = {Time-dependent density functional theory calculations of near-edge X-ray absorption fine structure with short-range corrected functionals},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2009},\n  volume = {11},\n  issue = {44},\n  pages = {10350-10358},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B912718F},\n  url = {https://doi.org/10.1039/B912718F}\n}\n",
+  "@article{Besley2009_10350,\n  author = {Besley, Nicholas A. and Peach, Michael J. G. and Tozer, David J.},\n  title = {Time-dependent density functional theory calculations of near-edge X-ray absorption fine structure with short-range corrected functionals},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2009},\n  volume = {11},\n  issue = {44},\n  pages = {10350--10358},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B912718F},\n  url = {https://doi.org/10.1039/B912718F}\n}\n",
   "Besley2009_10350"
 };
 
@@ -266,9 +266,9 @@ func_reference_type xc_ref_Bilc2008_165107 = {
 };
 
 func_reference_type xc_ref_Bircher2018_3184 = {
-  "M. P. Bircher and U. Rothlisberger.,  J. Chem. Theory Comput. 14, 3184-3195 (2018)",
+  "M. P. Bircher and U. Rothlisberger.,  J. Chem. Theory Comput. 14, 3184–3195 (2018)",
   "10.1021/acs.jctc.8b00069",
-  "@article{Bircher2018_3184,\n  author = {Bircher, Martin P. and Rothlisberger, Ursula},\n  title = {Plane-Wave Implementation and Performance of \\'{a}-la-Carte {C}oulomb-Attenuated Exchange-Correlation Functionals for Predicting Optical Excitation Energies in Some Notorious Cases},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {6},\n  pages = {3184-3195},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00069},\n  url = {https://doi.org/10.1021/acs.jctc.8b00069}\n}\n",
+  "@article{Bircher2018_3184,\n  author = {Bircher, Martin P. and Rothlisberger, Ursula},\n  title = {Plane-Wave Implementation and Performance of \\'{a}-la-Carte {C}oulomb-Attenuated Exchange-Correlation Functionals for Predicting Optical Excitation Energies in Some Notorious Cases},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {6},\n  pages = {3184--3195},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00069},\n  url = {https://doi.org/10.1021/acs.jctc.8b00069}\n}\n",
   "Bircher2018_3184"
 };
 
@@ -350,9 +350,9 @@ func_reference_type xc_ref_Bremond2014_031101 = {
 };
 
 func_reference_type xc_ref_Bremond2016_1059 = {
-  "Éric Brémond, I. Ciofini, and C. Adamo.,  Mol. Phys. 114, 1059-1065 (2016)",
+  "Éric Brémond, I. Ciofini, and C. Adamo.,  Mol. Phys. 114, 1059–1065 (2016)",
   "10.1080/00268976.2015.1132788",
-  "@article{Bremond2016_1059,\n  author = {\\'{E}ric Br\\'{e}mond and Ciofini, Ilaria and Adamo, Carlo},\n  title = {Gradient-regulated connection-based correction for the {PBE} exchange: the {PBEtrans} model},\n  journal = {Mol. Phys.},\n  volume = {114},\n  number = {7-8},\n  pages = {1059-1065},\n  year = {2016},\n  doi = {10.1080/00268976.2015.1132788},\n  url = {https://doi.org/10.1080/00268976.2015.1132788}\n}\n",
+  "@article{Bremond2016_1059,\n  author = {\\'{E}ric Br\\'{e}mond and Ciofini, Ilaria and Adamo, Carlo},\n  title = {Gradient-regulated connection-based correction for the {PBE} exchange: the {PBEtrans} model},\n  journal = {Mol. Phys.},\n  volume = {114},\n  number = {7-8},\n  pages = {1059--1065},\n  year = {2016},\n  doi = {10.1080/00268976.2015.1132788},\n  url = {https://doi.org/10.1080/00268976.2015.1132788}\n}\n",
   "Bremond2016_1059"
 };
 
@@ -364,9 +364,9 @@ func_reference_type xc_ref_Bremond2016_244102 = {
 };
 
 func_reference_type xc_ref_Brorsen2017_3488 = {
-  "K. R. Brorsen, Y. Yang, and S. Hammes-Schiffer.,  J. Phys. Chem. Lett. 8, 3488-3493 (2017)",
+  "K. R. Brorsen, Y. Yang, and S. Hammes-Schiffer.,  J. Phys. Chem. Lett. 8, 3488–3493 (2017)",
   "10.1021/acs.jpclett.7b01442",
-  "@article{Brorsen2017_3488,\n  author = {Brorsen, Kurt R. and Yang, Yang and Hammes-Schiffer, Sharon},\n  title = {Multicomponent Density Functional Theory: Impact of Nuclear Quantum Effects on Proton Affinities and Geometries},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {8},\n  number = {15},\n  pages = {3488-3493},\n  year = {2017},\n  doi = {10.1021/acs.jpclett.7b01442},\n  URL = {https://doi.org/10.1021/acs.jpclett.7b01442}\n}\n",
+  "@article{Brorsen2017_3488,\n  author = {Brorsen, Kurt R. and Yang, Yang and Hammes-Schiffer, Sharon},\n  title = {Multicomponent Density Functional Theory: Impact of Nuclear Quantum Effects on Proton Affinities and Geometries},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {8},\n  number = {15},\n  pages = {3488--3493},\n  year = {2017},\n  doi = {10.1021/acs.jpclett.7b01442},\n  URL = {https://doi.org/10.1021/acs.jpclett.7b01442}\n}\n",
   "Brorsen2017_3488"
 };
 
@@ -385,9 +385,9 @@ func_reference_type xc_ref_Brown2021_2004 = {
 };
 
 func_reference_type xc_ref_Brual1978_1177 = {
-  "G. B. Jr. and S. M. Rothstein.,  J. Chem. Phys. 69, 1177-1183 (1978)",
+  "G. B. Jr. and S. M. Rothstein.,  J. Chem. Phys. 69, 1177–1183 (1978)",
   "10.1063/1.436705",
-  "@article{Brual1978_1177,\n  author = {Jr., Gregorio Brual and Rothstein, Stuart M.},\n  title = {Rare gas interactions using an improved statistical method},\n  journal = {J. Chem. Phys.},\n  volume = {69},\n  number = {3},\n  pages = {1177-1183},\n  year = {1978},\n  doi = {10.1063/1.436705},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.436705}\n}\n",
+  "@article{Brual1978_1177,\n  author = {Jr., Gregorio Brual and Rothstein, Stuart M.},\n  title = {Rare gas interactions using an improved statistical method},\n  journal = {J. Chem. Phys.},\n  volume = {69},\n  number = {3},\n  pages = {1177--1183},\n  year = {1978},\n  doi = {10.1063/1.436705},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.436705}\n}\n",
   "Brual1978_1177"
 };
 
@@ -406,9 +406,9 @@ func_reference_type xc_ref_Bursch2022_134105 = {
 };
 
 func_reference_type xc_ref_Cai2024_8611 = {
-  "Y. Cai, R. Michiels, F. De Luca, E. Neyts, X. Tu, A. Bogaerts, and N. Gerrits.,  J. Phys. Chem. C 128, 8611-8620 (2024)",
+  "Y. Cai, R. Michiels, F. De Luca, E. Neyts, X. Tu, A. Bogaerts, and N. Gerrits.,  J. Phys. Chem. C 128, 8611–8620 (2024)",
   "10.1021/acs.jpcc.4c01110",
-  "@article{Cai2024_8611,\n  author = {Cai, Yuxiang and Michiels, Roel and De Luca, Federica and Neyts, Erik and Tu, Xin and Bogaerts, Annemie and Gerrits, Nick},\n  title = {Improving Molecule-Metal Surface Reaction Networks Using the Meta-Generalized Gradient Approximation: {CO}$\\_2$ Hydrogenation},\n  journal = {J. Phys. Chem. C},\n  volume = {128},\n  number = {21},\n  pages = {8611-8620},\n  year = {2024},\n  doi = {10.1021/acs.jpcc.4c01110},\n  url = {https://doi.org/10.1021/acs.jpcc.4c01110}\n}\n",
+  "@article{Cai2024_8611,\n  author = {Cai, Yuxiang and Michiels, Roel and De Luca, Federica and Neyts, Erik and Tu, Xin and Bogaerts, Annemie and Gerrits, Nick},\n  title = {Improving Molecule-Metal Surface Reaction Networks Using the Meta-Generalized Gradient Approximation: {CO}$\\_2$ Hydrogenation},\n  journal = {J. Phys. Chem. C},\n  volume = {128},\n  number = {21},\n  pages = {8611--8620},\n  year = {2024},\n  doi = {10.1021/acs.jpcc.4c01110},\n  url = {https://doi.org/10.1021/acs.jpcc.4c01110}\n}\n",
   "Cai2024_8611"
 };
 
@@ -420,16 +420,16 @@ func_reference_type xc_ref_Caldeira2019_62 = {
 };
 
 func_reference_type xc_ref_Campi1978_263 = {
-  "X. Campi and A. Bouyssy.,  Phys. Lett. B 73, 263 - 266 (1978)",
+  "X. Campi and A. Bouyssy.,  Phys. Lett. B 73, 263–266 (1978)",
   "10.1016/0370-2693(78)90509-9",
-  "@article{Campi1978_263,\n  author = {Campi, X. and Bouyssy, A.},\n  title = {A simple approximation for the nuclear density matrix},\n  journal = {Phys. Lett. B},\n  volume = {73},\n  number = {3},\n  pages = {263 - 266},\n  year = {1978},\n  issn = {0370-2693},\n  doi = {10.1016/0370-2693(78)90509-9},\n  url = {http://www.sciencedirect.com/science/article/pii/0370269378905099}\n}\n",
+  "@article{Campi1978_263,\n  author = {Campi, X. and Bouyssy, A.},\n  title = {A simple approximation for the nuclear density matrix},\n  journal = {Phys. Lett. B},\n  volume = {73},\n  number = {3},\n  pages = {263--266},\n  year = {1978},\n  issn = {0370-2693},\n  doi = {10.1016/0370-2693(78)90509-9},\n  url = {http://www.sciencedirect.com/science/article/pii/0370269378905099}\n}\n",
   "Campi1978_263"
 };
 
 func_reference_type xc_ref_Campo2012_179 = {
-  "J. M. del Campo, J. L. Gázquez, S.B. Trickey, and A. Vela.,  Chem. Phys. Lett. 543, 179 - 183 (2012)",
+  "J. M. del Campo, J. L. Gázquez, S.B. Trickey, and A. Vela.,  Chem. Phys. Lett. 543, 179–183 (2012)",
   "10.1016/j.cplett.2012.06.025",
-  "@article{Campo2012_179,\n  author = {del Campo, Jorge M. and G\\'{a}zquez, Jos\\'{e} L. and Trickey, S.B. and Vela, Alberto},\n  title = {A new meta-{GGA} exchange functional based on an improved constraint-based {GGA}},\n  journal = {Chem. Phys. Lett.},\n  volume = {543},\n  number = {},\n  pages = {179 - 183},\n  year = {2012},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2012.06.025},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261412007117}\n}\n",
+  "@article{Campo2012_179,\n  author = {del Campo, Jorge M. and G\\'{a}zquez, Jos\\'{e} L. and Trickey, S.B. and Vela, Alberto},\n  title = {A new meta-{GGA} exchange functional based on an improved constraint-based {GGA}},\n  journal = {Chem. Phys. Lett.},\n  volume = {543},\n  number = {},\n  pages = {179--183},\n  year = {2012},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2012.06.025},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261412007117}\n}\n",
   "Campo2012_179"
 };
 
@@ -448,9 +448,9 @@ func_reference_type xc_ref_Cancio2016_084107 = {
 };
 
 func_reference_type xc_ref_Cancio2017_618 = {
-  "A. C. Cancio and J. J. Redd.,  Mol. Phys. 115, 618-635 (2017)",
+  "A. C. Cancio and J. J. Redd.,  Mol. Phys. 115, 618–635 (2017)",
   "10.1080/00268976.2016.1246757",
-  "@article{Cancio2017_618,\n  author = {Cancio, Antonio C. and Redd, Jeremy J.},\n  title = {Visualisation and orbital-free parametrisation of the large-${Z}$ scaling of the kinetic energy density of atoms},\n  journal = {Mol. Phys.},\n  volume = {115},\n  number = {5},\n  pages = {618-635},\n  year = {2017},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268976.2016.1246757},\n  url = {https://doi.org/10.1080/00268976.2016.1246757}\n}\n",
+  "@article{Cancio2017_618,\n  author = {Cancio, Antonio C. and Redd, Jeremy J.},\n  title = {Visualisation and orbital-free parametrisation of the large-${Z}$ scaling of the kinetic energy density of atoms},\n  journal = {Mol. Phys.},\n  volume = {115},\n  number = {5},\n  pages = {618--635},\n  year = {2017},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268976.2016.1246757},\n  url = {https://doi.org/10.1080/00268976.2016.1246757}\n}\n",
   "Cancio2017_618"
 };
 
@@ -476,9 +476,9 @@ func_reference_type xc_ref_Carmona2016_120 = {
 };
 
 func_reference_type xc_ref_Carmona2019_303 = {
-  "J. Carmona-Espíndola, J. L. Gázquez, A. Vela, and S. B. Trickey.,  J. Chem. Theory Comput. 15, 303-310 (2019)",
+  "J. Carmona-Espíndola, J. L. Gázquez, A. Vela, and S. B. Trickey.,  J. Chem. Theory Comput. 15, 303–310 (2019)",
   "10.1021/acs.jctc.8b00998",
-  "@article{Carmona2019_303,\n  author = {Carmona-Esp\\'{i}ndola, Javier and G\\'{a}zquez, Jos\\'{e} L. and Vela, Alberto and Trickey, S. B.},\n  title = {Generalized Gradient Approximation Exchange Energy Functional with Near-Best Semilocal Performance},\n  journal = {J. Chem. Theory Comput.},\n  volume = {15},\n  number = {1},\n  pages = {303-310},\n  year = {2019},\n  doi = {10.1021/acs.jctc.8b00998},\n  url = {https://doi.org/10.1021/acs.jctc.8b00998}\n}\n",
+  "@article{Carmona2019_303,\n  author = {Carmona-Esp\\'{i}ndola, Javier and G\\'{a}zquez, Jos\\'{e} L. and Vela, Alberto and Trickey, S. B.},\n  title = {Generalized Gradient Approximation Exchange Energy Functional with Near-Best Semilocal Performance},\n  journal = {J. Chem. Theory Comput.},\n  volume = {15},\n  number = {1},\n  pages = {303--310},\n  year = {2019},\n  doi = {10.1021/acs.jctc.8b00998},\n  url = {https://doi.org/10.1021/acs.jctc.8b00998}\n}\n",
   "Carmona2019_303"
 };
 
@@ -497,9 +497,9 @@ func_reference_type xc_ref_Carr1964_371 = {
 };
 
 func_reference_type xc_ref_CasanovaPaez2019_4735 = {
-  "M. Casanova-Páez, M. B. Dardis, and L. Goerigk.,  J. Chem. Theory Comput. 15, 4735-4744 (2019)",
+  "M. Casanova-Páez, M. B. Dardis, and L. Goerigk.,  J. Chem. Theory Comput. 15, 4735–4744 (2019)",
   "10.1021/acs.jctc.9b00013",
-  "@article{CasanovaPaez2019_4735,\n  author = {Casanova-P\\'{a}ez, Marcos and Dardis, Michael B. and Goerigk, Lars},\n  title = {$\\omega${B2PLYP} and $\\omega${B2GPPLYP}: The First Two Double-Hybrid Density Functionals with Long-Range Correction Optimized for Excitation Energies},\n  journal = {J. Chem. Theory Comput.},\n  volume = {15},\n  number = {9},\n  pages = {4735-4744},\n  year = {2019},\n  doi = {10.1021/acs.jctc.9b00013},\n  url = {https://doi.org/10.1021/acs.jctc.9b00013}\n}\n",
+  "@article{CasanovaPaez2019_4735,\n  author = {Casanova-P\\'{a}ez, Marcos and Dardis, Michael B. and Goerigk, Lars},\n  title = {$\\omega${B2PLYP} and $\\omega${B2GPPLYP}: The First Two Double-Hybrid Density Functionals with Long-Range Correction Optimized for Excitation Energies},\n  journal = {J. Chem. Theory Comput.},\n  volume = {15},\n  number = {9},\n  pages = {4735--4744},\n  year = {2019},\n  doi = {10.1021/acs.jctc.9b00013},\n  url = {https://doi.org/10.1021/acs.jctc.9b00013}\n}\n",
   "CasanovaPaez2019_4735"
 };
 
@@ -539,16 +539,16 @@ func_reference_type xc_ref_Chai2008_084106 = {
 };
 
 func_reference_type xc_ref_Chai2008_6615 = {
-  "J.-D. Chai and M. Head-Gordon.,  Phys. Chem. Chem. Phys. 10, 6615-6620 (2008)",
+  "J.-D. Chai and M. Head-Gordon.,  Phys. Chem. Chem. Phys. 10, 6615–6620 (2008)",
   "10.1039/B810189B",
-  "@article{Chai2008_6615,\n  author = {Chai, Jeng-Da and Head-Gordon, Martin},\n  title = {Long-range corrected hybrid density functionals with damped atom-atom dispersion corrections},\n  journal = {Phys. Chem. Chem. Phys.},\n  publisher = {The Royal Society of Chemistry},\n  year = {2008},\n  volume = {10},\n  issue = {44},\n  pages = {6615-6620},\n  doi = {10.1039/B810189B},\n  url = {https://doi.org/10.1039/B810189B}\n}\n",
+  "@article{Chai2008_6615,\n  author = {Chai, Jeng-Da and Head-Gordon, Martin},\n  title = {Long-range corrected hybrid density functionals with damped atom-atom dispersion corrections},\n  journal = {Phys. Chem. Chem. Phys.},\n  publisher = {The Royal Society of Chemistry},\n  year = {2008},\n  volume = {10},\n  issue = {44},\n  pages = {6615--6620},\n  doi = {10.1039/B810189B},\n  url = {https://doi.org/10.1039/B810189B}\n}\n",
   "Chai2008_6615"
 };
 
 func_reference_type xc_ref_Chai2012_121 = {
-  "J.-D. Chai and S.-P. Mao.,  Chem. Phys. Lett. 538, 121-125 (2012)",
+  "J.-D. Chai and S.-P. Mao.,  Chem. Phys. Lett. 538, 121–125 (2012)",
   "10.1016/j.cplett.2012.04.045",
-  "@article{Chai2012_121,\n  author = {Chai, Jeng-Da and Mao, Shan-Ping},\n  title = {Seeking for reliable double-hybrid density functionals without fitting parameters: The {PBE}0-2 functional},\n  journal = {Chem. Phys. Lett.},\n  volume = {538},\n  pages = {121-125},\n  year = {2012},\n  doi = {10.1016/j.cplett.2012.04.045},\n  url = {https://www.sciencedirect.com/science/article/pii/S000926141200526X}\n}\n",
+  "@article{Chai2012_121,\n  author = {Chai, Jeng-Da and Mao, Shan-Ping},\n  title = {Seeking for reliable double-hybrid density functionals without fitting parameters: The {PBE}0-2 functional},\n  journal = {Chem. Phys. Lett.},\n  volume = {538},\n  pages = {121--125},\n  year = {2012},\n  doi = {10.1016/j.cplett.2012.04.045},\n  url = {https://www.sciencedirect.com/science/article/pii/S000926141200526X}\n}\n",
   "Chai2012_121"
 };
 
@@ -658,9 +658,9 @@ func_reference_type xc_ref_Constantin2017_115153 = {
 };
 
 func_reference_type xc_ref_Constantin2018_4385 = {
-  "L. A. Constantin, E. Fabiano, and F. Della Sala.,  J. Phys. Chem. Lett. 9, 4385-4390 (2018)",
+  "L. A. Constantin, E. Fabiano, and F. Della Sala.,  J. Phys. Chem. Lett. 9, 4385–4390 (2018)",
   "10.1021/acs.jpclett.8b01926",
-  "@article{Constantin2018_4385,\n  author = {Constantin, Lucian A. and Fabiano, Eduardo and Della Sala, Fabio},\n  title = {Semilocal {Pauli}--{Gaussian} Kinetic Functionals for Orbital-Free Density Functional Theory Calculations of Solids},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {9},\n  number = {15},\n  pages = {4385-4390},\n  year = {2018},\n  doi = {10.1021/acs.jpclett.8b01926},\n  url = {https://doi.org/10.1021/acs.jpclett.8b01926}\n}\n",
+  "@article{Constantin2018_4385,\n  author = {Constantin, Lucian A. and Fabiano, Eduardo and Della Sala, Fabio},\n  title = {Semilocal {Pauli}--{Gaussian} Kinetic Functionals for Orbital-Free Density Functional Theory Calculations of Solids},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {9},\n  number = {15},\n  pages = {4385--4390},\n  year = {2018},\n  doi = {10.1021/acs.jpclett.8b01926},\n  url = {https://doi.org/10.1021/acs.jpclett.8b01926}\n}\n",
   "Constantin2018_4385"
 };
 
@@ -728,9 +728,9 @@ func_reference_type xc_ref_Eich2014_224107 = {
 };
 
 func_reference_type xc_ref_Elliott2009_1485 = {
-  "P. Elliott and K. Burke.,  Can. J. Chem. 87, 1485-1491 (2009)",
+  "P. Elliott and K. Burke.,  Can. J. Chem. 87, 1485–1491 (2009)",
   "10.1139/V09-095",
-  "@article{Elliott2009_1485,\n  author = {Elliott, P. and Burke, K.},\n  title = {Non-empirical derivation of the parameter in the {B88} exchange functional},\n  journal = {Can. J. Chem.},\n  volume = {87},\n  number = {10},\n  pages = {1485-1491},\n  year = {2009},\n  doi = {10.1139/V09-095},\n  url = {http://www.nrcresearchpress.com/doi/abs/10.1139/V09-095}\n}\n",
+  "@article{Elliott2009_1485,\n  author = {Elliott, P. and Burke, K.},\n  title = {Non-empirical derivation of the parameter in the {B88} exchange functional},\n  journal = {Can. J. Chem.},\n  volume = {87},\n  number = {10},\n  pages = {1485--1491},\n  year = {2009},\n  doi = {10.1139/V09-095},\n  url = {http://www.nrcresearchpress.com/doi/abs/10.1139/V09-095}\n}\n",
   "Elliott2009_1485"
 };
 
@@ -791,9 +791,9 @@ func_reference_type xc_ref_Ernzerhof2000_59 = {
 };
 
 func_reference_type xc_ref_EspinosaLeal2015_31463 = {
-  "L. A. Espinosa Leal, A. Karpenko, M. A. Caro, and O. Lopez-Acevedo.,  Phys. Chem. Chem. Phys. 17, 31463-31471 (2015)",
+  "L. A. Espinosa Leal, A. Karpenko, M. A. Caro, and O. Lopez-Acevedo.,  Phys. Chem. Chem. Phys. 17, 31463–31471 (2015)",
   "10.1039/C5CP01211B",
-  "@article{EspinosaLeal2015_31463,\n  author = {Espinosa Leal, L. A. and Karpenko, A. and Caro, M. A. and Lopez-Acevedo, O.},\n  title = {Optimizing a parametrized {Thomas}--{Fermi}--{Dirac}--{Weizs\\\"{a}cker} density functional for atoms},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2015},\n  volume = {17},\n  issue = {47},\n  pages = {31463-31471},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C5CP01211B},\n  url = {https://doi.org/10.1039/C5CP01211B}\n}\n",
+  "@article{EspinosaLeal2015_31463,\n  author = {Espinosa Leal, L. A. and Karpenko, A. and Caro, M. A. and Lopez-Acevedo, O.},\n  title = {Optimizing a parametrized {Thomas}--{Fermi}--{Dirac}--{Weizs\\\"{a}cker} density functional for atoms},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2015},\n  volume = {17},\n  issue = {47},\n  pages = {31463--31471},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C5CP01211B},\n  url = {https://doi.org/10.1039/C5CP01211B}\n}\n",
   "EspinosaLeal2015_31463"
 };
 
@@ -812,16 +812,16 @@ func_reference_type xc_ref_Fabiano2013_673 = {
 };
 
 func_reference_type xc_ref_Fabiano2014_2016 = {
-  "E. Fabiano, P. E. Trevisanutto, A. Terentjevs, and L. A. Constantin.,  J. Chem. Theory Comput. 10, 2016-2026 (2014)",
+  "E. Fabiano, P. E. Trevisanutto, A. Terentjevs, and L. A. Constantin.,  J. Chem. Theory Comput. 10, 2016–2026 (2014)",
   "10.1021/ct500073b",
-  "@article{Fabiano2014_2016,\n  author = {Fabiano, Eduardo and Trevisanutto, Paolo E. and Terentjevs, Aleksandrs and Constantin, Lucian A.},\n  title = {Generalized Gradient Approximation Correlation Energy Functionals Based on the Uniform Electron Gas with Gap Model},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {2016-2026},\n  year = {2014},\n  doi = {10.1021/ct500073b},\n  url = {https://doi.org/10.1021/ct500073b}\n}\n",
+  "@article{Fabiano2014_2016,\n  author = {Fabiano, Eduardo and Trevisanutto, Paolo E. and Terentjevs, Aleksandrs and Constantin, Lucian A.},\n  title = {Generalized Gradient Approximation Correlation Energy Functionals Based on the Uniform Electron Gas with Gap Model},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {2016--2026},\n  year = {2014},\n  doi = {10.1021/ct500073b},\n  url = {https://doi.org/10.1021/ct500073b}\n}\n",
   "Fabiano2014_2016"
 };
 
 func_reference_type xc_ref_Fabiano2015_122 = {
-  "E. Fabiano, L. A. Constantin, P. Cortona, and F. Della Sala.,  J. Chem. Theory Comput. 11, 122-131 (2015)",
+  "E. Fabiano, L. A. Constantin, P. Cortona, and F. Della Sala.,  J. Chem. Theory Comput. 11, 122–131 (2015)",
   "10.1021/ct500902p",
-  "@article{Fabiano2015_122,\n  author = {Fabiano, Eduardo and Constantin, Lucian A. and Cortona, Pietro and Della Sala, Fabio},\n  title = {Global Hybrids from the Semiclassical Atom Theory Satisfying the Local Density Linear Response},\n  journal = {J. Chem. Theory Comput.},\n  volume = {11},\n  number = {1},\n  pages = {122-131},\n  year = {2015},\n  doi = {10.1021/ct500902p},\n  url = {https://doi.org/10.1021/ct500902p}\n}\n",
+  "@article{Fabiano2015_122,\n  author = {Fabiano, Eduardo and Constantin, Lucian A. and Cortona, Pietro and Della Sala, Fabio},\n  title = {Global Hybrids from the Semiclassical Atom Theory Satisfying the Local Density Linear Response},\n  journal = {J. Chem. Theory Comput.},\n  volume = {11},\n  number = {1},\n  pages = {122--131},\n  year = {2015},\n  doi = {10.1021/ct500902p},\n  url = {https://doi.org/10.1021/ct500902p}\n}\n",
   "Fabiano2015_122"
 };
 
@@ -854,9 +854,9 @@ func_reference_type xc_ref_Filatov1998_189 = {
 };
 
 func_reference_type xc_ref_Finzel2017_40 = {
-  "K. Finzel and A. I. Baranov.,  Int. J. Quantum Chem. 117, 40-47 (2017)",
+  "K. Finzel and A. I. Baranov.,  Int. J. Quantum Chem. 117, 40–47 (2017)",
   "10.1002/qua.25312",
-  "@article{Finzel2017_40,\n  author = {Finzel, Kati and Baranov, Alexey I.},\n  title = {A simple model for the {Slater} exchange potential and its performance for solids},\n  journal = {Int. J. Quantum Chem.},\n  volume = {117},\n  number = {1},\n  pages = {40-47},\n  doi = {10.1002/qua.25312},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/qua.25312},\n  year = {2017}\n}\n",
+  "@article{Finzel2017_40,\n  author = {Finzel, Kati and Baranov, Alexey I.},\n  title = {A simple model for the {Slater} exchange potential and its performance for solids},\n  journal = {Int. J. Quantum Chem.},\n  volume = {117},\n  number = {1},\n  pages = {40--47},\n  doi = {10.1002/qua.25312},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/qua.25312},\n  year = {2017}\n}\n",
   "Finzel2017_40"
 };
 
@@ -882,16 +882,16 @@ func_reference_type xc_ref_Furness2019_041119 = {
 };
 
 func_reference_type xc_ref_Furness2020_8208 = {
-  "J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew, and J. Sun.,  J. Phys. Chem. Lett. 11, 8208-8215 (2020)",
+  "J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew, and J. Sun.,  J. Phys. Chem. Lett. 11, 8208–8215 (2020)",
   "10.1021/acs.jpclett.0c02405",
-  "@article{Furness2020_8208,\n  author = {Furness, James W. and Kaplan, Aaron D. and Ning, Jinliang and Perdew, John P. and Sun, Jianwei},\n  title = {Accurate and Numerically Efficient r$^2${SCAN} Meta-Generalized Gradient Approximation},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {11},\n  number = {19},\n  pages = {8208-8215},\n  year = {2020},\n  doi = {10.1021/acs.jpclett.0c02405},\n  url = {https://doi.org/10.1021/acs.jpclett.0c02405}\n}\n",
+  "@article{Furness2020_8208,\n  author = {Furness, James W. and Kaplan, Aaron D. and Ning, Jinliang and Perdew, John P. and Sun, Jianwei},\n  title = {Accurate and Numerically Efficient r$^2${SCAN} Meta-Generalized Gradient Approximation},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {11},\n  number = {19},\n  pages = {8208--8215},\n  year = {2020},\n  doi = {10.1021/acs.jpclett.0c02405},\n  url = {https://doi.org/10.1021/acs.jpclett.0c02405}\n}\n",
   "Furness2020_8208"
 };
 
 func_reference_type xc_ref_Furness2020_9248 = {
-  "J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew, and J. Sun.,  J. Phys. Chem. Lett. 11, 9248-9248 (2020)",
+  "J. W. Furness, A. D. Kaplan, J. Ning, J. P. Perdew, and J. Sun.,  J. Phys. Chem. Lett. 11, 9248–9248 (2020)",
   "10.1021/acs.jpclett.0c03077",
-  "@article{Furness2020_9248,\n  author = {Furness, James W. and Kaplan, Aaron D. and Ning, Jinliang and Perdew, John P. and Sun, Jianwei},\n  title = {Correction to \"{Accurate} and Numerically Efficient r$^2${SCAN} Meta-Generalized Gradient Approximation\"},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {11},\n  number = {21},\n  pages = {9248-9248},\n  year = {2020},\n  doi = {10.1021/acs.jpclett.0c03077},\n  url = {https://doi.org/10.1021/acs.jpclett.0c03077}\n}\n",
+  "@article{Furness2020_9248,\n  author = {Furness, James W. and Kaplan, Aaron D. and Ning, Jinliang and Perdew, John P. and Sun, Jianwei},\n  title = {Correction to \"{Accurate} and Numerically Efficient r$^2${SCAN} Meta-Generalized Gradient Approximation\"},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {11},\n  number = {21},\n  pages = {9248--9248},\n  year = {2020},\n  doi = {10.1021/acs.jpclett.0c03077},\n  url = {https://doi.org/10.1021/acs.jpclett.0c03077}\n}\n",
   "Furness2020_9248"
 };
 
@@ -910,9 +910,9 @@ func_reference_type xc_ref_Gaiduk2011_012509 = {
 };
 
 func_reference_type xc_ref_Garza2018_3083 = {
-  "A. J. Garza, A. T. Bell, and M. Head-Gordon.,  J. Chem. Theory Comput. 14, 3083-3090 (2018)",
+  "A. J. Garza, A. T. Bell, and M. Head-Gordon.,  J. Chem. Theory Comput. 14, 3083–3090 (2018)",
   "10.1021/acs.jctc.8b00288",
-  "@article{Garza2018_3083,\n  author = {Garza, Alejandro J. and Bell, Alexis T. and Head-Gordon, Martin},\n  title = {Nonempirical Meta-Generalized Gradient Approximations for Modeling Chemisorption at Metal Surfaces},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {6},\n  pages = {3083-3090},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00288},\n  url = {https://doi.org/10.1021/acs.jctc.8b00288}\n}\n",
+  "@article{Garza2018_3083,\n  author = {Garza, Alejandro J. and Bell, Alexis T. and Head-Gordon, Martin},\n  title = {Nonempirical Meta-Generalized Gradient Approximations for Modeling Chemisorption at Metal Surfaces},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {6},\n  pages = {3083--3090},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00288},\n  url = {https://doi.org/10.1021/acs.jctc.8b00288}\n}\n",
   "Garza2018_3083"
 };
 
@@ -952,16 +952,16 @@ func_reference_type xc_ref_Ghosh1985_3307 = {
 };
 
 func_reference_type xc_ref_Gilbert1999_511 = {
-  "A. T.B. Gilbert and P. M.W. Gill.,  Chem. Phys. Lett. 312, 511 - 521 (1999)",
+  "A. T.B. Gilbert and P. M.W. Gill.,  Chem. Phys. Lett. 312, 511–521 (1999)",
   "10.1016/S0009-2614(99)00836-2",
-  "@article{Gilbert1999_511,\n  author = {Gilbert, Andrew T.B. and Gill, Peter M.W.},\n  title = {Decomposition of exchange-correlation energies},\n  journal = {Chem. Phys. Lett.},\n  volume = {312},\n  number = {5-6},\n  pages = {511 - 521},\n  year = {1999},\n  issn = {0009-2614},\n  doi = {10.1016/S0009-2614(99)00836-2},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261499008362}\n}\n",
+  "@article{Gilbert1999_511,\n  author = {Gilbert, Andrew T.B. and Gill, Peter M.W.},\n  title = {Decomposition of exchange-correlation energies},\n  journal = {Chem. Phys. Lett.},\n  volume = {312},\n  number = {5-6},\n  pages = {511--521},\n  year = {1999},\n  issn = {0009-2614},\n  doi = {10.1016/S0009-2614(99)00836-2},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261499008362}\n}\n",
   "Gilbert1999_511"
 };
 
 func_reference_type xc_ref_Gill1996_1005 = {
-  "P. M. W. Gill, R. D. Adamson, and J. A. Pople.,  Mol. Phys. 88, 1005-1009 (1996)",
+  "P. M. W. Gill, R. D. Adamson, and J. A. Pople.,  Mol. Phys. 88, 1005–1009 (1996)",
   "10.1080/00268979609484488",
-  "@article{Gill1996_1005,\n  author = {Gill, Peter M. W. and Adamson, Ross D. and Pople, John A.},\n  title = {{Coulomb}-attenuated exchange energy density functionals},\n  journal = {Mol. Phys.},\n  volume = {88},\n  number = {4},\n  pages = {1005-1009},\n  year = {1996},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268979609484488},\n  url = {https://doi.org/10.1080/00268979609484488}\n}\n",
+  "@article{Gill1996_1005,\n  author = {Gill, Peter M. W. and Adamson, Ross D. and Pople, John A.},\n  title = {{Coulomb}-attenuated exchange energy density functionals},\n  journal = {Mol. Phys.},\n  volume = {88},\n  number = {4},\n  pages = {1005--1009},\n  year = {1996},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268979609484488},\n  url = {https://doi.org/10.1080/00268979609484488}\n}\n",
   "Gill1996_1005"
 };
 
@@ -1008,23 +1008,23 @@ func_reference_type xc_ref_Goll2006_276 = {
 };
 
 func_reference_type xc_ref_Gombas1965_137 = {
-  "P. Gombás.,  Fortschr. Phys. 13, 137-156 (1965)",
+  "P. Gombás.,  Fortschr. Phys. 13, 137–156 (1965)",
   "10.1002/prop.19650130402",
-  "@article{Gombas1965_137,\n  author = {Gomb\\'{a}s, P.},\n  title = {Pseudopotentiale},\n  journal = {Fortschr. Phys.},\n  volume = {13},\n  number = {4},\n  pages = {137-156},\n  doi = {10.1002/prop.19650130402},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/prop.19650130402},\n  year = {1965}\n}\n",
+  "@article{Gombas1965_137,\n  author = {Gomb\\'{a}s, P.},\n  title = {Pseudopotentiale},\n  journal = {Fortschr. Phys.},\n  volume = {13},\n  number = {4},\n  pages = {137--156},\n  doi = {10.1002/prop.19650130402},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/prop.19650130402},\n  year = {1965}\n}\n",
   "Gombas1965_137"
 };
 
 func_reference_type xc_ref_Gordon1972_3122 = {
-  "R. G. Gordon and Y. S. Kim.,  J. Chem. Phys. 56, 3122-3133 (1972)",
+  "R. G. Gordon and Y. S. Kim.,  J. Chem. Phys. 56, 3122–3133 (1972)",
   "10.1063/1.1677649",
-  "@article{Gordon1972_3122,\n  author = {Gordon, Roy G. and Kim, Yung Sik},\n  title = {Theory for the Forces between Closed-Shell Atoms and Molecules},\n  journal = {J. Chem. Phys.},\n  volume = {56},\n  number = {6},\n  pages = {3122-3133},\n  year = {1972},\n  doi = {10.1063/1.1677649},\n  url = {https://doi.org/10.1063/1.1677649}\n}\n",
+  "@article{Gordon1972_3122,\n  author = {Gordon, Roy G. and Kim, Yung Sik},\n  title = {Theory for the Forces between Closed-Shell Atoms and Molecules},\n  journal = {J. Chem. Phys.},\n  volume = {56},\n  number = {6},\n  pages = {3122--3133},\n  year = {1972},\n  doi = {10.1063/1.1677649},\n  url = {https://doi.org/10.1063/1.1677649}\n}\n",
   "Gordon1972_3122"
 };
 
 func_reference_type xc_ref_Grimme2005_3067 = {
-  "S. Grimme.,  J. Phys. Chem. A 109, 3067-3077 (2005)",
+  "S. Grimme.,  J. Phys. Chem. A 109, 3067–3077 (2005)",
   "10.1021/jp050036j",
-  "@article{Grimme2005_3067,\n  author = {Grimme, Stefan},\n  title = {Accurate Calculation of the Heats of Formation for Large Main Group Compounds with Spin-Component Scaled {MP2} Methods},\n  journal = {J. Phys. Chem. A},\n  volume = {109},\n  number = {13},\n  pages = {3067-3077},\n  year = {2005},\n  doi = {10.1021/jp050036j},\n  url = {https://doi.org/10.1021/jp050036j}\n}\n",
+  "@article{Grimme2005_3067,\n  author = {Grimme, Stefan},\n  title = {Accurate Calculation of the Heats of Formation for Large Main Group Compounds with Spin-Component Scaled {MP2} Methods},\n  journal = {J. Phys. Chem. A},\n  volume = {109},\n  number = {13},\n  pages = {3067--3077},\n  year = {2005},\n  doi = {10.1021/jp050036j},\n  url = {https://doi.org/10.1021/jp050036j}\n}\n",
   "Grimme2005_3067"
 };
 
@@ -1113,9 +1113,9 @@ func_reference_type xc_ref_Handy2001_403 = {
 };
 
 func_reference_type xc_ref_Handy2002_5411 = {
-  "N. C. Handy and A. J. Cohen.,  J. Chem. Phys. 116, 5411-5418 (2002)",
+  "N. C. Handy and A. J. Cohen.,  J. Chem. Phys. 116, 5411–5418 (2002)",
   "10.1063/1.1457432",
-  "@article{Handy2002_5411,\n  author = {Handy, Nicholas C. and Cohen, Aron J.},\n  title = {A dynamical correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {116},\n  number = {13},\n  pages = {5411-5418},\n  year = {2002},\n  doi = {10.1063/1.1457432},\n  url = {https://doi.org/10.1063/1.1457432}\n}\n",
+  "@article{Handy2002_5411,\n  author = {Handy, Nicholas C. and Cohen, Aron J.},\n  title = {A dynamical correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {116},\n  number = {13},\n  pages = {5411--5418},\n  year = {2002},\n  doi = {10.1063/1.1457432},\n  url = {https://doi.org/10.1063/1.1457432}\n}\n",
   "Handy2002_5411"
 };
 
@@ -1190,9 +1190,9 @@ func_reference_type xc_ref_Heyd2006_219906 = {
 };
 
 func_reference_type xc_ref_Hodges1973_1428 = {
-  "C. H. Hodges.,  Can. J. Phys. 51, 1428-1437 (1973)",
+  "C. H. Hodges.,  Can. J. Phys. 51, 1428–1437 (1973)",
   "10.1139/p73-189",
-  "@article{Hodges1973_1428,\n  author = {Hodges, C. H.},\n  title = {Quantum Corrections to the {Thomas}--{Fermi} Approximation---The {Kirzhnits} Method},\n  journal = {Can. J. Phys.},\n  volume = {51},\n  number = {13},\n  pages = {1428-1437},\n  year = {1973},\n  doi = {10.1139/p73-189},\n  url = {https://doi.org/10.1139/p73-189}\n}\n",
+  "@article{Hodges1973_1428,\n  author = {Hodges, C. H.},\n  title = {Quantum Corrections to the {Thomas}--{Fermi} Approximation---The {Kirzhnits} Method},\n  journal = {Can. J. Phys.},\n  volume = {51},\n  number = {13},\n  pages = {1428--1437},\n  year = {1973},\n  doi = {10.1139/p73-189},\n  url = {https://doi.org/10.1139/p73-189}\n}\n",
   "Hodges1973_1428"
 };
 
@@ -1225,9 +1225,9 @@ func_reference_type xc_ref_Iikura2001_3540 = {
 };
 
 func_reference_type xc_ref_Jana2017_4804 = {
-  "S. Jana and P. Samal.,  J. Phys. Chem. A 121, 4804-4811 (2017)",
+  "S. Jana and P. Samal.,  J. Phys. Chem. A 121, 4804–4811 (2017)",
   "10.1021/acs.jpca.7b03686",
-  "@article{Jana2017_4804,\n  author = {Jana, Subrata and Samal, Prasanjit},\n  title = {Semilocal Exchange Energy Functional for Two-Dimensional Quantum Systems: A Step Beyond Generalized Gradient Approximations},\n  journal = {J. Phys. Chem. A},\n  volume = {121},\n  number = {25},\n  pages = {4804-4811},\n  year = {2017},\n  doi = {10.1021/acs.jpca.7b03686},\n  url = {https://doi.org/10.1021/acs.jpca.7b03686}\n}\n",
+  "@article{Jana2017_4804,\n  author = {Jana, Subrata and Samal, Prasanjit},\n  title = {Semilocal Exchange Energy Functional for Two-Dimensional Quantum Systems: A Step Beyond Generalized Gradient Approximations},\n  journal = {J. Phys. Chem. A},\n  volume = {121},\n  number = {25},\n  pages = {4804--4811},\n  year = {2017},\n  doi = {10.1021/acs.jpca.7b03686},\n  url = {https://doi.org/10.1021/acs.jpca.7b03686}\n}\n",
   "Jana2017_4804"
 };
 
@@ -1239,16 +1239,16 @@ func_reference_type xc_ref_Jana2018_1 = {
 };
 
 func_reference_type xc_ref_Jana2018_8999 = {
-  "S. Jana and P. Samal.,  Phys. Chem. Chem. Phys. 20, 8999-9005 (2018)",
+  "S. Jana and P. Samal.,  Phys. Chem. Chem. Phys. 20, 8999–9005 (2018)",
   "10.1039/C8CP00333E",
-  "@article{Jana2018_8999,\n  author = {Jana, Subrata and Samal, Prasanjit},\n  title = {A meta-{GGA} level screened range-separated hybrid functional by employing short range {Hartree}--{Fock} with a long range semilocal functional},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2018},\n  volume = {20},\n  issue = {13},\n  pages = {8999-9005},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C8CP00333E},\n  url = {https://doi.org/10.1039/C8CP00333E}\n}\n",
+  "@article{Jana2018_8999,\n  author = {Jana, Subrata and Samal, Prasanjit},\n  title = {A meta-{GGA} level screened range-separated hybrid functional by employing short range {Hartree}--{Fock} with a long range semilocal functional},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2018},\n  volume = {20},\n  issue = {13},\n  pages = {8999--9005},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C8CP00333E},\n  url = {https://doi.org/10.1039/C8CP00333E}\n}\n",
   "Jana2018_8999"
 };
 
 func_reference_type xc_ref_Jana2019_6356 = {
-  "S. Jana, K. Sharma, and P. Samal.,  J. Phys. Chem. A 123, 6356-6369 (2019)",
+  "S. Jana, K. Sharma, and P. Samal.,  J. Phys. Chem. A 123, 6356–6369 (2019)",
   "10.1021/acs.jpca.9b02921",
-  "@article{Jana2019_6356,\n  author = {Jana, Subrata and Sharma, Kedar and Samal, Prasanjit},\n  title = {Improving the Performance of {Tao}--{Mo} Non-empirical Density Functional with Broader Applicability in Quantum Chemistry and Materials Science},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {29},\n  pages = {6356-6369},\n  year = {2019},\n  doi = {10.1021/acs.jpca.9b02921},\n  url = {https://doi.org/10.1021/acs.jpca.9b02921}\n}\n",
+  "@article{Jana2019_6356,\n  author = {Jana, Subrata and Sharma, Kedar and Samal, Prasanjit},\n  title = {Improving the Performance of {Tao}--{Mo} Non-empirical Density Functional with Broader Applicability in Quantum Chemistry and Materials Science},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {29},\n  pages = {6356--6369},\n  year = {2019},\n  doi = {10.1021/acs.jpca.9b02921},\n  url = {https://doi.org/10.1021/acs.jpca.9b02921}\n}\n",
   "Jana2019_6356"
 };
 
@@ -1288,9 +1288,9 @@ func_reference_type xc_ref_Jin2018_064111 = {
 };
 
 func_reference_type xc_ref_Kang2001_11040 = {
-  "J. K. Kang and C. B. Musgrave.,  J. Chem. Phys. 115, 11040-11051 (2001)",
+  "J. K. Kang and C. B. Musgrave.,  J. Chem. Phys. 115, 11040–11051 (2001)",
   "10.1063/1.1415079",
-  "@article{Kang2001_11040,\n  author = {Kang, Jeung Ku and Musgrave, Charles B.},\n  title = {Prediction of transition state barriers and enthalpies of reaction by a new hybrid density-functional approximation},\n  journal = {J. Chem. Phys.},\n  volume = {115},\n  number = {24},\n  pages = {11040-11051},\n  year = {2001},\n  doi = {10.1063/1.1415079},\n  url = {https://doi.org/10.1063/1.1415079}\n}\n",
+  "@article{Kang2001_11040,\n  author = {Kang, Jeung Ku and Musgrave, Charles B.},\n  title = {Prediction of transition state barriers and enthalpies of reaction by a new hybrid density-functional approximation},\n  journal = {J. Chem. Phys.},\n  volume = {115},\n  number = {24},\n  pages = {11040--11051},\n  year = {2001},\n  doi = {10.1063/1.1415079},\n  url = {https://doi.org/10.1063/1.1415079}\n}\n",
   "Kang2001_11040"
 };
 
@@ -1332,7 +1332,7 @@ func_reference_type xc_ref_Karasiev2016_157101 = {
 func_reference_type xc_ref_Karasiev2018_076401 = {
   "V. V. Karasiev, J. W. Dufty, and S. B. Trickey.,  Phys. Rev. Lett. 120, 076401 (2018)",
   "10.1103/PhysRevLett.120.076401",
-  "@article{Karasiev2018_076401,\n  author = {Karasiev, Valentin V. and Dufty, James W. and Trickey, S. B.},\n  title = {Nonempirical Semilocal Free-Energy Density Functional for Matter under Extreme Conditions},\n  journal = {Phys. Rev. Lett.},\n  volume = {120},\n  issue = {7},\n  pages = {076401},\n  numpages = {7},\n  year = {2018},\n  month = {Feb},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.120.076401},\n  url = {https://link.aps.org/doi/10.1103/PhysRevLett.120.076401}\n}\n",
+  "@article{Karasiev2018_076401,\n  author = {Karasiev, Valentin V. and Dufty, James W. and Trickey, S. B.},\n  title = {Nonempirical Semilocal Free-Energy Density Functional for Matter under Extreme Conditions},\n  journal = {Phys. Rev. Lett.},\n  volume = {120},\n  issue = {7},\n  pages = {076401},\n  year = {2018},\n  month = {Feb},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.120.076401},\n  url = {https://link.aps.org/doi/10.1103/PhysRevLett.120.076401}\n}\n",
   "Karasiev2018_076401"
 };
 
@@ -1344,9 +1344,9 @@ func_reference_type xc_ref_Karton2008_12868 = {
 };
 
 func_reference_type xc_ref_Kaupp2011_16973 = {
-  "M. Kaupp, M. Renz, M. Parthey, M. Stolte, F. Würthner, and C. Lambert.,  Phys. Chem. Chem. Phys. 13, 16973-16986 (2011)",
+  "M. Kaupp, M. Renz, M. Parthey, M. Stolte, F. Würthner, and C. Lambert.,  Phys. Chem. Chem. Phys. 13, 16973–16986 (2011)",
   "10.1039/C1CP21772K",
-  "@article{Kaupp2011_16973,\n  author = {Kaupp, Martin and Renz, Manuel and Parthey, Matthias and Stolte, Matthias and W\\\"{u}rthner, Frank and Lambert, Christoph},\n  title = {Computational and spectroscopic studies of organic mixed-valence compounds: where is the charge?},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2011},\n  volume = {13},\n  issue = {38},\n  pages = {16973-16986},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C1CP21772K},\n  url = {https://doi.org/10.1039/C1CP21772K}\n}\n",
+  "@article{Kaupp2011_16973,\n  author = {Kaupp, Martin and Renz, Manuel and Parthey, Matthias and Stolte, Matthias and W\\\"{u}rthner, Frank and Lambert, Christoph},\n  title = {Computational and spectroscopic studies of organic mixed-valence compounds: where is the charge?},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2011},\n  volume = {13},\n  issue = {38},\n  pages = {16973--16986},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C1CP21772K},\n  url = {https://doi.org/10.1039/C1CP21772K}\n}\n",
   "Kaupp2011_16973"
 };
 
@@ -1358,9 +1358,9 @@ func_reference_type xc_ref_Keal2003_3015 = {
 };
 
 func_reference_type xc_ref_Keal2004_5654 = {
-  "T. W. Keal and D. J. Tozer.,  J. Chem. Phys. 121, 5654-5660 (2004)",
+  "T. W. Keal and D. J. Tozer.,  J. Chem. Phys. 121, 5654–5660 (2004)",
   "10.1063/1.1784777",
-  "@article{Keal2004_5654,\n  author = {Keal, Thomas W. and Tozer, David J.},\n  title = {A semiempirical generalized gradient approximation exchange-correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {121},\n  number = {12},\n  pages = {5654-5660},\n  year = {2004},\n  doi = {10.1063/1.1784777},\n  url = {https://doi.org/10.1063/1.1784777}\n}\n",
+  "@article{Keal2004_5654,\n  author = {Keal, Thomas W. and Tozer, David J.},\n  title = {A semiempirical generalized gradient approximation exchange-correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {121},\n  number = {12},\n  pages = {5654--5660},\n  year = {2004},\n  doi = {10.1063/1.1784777},\n  url = {https://doi.org/10.1063/1.1784777}\n}\n",
   "Keal2004_5654"
 };
 
@@ -1393,9 +1393,9 @@ func_reference_type xc_ref_Klimes2011_195131 = {
 };
 
 func_reference_type xc_ref_Koehl1996_835 = {
-  "R. M. Koehl, G. K. Odom, and G. E. Scuseria.,  Mol. Phys. 87, 835-843 (1996)",
+  "R. M. Koehl, G. K. Odom, and G. E. Scuseria.,  Mol. Phys. 87, 835–843 (1996)",
   "10.1080/00268979600100561",
-  "@article{Koehl1996_835,\n  author = {Koehl, Richard M. and Odom, Gregory K. and Scuseria, Gustavo E.},\n  title = {The use of density matrix expansions for calculating molecular exchange energies},\n  journal = {Mol. Phys.},\n  volume = {87},\n  number = {4},\n  pages = {835-843},\n  year = {1996},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268979600100561},\n  url = {https://doi.org/10.1080/00268979600100561}\n}\n",
+  "@article{Koehl1996_835,\n  author = {Koehl, Richard M. and Odom, Gregory K. and Scuseria, Gustavo E.},\n  title = {The use of density matrix expansions for calculating molecular exchange energies},\n  journal = {Mol. Phys.},\n  volume = {87},\n  number = {4},\n  pages = {835--843},\n  year = {1996},\n  publisher = {Taylor \\& Francis},\n  doi = {10.1080/00268979600100561},\n  url = {https://doi.org/10.1080/00268979600100561}\n}\n",
   "Koehl1996_835"
 };
 
@@ -1435,9 +1435,9 @@ func_reference_type xc_ref_Krieger1999_463 = {
 };
 
 func_reference_type xc_ref_Krieger2001_48 = {
-  "J. B. Krieger, J. Chen, and S. Kurth.,  AIP Conf. Proc. 577, 48-69 (2001)",
+  "J. B. Krieger, J. Chen, and S. Kurth.,  AIP Conf. Proc. 577, 48–69 (2001)",
   "10.1063/1.1390178",
-  "@article{Krieger2001_48,\n  author = {Krieger, Joseph B. and Chen, Jiqiang and Kurth, Stefan},\n  title = {Construction and application of an accurate self-interaction-corrected correlation energy functional based on an electron gas with a gap},\n  journal = {AIP Conf. Proc.},\n  volume = {577},\n  number = {1},\n  pages = {48-69},\n  year = {2001},\n  doi = {10.1063/1.1390178},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.1390178}\n}\n",
+  "@article{Krieger2001_48,\n  author = {Krieger, Joseph B. and Chen, Jiqiang and Kurth, Stefan},\n  title = {Construction and application of an accurate self-interaction-corrected correlation energy functional based on an electron gas with a gap},\n  journal = {AIP Conf. Proc.},\n  volume = {577},\n  number = {1},\n  pages = {48--69},\n  year = {2001},\n  doi = {10.1063/1.1390178},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.1390178}\n}\n",
   "Krieger2001_48"
 };
 
@@ -1449,9 +1449,9 @@ func_reference_type xc_ref_Krukau2006_224106 = {
 };
 
 func_reference_type xc_ref_Kurth1999_889 = {
-  "S. Kurth, J. P. Perdew, and P. Blaha.,  Int. J. Quantum Chem. 75, 889-909 (1999)",
+  "S. Kurth, J. P. Perdew, and P. Blaha.,  Int. J. Quantum Chem. 75, 889–909 (1999)",
   "10.1002/(SICI)1097-461X(1999)75:4/5<889::AID-QUA54>3.0.CO;2-8",
-  "@article{Kurth1999_889,\n  author = {Kurth, Stefan and Perdew, John P. and Blaha, Peter},\n  title = {Molecular and solid-state tests of density functional approximations: {LSD}, {GGAs}, and {meta-GGAs}},\n  journal = {Int. J. Quantum Chem.},\n  volume = {75},\n  number = {4-5},\n  pages = {889-909},\n  doi = {10.1002/(SICI)1097-461X(1999)75:4/5<889::AID-QUA54>3.0.CO;2-8},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/\\%28SICI\\%291097-461X\\%281999\\%2975\\%3A4/5\\%3C889\\%3A\\%3AAID-QUA54\\%3E3.0.CO\\%3B2-8},\n  year = {1999}\n}\n",
+  "@article{Kurth1999_889,\n  author = {Kurth, Stefan and Perdew, John P. and Blaha, Peter},\n  title = {Molecular and solid-state tests of density functional approximations: {LSD}, {GGAs}, and {meta-GGAs}},\n  journal = {Int. J. Quantum Chem.},\n  volume = {75},\n  number = {4-5},\n  pages = {889--909},\n  doi = {10.1002/(SICI)1097-461X(1999)75:4/5<889::AID-QUA54>3.0.CO;2-8},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/\\%28SICI\\%291097-461X\\%281999\\%2975\\%3A4/5\\%3C889\\%3A\\%3AAID-QUA54\\%3E3.0.CO\\%3B2-8},\n  year = {1999}\n}\n",
   "Kurth1999_889"
 };
 
@@ -1484,16 +1484,16 @@ func_reference_type xc_ref_Laricchia2011_2439 = {
 };
 
 func_reference_type xc_ref_Laricchia2014_164 = {
-  "S. Laricchia, L. A. Constantin, E. Fabiano, and F. Della Sala.,  J. Chem. Theory Comput. 10, 164-179 (2014)",
+  "S. Laricchia, L. A. Constantin, E. Fabiano, and F. Della Sala.,  J. Chem. Theory Comput. 10, 164–179 (2014)",
   "10.1021/ct400836s",
-  "@article{Laricchia2014_164,\n  author = {Laricchia, Savio and Constantin, Lucian A. and Fabiano, Eduardo and Della Sala, Fabio},\n  title = {Laplacian-Level Kinetic Energy Approximations Based on the Fourth-Order Gradient Expansion: Global Assessment and Application to the Subsystem Formulation of Density Functional Theory},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {1},\n  pages = {164-179},\n  year = {2014},\n  doi = {10.1021/ct400836s},\n  url = {https://doi.org/10.1021/ct400836s}\n}\n",
+  "@article{Laricchia2014_164,\n  author = {Laricchia, Savio and Constantin, Lucian A. and Fabiano, Eduardo and Della Sala, Fabio},\n  title = {Laplacian-Level Kinetic Energy Approximations Based on the Fourth-Order Gradient Expansion: Global Assessment and Application to the Subsystem Formulation of Density Functional Theory},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {1},\n  pages = {164--179},\n  year = {2014},\n  doi = {10.1021/ct400836s},\n  url = {https://doi.org/10.1021/ct400836s}\n}\n",
   "Laricchia2014_164"
 };
 
 func_reference_type xc_ref_Lebeda2022_023061 = {
   "T. Lebeda, T. Aschebrock, and S. Kümmel.,  Phys. Rev. Research 4, 023061 (2022)",
   "10.1103/PhysRevResearch.4.023061",
-  "@article{Lebeda2022_023061,\n  author = {Lebeda, Timo and Aschebrock, Thilo and K\\\"ummel, Stephan},\n  title = {First steps towards achieving both ultranonlocality and a reliable description of electronic binding in a meta-generalized gradient approximation},\n  journal = {Phys. Rev. Research},\n  volume = {4},\n  issue = {2},\n  pages = {023061},\n  numpages = {8},\n  year = {2022},\n  month = {Apr},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevResearch.4.023061},\n  url = {https://link.aps.org/doi/10.1103/PhysRevResearch.4.023061}\n}\n",
+  "@article{Lebeda2022_023061,\n  author = {Lebeda, Timo and Aschebrock, Thilo and K\\\"ummel, Stephan},\n  title = {First steps towards achieving both ultranonlocality and a reliable description of electronic binding in a meta-generalized gradient approximation},\n  journal = {Phys. Rev. Research},\n  volume = {4},\n  issue = {2},\n  pages = {023061},\n  year = {2022},\n  month = {Apr},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevResearch.4.023061},\n  url = {https://link.aps.org/doi/10.1103/PhysRevResearch.4.023061}\n}\n",
   "Lebeda2022_023061"
 };
 
@@ -1540,16 +1540,16 @@ func_reference_type xc_ref_Lehtola2018_1 = {
 };
 
 func_reference_type xc_ref_Lehtola2021_943 = {
-  "S. Lehtola and M. A. L. Marques.,  J. Chem. Theory Comput. 17, 943-948 (2021)",
+  "S. Lehtola and M. A. L. Marques.,  J. Chem. Theory Comput. 17, 943–948 (2021)",
   "10.1021/acs.jctc.0c01147",
-  "@article{Lehtola2021_943,\n  author = {Lehtola, Susi and Marques, Miguel A. L.},\n  title = {Meta-Local Density Functionals: A New Rung on {Jacob}'s Ladder},\n  journal = {J. Chem. Theory Comput.},\n  volume = {17},\n  number = {2},\n  pages = {943-948},\n  year = {2021},\n  doi = {10.1021/acs.jctc.0c01147},\n  url = {https://doi.org/10.1021/acs.jctc.0c01147}\n}\n",
+  "@article{Lehtola2021_943,\n  author = {Lehtola, Susi and Marques, Miguel A. L.},\n  title = {Meta-Local Density Functionals: A New Rung on {Jacob}'s Ladder},\n  journal = {J. Chem. Theory Comput.},\n  volume = {17},\n  number = {2},\n  pages = {943--948},\n  year = {2021},\n  doi = {10.1021/acs.jctc.0c01147},\n  url = {https://doi.org/10.1021/acs.jctc.0c01147}\n}\n",
   "Lehtola2021_943"
 };
 
 func_reference_type xc_ref_Lehtomaki2019_165111 = {
   "J. Lehtomäki and O. Lopez-Acevedo.,  Phys. Rev. B 100, 165111 (2019)",
   "10.1103/PhysRevB.100.165111",
-  "@article{Lehtomaki2019_165111,\n  author = {Lehtom\\\"{a}ki, Jouko and Lopez-Acevedo, Olga},\n  title = {Semilocal kinetic energy functionals with parameters from neutral atoms},\n  journal = {Phys. Rev. B},\n  volume = {100},\n  issue = {16},\n  pages = {165111},\n  numpages = {9},\n  year = {2019},\n  month = {Oct},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.100.165111},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.100.165111}\n}\n",
+  "@article{Lehtomaki2019_165111,\n  author = {Lehtom\\\"{a}ki, Jouko and Lopez-Acevedo, Olga},\n  title = {Semilocal kinetic energy functionals with parameters from neutral atoms},\n  journal = {Phys. Rev. B},\n  volume = {100},\n  issue = {16},\n  pages = {165111},\n  year = {2019},\n  month = {Oct},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.100.165111},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.100.165111}\n}\n",
   "Lehtomaki2019_165111"
 };
 
@@ -1568,16 +1568,16 @@ func_reference_type xc_ref_Lieb1981_603 = {
 };
 
 func_reference_type xc_ref_Lin2004_365 = {
-  "C. Y. Lin, M. W. George, and P. M. W. Gill.,  Aust. J. Chem. 57, 365-370 (2004)",
+  "C. Y. Lin, M. W. George, and P. M. W. Gill.,  Aust. J. Chem. 57, 365–370 (2004)",
   "10.1071/CH03263",
-  "@article{Lin2004_365,\n  author = {Lin, Ching Yeh and George, Michael W. and Gill, Peter M. W.},\n  title = {{EDF2}: A Density Functional for Predicting Molecular Vibrational Frequencies},\n  volume = {57},\n  number = {4},\n  pages = {365-370},\n  year = {2004},\n  doi = {10.1071/CH03263},\n  url = {http://www.publish.csiro.au/?paper=CH03263},\n  journal = {Aust. J. Chem.}\n}\n",
+  "@article{Lin2004_365,\n  author = {Lin, Ching Yeh and George, Michael W. and Gill, Peter M. W.},\n  title = {{EDF2}: A Density Functional for Predicting Molecular Vibrational Frequencies},\n  volume = {57},\n  number = {4},\n  pages = {365--370},\n  year = {2004},\n  doi = {10.1071/CH03263},\n  url = {http://www.publish.csiro.au/?paper=CH03263},\n  journal = {Aust. J. Chem.}\n}\n",
   "Lin2004_365"
 };
 
 func_reference_type xc_ref_Lin2013_263 = {
-  "Y.-S. Lin, G.-D. Li, S.-P. Mao, and J.-D. Chai.,  J. Chem. Theory Comput. 9, 263-272 (2013)",
+  "Y.-S. Lin, G.-D. Li, S.-P. Mao, and J.-D. Chai.,  J. Chem. Theory Comput. 9, 263–272 (2013)",
   "10.1021/ct300715s",
-  "@article{Lin2013_263,\n  author = {Lin, You-Sheng and Li, Guan-De and Mao, Shan-Ping and Chai, Jeng-Da},\n  title = {Long-Range Corrected Hybrid Density Functionals with Improved Dispersion Corrections},\n  journal = {J. Chem. Theory Comput.},\n  volume = {9},\n  number = {1},\n  pages = {263-272},\n  year = {2013},\n  doi = {10.1021/ct300715s},\n  url = {https://doi.org/10.1021/ct300715s}\n}\n",
+  "@article{Lin2013_263,\n  author = {Lin, You-Sheng and Li, Guan-De and Mao, Shan-Ping and Chai, Jeng-Da},\n  title = {Long-Range Corrected Hybrid Density Functionals with Improved Dispersion Corrections},\n  journal = {J. Chem. Theory Comput.},\n  volume = {9},\n  number = {1},\n  pages = {263--272},\n  year = {2013},\n  doi = {10.1021/ct300715s},\n  url = {https://doi.org/10.1021/ct300715s}\n}\n",
   "Lin2013_263"
 };
 
@@ -1589,9 +1589,9 @@ func_reference_type xc_ref_Liu1996_2211 = {
 };
 
 func_reference_type xc_ref_Liu2000_29 = {
-  "S. Liu and R.G Parr.,  J. Mol. Struct.: THEOCHEM 501–502, 29 - 34 (2000)",
+  "S. Liu and R.G Parr.,  J. Mol. Struct.: THEOCHEM 501–502, 29–34 (2000)",
   "10.1016/S0166-1280(99)00410-8",
-  "@article{Liu2000_29,\n  author = {Liu, S and Parr, R.G},\n  title = {Homogeneities in density of various {LDA} energy functionals},\n  journal = {J. Mol. Struct.: THEOCHEM},\n  volume = {501--502},\n  number = {},\n  pages = {29 - 34},\n  year = {2000},\n  issn = {0166-1280},\n  doi = {10.1016/S0166-1280(99)00410-8},\n  url = {http://www.sciencedirect.com/science/article/pii/S0166128099004108}\n}\n",
+  "@article{Liu2000_29,\n  author = {Liu, S and Parr, R.G},\n  title = {Homogeneities in density of various {LDA} energy functionals},\n  journal = {J. Mol. Struct.: THEOCHEM},\n  volume = {501--502},\n  number = {},\n  pages = {29--34},\n  year = {2000},\n  issn = {0166-1280},\n  doi = {10.1016/S0166-1280(99)00410-8},\n  url = {http://www.sciencedirect.com/science/article/pii/S0166128099004108}\n}\n",
   "Liu2000_29"
 };
 
@@ -1603,9 +1603,9 @@ func_reference_type xc_ref_Liu2022_48 = {
 };
 
 func_reference_type xc_ref_Livshits2007_2932 = {
-  "E. Livshits and R. Baer.,  Phys. Chem. Chem. Phys. 9, 2932-2941 (2007)",
+  "E. Livshits and R. Baer.,  Phys. Chem. Chem. Phys. 9, 2932–2941 (2007)",
   "10.1039/B617919C",
-  "@article{Livshits2007_2932,\n  author = {Livshits, Ester and Baer, Roi},\n  title = {A well-tempered density functional theory of electrons in molecules},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2007},\n  volume = {9},\n  issue = {23},\n  pages = {2932-2941},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B617919C},\n  url = {https://doi.org/10.1039/B617919C}\n}\n",
+  "@article{Livshits2007_2932,\n  author = {Livshits, Ester and Baer, Roi},\n  title = {A well-tempered density functional theory of electrons in molecules},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2007},\n  volume = {9},\n  issue = {23},\n  pages = {2932--2941},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B617919C},\n  url = {https://doi.org/10.1039/B617919C}\n}\n",
   "Livshits2007_2932"
 };
 
@@ -1624,9 +1624,9 @@ func_reference_type xc_ref_Loos2017_114108 = {
 };
 
 func_reference_type xc_ref_Losev2024_10921 = {
-  "T. V. Losev, I. D. Ivanov, I. S. Gerasimov, N. V. Krivoshchapov, and M. G. Medvedev.,  J. Phys. Chem. A 128, 10921-10928 (2024)",
+  "T. V. Losev, I. D. Ivanov, I. S. Gerasimov, N. V. Krivoshchapov, and M. G. Medvedev.,  J. Phys. Chem. A 128, 10921–10928 (2024)",
   "10.1021/acs.jpca.4c05085",
-  "@Article{Losev2024_10921,\n  author = {Losev, Timofey V. and Ivanov, Ilya D. and Gerasimov, Igor S. and Krivoshchapov, Nikolai V. and Medvedev, Michael G.},\n  title = {Informing Empirically Fitted Density Functionals about the Physics of Interelectronic Interactions},\n  journal = {J. Phys. Chem. A},\n  year = {2024},\n  month = {Dec},\n  day = {19},\n  publisher = {American Chemical Society},\n  volume = {128},\n  number = {50},\n  pages = {10921-10928},\n  issn = {1089-5639},\n  doi = {10.1021/acs.jpca.4c05085},\n  url = {https://doi.org/10.1021/acs.jpca.4c05085}\n}\n",
+  "@Article{Losev2024_10921,\n  author = {Losev, Timofey V. and Ivanov, Ilya D. and Gerasimov, Igor S. and Krivoshchapov, Nikolai V. and Medvedev, Michael G.},\n  title = {Informing Empirically Fitted Density Functionals about the Physics of Interelectronic Interactions},\n  journal = {J. Phys. Chem. A},\n  year = {2024},\n  month = {Dec},\n  day = {19},\n  publisher = {American Chemical Society},\n  volume = {128},\n  number = {50},\n  pages = {10921--10928},\n  issn = {1089-5639},\n  doi = {10.1021/acs.jpca.4c05085},\n  url = {https://doi.org/10.1021/acs.jpca.4c05085}\n}\n",
   "Losev2024_10921"
 };
 
@@ -1701,9 +1701,9 @@ func_reference_type xc_ref_Manby2000_7002 = {
 };
 
 func_reference_type xc_ref_Mardirossian2014_9904 = {
-  "N. Mardirossian and M. Head-Gordon.,  Phys. Chem. Chem. Phys. 16, 9904-9924 (2014)",
+  "N. Mardirossian and M. Head-Gordon.,  Phys. Chem. Chem. Phys. 16, 9904–9924 (2014)",
   "10.1039/C3CP54374A",
-  "@article{Mardirossian2014_9904,\n  author = {Mardirossian, Narbe and Head-Gordon, Martin},\n  title = {$\\omega${B97X}-{V}: A 10-parameter, range-separated hybrid, generalized gradient approximation density functional with nonlocal correlation, designed by a survival-of-the-fittest strategy},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2014},\n  volume = {16},\n  issue = {21},\n  pages = {9904-9924},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C3CP54374A},\n  url = {https://doi.org/10.1039/C3CP54374A}\n}\n",
+  "@article{Mardirossian2014_9904,\n  author = {Mardirossian, Narbe and Head-Gordon, Martin},\n  title = {$\\omega${B97X}-{V}: A 10-parameter, range-separated hybrid, generalized gradient approximation density functional with nonlocal correlation, designed by a survival-of-the-fittest strategy},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2014},\n  volume = {16},\n  issue = {21},\n  pages = {9904--9924},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C3CP54374A},\n  url = {https://doi.org/10.1039/C3CP54374A}\n}\n",
   "Mardirossian2014_9904"
 };
 
@@ -1766,7 +1766,7 @@ func_reference_type xc_ref_Mejia2018_115161 = {
 func_reference_type xc_ref_Mejia2020_121109 = {
   "D. Mejía-Rodríguez and S. B. Trickey.,  Phys. Rev. B 102, 121109 (2020)",
   "10.1103/PhysRevB.102.121109",
-  "@article{Mejia2020_121109,\n  author = {Mej\\'{i}a-Rodr\\'{i}guez, Daniel and Trickey, S. B.},\n  title = {Meta-{GGA} performance in solids at almost {GGA} cost},\n  journal = {Phys. Rev. B},\n  volume = {102},\n  issue = {12},\n  pages = {121109},\n  numpages = {4},\n  year = {2020},\n  month = {Sep},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.102.121109},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.102.121109}\n}\n",
+  "@article{Mejia2020_121109,\n  author = {Mej\\'{i}a-Rodr\\'{i}guez, Daniel and Trickey, S. B.},\n  title = {Meta-{GGA} performance in solids at almost {GGA} cost},\n  journal = {Phys. Rev. B},\n  volume = {102},\n  issue = {12},\n  pages = {121109},\n  year = {2020},\n  month = {Sep},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.102.121109},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.102.121109}\n}\n",
   "Mejia2020_121109"
 };
 
@@ -1785,9 +1785,9 @@ func_reference_type xc_ref_Meyer1976_898 = {
 };
 
 func_reference_type xc_ref_Mezei2018_2469 = {
-  "P. D. Mezei, G. I. Csonka, and M. Kállay.,  J. Chem. Theory Comput. 14, 2469-2479 (2018)",
+  "P. D. Mezei, G. I. Csonka, and M. Kállay.,  J. Chem. Theory Comput. 14, 2469–2479 (2018)",
   "10.1021/acs.jctc.8b00072",
-  "@article{Mezei2018_2469,\n  author = {Mezei, P\\'{a}l D. and Csonka, G\\'{a}bor I. and K\\'{a}llay, Mih\\'{a}ly},\n  title = {Simple Modifications of the {SCAN} Meta-Generalized Gradient Approximation Functional},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {5},\n  pages = {2469-2479},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00072},\n  url = {https://doi.org/10.1021/acs.jctc.8b00072}\n}\n",
+  "@article{Mezei2018_2469,\n  author = {Mezei, P\\'{a}l D. and Csonka, G\\'{a}bor I. and K\\'{a}llay, Mih\\'{a}ly},\n  title = {Simple Modifications of the {SCAN} Meta-Generalized Gradient Approximation Functional},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {5},\n  pages = {2469--2479},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00072},\n  url = {https://doi.org/10.1021/acs.jctc.8b00072}\n}\n",
   "Mezei2018_2469"
 };
 
@@ -1813,9 +1813,9 @@ func_reference_type xc_ref_Mortensen2005_216401 = {
 };
 
 func_reference_type xc_ref_Mosquera2016_1605 = {
-  "M. A. Mosquera, C. H. Borca, M. A. Ratner, and G. C. Schatz.,  J. Phys. Chem. A 120, 1605-1612 (2016)",
+  "M. A. Mosquera, C. H. Borca, M. A. Ratner, and G. C. Schatz.,  J. Phys. Chem. A 120, 1605–1612 (2016)",
   "10.1021/acs.jpca.5b10864",
-  "@article{Mosquera2016_1605,\n  author = {Mosquera, Mart\\'{i}n A. and Borca, Carlos H. and Ratner, Mark A. and Schatz, George C.},\n  title = {Connection between Hybrid Functionals and Importance of the Local Density Approximation},\n  journal = {J. Phys. Chem. A},\n  volume = {120},\n  number = {9},\n  pages = {1605-1612},\n  year = {2016},\n  doi = {10.1021/acs.jpca.5b10864},\n  url = {https://doi.org/10.1021/acs.jpca.5b10864}\n}\n",
+  "@article{Mosquera2016_1605,\n  author = {Mosquera, Mart\\'{i}n A. and Borca, Carlos H. and Ratner, Mark A. and Schatz, George C.},\n  title = {Connection between Hybrid Functionals and Importance of the Local Density Approximation},\n  journal = {J. Phys. Chem. A},\n  volume = {120},\n  number = {9},\n  pages = {1605--1612},\n  year = {2016},\n  doi = {10.1021/acs.jpca.5b10864},\n  url = {https://doi.org/10.1021/acs.jpca.5b10864}\n}\n",
   "Mosquera2016_1605"
 };
 
@@ -1850,14 +1850,14 @@ func_reference_type xc_ref_Neumann1995_381 = {
 func_reference_type xc_ref_Neupane2021_063803 = {
   "B. Neupane, H. Tang, N. K. Nepal, S. Adhikari, and A. Ruzsinszky.,  Phys. Rev. Materials 5, 063803 (2021)",
   "10.1103/PhysRevMaterials.5.063803",
-  "@article{Neupane2021_063803,\n  author = {Neupane, Bimal and Tang, Hong and Nepal, Niraj K. and Adhikari, Santosh and Ruzsinszky, Adrienn},\n  title = {Opening band gaps of low-dimensional materials at the meta-{GGA} level of density functional approximations},\n  journal = {Phys. Rev. Materials},\n  volume = {5},\n  issue = {6},\n  pages = {063803},\n  numpages = {12},\n  year = {2021},\n  month = {Jun},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevMaterials.5.063803},\n  url = {https://link.aps.org/doi/10.1103/PhysRevMaterials.5.063803}\n}\n",
+  "@article{Neupane2021_063803,\n  author = {Neupane, Bimal and Tang, Hong and Nepal, Niraj K. and Adhikari, Santosh and Ruzsinszky, Adrienn},\n  title = {Opening band gaps of low-dimensional materials at the meta-{GGA} level of density functional approximations},\n  journal = {Phys. Rev. Materials},\n  volume = {5},\n  issue = {6},\n  pages = {063803},\n  year = {2021},\n  month = {Jun},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevMaterials.5.063803},\n  url = {https://link.aps.org/doi/10.1103/PhysRevMaterials.5.063803}\n}\n",
   "Neupane2021_063803"
 };
 
 func_reference_type xc_ref_Odashima2009_798 = {
-  "M. M. Odashima, K. Capelle, and S. B. Trickey.,  J. Chem. Theory Comput. 5, 798-807 (2009)",
+  "M. M. Odashima, K. Capelle, and S. B. Trickey.,  J. Chem. Theory Comput. 5, 798–807 (2009)",
   "10.1021/ct8005634",
-  "@article{Odashima2009_798,\n  author = {Odashima, Mariana M. and Capelle, K. and Trickey, S. B.},\n  title = {Tightened {Lieb}--{Oxford} Bound for Systems of Fixed Particle Number},\n  journal = {J. Chem. Theory Comput.},\n  volume = {5},\n  number = {4},\n  pages = {798-807},\n  year = {2009},\n  doi = {10.1021/ct8005634},\n  url = {https://doi.org/10.1021/ct8005634}\n}\n",
+  "@article{Odashima2009_798,\n  author = {Odashima, Mariana M. and Capelle, K. and Trickey, S. B.},\n  title = {Tightened {Lieb}--{Oxford} Bound for Systems of Fixed Particle Number},\n  journal = {J. Chem. Theory Comput.},\n  volume = {5},\n  number = {4},\n  pages = {798--807},\n  year = {2009},\n  doi = {10.1021/ct8005634},\n  url = {https://doi.org/10.1021/ct8005634}\n}\n",
   "Odashima2009_798"
 };
 
@@ -1897,16 +1897,16 @@ func_reference_type xc_ref_PBEdigits = {
 };
 
 func_reference_type xc_ref_PachecoKato2016_268 = {
-  "J. C. Pacheco-Kato, J. M. del Campo, J. L. Gázquez, S.B. Trickey, and A. Vela.,  Chem. Phys. Lett. 651, 268-273 (2016)",
+  "J. C. Pacheco-Kato, J. M. del Campo, J. L. Gázquez, S.B. Trickey, and A. Vela.,  Chem. Phys. Lett. 651, 268–273 (2016)",
   "10.1016/j.cplett.2016.03.028",
-  "@article{PachecoKato2016_268,\n  author = {Pacheco-Kato, Juan C. and del Campo, Jorge M. and G\\'{a}zquez, Jos\\'{e} L. and Trickey, S.B. and Vela, Alberto},\n  title = {A {PW91}-like exchange with a simple analytical form},\n  journal = {Chem. Phys. Lett.},\n  volume = {651},\n  pages = {268-273},\n  year = {2016},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2016.03.028},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261416301373}\n}\n",
+  "@article{PachecoKato2016_268,\n  author = {Pacheco-Kato, Juan C. and del Campo, Jorge M. and G\\'{a}zquez, Jos\\'{e} L. and Trickey, S.B. and Vela, Alberto},\n  title = {A {PW91}-like exchange with a simple analytical form},\n  journal = {Chem. Phys. Lett.},\n  volume = {651},\n  pages = {268--273},\n  year = {2016},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2016.03.028},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261416301373}\n}\n",
   "PachecoKato2016_268"
 };
 
 func_reference_type xc_ref_Patra2018_8991 = {
-  "B. Patra, S. Jana, and P. Samal.,  Phys. Chem. Chem. Phys. 20, 8991-8998 (2018)",
+  "B. Patra, S. Jana, and P. Samal.,  Phys. Chem. Chem. Phys. 20, 8991–8998 (2018)",
   "10.1039/C8CP00717A",
-  "@article{Patra2018_8991,\n  author = {Patra, Bikash and Jana, Subrata and Samal, Prasanjit},\n  title = {Long-range corrected density functional through the density matrix expansion based semilocal exchange hole},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2018},\n  volume = {20},\n  issue = {13},\n  pages = {8991-8998},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C8CP00717A},\n  url = {https://doi.org/10.1039/C8CP00717A}\n}\n",
+  "@article{Patra2018_8991,\n  author = {Patra, Bikash and Jana, Subrata and Samal, Prasanjit},\n  title = {Long-range corrected density functional through the density matrix expansion based semilocal exchange hole},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2018},\n  volume = {20},\n  issue = {13},\n  pages = {8991--8998},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C8CP00717A},\n  url = {https://doi.org/10.1039/C8CP00717A}\n}\n",
   "Patra2018_8991"
 };
 
@@ -1925,9 +1925,9 @@ func_reference_type xc_ref_Patra2019_155140 = {
 };
 
 func_reference_type xc_ref_Patra2019_19639 = {
-  "A. Patra, S. Jana, H. Myneni, and P. Samal.,  Phys. Chem. Chem. Phys. 21, 19639-19650 (2019)",
+  "A. Patra, S. Jana, H. Myneni, and P. Samal.,  Phys. Chem. Chem. Phys. 21, 19639–19650 (2019)",
   "10.1039/C9CP03356D",
-  "@article{Patra2019_19639,\n  author = {Patra, Abhilash and Jana, Subrata and Myneni, Hemanadhan and Samal, Prasanjit},\n  title = {{Laplacian} free and asymptotic corrected semilocal exchange potential applied to the band gap of solids},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2019},\n  volume = {21},\n  issue = {35},\n  pages = {19639-19650},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C9CP03356D},\n  url = {https://doi.org/10.1039/C9CP03356D}\n}\n",
+  "@article{Patra2019_19639,\n  author = {Patra, Abhilash and Jana, Subrata and Myneni, Hemanadhan and Samal, Prasanjit},\n  title = {{Laplacian} free and asymptotic corrected semilocal exchange potential applied to the band gap of solids},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2019},\n  volume = {21},\n  issue = {35},\n  pages = {19639--19650},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C9CP03356D},\n  url = {https://doi.org/10.1039/C9CP03356D}\n}\n",
   "Patra2019_19639"
 };
 
@@ -2100,9 +2100,9 @@ func_reference_type xc_ref_Perdew2011_179902 = {
 };
 
 func_reference_type xc_ref_Perez2015_3844 = {
-  "R. Sarmiento-Pérez, S. Botti, and M. A. L. Marques.,  J. Chem. Theory Comput. 11, 3844-3850 (2015)",
+  "R. Sarmiento-Pérez, S. Botti, and M. A. L. Marques.,  J. Chem. Theory Comput. 11, 3844–3850 (2015)",
   "10.1021/acs.jctc.5b00529",
-  "@article{Perez2015_3844,\n  author = {Sarmiento-P\\'{e}rez, Rafael and Botti, Silvana and Marques, Miguel A. L.},\n  title = {Optimized Exchange and Correlation Semilocal Functional for the Calculation of Energies of Formation},\n  journal = {J. Chem. Theory Comput.},\n  volume = {11},\n  number = {8},\n  pages = {3844-3850},\n  year = {2015},\n  doi = {10.1021/acs.jctc.5b00529},\n  url = {https://doi.org/10.1021/acs.jctc.5b00529}\n}\n",
+  "@article{Perez2015_3844,\n  author = {Sarmiento-P\\'{e}rez, Rafael and Botti, Silvana and Marques, Miguel A. L.},\n  title = {Optimized Exchange and Correlation Semilocal Functional for the Calculation of Energies of Formation},\n  journal = {J. Chem. Theory Comput.},\n  volume = {11},\n  number = {8},\n  pages = {3844--3850},\n  year = {2015},\n  doi = {10.1021/acs.jctc.5b00529},\n  url = {https://doi.org/10.1021/acs.jctc.5b00529}\n}\n",
   "Perez2015_3844"
 };
 
@@ -2200,14 +2200,14 @@ func_reference_type xc_ref_Proynov1994_7874 = {
 func_reference_type xc_ref_Proynov1998_12616 = {
   "E. I. Proynov and D. R. Salahub.,  Phys. Rev. B 57, 12616–12616 (1998)",
   "10.1103/PhysRevB.57.12616",
-  "@article{Proynov1998_12616,\n  author = {Proynov, Emil I. and Salahub, Dennis R.},\n  title = {Erratum: {Simple} but efficient correlation functional from a model pair-correlation function [{Phys.} {Rev.} {B} 49, 7874 (1994)]},\n  journal = {Phys. Rev. B},\n  volume = {57},\n  issue = {19},\n  pages = {12616--12616},\n  numpages = {0},\n  year = {1998},\n  month = {May},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.57.12616},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.57.12616}\n}\n",
+  "@article{Proynov1998_12616,\n  author = {Proynov, Emil I. and Salahub, Dennis R.},\n  title = {Erratum: {Simple} but efficient correlation functional from a model pair-correlation function [{Phys.} {Rev.} {B} 49, 7874 (1994)]},\n  journal = {Phys. Rev. B},\n  volume = {57},\n  issue = {19},\n  pages = {12616--12616},\n  year = {1998},\n  month = {May},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.57.12616},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.57.12616}\n}\n",
   "Proynov1998_12616"
 };
 
 func_reference_type xc_ref_Proynov2000_10013 = {
-  "E. Proynov, H. Chermette, and D. R. Salahub.,  J. Chem. Phys. 113, 10013-10027 (2000)",
+  "E. Proynov, H. Chermette, and D. R. Salahub.,  J. Chem. Phys. 113, 10013–10027 (2000)",
   "10.1063/1.1321309",
-  "@article{Proynov2000_10013,\n  author = {Proynov, E. and Chermette, H. and Salahub, D. R.},\n  title = {New $\\tau$-dependent correlation functional combined with a modified {Becke} exchange},\n  journal = {J. Chem. Phys.},\n  volume = {113},\n  number = {22},\n  pages = {10013-10027},\n  year = {2000},\n  doi = {10.1063/1.1321309},\n  url = {https://doi.org/10.1063/1.1321309}\n}\n",
+  "@article{Proynov2000_10013,\n  author = {Proynov, E. and Chermette, H. and Salahub, D. R.},\n  title = {New $\\tau$-dependent correlation functional combined with a modified {Becke} exchange},\n  journal = {J. Chem. Phys.},\n  volume = {113},\n  number = {22},\n  pages = {10013--10027},\n  year = {2000},\n  doi = {10.1063/1.1321309},\n  url = {https://doi.org/10.1063/1.1321309}\n}\n",
   "Proynov2000_10013"
 };
 
@@ -2219,9 +2219,9 @@ func_reference_type xc_ref_Proynov2006_436 = {
 };
 
 func_reference_type xc_ref_Proynov2008_103 = {
-  "E. Proynov, Z. Gan, and J. Kong.,  Chem. Phys. Lett. 455, 103 - 109 (2008)",
+  "E. Proynov, Z. Gan, and J. Kong.,  Chem. Phys. Lett. 455, 103–109 (2008)",
   "10.1016/j.cplett.2008.02.039",
-  "@article{Proynov2008_103,\n  author = {Proynov, Emil and Gan, Zhenting and Kong, Jing},\n  title = {Analytical representation of the {Becke}--{Roussel} exchange functional},\n  journal = {Chem. Phys. Lett.},\n  volume = {455},\n  number = {1},\n  pages = {103 - 109},\n  year = {2008},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2008.02.039},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261408002285}\n}\n",
+  "@article{Proynov2008_103,\n  author = {Proynov, Emil and Gan, Zhenting and Kong, Jing},\n  title = {Analytical representation of the {Becke}--{Roussel} exchange functional},\n  journal = {Chem. Phys. Lett.},\n  volume = {455},\n  number = {1},\n  pages = {103--109},\n  year = {2008},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2008.02.039},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261408002285}\n}\n",
   "Proynov2008_103"
 };
 
@@ -2240,9 +2240,9 @@ func_reference_type xc_ref_Proynov2017_059904 = {
 };
 
 func_reference_type xc_ref_Rae1973_574 = {
-  "A.I.M. Rae.,  Chem. Phys. Lett. 18, 574 - 577 (1973)",
+  "A.I.M. Rae.,  Chem. Phys. Lett. 18, 574–577 (1973)",
   "10.1016/0009-2614(73)80469-5",
-  "@article{Rae1973_574,\n  author = {Rae, A.I.M.},\n  title = {A theory for the interactions between closed shell systems},\n  journal = {Chem. Phys. Lett.},\n  volume = {18},\n  number = {4},\n  pages = {574 - 577},\n  year = {1973},\n  issn = {0009-2614},\n  doi = {10.1016/0009-2614(73)80469-5},\n  url = {//www.sciencedirect.com/science/article/pii/0009261473804695}\n}\n",
+  "@article{Rae1973_574,\n  author = {Rae, A.I.M.},\n  title = {A theory for the interactions between closed shell systems},\n  journal = {Chem. Phys. Lett.},\n  volume = {18},\n  number = {4},\n  pages = {574--577},\n  year = {1973},\n  issn = {0009-2614},\n  doi = {10.1016/0009-2614(73)80469-5},\n  url = {//www.sciencedirect.com/science/article/pii/0009261473804695}\n}\n",
   "Rae1973_574"
 };
 
@@ -2268,16 +2268,16 @@ func_reference_type xc_ref_Rasanen2010_044112 = {
 };
 
 func_reference_type xc_ref_Reiher2001_48 = {
-  "M. Reiher, O. Salomon, and B. A. Hess.,  Theor. Chem. Acc. 107, 48-55 (2001)",
+  "M. Reiher, O. Salomon, and B. A. Hess.,  Theor. Chem. Acc. 107, 48–55 (2001)",
   "10.1007/s00214-001-0300-3",
-  "@article{Reiher2001_48,\n  author = {Reiher, M. and Salomon, O. and Hess, B. A.},\n  title = {Reparameterization of hybrid functionals based on energy differences of states of different multiplicity},\n  journal = {Theor. Chem. Acc.},\n  volume = {107},\n  number = {1},\n  pages = {48-55},\n  year = {2001},\n  issn = {1432-881X},\n  publisher = {Springer-Verlag},\n  doi = {10.1007/s00214-001-0300-3},\n  url = {https://doi.org/10.1007/s00214-001-0300-3}\n}\n",
+  "@article{Reiher2001_48,\n  author = {Reiher, M. and Salomon, O. and Hess, B. A.},\n  title = {Reparameterization of hybrid functionals based on energy differences of states of different multiplicity},\n  journal = {Theor. Chem. Acc.},\n  volume = {107},\n  number = {1},\n  pages = {48--55},\n  year = {2001},\n  issn = {1432-881X},\n  publisher = {Springer-Verlag},\n  doi = {10.1007/s00214-001-0300-3},\n  url = {https://doi.org/10.1007/s00214-001-0300-3}\n}\n",
   "Reiher2001_48"
 };
 
 func_reference_type xc_ref_Renz2009_16292 = {
-  "M. Renz, K. Theilacker, C. Lambert, and M. Kaupp.,  J. Am. Chem. Soc. 131, 16292-16302 (2009)",
+  "M. Renz, K. Theilacker, C. Lambert, and M. Kaupp.,  J. Am. Chem. Soc. 131, 16292–16302 (2009)",
   "10.1021/ja9070859",
-  "@article{Renz2009_16292,\n  author = {Renz, Manuel and Theilacker, Kolja and Lambert, Christoph and Kaupp, Martin},\n  title = {A Reliable Quantum-Chemical Protocol for the Characterization of Organic Mixed-Valence Compounds},\n  journal = {J. Am. Chem. Soc.},\n  volume = {131},\n  number = {44},\n  pages = {16292-16302},\n  year = {2009},\n  doi = {10.1021/ja9070859},\n  url = {https://doi.org/10.1021/ja9070859}\n}\n",
+  "@article{Renz2009_16292,\n  author = {Renz, Manuel and Theilacker, Kolja and Lambert, Christoph and Kaupp, Martin},\n  title = {A Reliable Quantum-Chemical Protocol for the Characterization of Organic Mixed-Valence Compounds},\n  journal = {J. Am. Chem. Soc.},\n  volume = {131},\n  number = {44},\n  pages = {16292--16302},\n  year = {2009},\n  doi = {10.1021/ja9070859},\n  url = {https://doi.org/10.1021/ja9070859}\n}\n",
   "Renz2009_16292"
 };
 
@@ -2317,9 +2317,9 @@ func_reference_type xc_ref_Ruzsinszky2009_763 = {
 };
 
 func_reference_type xc_ref_Ruzsinszky2012_2078 = {
-  "A. Ruzsinszky, J. Sun, B. Xiao, and G. I. Csonka.,  J. Chem. Theory Comput. 8, 2078-2087 (2012)",
+  "A. Ruzsinszky, J. Sun, B. Xiao, and G. I. Csonka.,  J. Chem. Theory Comput. 8, 2078–2087 (2012)",
   "10.1021/ct300269u",
-  "@article{Ruzsinszky2012_2078,\n  author = {Ruzsinszky, Adrienn and Sun, Jianwei and Xiao, Bing and Csonka, G\\'{a}bor I.},\n  title = {A meta-{GGA} Made Free of the Order of Limits Anomaly},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {6},\n  pages = {2078-2087},\n  year = {2012},\n  doi = {10.1021/ct300269u},\n  url = {https://doi.org/10.1021/ct300269u}\n}\n",
+  "@article{Ruzsinszky2012_2078,\n  author = {Ruzsinszky, Adrienn and Sun, Jianwei and Xiao, Bing and Csonka, G\\'{a}bor I.},\n  title = {A meta-{GGA} Made Free of the Order of Limits Anomaly},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {6},\n  pages = {2078--2087},\n  year = {2012},\n  doi = {10.1021/ct300269u},\n  url = {https://doi.org/10.1021/ct300269u}\n}\n",
   "Ruzsinszky2012_2078"
 };
 
@@ -2366,30 +2366,30 @@ func_reference_type xc_ref_Schultz2005_11127 = {
 };
 
 func_reference_type xc_ref_Seth2012_901 = {
-  "M. Seth and T. Ziegler.,  J. Chem. Theory Comput. 8, 901-907 (2012)",
+  "M. Seth and T. Ziegler.,  J. Chem. Theory Comput. 8, 901–907 (2012)",
   "10.1021/ct300006h",
-  "@article{Seth2012_901,\n  author = {Seth, Michael and Ziegler, Tom},\n  title = {Range-Separated Exchange Functionals with {Slater}-Type Functions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {3},\n  pages = {901-907},\n  year = {2012},\n  doi = {10.1021/ct300006h},\n  url = {https://doi.org/10.1021/ct300006h}\n}\n",
+  "@article{Seth2012_901,\n  author = {Seth, Michael and Ziegler, Tom},\n  title = {Range-Separated Exchange Functionals with {Slater}-Type Functions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {8},\n  number = {3},\n  pages = {901--907},\n  year = {2012},\n  doi = {10.1021/ct300006h},\n  url = {https://doi.org/10.1021/ct300006h}\n}\n",
   "Seth2012_901"
 };
 
 func_reference_type xc_ref_Seth2013_2286 = {
-  "M. Seth, T. Ziegler, M. Steinmetz, and S. Grimme.,  J. Chem. Theory Comput. 9, 2286-2299 (2013)",
+  "M. Seth, T. Ziegler, M. Steinmetz, and S. Grimme.,  J. Chem. Theory Comput. 9, 2286–2299 (2013)",
   "10.1021/ct301112m",
-  "@article{Seth2013_2286,\n  author = {Seth, Michael and Ziegler, Tom and Steinmetz, Marc and Grimme, Stefan},\n  title = {Modeling Transition Metal Reactions with Range-Separated Functionals},\n  journal = {J. Chem. Theory Comput.},\n  volume = {9},\n  number = {5},\n  pages = {2286-2299},\n  year = {2013},\n  doi = {10.1021/ct301112m},\n  url = {https://doi.org/10.1021/ct301112m}\n}\n",
+  "@article{Seth2013_2286,\n  author = {Seth, Michael and Ziegler, Tom and Steinmetz, Marc and Grimme, Stefan},\n  title = {Modeling Transition Metal Reactions with Range-Separated Functionals},\n  journal = {J. Chem. Theory Comput.},\n  volume = {9},\n  number = {5},\n  pages = {2286--2299},\n  year = {2013},\n  doi = {10.1021/ct301112m},\n  url = {https://doi.org/10.1021/ct301112m}\n}\n",
   "Seth2013_2286"
 };
 
 func_reference_type xc_ref_Shao2003_4807 = {
-  "Y. Shao, M. Head-Gordon, and A. I. Krylov.,  J. Chem. Phys. 118, 4807-4818 (2003)",
+  "Y. Shao, M. Head-Gordon, and A. I. Krylov.,  J. Chem. Phys. 118, 4807–4818 (2003)",
   "10.1063/1.1545679",
-  "@article{Shao2003_4807,\n  author = {Shao, Yihan and Head-Gordon, Martin and Krylov, Anna I.},\n  title = {The spin--flip approach within time-dependent density functional theory: Theory and applications to diradicals},\n  journal = {J. Chem. Phys.},\n  volume = {118},\n  number = {11},\n  pages = {4807-4818},\n  year = {2003},\n  doi = {10.1063/1.1545679},\n  url = {https://doi.org/10.1063/1.1545679}\n}\n",
+  "@article{Shao2003_4807,\n  author = {Shao, Yihan and Head-Gordon, Martin and Krylov, Anna I.},\n  title = {The spin--flip approach within time-dependent density functional theory: Theory and applications to diradicals},\n  journal = {J. Chem. Phys.},\n  volume = {118},\n  number = {11},\n  pages = {4807--4818},\n  year = {2003},\n  doi = {10.1063/1.1545679},\n  url = {https://doi.org/10.1063/1.1545679}\n}\n",
   "Shao2003_4807"
 };
 
 func_reference_type xc_ref_Shao2020_587 = {
-  "Y. Shao, Y. Mei, D. Sundholm, and V. R. I. Kaila.,  J. Chem. Theory Comput. 16, 587-600 (2020)",
+  "Y. Shao, Y. Mei, D. Sundholm, and V. R. I. Kaila.,  J. Chem. Theory Comput. 16, 587–600 (2020)",
   "10.1021/acs.jctc.9b00823",
-  "@article{Shao2020_587,\n  author = {Shao, Yihan and Mei, Ye and Sundholm, Dage and Kaila, Ville R. I.},\n  title = {Benchmarking the Performance of Time-Dependent Density Functional Theory Methods on Biochromophores},\n  journal = {J. Chem. Theory Comput.},\n  volume = {16},\n  number = {1},\n  pages = {587-600},\n  year = {2020},\n  doi = {10.1021/acs.jctc.9b00823},\n  url = {https://doi.org/10.1021/acs.jctc.9b00823}\n}\n",
+  "@article{Shao2020_587,\n  author = {Shao, Yihan and Mei, Ye and Sundholm, Dage and Kaila, Ville R. I.},\n  title = {Benchmarking the Performance of Time-Dependent Density Functional Theory Methods on Biochromophores},\n  journal = {J. Chem. Theory Comput.},\n  volume = {16},\n  number = {1},\n  pages = {587--600},\n  year = {2020},\n  doi = {10.1021/acs.jctc.9b00823},\n  url = {https://doi.org/10.1021/acs.jctc.9b00823}\n}\n",
   "Shao2020_587"
 };
 
@@ -2401,9 +2401,9 @@ func_reference_type xc_ref_Slater1951_385 = {
 };
 
 func_reference_type xc_ref_Smeets2019_5395 = {
-  "E. W. F. Smeets, J. Voss, and G.-J. Kroes.,  J. Phys. Chem. A 123, 5395-5406 (2019)",
+  "E. W. F. Smeets, J. Voss, and G.-J. Kroes.,  J. Phys. Chem. A 123, 5395–5406 (2019)",
   "10.1021/acs.jpca.9b02914",
-  "@article{Smeets2019_5395,\n  author = {Smeets, Egidius W. F. and Voss, Johannes and Kroes, Geert-Jan},\n  title = {Specific Reaction Parameter Density Functional Based on the Meta-Generalized Gradient Approximation: Application to {H}$\\_2$ + {Cu}(111) and {H}$\\_2$ + {Ag}(111)},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {25},\n  pages = {5395-5406},\n  year = {2019},\n  doi = {10.1021/acs.jpca.9b02914},\n  url = {https://doi.org/10.1021/acs.jpca.9b02914}\n}\n",
+  "@article{Smeets2019_5395,\n  author = {Smeets, Egidius W. F. and Voss, Johannes and Kroes, Geert-Jan},\n  title = {Specific Reaction Parameter Density Functional Based on the Meta-Generalized Gradient Approximation: Application to {H}$\\_2$ + {Cu}(111) and {H}$\\_2$ + {Ag}(111)},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {25},\n  pages = {5395--5406},\n  year = {2019},\n  doi = {10.1021/acs.jpca.9b02914},\n  url = {https://doi.org/10.1021/acs.jpca.9b02914}\n}\n",
   "Smeets2019_5395"
 };
 
@@ -2436,9 +2436,9 @@ func_reference_type xc_ref_Song2009_144108 = {
 };
 
 func_reference_type xc_ref_Sparrow2022_6896 = {
-  "Z. M. Sparrow, B. G. Ernst, T. K. Quady, and R. A. DiStasio.,  J. Phys. Chem. Lett. 13, 6896-6904 (2022)",
+  "Z. M. Sparrow, B. G. Ernst, T. K. Quady, and R. A. DiStasio.,  J. Phys. Chem. Lett. 13, 6896–6904 (2022)",
   "10.1021/acs.jpclett.2c00643",
-  "@article{Sparrow2022_6896,\n  author = {Sparrow, Zachary M. and Ernst, Brian G. and Quady, Trine K. and DiStasio, Robert A.},\n  title = {Uniting Nonempirical and Empirical Density Functional Approximation Strategies Using Constraint-Based Regularization},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {13},\n  number = {30},\n  pages = {6896-6904},\n  year = {2022},\n  doi = {10.1021/acs.jpclett.2c00643},\n  url = {https://doi.org/10.1021/acs.jpclett.2c00643}\n}\n",
+  "@article{Sparrow2022_6896,\n  author = {Sparrow, Zachary M. and Ernst, Brian G. and Quady, Trine K. and DiStasio, Robert A.},\n  title = {Uniting Nonempirical and Empirical Density Functional Approximation Strategies Using Constraint-Based Regularization},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {13},\n  number = {30},\n  pages = {6896--6904},\n  year = {2022},\n  doi = {10.1021/acs.jpclett.2c00643},\n  url = {https://doi.org/10.1021/acs.jpclett.2c00643}\n}\n",
   "Sparrow2022_6896"
 };
 
@@ -2457,9 +2457,9 @@ func_reference_type xc_ref_Stephens1994_11623 = {
 };
 
 func_reference_type xc_ref_Stewart1995_4337 = {
-  "P. A. Stewart and P. M. W. Gill.,  J. Chem. Soc., Faraday Trans. 91, 4337-4341 (1995)",
+  "P. A. Stewart and P. M. W. Gill.,  J. Chem. Soc., Faraday Trans. 91, 4337–4341 (1995)",
   "10.1039/FT9959104337",
-  "@article{Stewart1995_4337,\n  author = {Stewart, Phillip A. and Gill, Peter M. W.},\n  title = {{Becke}--{Wigner}: a simple but powerful density functional},\n  journal = {J. Chem. Soc., Faraday Trans.},\n  year = {1995},\n  volume = {91},\n  issue = {24},\n  pages = {4337-4341},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/FT9959104337},\n  url = {https://doi.org/10.1039/FT9959104337}\n}\n",
+  "@article{Stewart1995_4337,\n  author = {Stewart, Phillip A. and Gill, Peter M. W.},\n  title = {{Becke}--{Wigner}: a simple but powerful density functional},\n  journal = {J. Chem. Soc., Faraday Trans.},\n  year = {1995},\n  volume = {91},\n  issue = {24},\n  pages = {4337--4341},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/FT9959104337},\n  url = {https://doi.org/10.1039/FT9959104337}\n}\n",
   "Stewart1995_4337"
 };
 
@@ -2485,9 +2485,9 @@ func_reference_type xc_ref_Sun2015_036402 = {
 };
 
 func_reference_type xc_ref_Sun2015_685 = {
-  "J. Sun, J. P. Perdew, and A. Ruzsinszky.,  Proc. Natl. Acad. Sci. U. S. A. 112, 685-689 (2015)",
+  "J. Sun, J. P. Perdew, and A. Ruzsinszky.,  Proc. Natl. Acad. Sci. U. S. A. 112, 685–689 (2015)",
   "10.1073/pnas.1423145112",
-  "@article{Sun2015_685,\n  author = {Sun, Jianwei and Perdew, John P. and Ruzsinszky, Adrienn},\n  title = {Semilocal density functional obeying a strongly tightened bound for exchange},\n  volume = {112},\n  number = {3},\n  pages = {685-689},\n  year = {2015},\n  doi = {10.1073/pnas.1423145112},\n  url = {http://www.pnas.org/content/112/3/685.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Sun2015_685,\n  author = {Sun, Jianwei and Perdew, John P. and Ruzsinszky, Adrienn},\n  title = {Semilocal density functional obeying a strongly tightened bound for exchange},\n  volume = {112},\n  number = {3},\n  pages = {685--689},\n  year = {2015},\n  doi = {10.1073/pnas.1423145112},\n  url = {http://www.pnas.org/content/112/3/685.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
   "Sun2015_685"
 };
 
@@ -2506,37 +2506,37 @@ func_reference_type xc_ref_Swart2009_69 = {
 };
 
 func_reference_type xc_ref_Swart2011_1117 = {
-  "M. Swart, M. Solá, and F. M. Bickelhaupt.,  J. Comput. Chem. 32, 1117-1127 (2011)",
+  "M. Swart, M. Solá, and F. M. Bickelhaupt.,  J. Comput. Chem. 32, 1117–1127 (2011)",
   "10.1002/jcc.21693",
-  "@article{Swart2011_1117,\n  author = {Swart, Marcel and Sol\\'{a}, Miquel and Bickelhaupt, F. Matthias},\n  title = {Inter- and intramolecular dispersion interactions},\n  journal = {J. Comput. Chem.},\n  volume = {32},\n  number = {6},\n  pages = {1117-1127},\n  doi = {10.1002/jcc.21693},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/jcc.21693},\n  year = {2011}\n}\n",
+  "@article{Swart2011_1117,\n  author = {Swart, Marcel and Sol\\'{a}, Miquel and Bickelhaupt, F. Matthias},\n  title = {Inter- and intramolecular dispersion interactions},\n  journal = {J. Comput. Chem.},\n  volume = {32},\n  number = {6},\n  pages = {1117--1127},\n  doi = {10.1002/jcc.21693},\n  url = {https://onlinelibrary.wiley.com/doi/abs/10.1002/jcc.21693},\n  year = {2011}\n}\n",
   "Swart2011_1117"
 };
 
 func_reference_type xc_ref_Swart2013_166 = {
-  "M. Swart.,  Chem. Phys. Lett. 580, 166 - 171 (2013)",
+  "M. Swart.,  Chem. Phys. Lett. 580, 166–171 (2013)",
   "10.1016/j.cplett.2013.06.045",
-  "@article{Swart2013_166,\n  author = {Swart, Marcel},\n  title = {A new family of hybrid density functionals},\n  journal = {Chem. Phys. Lett.},\n  volume = {580},\n  pages = {166 - 171},\n  year = {2013},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2013.06.045},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261413008221}\n}\n",
+  "@article{Swart2013_166,\n  author = {Swart, Marcel},\n  title = {A new family of hybrid density functionals},\n  journal = {Chem. Phys. Lett.},\n  volume = {580},\n  pages = {166--171},\n  year = {2013},\n  issn = {0009-2614},\n  doi = {10.1016/j.cplett.2013.06.045},\n  url = {http://www.sciencedirect.com/science/article/pii/S0009261413008221}\n}\n",
   "Swart2013_166"
 };
 
 func_reference_type xc_ref_Tahchieva2018_4806 = {
-  "D. N. Tahchieva, D. Bakowies, R. Ramakrishnan, and O. A. von Lilienfeld.,  J. Chem. Theory Comput. 14, 4806-4817 (2018)",
+  "D. N. Tahchieva, D. Bakowies, R. Ramakrishnan, and O. A. von Lilienfeld.,  J. Chem. Theory Comput. 14, 4806–4817 (2018)",
   "10.1021/acs.jctc.8b00174",
-  "@article{Tahchieva2018_4806,\n  author = {Tahchieva, Diana N. and Bakowies, Dirk and Ramakrishnan, Raghunathan and von Lilienfeld, O. Anatole},\n  title = {Torsional Potentials of Glyoxal, Oxalyl Halides, and Their Thiocarbonyl Derivatives: Challenges for Popular Density Functional Approximations},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {9},\n  pages = {4806-4817},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00174},\n  url = {https://doi.org/10.1021/acs.jctc.8b00174}\n}\n",
+  "@article{Tahchieva2018_4806,\n  author = {Tahchieva, Diana N. and Bakowies, Dirk and Ramakrishnan, Raghunathan and von Lilienfeld, O. Anatole},\n  title = {Torsional Potentials of Glyoxal, Oxalyl Halides, and Their Thiocarbonyl Derivatives: Challenges for Popular Density Functional Approximations},\n  journal = {J. Chem. Theory Comput.},\n  volume = {14},\n  number = {9},\n  pages = {4806--4817},\n  year = {2018},\n  doi = {10.1021/acs.jctc.8b00174},\n  url = {https://doi.org/10.1021/acs.jctc.8b00174}\n}\n",
   "Tahchieva2018_4806"
 };
 
 func_reference_type xc_ref_Tao2001_3519 = {
-  "J. Tao.,  J. Chem. Phys. 115, 3519-3530 (2001)",
+  "J. Tao.,  J. Chem. Phys. 115, 3519–3530 (2001)",
   "10.1063/1.1388047",
-  "@article{Tao2001_3519,\n  author = {Tao, Jianmin},\n  title = {Exchange energy density of an atom as a functional of the electron density},\n  journal = {J. Chem. Phys.},\n  volume = {115},\n  number = {8},\n  pages = {3519-3530},\n  year = {2001},\n  doi = {10.1063/1.1388047},\n  url = {https://doi.org/10.1063/1.1388047}\n}\n",
+  "@article{Tao2001_3519,\n  author = {Tao, Jianmin},\n  title = {Exchange energy density of an atom as a functional of the electron density},\n  journal = {J. Chem. Phys.},\n  volume = {115},\n  number = {8},\n  pages = {3519--3530},\n  year = {2001},\n  doi = {10.1063/1.1388047},\n  url = {https://doi.org/10.1063/1.1388047}\n}\n",
   "Tao2001_3519"
 };
 
 func_reference_type xc_ref_Tao2002_2335 = {
-  "J. Tao.,  J. Chem. Phys. 116, 2335-2337 (2002)",
+  "J. Tao.,  J. Chem. Phys. 116, 2335–2337 (2002)",
   "10.1063/1.1447882",
-  "@article{Tao2002_2335,\n  author = {Tao, Jianmin},\n  title = {An accurate {MGGA}-based hybrid exchange-correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {116},\n  number = {6},\n  pages = {2335-2337},\n  year = {2002},\n  doi = {10.1063/1.1447882},\n  url = {https://doi.org/10.1063/1.1447882}\n}\n",
+  "@article{Tao2002_2335,\n  author = {Tao, Jianmin},\n  title = {An accurate {MGGA}-based hybrid exchange-correlation functional},\n  journal = {J. Chem. Phys.},\n  volume = {116},\n  number = {6},\n  pages = {2335--2337},\n  year = {2002},\n  doi = {10.1063/1.1447882},\n  url = {https://doi.org/10.1063/1.1447882}\n}\n",
   "Tao2002_2335"
 };
 
@@ -2555,9 +2555,9 @@ func_reference_type xc_ref_Tao2016_073001 = {
 };
 
 func_reference_type xc_ref_Tawada2004_8425 = {
-  "Y. Tawada, T. Tsuneda, S. Yanagisawa, T. Yanai, and K. Hirao.,  J. Chem. Phys. 120, 8425-8433 (2004)",
+  "Y. Tawada, T. Tsuneda, S. Yanagisawa, T. Yanai, and K. Hirao.,  J. Chem. Phys. 120, 8425–8433 (2004)",
   "10.1063/1.1688752",
-  "@article{Tawada2004_8425,\n  author = {Tawada, Yoshihiro and Tsuneda, Takao and Yanagisawa, Susumu and Yanai, Takeshi and Hirao, Kimihiko},\n  title = {A long-range-corrected time-dependent density functional theory},\n  journal = {J. Chem. Phys.},\n  volume = {120},\n  number = {18},\n  pages = {8425-8433},\n  year = {2004},\n  doi = {10.1063/1.1688752},\n  url = {https://doi.org/10.1063/1.1688752}\n}\n",
+  "@article{Tawada2004_8425,\n  author = {Tawada, Yoshihiro and Tsuneda, Takao and Yanagisawa, Susumu and Yanai, Takeshi and Hirao, Kimihiko},\n  title = {A long-range-corrected time-dependent density functional theory},\n  journal = {J. Chem. Phys.},\n  volume = {120},\n  number = {18},\n  pages = {8425--8433},\n  year = {2004},\n  doi = {10.1063/1.1688752},\n  url = {https://doi.org/10.1063/1.1688752}\n}\n",
   "Tawada2004_8425"
 };
 
@@ -2611,9 +2611,9 @@ func_reference_type xc_ref_Tognetti2009_14415 = {
 };
 
 func_reference_type xc_ref_Toulouse2002_10465 = {
-  "J. Toulouse, A. Savin, and C. Adamo.,  J. Chem. Phys. 117, 10465-10473 (2002)",
+  "J. Toulouse, A. Savin, and C. Adamo.,  J. Chem. Phys. 117, 10465–10473 (2002)",
   "10.1063/1.1521432",
-  "@article{Toulouse2002_10465,\n  author = {Toulouse, Julien and Savin, Andreas and Adamo, Carlo},\n  title = {Validation and assessment of an accurate approach to the correlation problem in density functional theory: The {Kriger}--{Chen}--{Iafrate}--{Savin} model},\n  journal = {J. Chem. Phys.},\n  volume = {117},\n  number = {23},\n  pages = {10465-10473},\n  year = {2002},\n  doi = {10.1063/1.1521432},\n  url = {https://doi.org/10.1063/1.1521432}\n}\n",
+  "@article{Toulouse2002_10465,\n  author = {Toulouse, Julien and Savin, Andreas and Adamo, Carlo},\n  title = {Validation and assessment of an accurate approach to the correlation problem in density functional theory: The {Kriger}--{Chen}--{Iafrate}--{Savin} model},\n  journal = {J. Chem. Phys.},\n  volume = {117},\n  number = {23},\n  pages = {10465--10473},\n  year = {2002},\n  doi = {10.1063/1.1521432},\n  url = {https://doi.org/10.1063/1.1521432}\n}\n",
   "Toulouse2002_10465"
 };
 
@@ -2632,9 +2632,9 @@ func_reference_type xc_ref_Toulouse2011_101102 = {
 };
 
 func_reference_type xc_ref_Tozer1996_9200 = {
-  "D. J. Tozer, V. E. Ingamells, and N. C. Handy.,  J. Chem. Phys. 105, 9200-9213 (1996)",
+  "D. J. Tozer, V. E. Ingamells, and N. C. Handy.,  J. Chem. Phys. 105, 9200–9213 (1996)",
   "10.1063/1.472753",
-  "@article{Tozer1996_9200,\n  author = {Tozer, David J. and Ingamells, Victoria E. and Handy, Nicholas C.},\n  title = {Exchange-correlation potentials},\n  journal = {J. Chem. Phys.},\n  volume = {105},\n  number = {20},\n  pages = {9200-9213},\n  year = {1996},\n  doi = {10.1063/1.472753},\n  url = {https://doi.org/10.1063/1.472753}\n}\n",
+  "@article{Tozer1996_9200,\n  author = {Tozer, David J. and Ingamells, Victoria E. and Handy, Nicholas C.},\n  title = {Exchange-correlation potentials},\n  journal = {J. Chem. Phys.},\n  volume = {105},\n  number = {20},\n  pages = {9200--9213},\n  year = {1996},\n  doi = {10.1063/1.472753},\n  url = {https://doi.org/10.1063/1.472753}\n}\n",
   "Tozer1996_9200"
 };
 
@@ -2695,9 +2695,9 @@ func_reference_type xc_ref_Tsuneda1999_10664 = {
 };
 
 func_reference_type xc_ref_Tsuneda1999_5656 = {
-  "T. Tsuneda, T. Suzumura, and K. Hirao.,  J. Chem. Phys. 111, 5656-5667 (1999)",
+  "T. Tsuneda, T. Suzumura, and K. Hirao.,  J. Chem. Phys. 111, 5656–5667 (1999)",
   "10.1063/1.479954",
-  "@article{Tsuneda1999_5656,\n  author = {Tsuneda, Takao and Suzumura, Toshihisa and Hirao, Kimihiko},\n  title = {A reexamination of exchange energy functionals},\n  journal = {J. Chem. Phys.},\n  year = {1999},\n  volume = {111},\n  number = {13},\n  pages = {5656-5667},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/111/13/10.1063/1.479954},\n  doi = {10.1063/1.479954}\n}\n",
+  "@article{Tsuneda1999_5656,\n  author = {Tsuneda, Takao and Suzumura, Toshihisa and Hirao, Kimihiko},\n  title = {A reexamination of exchange energy functionals},\n  journal = {J. Chem. Phys.},\n  year = {1999},\n  volume = {111},\n  number = {13},\n  pages = {5656--5667},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/111/13/10.1063/1.479954},\n  doi = {10.1063/1.479954}\n}\n",
   "Tsuneda1999_5656"
 };
 
@@ -2751,30 +2751,30 @@ func_reference_type xc_ref_Verma2014_18A534 = {
 };
 
 func_reference_type xc_ref_Verma2017_380 = {
-  "P. Verma and D. G. Truhlar.,  J. Phys. Chem. Lett. 8, 380-387 (2017)",
+  "P. Verma and D. G. Truhlar.,  J. Phys. Chem. Lett. 8, 380–387 (2017)",
   "10.1021/acs.jpclett.6b02757",
-  "@article{Verma2017_380,\n  author = {Verma, Pragya and Truhlar, Donald G.},\n  title = {{HLE16}: A Local {Kohn}--{Sham} Gradient Approximation with Good Performance for Semiconductor Band Gaps and Molecular Excitation Energies},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {8},\n  number = {2},\n  pages = {380-387},\n  year = {2017},\n  doi = {10.1021/acs.jpclett.6b02757},\n  url = {https://doi.org/10.1021/acs.jpclett.6b02757}\n}\n",
+  "@article{Verma2017_380,\n  author = {Verma, Pragya and Truhlar, Donald G.},\n  title = {{HLE16}: A Local {Kohn}--{Sham} Gradient Approximation with Good Performance for Semiconductor Band Gaps and Molecular Excitation Energies},\n  journal = {J. Phys. Chem. Lett.},\n  volume = {8},\n  number = {2},\n  pages = {380--387},\n  year = {2017},\n  doi = {10.1021/acs.jpclett.6b02757},\n  url = {https://doi.org/10.1021/acs.jpclett.6b02757}\n}\n",
   "Verma2017_380"
 };
 
 func_reference_type xc_ref_Verma2017_7144 = {
-  "P. Verma and D. G. Truhlar.,  J. Phys. Chem. C 121, 7144-7154 (2017)",
+  "P. Verma and D. G. Truhlar.,  J. Phys. Chem. C 121, 7144–7154 (2017)",
   "10.1021/acs.jpcc.7b01066",
-  "@article{Verma2017_7144,\n  author = {Verma, Pragya and Truhlar, Donald G.},\n  title = {{HLE17}: An Improved Local Exchange--Correlation Functional for Computing Semiconductor Band Gaps and Molecular Excitation Energies},\n  journal = {J. Phys. Chem. C},\n  volume = {121},\n  number = {13},\n  pages = {7144-7154},\n  year = {2017},\n  doi = {10.1021/acs.jpcc.7b01066},\n  url = {https://doi.org/10.1021/acs.jpcc.7b01066}\n}\n",
+  "@article{Verma2017_7144,\n  author = {Verma, Pragya and Truhlar, Donald G.},\n  title = {{HLE17}: An Improved Local Exchange--Correlation Functional for Computing Semiconductor Band Gaps and Molecular Excitation Energies},\n  journal = {J. Phys. Chem. C},\n  volume = {121},\n  number = {13},\n  pages = {7144--7154},\n  year = {2017},\n  doi = {10.1021/acs.jpcc.7b01066},\n  url = {https://doi.org/10.1021/acs.jpcc.7b01066}\n}\n",
   "Verma2017_7144"
 };
 
 func_reference_type xc_ref_Verma2019_2966 = {
-  "P. Verma, Y. Wang, S. Ghosh, X. He, and D. G. Truhlar.,  J. Phys. Chem. A 123, 2966-2990 (2019)",
+  "P. Verma, Y. Wang, S. Ghosh, X. He, and D. G. Truhlar.,  J. Phys. Chem. A 123, 2966–2990 (2019)",
   "10.1021/acs.jpca.8b11499",
-  "@article{Verma2019_2966,\n  author = {Verma, Pragya and Wang, Ying and Ghosh, Soumen and He, Xiao and Truhlar, Donald G.},\n  title = {Revised {M11} Exchange-Correlation Functional for Electronic Excitation Energies and Ground-State Properties},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {13},\n  pages = {2966-2990},\n  year = {2019},\n  doi = {10.1021/acs.jpca.8b11499},\n  url = {https://doi.org/10.1021/acs.jpca.8b11499}\n}\n",
+  "@article{Verma2019_2966,\n  author = {Verma, Pragya and Wang, Ying and Ghosh, Soumen and He, Xiao and Truhlar, Donald G.},\n  title = {Revised {M11} Exchange-Correlation Functional for Electronic Excitation Energies and Ground-State Properties},\n  journal = {J. Phys. Chem. A},\n  volume = {123},\n  number = {13},\n  pages = {2966--2990},\n  year = {2019},\n  doi = {10.1021/acs.jpca.8b11499},\n  url = {https://doi.org/10.1021/acs.jpca.8b11499}\n}\n",
   "Verma2019_2966"
 };
 
 func_reference_type xc_ref_Vilhena2014 = {
-  "J. G. Vilhena, E. Räsänen, M. A. L. Marques, and S. Pittalis.,  J. Chem. Theory Comput. 10, 1837-1842 (2014)",
+  "J. G. Vilhena, E. Räsänen, M. A. L. Marques, and S. Pittalis.,  J. Chem. Theory Comput. 10, 1837–1842 (2014)",
   "10.1021/ct4010728",
-  "@article{Vilhena2014,\n  author = {Vilhena, J. G. and R\\\"as\\\"anen, E. and Marques, M. A. L. and Pittalis, S.},\n  title = {Construction of the {B88} Exchange-Energy Functional in Two Dimensions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {1837-1842},\n  year = {2014},\n  doi = {10.1021/ct4010728},\n  url = {https://doi.org/10.1021/ct4010728}\n}\n",
+  "@article{Vilhena2014,\n  author = {Vilhena, J. G. and R\\\"as\\\"anen, E. and Marques, M. A. L. and Pittalis, S.},\n  title = {Construction of the {B88} Exchange-Energy Functional in Two Dimensions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {1837--1842},\n  year = {2014},\n  doi = {10.1021/ct4010728},\n  url = {https://doi.org/10.1021/ct4010728}\n}\n",
   "Vilhena2014"
 };
 
@@ -2821,9 +2821,9 @@ func_reference_type xc_ref_Vydrov2010_244103 = {
 };
 
 func_reference_type xc_ref_Wang2017_8487 = {
-  "Y. Wang, X. Jin, H. S. Yu, D. G. Truhlar, and X. He.,  Proc. Natl. Acad. Sci. U. S. A. 114, 8487-8492 (2017)",
+  "Y. Wang, X. Jin, H. S. Yu, D. G. Truhlar, and X. He.,  Proc. Natl. Acad. Sci. U. S. A. 114, 8487–8492 (2017)",
   "10.1073/pnas.1705670114",
-  "@article{Wang2017_8487,\n  author = {Wang, Ying and Jin, Xinsheng and Yu, Haoyu S. and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06}-{L} functional for improved accuracy on chemical reaction barrier heights, noncovalent interactions, and solid-state physics},\n  volume = {114},\n  number = {32},\n  pages = {8487-8492},\n  year = {2017},\n  doi = {10.1073/pnas.1705670114},\n  url = {http://www.pnas.org/content/114/32/8487.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Wang2017_8487,\n  author = {Wang, Ying and Jin, Xinsheng and Yu, Haoyu S. and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06}-{L} functional for improved accuracy on chemical reaction barrier heights, noncovalent interactions, and solid-state physics},\n  volume = {114},\n  number = {32},\n  pages = {8487--8492},\n  year = {2017},\n  doi = {10.1073/pnas.1705670114},\n  url = {http://www.pnas.org/content/114/32/8487.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
   "Wang2017_8487"
 };
 
@@ -2842,9 +2842,9 @@ func_reference_type xc_ref_Wang2020_2294 = {
 };
 
 func_reference_type xc_ref_Weintraub2009_754 = {
-  "E. Weintraub, T. M. Henderson, and G. E. Scuseria.,  J. Chem. Theory Comput. 5, 754-762 (2009)",
+  "E. Weintraub, T. M. Henderson, and G. E. Scuseria.,  J. Chem. Theory Comput. 5, 754–762 (2009)",
   "10.1021/ct800530u",
-  "@article{Weintraub2009_754,\n  author = {Weintraub, E. and Henderson, T. M. and Scuseria, G. E.},\n  title = {Long-Range-Corrected Hybrids Based on a New Model Exchange Hole},\n  journal = {J. Chem. Theory Comput.},\n  volume = {5},\n  number = {4},\n  pages = {754-762},\n  year = {2009},\n  doi = {10.1021/ct800530u},\n  url = {http://pubs.acs.org/doi/abs/10.1021/ct800530u}\n}\n",
+  "@article{Weintraub2009_754,\n  author = {Weintraub, E. and Henderson, T. M. and Scuseria, G. E.},\n  title = {Long-Range-Corrected Hybrids Based on a New Model Exchange Hole},\n  journal = {J. Chem. Theory Comput.},\n  volume = {5},\n  number = {4},\n  pages = {754--762},\n  year = {2009},\n  doi = {10.1021/ct800530u},\n  url = {http://pubs.acs.org/doi/abs/10.1021/ct800530u}\n}\n",
   "Weintraub2009_754"
 };
 
@@ -2877,9 +2877,9 @@ func_reference_type xc_ref_Wigner1938_678 = {
 };
 
 func_reference_type xc_ref_Wiitala2006_1085 = {
-  "K. W. Wiitala, T. R. Hoye, and C. J. Cramer.,  J. Chem. Theory Comput. 2, 1085-1092 (2006)",
+  "K. W. Wiitala, T. R. Hoye, and C. J. Cramer.,  J. Chem. Theory Comput. 2, 1085–1092 (2006)",
   "10.1021/ct6001016",
-  "@article{Wiitala2006_1085,\n  author = {Wiitala, Keith W. and Hoye, Thomas R. and Cramer, Christopher J.},\n  title = {Hybrid Density Functional Methods Empirically Optimized for the Computation of $^{13}${C} and $^{1}${H} Chemical Shifts in Chloroform Solution},\n  journal = {J. Chem. Theory Comput.},\n  volume = {2},\n  number = {4},\n  pages = {1085-1092},\n  year = {2006},\n  doi = {10.1021/ct6001016},\n  url = {https://doi.org/10.1021/ct6001016}\n}\n",
+  "@article{Wiitala2006_1085,\n  author = {Wiitala, Keith W. and Hoye, Thomas R. and Cramer, Christopher J.},\n  title = {Hybrid Density Functional Methods Empirically Optimized for the Computation of $^{13}${C} and $^{1}${H} Chemical Shifts in Chloroform Solution},\n  journal = {J. Chem. Theory Comput.},\n  volume = {2},\n  number = {4},\n  pages = {1085--1092},\n  year = {2006},\n  doi = {10.1021/ct6001016},\n  url = {https://doi.org/10.1021/ct6001016}\n}\n",
   "Wiitala2006_1085"
 };
 
@@ -2891,9 +2891,9 @@ func_reference_type xc_ref_Wilson1990_12930 = {
 };
 
 func_reference_type xc_ref_Wilson1994_337 = {
-  "L. C. Wilson.,  Chem. Phys. 181, 337 - 353 (1994)",
+  "L. C. Wilson.,  Chem. Phys. 181, 337–353 (1994)",
   "10.1016/0301-0104(93)E0444-Z",
-  "@article{Wilson1994_337,\n  author = {Wilson, Leslie C.},\n  title = {Development of non-local {Wigner}-like correlation-energy density functionals through coordinate scaling requirements and evaluation of contraint obedience in the construction of density functionals},\n  journal = {Chem. Phys.},\n  volume = {181},\n  number = {3},\n  pages = {337 - 353},\n  year = {1994},\n  issn = {0301-0104},\n  doi = {10.1016/0301-0104(93)E0444-Z},\n  url = {http://www.sciencedirect.com/science/article/pii/0301010493E0444Z}\n}\n",
+  "@article{Wilson1994_337,\n  author = {Wilson, Leslie C.},\n  title = {Development of non-local {Wigner}-like correlation-energy density functionals through coordinate scaling requirements and evaluation of contraint obedience in the construction of density functionals},\n  journal = {Chem. Phys.},\n  volume = {181},\n  number = {3},\n  pages = {337--353},\n  year = {1994},\n  issn = {0301-0104},\n  doi = {10.1016/0301-0104(93)E0444-Z},\n  url = {http://www.sciencedirect.com/science/article/pii/0301010493E0444Z}\n}\n",
   "Wilson1994_337"
 };
 
@@ -2928,7 +2928,7 @@ func_reference_type xc_ref_Wu2006_235116 = {
 func_reference_type xc_ref_Xie2021_045130 = {
   "Q.-X. Xie, J. Wu, and Y. Zhao.,  Phys. Rev. B 103, 045130 (2021)",
   "10.1103/PhysRevB.103.045130",
-  "@article{Xie2021_045130,\n  author = {Xie, Qing-Xing and Wu, Jiashun and Zhao, Yan},\n  title = {Accurate correlation energy functional for uniform electron gas from an interpolation ansatz without fitting parameters},\n  journal = {Phys. Rev. B},\n  volume = {103},\n  issue = {4},\n  pages = {045130},\n  numpages = {6},\n  year = {2021},\n  month = {Jan},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.103.045130},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.103.045130}\n}\n",
+  "@article{Xie2021_045130,\n  author = {Xie, Qing-Xing and Wu, Jiashun and Zhao, Yan},\n  title = {Accurate correlation energy functional for uniform electron gas from an interpolation ansatz without fitting parameters},\n  journal = {Phys. Rev. B},\n  volume = {103},\n  issue = {4},\n  pages = {045130},\n  year = {2021},\n  month = {Jan},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.103.045130},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.103.045130}\n}\n",
   "Xie2021_045130"
 };
 
@@ -2968,23 +2968,23 @@ func_reference_type xc_ref_Yonei1965_1051 = {
 };
 
 func_reference_type xc_ref_Yu2015_12146 = {
-  "H. S. Yu, W. Zhang, P. Verma, X. He, and D. G. Truhlar.,  Phys. Chem. Chem. Phys. 17, 12146-12160 (2015)",
+  "H. S. Yu, W. Zhang, P. Verma, X. He, and D. G. Truhlar.,  Phys. Chem. Chem. Phys. 17, 12146–12160 (2015)",
   "10.1039/C5CP01425E",
-  "@article{Yu2015_12146,\n  author = {Yu, Haoyu S. and Zhang, Wenjing and Verma, Pragya and He, Xiao and Truhlar, Donald G.},\n  title = {Nonseparable exchange-correlation functional for molecules, including homogeneous catalysis involving transition metals},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2015},\n  volume = {17},\n  issue = {18},\n  pages = {12146-12160},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C5CP01425E},\n  url = {https://doi.org/10.1039/C5CP01425E}\n}\n",
+  "@article{Yu2015_12146,\n  author = {Yu, Haoyu S. and Zhang, Wenjing and Verma, Pragya and He, Xiao and Truhlar, Donald G.},\n  title = {Nonseparable exchange-correlation functional for molecules, including homogeneous catalysis involving transition metals},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2015},\n  volume = {17},\n  issue = {18},\n  pages = {12146--12160},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C5CP01425E},\n  url = {https://doi.org/10.1039/C5CP01425E}\n}\n",
   "Yu2015_12146"
 };
 
 func_reference_type xc_ref_Yu2016_1280 = {
-  "H. S. Yu, X. He, and D. G. Truhlar.,  J. Chem. Theory Comput. 12, 1280-1293 (2016)",
+  "H. S. Yu, X. He, and D. G. Truhlar.,  J. Chem. Theory Comput. 12, 1280–1293 (2016)",
   "10.1021/acs.jctc.5b01082",
-  "@article{Yu2016_1280,\n  author = {Yu, Haoyu S. and He, Xiao and Truhlar, Donald G.},\n  title = {{MN15}-{L}: A New Local Exchange-Correlation Functional for {Kohn}--{Sham} Density Functional Theory with Broad Accuracy for Atoms, Molecules, and Solids},\n  journal = {J. Chem. Theory Comput.},\n  volume = {12},\n  number = {3},\n  pages = {1280-1293},\n  year = {2016},\n  doi = {10.1021/acs.jctc.5b01082},\n  url = {https://doi.org/10.1021/acs.jctc.5b01082}\n}\n",
+  "@article{Yu2016_1280,\n  author = {Yu, Haoyu S. and He, Xiao and Truhlar, Donald G.},\n  title = {{MN15}-{L}: A New Local Exchange-Correlation Functional for {Kohn}--{Sham} Density Functional Theory with Broad Accuracy for Atoms, Molecules, and Solids},\n  journal = {J. Chem. Theory Comput.},\n  volume = {12},\n  number = {3},\n  pages = {1280--1293},\n  year = {2016},\n  doi = {10.1021/acs.jctc.5b01082},\n  url = {https://doi.org/10.1021/acs.jctc.5b01082}\n}\n",
   "Yu2016_1280"
 };
 
 func_reference_type xc_ref_Yu2016_5032 = {
-  "H. S. Yu, X. He, S. L. Li, and D. G. Truhlar.,  Chem. Sci. 7, 5032-5051 (2016)",
+  "H. S. Yu, X. He, S. L. Li, and D. G. Truhlar.,  Chem. Sci. 7, 5032–5051 (2016)",
   "10.1039/C6SC00705H",
-  "@article{Yu2016_5032,\n  author = {Yu, Haoyu S. and He, Xiao and Li, Shaohong L. and Truhlar, Donald G.},\n  title = {{MN15}: A {Kohn}--{Sham} global-hybrid exchange-correlation density functional with broad accuracy for multi-reference and single-reference systems and noncovalent interactions},\n  journal = {Chem. Sci.},\n  year = {2016},\n  volume = {7},\n  issue = {8},\n  pages = {5032-5051},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C6SC00705H},\n  url = {https://doi.org/10.1039/C6SC00705H}\n}\n",
+  "@article{Yu2016_5032,\n  author = {Yu, Haoyu S. and He, Xiao and Li, Shaohong L. and Truhlar, Donald G.},\n  title = {{MN15}: A {Kohn}--{Sham} global-hybrid exchange-correlation density functional with broad accuracy for multi-reference and single-reference systems and noncovalent interactions},\n  journal = {Chem. Sci.},\n  year = {2016},\n  volume = {7},\n  issue = {8},\n  pages = {5032--5051},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/C6SC00705H},\n  url = {https://doi.org/10.1039/C6SC00705H}\n}\n",
   "Yu2016_5032"
 };
 
@@ -3024,23 +3024,23 @@ func_reference_type xc_ref_Zhao2005_161103 = {
 };
 
 func_reference_type xc_ref_Zhao2005_2012 = {
-  "Y. Zhao, N. González-García, and D. G. Truhlar.,  J. Phys. Chem. A 109, 2012-2018 (2005)",
+  "Y. Zhao, N. González-García, and D. G. Truhlar.,  J. Phys. Chem. A 109, 2012–2018 (2005)",
   "10.1021/jp045141s",
-  "@article{Zhao2005_2012,\n  author = {Zhao, Yan and Gonz\\'{a}lez-Garc\\'{i}a, N\\'{u}ria and Truhlar, Donald G.},\n  title = {Benchmark Database of Barrier Heights for Heavy Atom Transfer, Nucleophilic Substitution, Association, and Unimolecular Reactions and Its Use to Test Theoretical Methods},\n  journal = {J. Phys. Chem. A},\n  volume = {109},\n  number = {9},\n  pages = {2012-2018},\n  year = {2005},\n  doi = {10.1021/jp045141s},\n  url = {https://doi.org/10.1021/jp045141s}\n}\n",
+  "@article{Zhao2005_2012,\n  author = {Zhao, Yan and Gonz\\'{a}lez-Garc\\'{i}a, N\\'{u}ria and Truhlar, Donald G.},\n  title = {Benchmark Database of Barrier Heights for Heavy Atom Transfer, Nucleophilic Substitution, Association, and Unimolecular Reactions and Its Use to Test Theoretical Methods},\n  journal = {J. Phys. Chem. A},\n  volume = {109},\n  number = {9},\n  pages = {2012--2018},\n  year = {2005},\n  doi = {10.1021/jp045141s},\n  url = {https://doi.org/10.1021/jp045141s}\n}\n",
   "Zhao2005_2012"
 };
 
 func_reference_type xc_ref_Zhao2005_415 = {
-  "Y. Zhao and D. G. Truhlar.,  J. Chem. Theory Comput. 1, 415-432 (2005)",
+  "Y. Zhao and D. G. Truhlar.,  J. Chem. Theory Comput. 1, 415–432 (2005)",
   "10.1021/ct049851d",
-  "@article{Zhao2005_415,\n  author = {Zhao, Yan and Truhlar, Donald G.},\n  title = {Benchmark Databases for Nonbonded Interactions and Their Use To Test Density Functional Theory},\n  journal = {J. Chem. Theory Comput.},\n  volume = {1},\n  number = {3},\n  pages = {415-432},\n  year = {2005},\n  doi = {10.1021/ct049851d},\n  url = {https://doi.org/10.1021/ct049851d}\n}\n",
+  "@article{Zhao2005_415,\n  author = {Zhao, Yan and Truhlar, Donald G.},\n  title = {Benchmark Databases for Nonbonded Interactions and Their Use To Test Density Functional Theory},\n  journal = {J. Chem. Theory Comput.},\n  volume = {1},\n  number = {3},\n  pages = {415--432},\n  year = {2005},\n  doi = {10.1021/ct049851d},\n  url = {https://doi.org/10.1021/ct049851d}\n}\n",
   "Zhao2005_415"
 };
 
 func_reference_type xc_ref_Zhao2005_43 = {
-  "Y. Zhao, B. J. Lynch, and D. G. Truhlar.,  Phys. Chem. Chem. Phys. 7, 43-52 (2005)",
+  "Y. Zhao, B. J. Lynch, and D. G. Truhlar.,  Phys. Chem. Chem. Phys. 7, 43–52 (2005)",
   "10.1039/B416937A",
-  "@article{Zhao2005_43,\n  author = {Zhao, Yan and Lynch, Benjamin J. and Truhlar, Donald G.},\n  title = {Multi-coefficient extrapolated density functional theory for thermochemistry and thermochemical kinetics},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2005},\n  volume = {7},\n  issue = {1},\n  pages = {43-52},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B416937A},\n  url = {https://doi.org/10.1039/B416937A}\n}\n",
+  "@article{Zhao2005_43,\n  author = {Zhao, Yan and Lynch, Benjamin J. and Truhlar, Donald G.},\n  title = {Multi-coefficient extrapolated density functional theory for thermochemistry and thermochemical kinetics},\n  journal = {Phys. Chem. Chem. Phys.},\n  year = {2005},\n  volume = {7},\n  issue = {1},\n  pages = {43--52},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/B416937A},\n  url = {https://doi.org/10.1039/B416937A}\n}\n",
   "Zhao2005_43"
 };
 
