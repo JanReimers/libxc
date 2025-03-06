@@ -8,8 +8,8 @@
 
 #include "util.h"
 
-#define XC_GGA_X_BKL1        338 /* Bhattacharjee-Koshi-Lee functional for band gaps */
-#define XC_GGA_X_BKL2        339 /* Bhattacharjee-Koshi-Lee functional for band gaps */
+#define XC_GGA_X_BKL1        338 /* Exchange part of Bhattacharjee-Koshi-Lee functional for band gaps */
+#define XC_GGA_X_BKL2        339 /* Exchange part of Bhattacharjee-Koshi-Lee functional for band gaps */
 
 typedef struct{
   double mu1;
@@ -53,7 +53,7 @@ extern "C"
 const xc_func_info_type xc_func_info_gga_x_bkl1 = {
   XC_GGA_X_BKL1,
   XC_EXCHANGE,
-  "Type-I band gap functional by Bhattacharjee, Koshi and Lee",
+  "Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee",
   XC_FAMILY_GGA,
   {&xc_ref_Bhattacharjee2024_PCCP_26443, NULL, NULL, NULL, NULL},
   XC_FLAGS_3D | MAPLE2C_FLAGS,
@@ -69,7 +69,7 @@ extern "C"
 const xc_func_info_type xc_func_info_gga_x_bkl2 = {
   XC_GGA_X_BKL2,
   XC_EXCHANGE,
-  "Type-II band gap functional by Bhattacharjee, Koshi and Lee",
+  "Exchange part of type-II band gap functional by Bhattacharjee, Koshi and Lee",
   XC_FAMILY_GGA,
   {&xc_ref_Bhattacharjee2024_PCCP_26443, NULL, NULL, NULL, NULL},
   XC_FLAGS_3D | MAPLE2C_FLAGS,

@@ -991,10 +991,10 @@
  ! epc18-2: electron-proton correlation 2018 for proton affinities
  integer(c_int), parameter, public :: XC_LDA_C_EPC18_2  =    331
 
- ! Type-I band gap functional by Bhattacharjee, Koshi and Lee
+ ! Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL1  =    338
 
- ! Type-II band gap functional by Bhattacharjee, Koshi and Lee
+ ! Exchange part of type-II band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL2  =    339
 
  ! Minnesota CF22D hybrid exchange functional
@@ -1005,6 +1005,12 @@
 
  ! Lebeda-Aschebrock-Kummel meta-GGA exchange
  integer(c_int), parameter, public :: XC_MGGA_X_LAK  =    342
+
+ ! Correlation part of type-I band gap functional by Bhattacharjee, Koshi and Lee
+ integer(c_int), parameter, public :: XC_GGA_C_BKL1  =    343
+
+ ! Correlation part of type-II band gap functional by Bhattacharjee, Koshi and Lee
+ integer(c_int), parameter, public :: XC_GGA_C_BKL2  =    344
 
  ! opB3LYP: B3LYP reoptimized in 6-311++G(2d,2p) basis set
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_OPB3LYP  =    386

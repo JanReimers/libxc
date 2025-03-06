@@ -231,7 +231,7 @@ hyb_gga_xc_pbeb0_init(xc_func_type *p)
   static double funcs_coef[2] = {0.0, 1.0};
 
   /* 0.050044 ~ 3/4 beta_PBE */
-  static double par_c_pbe[] = {0.050044, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT};
+  static double par_c_pbe[] = {0.050044, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT};
 
   /* Note that the value of funcs_coef[0] and cam_alpha will be set
       by set_ext_params */
@@ -265,7 +265,7 @@ hyb_gga_xc_pbemolb0_init(xc_func_type *p)
   static double funcs_coef[2] = {0.0, 1.0};
 
   /* 0.06288 ~ 3/4 beta_PBEmol */
-  static double par_c_pbe[] = {0.06288, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT};
+  static double par_c_pbe[] = {0.06288, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT, XC_EXT_PARAMS_DEFAULT};
 
   /* Note that the value of funcs_coef[0] and cam_alpha will be set by
       set_ext_params */
@@ -326,7 +326,7 @@ relpbe_set_ext_params(xc_func_type *p, const double *ext_params)
 
   /* Arrays to pass parameters to internal PBE functionals */
   double xpars[2];
-  double cpars[3];
+  double cpars[4];
 
   assert(p != NULL);
   cx = get_ext_param(p, ext_params, 0);
@@ -342,6 +342,7 @@ relpbe_set_ext_params(xc_func_type *p, const double *ext_params)
   cpars[0] = cbetapbe;
   cpars[1] = 0.031090690869654895034; /* PBE default value */
   cpars[2] = 1.0; /* PBE default value */
+  cpars[3] = 1.0; /* PBE default value */
 
   /* Set x and c parameters */
   xc_func_set_ext_params(p->func_aux[0], xpars);
