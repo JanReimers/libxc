@@ -332,6 +332,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"lda_c_epc17_2", 329},
   {"lda_c_epc18_1", 330},
   {"lda_c_epc18_2", 331},
+  {"gga_xc_dlb97", 332},
   {"gga_x_bkl1", 338},
   {"gga_x_bkl2", 339},
   {"hyb_mgga_x_cf22d", 340},

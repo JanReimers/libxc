@@ -335,6 +335,7 @@ extern func_reference_type xc_ref_Rae1973_574;
 extern func_reference_type xc_ref_Ragot2004_7671;
 extern func_reference_type xc_ref_Rajagopal1978_L943;
 extern func_reference_type xc_ref_Rasanen2010_044112;
+extern func_reference_type xc_ref_Rehman2025_1098;
 extern func_reference_type xc_ref_Reiher2001_48;
 extern func_reference_type xc_ref_Renz2009_16292;
 extern func_reference_type xc_ref_Rey1998_581;
