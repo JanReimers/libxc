@@ -1203,6 +1203,13 @@ func_reference_type xc_ref_Hoe2001_319 = {
   "Hoe2001_319"
 };
 
+func_reference_type xc_ref_Holzwarth2022_125114 = {
+  "N. A. W. Holzwarth, M. Torrent, J.-B. Charraud, and M. Côté.,  Phys. Rev. B 105, 125144 (2022)",
+  "10.1103/PhysRevB.105.125144",
+  "@article{Holzwarth2022_125114,\n  author = {Holzwarth, N. A. W. and Torrent, Marc and Charraud, Jean-Baptiste and C\\^ot\\'e, Michel},\n  title = {Cubic spline solver for generalized density functional treatments of atoms and generation of atomic datasets for use with exchange-correlation functionals including meta-{GGA}},\n  journal = {Phys. Rev. B},\n  volume = {105},\n  issue = {12},\n  pages = {125144},\n  numpages = {15},\n  year = {2022},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.105.125144},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.105.125144}\n}\n",
+  "Holzwarth2022_125114"
+};
+
 func_reference_type xc_ref_Hu1985_391 = {
   "C. D. Hu and D. C. Langreth.,  Phys. Scr. 32, 391 (1985)",
   "10.1088/0031-8949/32/4/024",
