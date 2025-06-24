@@ -431,9 +431,9 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
                                   &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
     xc_mgga_vars_free_all(ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
 
-    free(mrho); free(msigma); free(mlapl);
+    libxc_free(mrho); libxc_free(msigma); libxc_free(mlapl);
   }
-  free(mtau);
+  libxc_free(mtau);
 }
 
 static void
