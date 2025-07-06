@@ -2792,11 +2792,11 @@ func_reference_type xc_ref_Verma2019_2966 = {
   "Verma2019_2966"
 };
 
-func_reference_type xc_ref_Vilhena2014 = {
+func_reference_type xc_ref_Vilhena2014_1837 = {
   "J. G. Vilhena, E. Räsänen, M. A. L. Marques, and S. Pittalis.,  J. Chem. Theory Comput. 10, 1837–1842 (2014)",
   "10.1021/ct4010728",
-  "@article{Vilhena2014,\n  author = {Vilhena, J. G. and R\\\"as\\\"anen, E. and Marques, M. A. L. and Pittalis, S.},\n  title = {Construction of the {B88} Exchange-Energy Functional in Two Dimensions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {1837--1842},\n  year = {2014},\n  doi = {10.1021/ct4010728},\n  url = {https://doi.org/10.1021/ct4010728}\n}\n",
-  "Vilhena2014"
+  "@article{Vilhena2014_1837,\n  author = {Vilhena, J. G. and R\\\"as\\\"anen, E. and Marques, M. A. L. and Pittalis, S.},\n  title = {Construction of the {B88} Exchange-Energy Functional in Two Dimensions},\n  journal = {J. Chem. Theory Comput.},\n  volume = {10},\n  number = {5},\n  pages = {1837--1842},\n  year = {2014},\n  doi = {10.1021/ct4010728},\n  url = {https://doi.org/10.1021/ct4010728}\n}\n",
+  "Vilhena2014_1837"
 };
 
 func_reference_type xc_ref_Vitos1998_12611 = {
