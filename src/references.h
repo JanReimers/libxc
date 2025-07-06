@@ -298,6 +298,7 @@ extern func_reference_type xc_ref_Perdew1981_5048;
 extern func_reference_type xc_ref_Perdew1981_5048_mod;
 extern func_reference_type xc_ref_Perdew1986_8800;
 extern func_reference_type xc_ref_Perdew1986_8822;
+extern func_reference_type xc_ref_Perdew1986_7406;
 extern func_reference_type xc_ref_Perdew1991;
 extern func_reference_type xc_ref_Perdew1992_13244;
 extern func_reference_type xc_ref_Perdew1992_6671;
