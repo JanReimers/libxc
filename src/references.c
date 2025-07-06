@@ -2008,6 +2008,13 @@ func_reference_type xc_ref_Perdew1986_8822 = {
   "Perdew1986_8822"
 };
 
+func_reference_type xc_ref_Perdew1986_7406 = {
+  "J. P. Perdew.,  Phys. Rev. B 34, 7406–7406 (1986)",
+  "10.1103/PhysRevB.34.7406",
+  "@article{Perdew1986_7406,\n  author = {Perdew, John P.},\n  title = {Erratum: {Density}-functional approximation for the correlation energy of the inhomogeneous electron gas},\n  journal = {Phys. Rev. B},\n  volume = {34},\n  issue = {10},\n  pages = {7406--7406},\n  year = {1986},\n  month = {Nov},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.34.7406},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.34.7406}\n}\n",
+  "Perdew1986_7406"
+};
+
 func_reference_type xc_ref_Perdew1991 = {
   "J. P. Perdew. In P. Ziesche and H. Eschrig, editors, Proceedings of the 75. WE-Heraeus-Seminar and 21st Annual International Symposium on Electronic Structure of Solids, 11. Berlin, 1991. Akademie Verlag.",
   "",
