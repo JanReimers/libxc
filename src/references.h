@@ -411,7 +411,7 @@ extern func_reference_type xc_ref_Verma2014_18A534;
 extern func_reference_type xc_ref_Verma2017_380;
 extern func_reference_type xc_ref_Verma2017_7144;
 extern func_reference_type xc_ref_Verma2019_2966;
-extern func_reference_type xc_ref_Vilhena2014;
+extern func_reference_type xc_ref_Vilhena2014_1837;
 extern func_reference_type xc_ref_Vitos1998_12611;
 extern func_reference_type xc_ref_Vitos2000_052511;
 extern func_reference_type xc_ref_Vitos2000_10046;
