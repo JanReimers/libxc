@@ -403,6 +403,7 @@ extern func_reference_type xc_ref_Tsuneda2000_15527;
 extern func_reference_type xc_ref_Ugalde1994_423;
 extern func_reference_type xc_ref_Urso2021_1;
 extern func_reference_type xc_ref_VanVoorhis1998_400;
+extern func_reference_type xc_ref_VanVoorhis2008_219901;
 extern func_reference_type xc_ref_Vela2009_244103;
 extern func_reference_type xc_ref_Vela2012_144115;
 extern func_reference_type xc_ref_Verma2014_18A534;
