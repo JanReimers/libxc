@@ -2743,6 +2743,13 @@ func_reference_type xc_ref_VanVoorhis1998_400 = {
   "VanVoorhis1998_400"
 };
 
+func_reference_type xc_ref_VanVoorhis2008_219901 = {
+  "T. Van Voorhis and G. E. Scuseria.,  J. Chem. Phys. 129, 219901 (2008)",
+  "10.1063/1.3005348",
+  "@article{VanVoorhis2008_219901,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {Erratum: “A novel form for the exchange-correlation energy functional” [{J}. {Chem}. {Phys}. 109, 400 (1998)]},\n  journal = {J. Chem. Phys.},\n  volume = {129},\n  number = {21},\n  pages = {219901},\n  year = {2008},\n  month = {12},\n  issn = {0021-9606},\n  doi = {10.1063/1.3005348},\n  url = {https://doi.org/10.1063/1.3005348}\n}\n",
+  "VanVoorhis2008_219901"
+};
+
 func_reference_type xc_ref_Vela2009_244103 = {
   "A. Vela, V. Medel, and S. B. Trickey.,  J. Chem. Phys. 130, 244103 (2009)",
   "10.1063/1.3152713",
