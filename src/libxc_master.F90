@@ -296,11 +296,6 @@ module xc_f03_lib_m
       type(c_ptr), value :: p
     end subroutine xc_func_free
 
-    subroutine libxc_free(p) bind(c)
-      import
-      type(c_ptr), value :: p
-    end subroutine libxc_free
-
     type(c_ptr) function xc_func_get_info(p) bind(c)
       import
       type(c_ptr), value :: p
@@ -1016,9 +1011,16 @@ end interface
     integer(c_int), intent(in) :: number
     type(c_ptr) :: cstr
 
+    interface
+      subroutine c_free(p) bind(c, name="free")
+        import
+        type(c_ptr), value :: p
+      end subroutine c_free
+    end interface
+
     cstr = xc_functional_get_name(number)
     call c_to_f_string_ptr(cstr, name)
-    call libxc_free(cstr)
+    call c_free(cstr)
 
   end function xc_f03_functional_get_name
 
