@@ -64,7 +64,7 @@ char *xc_functional_get_name(int number)
     if(xc_functional_keys[ii].number == number) {
       /* return duplicated: caller has the responsibility to dealloc string.
          Do this the old way since strdup and strndup aren't C standard. */
-      p = (char *) libxc_malloc(strlen(xc_functional_keys[ii].name) + 1);
+      p = (char *) malloc(strlen(xc_functional_keys[ii].name) + 1);
       strcpy(p,xc_functional_keys[ii].name);
       return p;
     }
@@ -224,7 +224,7 @@ void xc_available_functional_names(char **list)
 
   /* Arrange list of functional IDs by name */
   N=xc_number_of_functionals();
-  idlist=(int *) libxc_malloc(N*sizeof(int));
+  idlist=(int *) malloc(N*sizeof(int));
   for(ii=0;ii<N;ii++) {
     idlist[ii]=ii;
   }
@@ -236,7 +236,7 @@ void xc_available_functional_names(char **list)
   }
 
   /* Deallocate work array */
-  libxc_free(idlist);
+  free(idlist);
 }
 
 xc_func_type *xc_func_alloc(void)
