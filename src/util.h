@@ -33,11 +33,21 @@
 
 #ifdef HAVE_CUDA
 #define GPU_FUNCTION __host__ __device__
-#define GPU_DEVICE_FUNCTION __device__
+#define GPU_DEVICE_FUNCTION __host__ __device__
 #define CUDA_BLOCK_SIZE 256
 #else
 #define GPU_FUNCTION
 #define GPU_DEVICE_FUNCTION
+#endif
+
+#if defined(__CUDACC__)
+#define FORCE_INLINE __forceinline__
+#elif defined(__clang__) || defined(__GNUC__) || defined(__GNUG__)
+#define FORCE_INLINE __attribute__((always_inline)) inline
+#elif defined(_MSC_VER) && !defined(__INTEL_COMPILER)
+#define FORCE_INLINE __forceinline
+#else
+#define FORCE_INLINE inline /* :( */
 #endif
 
 /* This takes care of disabling specific derivatives from the info structures */
