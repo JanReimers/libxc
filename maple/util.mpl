@@ -171,7 +171,10 @@ b94_zab := (cab, f_x, rs, z, xs0, xs1, us0, us1, ts0, ts1) -> cab*(
 
 # Power series often used in mggas
 mgga_w := t -> (K_FACTOR_C - t)/(K_FACTOR_C + t):
-mgga_series_w := (a, n, t) -> add(a[i]*mgga_w(t)^(i-1), i=1..n):
+mgga_series_w := proc(a, n, t);
+ local i:
+ add(a[i]*mgga_w(t)^(i-1), i=1..n):
+end proc:
 
 # Used in screened functionals
 kF := (rs, z) -> (3*Pi^2)^(1/3) * opz_pow_n(z,1/3) * RS_FACTOR/rs:
@@ -186,6 +189,7 @@ throw_out_large_n := proc(X,n) select(t -> abs(degree(t,{b}))<=n, X); end proc:
 
 (* Function that makes f(a) smooth for a->infty *)
 enforce_smooth_lr := proc(f, a, a_cutoff, expansion_order);
+  local f_large:
   (* Calculate large-a expansion *)
   f_large := a -> eval(throw_out_large_n(convert(series(f(b), b=infinity, expansion_order+padding_order), polynom), expansion_order), b=a):
   (* Return the series expansion for large a; also remove any numerical overflows from the original branch  *)
