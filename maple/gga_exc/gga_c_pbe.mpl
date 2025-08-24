@@ -22,7 +22,7 @@ $ifdef gga_c_pbe_params
 params_a_beta  := 0.06672455060314922:
 params_a_gamma := (1 - log(2))/Pi^2:
 params_a_BB    := 1:
-params_a_tscale := 1;
+params_a_tscale := 1:
 $endif
 
 mgamma := params_a_gamma:

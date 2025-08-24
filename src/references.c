@@ -713,6 +713,13 @@ func_reference_type xc_ref_DePristo1987_438 = {
   "DePristo1987_438"
 };
 
+func_reference_type xc_ref_Desmarais2025_106402 = {
+  "J. K. Desmarais, A. Erba, G. Vignale, and S. Pittalis.,  Phys. Rev. Lett. 134, 106402 (2025)",
+  "10.1103/PhysRevLett.134.106402",
+  "@article{Desmarais2025_106402,\n  author = {Desmarais, Jacques K. and Erba, Alessandro and Vignale, Giovanni and Pittalis, Stefano},\n  title = {Meta-Generalized Gradient Approximation Made Magnetic},\n  journal = {Phys. Rev. Lett.},\n  volume = {134},\n  issue = {10},\n  pages = {106402},\n  numpages = {7},\n  year = {2025},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.134.106402},\n  url = {https://link.aps.org/doi/10.1103/PhysRevLett.134.106402}\n}\n",
+  "Desmarais2025_106402"
+};
+
 func_reference_type xc_ref_Dirac1930_376 = {
   "P. A. M. Dirac.,  Math. Proc. Cambridge Philos. Soc. 26, 376 (1930)",
   "10.1017/S0305004100016108",
@@ -1994,6 +2001,13 @@ func_reference_type xc_ref_Perdew1981_5048_mod = {
   "Perdew1981_5048_mod"
 };
 
+func_reference_type xc_ref_Perdew1986_7406 = {
+  "J. P. Perdew.,  Phys. Rev. B 34, 7406–7406 (1986)",
+  "10.1103/PhysRevB.34.7406",
+  "@article{Perdew1986_7406,\n  author = {Perdew, John P.},\n  title = {Erratum: {Density}-functional approximation for the correlation energy of the inhomogeneous electron gas},\n  journal = {Phys. Rev. B},\n  volume = {34},\n  issue = {10},\n  pages = {7406--7406},\n  year = {1986},\n  month = {Nov},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.34.7406},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.34.7406}\n}\n",
+  "Perdew1986_7406"
+};
+
 func_reference_type xc_ref_Perdew1986_8800 = {
   "J. P. Perdew and W. Yue.,  Phys. Rev. B 33, 8800 (1986)",
   "10.1103/PhysRevB.33.8800",
@@ -2006,13 +2020,6 @@ func_reference_type xc_ref_Perdew1986_8822 = {
   "10.1103/PhysRevB.33.8822",
   "@article{Perdew1986_8822,\n  author = {Perdew, J. P.},\n  title = {Density-functional approximation for the correlation energy of the inhomogeneous electron gas},\n  journal = {Phys. Rev. B},\n  volume = {33},\n  issue = {12},\n  pages = {8822},\n  year = {1986},\n  month = {Jun},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.33.8822},\n  url = {http://link.aps.org/doi/10.1103/PhysRevB.33.8822}\n}\n",
   "Perdew1986_8822"
-};
-
-func_reference_type xc_ref_Perdew1986_7406 = {
-  "J. P. Perdew.,  Phys. Rev. B 34, 7406–7406 (1986)",
-  "10.1103/PhysRevB.34.7406",
-  "@article{Perdew1986_7406,\n  author = {Perdew, John P.},\n  title = {Erratum: {Density}-functional approximation for the correlation energy of the inhomogeneous electron gas},\n  journal = {Phys. Rev. B},\n  volume = {34},\n  issue = {10},\n  pages = {7406--7406},\n  year = {1986},\n  month = {Nov},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.34.7406},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.34.7406}\n}\n",
-  "Perdew1986_7406"
 };
 
 func_reference_type xc_ref_Perdew1991 = {

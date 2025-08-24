@@ -994,6 +994,9 @@
  ! dispersionless-optimized B97
  integer(c_int), parameter, public :: XC_GGA_XC_DLB97  =    332
 
+ ! Modified SCAN (mSCAN) exchange of Desmarais, Erba, Vignale, and Pittalis
+ integer(c_int), parameter, public :: XC_MGGA_X_MSCAN  =    333
+
  ! Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL1  =    338
 
