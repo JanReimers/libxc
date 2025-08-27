@@ -45,6 +45,7 @@ int main(int argc, char *argv[])
 
   /* Output */
   double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, );
+  double exc;
 
   if(argc != 12){
     printf("Usage:\n%s funct pol rhoa rhob sigmaaa sigmaab sigmabb lapla laplb taua taub\n", argv[0]);
@@ -102,9 +103,9 @@ int main(int argc, char *argv[])
 
   /* transform to energy per volume */
   if(nspin == XC_UNPOLARIZED){
-    zk[0] *= rho[0];
+    exc = rho[0]*zk[0];
   }else{
-    zk[0] *= rho[0] + rho[1];
+    exc = (rho[0] + rho[1])*zk[0];
   }
 
   printf(" rhoa= %#0.2E", rho[0]);
@@ -123,6 +124,8 @@ int main(int argc, char *argv[])
   printf("\n\n");
 
   if(info->flags & XC_FLAGS_HAVE_EXC){
+    const char *format = "%3d: %20s[%2d] = %#19.12E\n";
+    printf(format, 0, "exc", 0, exc);
     printVar(nspin, func.dim.zk, "zk", zk);
     printf("\n");
   }
