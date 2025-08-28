@@ -83,8 +83,8 @@ r2scan_ec0 := (rs, z, s) -> scan_e0(rs, z, s):
 
 (* and the functional itself *)
 r2scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  r2scan_ec1(rs, z, X2S*2^(1/3)*xt, tt(rs, z, xt)) + r2scan_f_alpha(r2scan_alpha(z, xt, ts0, ts1), rscan_fc)*(
-    + r2scan_ec0(rs, z, X2S*2^(1/3)*xt) - r2scan_ec1(rs, z, X2S*2^(1/3)*xt, tt(rs, z, xt))):
+  r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt)) + r2scan_f_alpha(r2scan_alpha(z, xt, ts0, ts1), rscan_fc)*(
+    + r2scan_ec0(rs, z, XT2S*xt) - r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt))):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->
   r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1):

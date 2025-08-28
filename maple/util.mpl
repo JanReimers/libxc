@@ -37,6 +37,7 @@ m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(
 M_C         := 137.0359996287515: (* speed of light *)
 
 X2S         := 1/(2*(6*Pi^2)^(1/3)):
+XT2S        := 1/(2*(3*Pi^2)^(1/3)): (* total density gradient to s *)
 X2S_2D      := 1/(2*(4*Pi)^(1/2)):
 
 X_FACTOR_C    := 3/8*(3/Pi)^(1/3)*4^(2/3):

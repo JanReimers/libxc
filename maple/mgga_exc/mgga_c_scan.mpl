@@ -38,7 +38,7 @@ params_a_d  := 0.7:
 
 scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
   f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(scan_alpha(z, xt, ts0, ts1))*(
-    + scan_e0(rs, z, X2S*2^(1/3)*xt)
+    + scan_e0(rs, z, XT2S*xt)
     - f_pbe(rs, z, xt, xs0, xs1)
   ):
 

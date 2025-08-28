@@ -16,6 +16,6 @@
 
 (* Equation (26) *)
 f_ccdf  := (rs, z, xt, xs0, xs1) ->
-  params_a_c1 / (1 + params_a_c2*n_total(rs)^(-1/3)) * (1 - params_a_c3 / (1 + exp(-params_a_c4*(2^(1/3)*X2S*xt - params_a_c5)))):
+  params_a_c1 / (1 + params_a_c2*n_total(rs)^(-1/3)) * (1 - params_a_c3 / (1 + exp(-params_a_c4*(XT2S*xt - params_a_c5)))):
 
 f  := (rs, z, xt, xs0, xs1) -> f_ccdf(rs, z, xt, xs0, xs1):
