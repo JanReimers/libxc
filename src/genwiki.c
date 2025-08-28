@@ -10,6 +10,7 @@
 #include <ctype.h>
 
 #define FUNCMAX 2000
+#define MAXLEN 4096
 
 int compare(const void *f1, const void *f2) {
   /* Functional IDs are */
@@ -34,7 +35,7 @@ void sort_funcs(int * list, int nfunc) {
 
 /* Sanitizes links so that they are parsed correctly on the wiki */
 char * sanitize_link(const char * doi) {
-  int i, j, MAXLEN=4096;
+  int i, j;
   char buf[MAXLEN], *r;
 
   for(i=0, j=0; i<(int) strlen(doi); i++) {
