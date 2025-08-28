@@ -16,7 +16,7 @@ gaploc_b  := 14.709046:
 gaploc_a1 :=  6.54613 + 2:
 
 gaploc_alpha := t  -> (gaploc_a1 + 3*t^3)/(1 + t^3):
-gaploc_s     := xt -> X2S*xt*2^(1/3):
+gaploc_s     := xt -> XT2S*xt:
 
 (* override definition of gap_G *)
 (* The pre-factor is completely different from the one in

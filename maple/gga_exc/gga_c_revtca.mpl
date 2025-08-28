@@ -25,4 +25,4 @@ revtca_aa := Pi*(9*Pi/4)^(1/3):
 revtca_fD := (rs, z, s) -> 1 - z^4*(1 - msinc(revtca_aa*s/rs)^2):
 
 f := (rs, z, xt, xs0, xs1) ->
-  f_tcs(rs, z, xt)*revtca_fD(rs, z, X2S*2^(1/3)*xt):
+  f_tcs(rs, z, xt)*revtca_fD(rs, z, XT2S*xt):
