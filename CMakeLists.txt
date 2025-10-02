@@ -454,6 +454,7 @@ set(raw_sources_list
   hyb_mgga_xc_r2scan.c
   mgga_x_eel.c
   mgga_x_lak.c
+  mgga_c_lak.c
   mgga_x_mscan.c
   mix_func.c
   deorbitalize_func.c

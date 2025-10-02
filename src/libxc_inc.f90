@@ -1018,6 +1018,9 @@
  ! Correlation part of type-II band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_C_BKL2  =    344
 
+ ! Lebeda-Aschebrock-Kummel meta-GGA correlation
+ integer(c_int), parameter, public :: XC_MGGA_C_LAK  =    345
+
  ! opB3LYP: B3LYP reoptimized in 6-311++G(2d,2p) basis set
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_OPB3LYP  =    386
 
