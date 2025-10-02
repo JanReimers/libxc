@@ -127,7 +127,7 @@ libxc_la_FUNC_SOURCES = \
 	mgga_c_ccalda.c hyb_mgga_xc_gas22.c hyb_mgga_xc_r2scan.c	\
 	mgga_x_ktbm.c mgga_x_eel.c mgga_x_lak.c mgga_x_mspbel.c	 \
 	mgga_x_msrpbel.c mgga_x_msb86bl.c hyb_mgga_x_wr2scan.c \
-	mgga_x_mscan.c
+	mgga_x_mscan.c mgga_c_lak.c
 
 libxc_la_SOURCES = references.c $(libxc_la_FUNC_SOURCES)
 libxc_la_LDFLAGS = -version-info $(XC_LT_VERSION)

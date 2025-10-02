@@ -338,6 +338,7 @@
 #define  XC_MGGA_X_LAK                     342 /* Lebeda-Aschebrock-Kummel meta-GGA exchange */
 #define  XC_GGA_C_BKL1                     343 /* Correlation part of type-I band gap functional by Bhattacharjee, Koshi and Lee */
 #define  XC_GGA_C_BKL2                     344 /* Correlation part of type-II band gap functional by Bhattacharjee, Koshi and Lee */
+#define  XC_MGGA_C_LAK                     345 /* Lebeda-Aschebrock-Kummel meta-GGA correlation */
 #define  XC_HYB_GGA_XC_OPB3LYP             386 /* opB3LYP: B3LYP reoptimized in 6-311++G(2d,2p) basis set */
 #define  XC_MGGA_C_CC                      387 /* Self-interaction corrected correlation functional by Schmidt et al */
 #define  XC_MGGA_C_CCALDA                  388 /* Iso-orbital corrected LDA correlation by Lebeda et al */
