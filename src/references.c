@@ -385,9 +385,9 @@ func_reference_type xc_ref_Brown2021_2004 = {
 };
 
 func_reference_type xc_ref_Brual1978_1177 = {
-  "G. B. Jr. and S. M. Rothstein.,  J. Chem. Phys. 69, 1177–1183 (1978)",
+  "G. Brual Jr. and S. M. Rothstein.,  J. Chem. Phys. 69, 1177–1183 (1978)",
   "10.1063/1.436705",
-  "@article{Brual1978_1177,\n  author = {Jr., Gregorio Brual and Rothstein, Stuart M.},\n  title = {Rare gas interactions using an improved statistical method},\n  journal = {J. Chem. Phys.},\n  volume = {69},\n  number = {3},\n  pages = {1177--1183},\n  year = {1978},\n  doi = {10.1063/1.436705},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.436705}\n}\n",
+  "@article{Brual1978_1177,\n  author = {Brual Jr., Gregorio and Rothstein, Stuart M.},\n  title = {Rare gas interactions using an improved statistical method},\n  journal = {J. Chem. Phys.},\n  volume = {69},\n  number = {3},\n  pages = {1177--1183},\n  year = {1978},\n  doi = {10.1063/1.436705},\n  url = {http://aip.scitation.org/doi/abs/10.1063/1.436705}\n}\n",
   "Brual1978_1177"
 };
 
