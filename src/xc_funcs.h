@@ -512,7 +512,7 @@
 #define  XC_GGA_C_GAPLOC                   556 /* Gaploc */
 #define  XC_GGA_C_ZVPBEINT                 557 /* another spin-dependent correction to PBEint */
 #define  XC_GGA_C_ZVPBESOL                 558 /* another spin-dependent correction to PBEsol */
-#define  XC_GGA_C_TM_LYP                   559 /* Takkar and McCarthy reparametrization, also known as reLYP */
+#define  XC_GGA_C_TM_LYP                   559 /* Thakkar and McCarthy reparametrization, also known as reLYP */
 #define  XC_GGA_C_TM_PBE                   560 /* Thakkar and McCarthy reparametrization */
 #define  XC_GGA_C_W94                      561 /* Wilson 94 (Eq. 25) */
 #define  XC_MGGA_C_KCIS                    562 /* Krieger, Chen, Iafrate, and Savin */

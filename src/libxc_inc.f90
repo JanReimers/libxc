@@ -1540,7 +1540,7 @@
  ! another spin-dependent correction to PBEsol
  integer(c_int), parameter, public :: XC_GGA_C_ZVPBESOL  =    558
 
- ! Takkar and McCarthy reparametrization, also known as reLYP
+ ! Thakkar and McCarthy reparametrization, also known as reLYP
  integer(c_int), parameter, public :: XC_GGA_C_TM_LYP  =    559
 
  ! Thakkar and McCarthy reparametrization
