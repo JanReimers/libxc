@@ -10,7 +10,7 @@
  ! Hedin & Lundqvist
  integer(c_int), parameter, public :: XC_LDA_C_HL  =      4
 
- ! Gunnarson & Lundqvist
+ ! Gunnarsson & Lundqvist
  integer(c_int), parameter, public :: XC_LDA_C_GL  =      5
 
  ! Slaters Xalpha

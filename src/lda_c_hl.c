@@ -9,7 +9,7 @@
 #include "util.h"
 
 #define XC_LDA_C_HL  4  /* Hedin & Lundqvist            */
-#define XC_LDA_C_GL  5  /* Gunnarson & Lundqvist        */
+#define XC_LDA_C_GL  5  /* Gunnarsson & Lundqvist        */
 #define XC_LDA_C_VBH 17 /* von Barth & Hedin            */
 
 typedef struct {
@@ -58,7 +58,7 @@ extern "C"
 const xc_func_info_type xc_func_info_lda_c_gl = {
   XC_LDA_C_GL,
   XC_CORRELATION,
-  "Gunnarson & Lundqvist",
+  "Gunnarsson & Lundqvist",
   XC_FAMILY_LDA,
   {&xc_ref_Gunnarsson1976_4274, NULL, NULL, NULL, NULL},
   XC_FLAGS_3D | MAPLE2C_FLAGS,

@@ -2,7 +2,7 @@
 #define  XC_LDA_C_WIGNER                     2 /* Wigner */
 #define  XC_LDA_C_RPA                        3 /* Random Phase Approximation (RPA) */
 #define  XC_LDA_C_HL                         4 /* Hedin & Lundqvist */
-#define  XC_LDA_C_GL                         5 /* Gunnarson & Lundqvist */
+#define  XC_LDA_C_GL                         5 /* Gunnarsson & Lundqvist */
 #define  XC_LDA_C_XALPHA                     6 /* Slater's Xalpha */
 #define  XC_LDA_C_VWN                        7 /* Vosko, Wilk & Nusair (VWN5) */
 #define  XC_LDA_C_VWN_RPA                    8 /* Vosko, Wilk & Nusair (VWN5_RPA) */
