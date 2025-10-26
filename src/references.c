@@ -623,9 +623,9 @@ func_reference_type xc_ref_Constantin2012_035130 = {
 };
 
 func_reference_type xc_ref_Constantin2012_194105 = {
-  "L. A. Constantin, E. Fabiano, and F. D. Sala.,  J. Chem. Phys. 137, 194105 (2012)",
+  "L. A. Constantin, E. Fabiano, and F. Della Sala.,  J. Chem. Phys. 137, 194105 (2012)",
   "10.1063/1.4766324",
-  "@article{Constantin2012_194105,\n  author = {Constantin, Lucian A. and Fabiano, Eduardo and Sala, Fabio Della},\n  title = {Spin-dependent gradient correction for more accurate atomization energies of molecules},\n  journal = {J. Chem. Phys.},\n  volume = {137},\n  number = {19},\n  pages = {194105},\n  year = {2012},\n  doi = {10.1063/1.4766324},\n  url = {https://doi.org/10.1063/1.4766324}\n}\n",
+  "@article{Constantin2012_194105,\n  author = {Constantin, Lucian A. and Fabiano, Eduardo and Della Sala, Fabio},\n  title = {Spin-dependent gradient correction for more accurate atomization energies of molecules},\n  journal = {J. Chem. Phys.},\n  volume = {137},\n  number = {19},\n  pages = {194105},\n  year = {2012},\n  doi = {10.1063/1.4766324},\n  url = {https://doi.org/10.1063/1.4766324}\n}\n",
   "Constantin2012_194105"
 };
 
