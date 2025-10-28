@@ -24,7 +24,7 @@ static void
 gga_x_b88_init(xc_func_type *p)
 {
   assert(p!=NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_x_b88_params));
+  p->params = libxc_malloc_flags(sizeof(gga_x_b88_params), p->info->flags);
 }
 
 #define B88_N_PAR 2

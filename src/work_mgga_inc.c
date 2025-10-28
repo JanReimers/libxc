@@ -32,7 +32,7 @@
 
 GPU_DEVICE_FUNCTION FORCE_INLINE static void
 WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)
-(const XC(func_type) *p, size_t ip, size_t np,
+(const XC(func_type) *p, size_t ip,
  const double *rho, const double *sigma, const double *lapl, const double *tau,
  xc_mgga_out_params *out)
 {
@@ -96,7 +96,7 @@ WORK_MGGA_GPU(ORDER_TXT, SPIN_TXT)
 
   size_t ip = blockIdx.x * blockDim.x + threadIdx.x;
   if(ip >= np) return;
-  WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, np, rho, sigma, lapl, tau, out);
+  WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, rho, sigma, lapl, tau, out);
 }
 #endif
 
@@ -106,34 +106,41 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
  const double *rho, const double *sigma, const double *lapl, const double *tau,
  xc_mgga_out_params *out)
 {
-
 #ifdef XC_DEBUG
-  /* This throws an exception when floating point errors are encountered */
-  //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+    /* This throws an exception when floating point errors are encountered */
+    //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 #endif
-
+  if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-  //make a copy of 'p' and 'out' since they might be in host-only memory
-  XC(func_type) *pcuda = (XC(func_type) *) libxc_malloc(sizeof(XC(func_type)));
-  xc_mgga_out_params *outcuda = (xc_mgga_out_params *) libxc_malloc(sizeof(xc_mgga_out_params));
+    //make a copy of 'p' and 'out' since they might be in host-only memory
+    XC(func_type) *pcuda = (XC(func_type) *) libxc_malloc_flags(sizeof(XC(func_type)), p->info->flags);
+    xc_mgga_out_params *outcuda = (xc_mgga_out_params *) libxc_malloc_flags(sizeof(xc_mgga_out_params), p->info->flags);
 
-  cudaMemcpy(pcuda, p, sizeof(XC(func_type)), cudaMemcpyHostToDevice);
-  cudaMemcpy(outcuda, out, sizeof(xc_mgga_out_params), cudaMemcpyHostToDevice);
+    cudaMemcpy(pcuda, p, sizeof(XC(func_type)), cudaMemcpyHostToDevice);
+    cudaMemcpy(outcuda, out, sizeof(xc_mgga_out_params), cudaMemcpyHostToDevice);
 
-  size_t nblocks = np/CUDA_BLOCK_SIZE;
-  if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
+    size_t nblocks = np/CUDA_BLOCK_SIZE;
+    if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
 
-  WORK_MGGA_GPU(ORDER_TXT, SPIN_TXT)<<<nblocks, CUDA_BLOCK_SIZE>>>
-    (pcuda, np, rho, sigma, lapl, tau, outcuda);
+    WORK_MGGA_GPU(ORDER_TXT, SPIN_TXT)<<<nblocks, CUDA_BLOCK_SIZE>>>
+      (pcuda, np, rho, sigma, lapl, tau, outcuda);
 
-  libxc_free(pcuda);
-  libxc_free(outcuda);
+    libxc_free_flags(pcuda, p->info->flags);
+    libxc_free_flags(outcuda, p->info->flags);
 #else
-  for (size_t ip = 0; ip < np; ip++) {
-    WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, np, rho, sigma, lapl, tau, out);
-  }
+    fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
 #endif
-    /* check for NaNs */
+  } else if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    for (size_t ip = 0; ip < np; ip++) {
+      WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, rho, sigma, lapl, tau, out);
+    }
+  } else {
+    fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+  }
+
+  /* check for NaNs */
 #ifdef XC_DEBUG
   for(size_t ip = 0; ip < np; ip++){
     const xc_dimensions *dim = &(p->dim);

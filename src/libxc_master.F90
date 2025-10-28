@@ -148,7 +148,9 @@ module xc_f03_lib_m
     XC_FLAGS_DEVELOPMENT     =  16384,   &
     XC_FLAGS_NEEDS_LAPLACIAN =  32768,   &
     XC_FLAGS_NEEDS_TAU       =  65536,   &
-    XC_FLAGS_ENFORCE_FHC     = 131072
+    XC_FLAGS_ENFORCE_FHC     = 131072,   &
+    XC_FLAGS_ON_DEVICE       = 262144,   &
+    XC_FLAGS_ON_HOST         = 524288
 
   integer(c_int), parameter, public :: &
     XC_MAX_REFERENCES       =     5
@@ -280,11 +282,22 @@ module xc_f03_lib_m
       import
     end function xc_func_alloc
 
+    type(c_ptr) function xc_func_alloc_flags(flags) bind(c)
+      import
+      integer(c_int), value :: flags
+    end function xc_func_alloc_flags
+
     integer(c_int) function xc_func_init(p, functional, nspin) bind(c)
       import
       type(c_ptr),    value :: p
       integer(c_int), value :: functional, nspin
     end function xc_func_init
+
+    integer(c_int) function xc_func_init_flags(p, functional, nspin, flags) bind(c)
+      import
+      type(c_ptr),    value :: p
+      integer(c_int), value :: functional, nspin, flags
+    end function xc_func_init_flags
 
     subroutine xc_func_end(p) bind(c)
       import
@@ -999,6 +1012,21 @@ end interface
 
     if(present(err)) err = ierr
   end subroutine xc_f03_func_init
+
+  subroutine xc_f03_func_init_flags(p, functional, nspin, flags, err)
+    type(xc_f03_func_t),      intent(inout) :: p
+    integer(c_int),           intent(in)    :: functional
+    integer(c_int),           intent(in)    :: nspin
+    integer(c_int),           intent(in)    :: flags
+    integer(c_int), optional, intent(out)   :: err
+
+    integer(c_int) :: ierr
+
+    p%ptr = xc_func_alloc_flags(flags)
+    ierr = xc_func_init_flags(p%ptr, functional, nspin, flags)
+
+    if(present(err)) err = ierr
+  end subroutine xc_f03_func_init_flags
 
   subroutine xc_f03_func_end(p)
     type(xc_f03_func_t), intent(inout) :: p

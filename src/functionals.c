@@ -241,9 +241,20 @@ void xc_available_functional_names(char **list)
 
 xc_func_type *xc_func_alloc(void)
 {
+  /*check if cpu or gpu version is compiled */
+#ifdef HAVE_CUDA
+  int flags = XC_FLAGS_ON_DEVICE;
+#else
+  int flags = XC_FLAGS_ON_HOST;
+#endif 
+  return xc_func_alloc_flags(flags);
+}
+
+xc_func_type *xc_func_alloc_flags(int flags)
+{
   xc_func_type *func;
 
-  func = (xc_func_type *) libxc_malloc (sizeof (xc_func_type));
+  func = (xc_func_type *) libxc_malloc_flags (sizeof (xc_func_type), flags);
   return func;
 }
 
@@ -273,7 +284,19 @@ void xc_func_nullify(xc_func_type *func)
   func->tau_threshold   = 0.0;
 }
 
+
 int xc_func_init(xc_func_type *func, int functional, int nspin)
+{
+  /* check if cpu or gpu version is compiled */
+#ifdef HAVE_CUDA
+  int flags = XC_FLAGS_ON_DEVICE;
+#else
+  int flags = XC_FLAGS_ON_HOST;
+#endif 
+  return xc_func_init_flags(func, functional, nspin, flags);
+}
+
+int xc_func_init_flags(xc_func_type *func, int functional, int nspin, int flags)
 {
   int number;
 
@@ -286,9 +309,9 @@ int xc_func_init(xc_func_type *func, int functional, int nspin)
   func->nspin       = nspin;
 
   // we have to make a copy because the *_known_funct arrays live in
-  // host memory (libxc_malloc instead returns memory than can be read
+  // host memory (libxc_malloc_flags instead returns memory than can be read
   // from GPU and CPU).
-  xc_func_info_type * finfo = (xc_func_info_type *) libxc_malloc(sizeof(xc_func_info_type));
+  xc_func_info_type * finfo = (xc_func_info_type *) libxc_malloc_flags(sizeof(xc_func_info_type), flags);
 
   // initialize the dimension structure
   memset(&(func->dim), 0, sizeof(xc_dimensions));
@@ -327,7 +350,9 @@ int xc_func_init(xc_func_type *func, int functional, int nspin)
     return -2; /* family not found */
   }
   func->info = finfo;
-
+  /*Checks if new flags should be set */
+  /*only certain flags are currently transmitted to auxilliary functionals for hybrid functionals (new flags have   to be included in mix_func.c)*/ 
+  func->info->flags = func->info->flags | flags;
 #ifdef XC_ENFORCE_FERMI_HOLE_CURVATURE
   /* Set the flag to enforce Fermi curvature by default */
   func->info->flags = func->info->flags | XC_FLAGS_ENFORCE_FHC;
@@ -350,7 +375,7 @@ int xc_func_init(xc_func_type *func, int functional, int nspin)
 
   /* see if we need to initialize the external parameters */
   if(func->info->ext_params.n > 0) {
-    func->ext_params = (double *) libxc_malloc(func->info->ext_params.n * sizeof(double));
+    func->ext_params = (double *) libxc_malloc_flags(func->info->ext_params.n * sizeof(double), func->info->flags);
     xc_func_set_ext_params(func, func->info->ext_params.values);
 
     /* sanity check external parameter names and descriptions */
@@ -390,29 +415,29 @@ void xc_func_end(xc_func_type *func)
 
     for(ii=0; ii<func->n_func_aux; ii++){
       xc_func_end(func->func_aux[ii]);
-      libxc_free(func->func_aux[ii]);
+      libxc_free_flags(func->func_aux[ii], func->info->flags);
     }
-    libxc_free(func->func_aux);
+    libxc_free_flags(func->func_aux, func->info->flags);
   }
 
   /* deallocate coefficients for mixed functionals */
   if(func->mix_coef != NULL)
-    libxc_free(func->mix_coef);
+    libxc_free_flags(func->mix_coef, func->info->flags);
 
   /* deallocate any used parameter */
   if(func->ext_params != NULL)
-    libxc_free(func->ext_params);
+    libxc_free_flags(func->ext_params, func->info->flags);
   if(func->params != NULL)
-    libxc_free(func->params);
+    libxc_free_flags(func->params, func->info->flags);
 
-  libxc_free((void *) func->info);
+  libxc_free_flags((void *) func->info, func->info->flags);
 
   xc_func_nullify(func);
 }
 
 void  xc_func_free(xc_func_type *p)
 {
-  libxc_free(p);
+  libxc_free_flags(p, p->info->flags);
 }
 
 const xc_func_info_type *xc_func_get_info(const xc_func_type *p)

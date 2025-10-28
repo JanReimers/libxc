@@ -212,6 +212,11 @@ if test x"${ac_cv_build_fhc}" = x"yes"; then
   AC_DEFINE(XC_ENFORCE_FERMI_HOLE_CURVATURE, 1, [defined if Fermi hole curvature is enforced])
 fi
 
+AC_ARG_ENABLE(debug, AS_HELP_STRING([--enable-debug], [Add extra debugging code]))
+if test x"${enable_debug}" = x"yes" ; then
+  AC_DEFINE(XC_DEBUG, 1, [defined if extra debugging is enabled])
+fi
+
 # build/install fortran bits unless --disable-fortran is used
 AC_ARG_ENABLE([fortran],
 	      AS_HELP_STRING([--disable-fortran], [don't build/install fortran components]),

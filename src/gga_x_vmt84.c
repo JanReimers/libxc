@@ -22,7 +22,7 @@ gga_x_vmt84_init(xc_func_type *p)
   gga_x_vmt84_params *params;
 
   assert(p != NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_x_vmt84_params));
+  p->params = libxc_malloc_flags(sizeof(gga_x_vmt84_params), p->info->flags);
   params = (gga_x_vmt84_params *) (p->params);
 
   switch(p->info->number){

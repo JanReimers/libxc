@@ -32,7 +32,7 @@
 
 GPU_FUNCTION FORCE_INLINE static void
 WORK_LDA_KERNEL(ORDER_TXT, SPIN_TXT)
-(const XC(func_type) *p, size_t ip, size_t np, const double *rho, xc_lda_out_params *out)
+(const XC(func_type) *p, size_t ip, const double *rho, xc_lda_out_params *out)
 {
   double dens;
   double my_rho[2] = {0.0, 0.0};
@@ -58,7 +58,7 @@ WORK_LDA_GPU(ORDER_TXT, SPIN_TXT)
 {
   size_t ip = blockIdx.x*blockDim.x + threadIdx.x;
   if(ip >= np) return;
-  WORK_LDA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, np, rho, out);
+  WORK_LDA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, rho, out);
 }
 #endif
 
@@ -72,29 +72,37 @@ WORK_LDA(ORDER_TXT, SPIN_TXT)
   /*feenableexcept(FE_DIVBYZERO | FE_INVALID);*/
 #endif
 
+  if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-  //make a copy of 'p' and 'out' since they might be in host-only memory
-  XC(func_type) *pcuda = (XC(func_type) *) libxc_malloc(sizeof(XC(func_type)));
-  xc_lda_out_params *outcuda = (xc_lda_out_params *) libxc_malloc(sizeof(xc_lda_out_params));
+    //make a copy of 'p' and 'out' since they might be in host-only memory
+    XC(func_type) *pcuda = (XC(func_type) *) libxc_malloc_flags(sizeof(XC(func_type)), p->info->flags);
+    xc_lda_out_params *outcuda = (xc_lda_out_params *) libxc_malloc_flags(sizeof(xc_lda_out_params), p->info->flags);
 
-  cudaMemcpy(pcuda, p, sizeof(XC(func_type)), cudaMemcpyHostToDevice);
-  cudaMemcpy(outcuda, out, sizeof(xc_lda_out_params), cudaMemcpyHostToDevice);
+    cudaMemcpy(pcuda, p, sizeof(XC(func_type)), cudaMemcpyHostToDevice);
+    cudaMemcpy(outcuda, out, sizeof(xc_lda_out_params), cudaMemcpyHostToDevice);
 
-  size_t nblocks = np/CUDA_BLOCK_SIZE;
-  if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
+    size_t nblocks = np/CUDA_BLOCK_SIZE;
+    if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
 
-  WORK_LDA_GPU(ORDER_TXT, SPIN_TXT)<<<nblocks, CUDA_BLOCK_SIZE>>>
-    (pcuda, np, rho, outcuda);
+    WORK_LDA_GPU(ORDER_TXT, SPIN_TXT)<<<nblocks, CUDA_BLOCK_SIZE>>>
+      (pcuda, np, rho, outcuda);
 
-  libxc_free(pcuda);
-  libxc_free(outcuda);
+    libxc_free_flags(pcuda, p->info->flags);
+    libxc_free_flags(outcuda, p->info->flags);
 #else
-  for (size_t ip = 0; ip < np; ip++) {
-    WORK_LDA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, np, rho, out);
-  }
+    fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
 #endif
+  } else if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    for (size_t ip = 0; ip < np; ip++) {
+    WORK_LDA_KERNEL(ORDER_TXT, SPIN_TXT)(p, ip, rho, out);
+    }
+  } else {
+    fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+  }
 
-    /* check for NaNs */
+  /* check for NaNs */
 #ifdef XC_DEBUG
   for(size_t ip = 0; ip < np; ip++) {
     const xc_dimensions *dim = &(p->dim);

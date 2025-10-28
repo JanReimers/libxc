@@ -33,7 +33,7 @@ static void
 hyb_mgga_x_wr2scan_init(xc_func_type *p)
 {
   assert(p!=NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(mgga_x_wr2scan_params));
+  p->params = libxc_malloc_flags(sizeof(mgga_x_wr2scan_params), p->info->flags);
   xc_hyb_init_cam(p, 0.0, 0.0, 0.0);
 }
 

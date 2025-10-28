@@ -66,7 +66,7 @@ static void
 gga_xc_th1_init(xc_func_type *p)
 {
   assert(p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_xc_th1_params));
+  p->params = libxc_malloc_flags(sizeof(gga_xc_th1_params), p->info->flags);
 }
 
 #include "maple2c/gga_exc/gga_xc_th1.c"
