@@ -25,7 +25,7 @@ gga_x_bkl_init(xc_func_type *p)
   gga_x_bkl_params *params;
 
   assert(p!=NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_x_bkl_params));
+  p->params = libxc_malloc_flags(sizeof(gga_x_bkl_params), p->info->flags);
   params = (gga_x_bkl_params *) (p->params);
 }
 

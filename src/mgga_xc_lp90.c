@@ -32,7 +32,7 @@ mgga_xc_lp90_init(xc_func_type *p)
   mgga_xc_lp90_params *params;
 
   assert(p!=NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(mgga_xc_lp90_params));
+  p->params = libxc_malloc_flags(sizeof(mgga_xc_lp90_params), p->info->flags);
   params = (mgga_xc_lp90_params *) (p->params);
 }
 

@@ -26,7 +26,7 @@ static const double wi_par[N_PAR] = {-0.0652, 0.0007, 0.21, 0.001, 0.001};
 
 static void gga_c_wi_init(xc_func_type *p) {
   assert(p != NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_c_wi_params));
+  p->params = libxc_malloc_flags(sizeof(gga_c_wi_params), p->info->flags);
 }
 
 #include "maple2c/gga_exc/gga_c_wi.c"

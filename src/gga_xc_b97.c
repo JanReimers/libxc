@@ -200,7 +200,7 @@ static void
 gga_xc_b97_init(xc_func_type *p)
 {
   assert(p->params == NULL);
-  p->params = libxc_malloc(sizeof(gga_xc_b97_params));
+  p->params = libxc_malloc_flags(sizeof(gga_xc_b97_params), p->info->flags);
 
   if(p->info->number == XC_HYB_GGA_XC_B97   ||
      p->info->number == XC_HYB_GGA_XC_B97_1 ||

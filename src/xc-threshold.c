@@ -982,7 +982,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  libxc_free(fname);
+  free(fname);
 
   return 0;
 }

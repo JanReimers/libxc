@@ -75,6 +75,9 @@ const char *xc_version_string(void);
 #define XC_FLAGS_NEEDS_TAU        (1 << 16) /* 65536 */
 /* enforce Fermi hole curvature? (Only affects meta-GGA routines) */
 #define XC_FLAGS_ENFORCE_FHC      (1 << 17) /* 131072 */
+/* run on GPU? */
+#define XC_FLAGS_ON_DEVICE        (1 << 18) /* 262144 */
+#define XC_FLAGS_ON_HOST          (1 << 19) /* 524288 */
 
 /* This is the case for most functionals in libxc */
 #define XC_FLAGS_HAVE_ALL         (XC_FLAGS_HAVE_EXC | XC_FLAGS_HAVE_VXC | \
@@ -373,8 +376,12 @@ void  xc_available_functional_names(char **list);
 
 /** Dynamically allocates a libxc functional; which will also need to be initialized. */
 xc_func_type *xc_func_alloc(void);
+/** Allocates libxc functional on gpu or cpu depending on flags */
+xc_func_type *xc_func_alloc_flags(int flags);
 /** Initializes a functional by id with nspin spin channels */
 int   xc_func_init(xc_func_type *p, int functional, int nspin);
+/** Initializes a functional by id with nspin spin channels for gpu or cpu depending on flags */
+int   xc_func_init_flags(xc_func_type *p, int functional, int nspin, int flags); 
 /** Destructor for an initialized functional */
 void  xc_func_end(xc_func_type *p);
 /** Frees a dynamically allocated functional */

@@ -19,7 +19,7 @@ static void
 hyb_gga_x_cam_s12_init(xc_func_type *p)
 {
   assert(p!=NULL && p->params == NULL);
-  p->params = libxc_malloc(sizeof(hyb_gga_x_cam_s12_params));
+  p->params = libxc_malloc_flags(sizeof(hyb_gga_x_cam_s12_params), p->info->flags);
   xc_hyb_init_cam(p, 0.0, 0.0, 0.0);
 }
 

@@ -94,9 +94,9 @@ int main(int argc, char *argv[])
 
   /* allocate buffers */
   zk MGGA_OUT_PARAMS_NO_EXC(=, ) = NULL;
-  xc_mgga_vars_allocate_all(info->family, 1, &(func.dim),
+  xc_mgga_vars_allocate_all_flags(info->family, 1, &(func.dim),
                             1, 1, 1, 1, 1,
-                            &zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ));
+                            &zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ), info->flags);
 
   xc_mgga_evaluate_functional(&func, 1, rho, sigma, lapl, tau,
                               zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ));
@@ -274,7 +274,7 @@ int main(int argc, char *argv[])
     }
   }
 
-  xc_mgga_vars_free_all(zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ));
+  xc_mgga_vars_free_all_flags(zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ), info->flags);
   xc_func_end(&func);
 
   return 0;

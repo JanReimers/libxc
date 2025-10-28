@@ -43,6 +43,7 @@ option_with_print(DISABLE_FXC "Don't compile second derivative code" OFF)
 option_with_print(DISABLE_KXC "Don't compile third derivative code" ON)
 option_with_print(DISABLE_LXC "Don't compile fourth derivative code" ON)
 option_with_print(DISABLE_FHC "Disable enforcement of Fermi hole curvature?" OFF)
+option_with_print(XC_DEBUG "Add additional debugging code" OFF)
 
 ######################### Process & Validate Options ###########################
 include(autocmake_safeguards)
