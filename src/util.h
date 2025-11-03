@@ -50,6 +50,13 @@
 #define FORCE_INLINE inline /* :( */
 #endif
 
+/* https://gcc.gnu.org/wiki/Visibility */
+#if defined(__GNUC__) && (__GNUC__ + 0) >= 4
+#define DLL_LOCAL __attribute__ ((visibility ("hidden")))
+#else
+#define DLL_LOCAL
+#endif
+
 /* This takes care of disabling specific derivatives from the info structures */
 #define XC_FLAGS_I_HAVE_EXC XC_FLAGS_HAVE_EXC
 
@@ -380,6 +387,12 @@ void libxc_memcpy(void *dest, void const *src, const int_type size){
 #endif
 
 /* memory managemend on cpu or gpu depending on flags */
+
+DLL_LOCAL void (libxc_check_device_err)(const int err, const char *file, int line, const char *func);
+#define libxc_check_device_err(err) (libxc_check_device_err)((err), __FILE__, __LINE__, __func__)
+
+DLL_LOCAL void (libxc_check_device_ptr)(const void *ptr, const char *file, int line, const char *func);
+#define libxc_check_device_ptr(ptr) (libxc_check_device_ptr)((ptr), __FILE__, __LINE__, __func__)
 
 void libxc_free_flags(void *ptr, int flags);
 

@@ -241,20 +241,9 @@ void xc_available_functional_names(char **list)
 
 xc_func_type *xc_func_alloc(void)
 {
-  /*check if cpu or gpu version is compiled */
-#ifdef HAVE_CUDA
-  int flags = XC_FLAGS_ON_DEVICE;
-#else
-  int flags = XC_FLAGS_ON_HOST;
-#endif 
-  return xc_func_alloc_flags(flags);
-}
-
-xc_func_type *xc_func_alloc_flags(int flags)
-{
   xc_func_type *func;
 
-  func = (xc_func_type *) libxc_malloc_flags (sizeof (xc_func_type), flags);
+  func = (xc_func_type *) malloc(sizeof (xc_func_type));
   return func;
 }
 
@@ -350,9 +339,9 @@ int xc_func_init_flags(xc_func_type *func, int functional, int nspin, int flags)
     return -2; /* family not found */
   }
   func->info = finfo;
-  /*Checks if new flags should be set */
-  /*only certain flags are currently transmitted to auxilliary functionals for hybrid functionals (new flags have   to be included in mix_func.c)*/ 
-  func->info->flags = func->info->flags | flags;
+  /* Only certain flags are currently transmitted to auxilliary functionals for
+   * hybrid functionals (new flags have to be included in mix_func.c) */
+  func->info->flags = func->info->flags | (flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST));
 #ifdef XC_ENFORCE_FERMI_HOLE_CURVATURE
   /* Set the flag to enforce Fermi curvature by default */
   func->info->flags = func->info->flags | XC_FLAGS_ENFORCE_FHC;
@@ -437,7 +426,7 @@ void xc_func_end(xc_func_type *func)
 
 void  xc_func_free(xc_func_type *p)
 {
-  libxc_free_flags(p, p->info->flags);
+  free(p);
 }
 
 const xc_func_info_type *xc_func_get_info(const xc_func_type *p)

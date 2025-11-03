@@ -75,20 +75,22 @@ WORK_LDA(ORDER_TXT, SPIN_TXT)
   if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
     //make a copy of 'p' and 'out' since they might be in host-only memory
-    XC(func_type) *pcuda = (XC(func_type) *) libxc_malloc_flags(sizeof(XC(func_type)), p->info->flags);
-    xc_lda_out_params *outcuda = (xc_lda_out_params *) libxc_malloc_flags(sizeof(xc_lda_out_params), p->info->flags);
+    XC(func_type) *pgpu = (XC(func_type) *) libxc_malloc_flags(sizeof(XC(func_type)), p->info->flags);
+    xc_lda_out_params *outgpu = (xc_lda_out_params *) libxc_malloc_flags(sizeof(xc_lda_out_params), p->info->flags);
 
-    cudaMemcpy(pcuda, p, sizeof(XC(func_type)), cudaMemcpyHostToDevice);
-    cudaMemcpy(outcuda, out, sizeof(xc_lda_out_params), cudaMemcpyHostToDevice);
+    libxc_memcpy_flags(pgpu, p, sizeof(XC(func_type)), p->info->flags);
+    libxc_check_device_ptr(rho);
+    libxc_memcpy_flags(outgpu, out, sizeof(xc_lda_out_params), p->info->flags);
 
     size_t nblocks = np/CUDA_BLOCK_SIZE;
     if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
 
     WORK_LDA_GPU(ORDER_TXT, SPIN_TXT)<<<nblocks, CUDA_BLOCK_SIZE>>>
-      (pcuda, np, rho, outcuda);
+      (pgpu, np, rho, outgpu);
+    libxc_check_device_err(cudaPeekAtLastError());
 
-    libxc_free_flags(pcuda, p->info->flags);
-    libxc_free_flags(outcuda, p->info->flags);
+    libxc_free_flags(pgpu, p->info->flags);
+    libxc_free_flags(outgpu, p->info->flags);
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);
