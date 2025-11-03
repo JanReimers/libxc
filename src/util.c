@@ -13,6 +13,25 @@
 
 #include <stdio.h>
 
+#ifdef __has_include
+#if __has_include(<execinfo.h>)
+#include <execinfo.h>
+#include <unistd.h>
+#define HAVE_EXECINFO
+#endif
+#endif
+
+#ifdef HAVE_EXECINFO
+#define abort_with_backtrace() do {                     \
+    void *buf[512];                                     \
+    int n = backtrace(buf, sizeof(buf) / sizeof(*buf)); \
+    backtrace_symbols_fd(buf, n, STDOUT_FILENO);        \
+    abort();                                            \
+  } while (0)
+#else
+#define abort_with_backtrace() do { abort(); } while (0)
+#endif
+
 /* this function converts the spin-density into total density and
 	 relative magnetization */
 /* inline */ GPU_FUNCTION void
@@ -281,43 +300,44 @@ libxc_free(void *ptr)
 #endif
 }
 
+void (libxc_check_device_err)(const int err, const char *file, int line, const char *func) {
 #ifdef HAVE_CUDA
-static void check_cuda_error(cudaError_t const err, const char *file, int line, const char *func) {
-  if (err != cudaSuccess) {
-    fprintf(stderr, "%s\n", cudaGetErrorString(err));
-    abort();
+  cudaError_t cuerr = (cudaError_t)err;
+  if (cuerr != cudaSuccess) {
+    fprintf(stderr, "%s\n", cudaGetErrorString(cuerr));
+    abort_with_backtrace();
   }
+#endif
 }
-#define check_cuda_error(ptr) (check_cuda_error)(ptr, __FILE__, __LINE__, __func__)
 
-static void check_cuda_device_ptr(const void *ptr, const char *file, int line, const char *func) {
+void (libxc_check_device_ptr)(const void *ptr, const char *file, int line, const char *func) {
+#ifdef HAVE_CUDA
   struct cudaPointerAttributes attrs;
   memset(&attrs, 0, sizeof(attrs));
-  check_cuda_error(cudaPointerGetAttributes(&attrs, ptr));
+  libxc_check_device_err(cudaPointerGetAttributes(&attrs, ptr));
   switch (attrs.type) {
   case cudaMemoryTypeUnregistered:
-      fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
-      abort();
+    fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
+    abort_with_backtrace();
   case cudaMemoryTypeHost:
-      fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
-      abort();
+    fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
+    abort_with_backtrace();
   case cudaMemoryTypeDevice:
-      break; // all good
+    break; // all good
   case cudaMemoryTypeManaged:
-      break; // all good
+    break; // all good
   default:
-      abort(); // can't happen
+    abort_with_backtrace(); // can't happen
   }
-}
-#define check_cuda_device_ptr(ptr) (check_cuda_device_ptr)(ptr, __FILE__, __LINE__, __func__)
 #endif
+}
 
 /* choose memory managemend on gpu or cpu at runtime */
 void libxc_free_flags(void *ptr, int flags){
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-    check_cuda_device_ptr(ptr);
-    cudaFree(ptr);
+    libxc_check_device_ptr(ptr);
+    libxc_check_device_err(cudaFree(ptr));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);
@@ -335,7 +355,7 @@ void* libxc_malloc_flags(size_t size, int flags){
   void* mem = NULL;
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-    check_cuda_error(cudaMallocManaged(&mem, size));
+    libxc_check_device_err(cudaMallocManaged(&mem, size));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);
@@ -354,8 +374,8 @@ void* libxc_calloc_flags(size_t size1, size_t size2, int flags) {
   void* mem = NULL;
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-    check_cuda_error(cudaMallocManaged(&mem, size1*size2));
-    check_cuda_error(cudaMemset(mem, 0, size1*size2));
+    libxc_check_device_err(cudaMallocManaged(&mem, size1*size2));
+    libxc_check_device_err(cudaMemset(mem, 0, size1*size2));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);
@@ -372,8 +392,8 @@ void* libxc_calloc_flags(size_t size1, size_t size2, int flags) {
 void libxc_memset_flags(void* mem, int value, size_t size, int flags){
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-    check_cuda_device_ptr(mem);
-    check_cuda_error(cudaMemset(mem, value, size));
+    libxc_check_device_ptr(mem);
+    libxc_check_device_err(cudaMemset(mem, value, size));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);
@@ -390,7 +410,7 @@ void libxc_memset_flags(void* mem, int value, size_t size, int flags){
 void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const size_t size, int flags){
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
-    check_cuda_error(cudaMemcpy(dest, src, size, cudaMemcpyDefault));
+    libxc_check_device_err(cudaMemcpy(dest, src, size, cudaMemcpyDefault));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);

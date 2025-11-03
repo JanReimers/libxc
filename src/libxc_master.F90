@@ -282,11 +282,6 @@ module xc_f03_lib_m
       import
     end function xc_func_alloc
 
-    type(c_ptr) function xc_func_alloc_flags(flags) bind(c)
-      import
-      integer(c_int), value :: flags
-    end function xc_func_alloc_flags
-
     integer(c_int) function xc_func_init(p, functional, nspin) bind(c)
       import
       type(c_ptr),    value :: p
@@ -1022,7 +1017,7 @@ end interface
 
     integer(c_int) :: ierr
 
-    p%ptr = xc_func_alloc_flags(flags)
+    p%ptr = xc_func_alloc()
     ierr = xc_func_init_flags(p%ptr, functional, nspin, flags)
 
     if(present(err)) err = ierr
