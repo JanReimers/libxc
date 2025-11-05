@@ -833,9 +833,9 @@ func_reference_type xc_ref_Fabiano2015_122 = {
 };
 
 func_reference_type xc_ref_Fermi1927_602 = {
-  "E. Fermi.,  Rendiconti dell'Accademia Nazionale dei Lincei 6, 602 (1927)",
+  "E. Fermi.,  Rend. Accad. Naz. Lincei 6, 602 (1927)",
   "",
-  "@article{Fermi1927_602,\n  author = {Fermi, E.},\n  title = {Un metodo statistico per la determinazione di alcune propriet\\'{a} dell'atomo. ({Italian}) [{A} Statistical Method for the Determination of Some Atomic Properties]},\n  journal = {Rendiconti dell'Accademia Nazionale dei Lincei},\n  volume = {6},\n  number = {6},\n  pages = {602},\n  year = {1927},\n  CODEN = {AANLAW},\n  ISSN = {0001-4435},\n  bibsource = {http://www.math.utah.edu/pub/bibnet/authors/f/fermi-enrico.bib}\n}\n",
+  "@article{Fermi1927_602,\n  author = {Fermi, E.},\n  title = {Un metodo statistico per la determinazione di alcune propriet\\'{a} dell'atomo. ({Italian}) [{A} Statistical Method for the Determination of Some Atomic Properties]},\n  journal = {Rend. Accad. Naz. Lincei},\n  volume = {6},\n  number = {6},\n  pages = {602},\n  year = {1927},\n  CODEN = {AANLAW},\n  ISSN = {0001-4435},\n  bibsource = {http://www.math.utah.edu/pub/bibnet/authors/f/fermi-enrico.bib}\n}\n",
   "Fermi1927_602"
 };
 
@@ -875,9 +875,9 @@ func_reference_type xc_ref_Fuentealba1995_31 = {
 };
 
 func_reference_type xc_ref_Furness2018 = {
-  "J. W. Furness and J. Sun.,  ArXiv e-prints  (2018)",
-  "",
-  "@article{Furness2018,\n  author = {Furness, J. W. and Sun, J.},\n  title = {{Enhancing the efficiency of density functionals with a novel iso-orbital indicator}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1805.11707v1},\n  primaryClass = {physics.chem-ph},\n  year = {2018},\n  month = {May}\n}\n",
+  "J. W. Furness and J. Sun.,  ArXiv e-prints pages 1805.11707v1 (2018)",
+  "10.48550/arXiv.1805.11707",
+  "@article{Furness2018,\n  author = {Furness, J. W. and Sun, J.},\n  title = {{Enhancing the efficiency of density functionals with a novel iso-orbital indicator}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1805.11707v1},\n  pages = {1805.11707v1},\n  primaryClass = {physics.chem-ph},\n  year = {2018},\n  month = {May},\n  doi = {10.48550/arXiv.1805.11707}\n}\n",
   "Furness2018"
 };
 
@@ -1339,7 +1339,7 @@ func_reference_type xc_ref_Karasiev2014_076403 = {
 func_reference_type xc_ref_Karasiev2016_157101 = {
   "V. V. Karasiev.,  J. Chem. Phys. 145, 157101 (2016)",
   "10.1063/1.4964758",
-  "@article{Karasiev2016_157101,\n  author = {Karasiev, Valentin V.},\n  title = {Comment on \"{Communication}: {Simple} and accurate uniform electron gas correlation energy for the full range of densities\" [{J.} {Chem.} {Phys.} 145, 021101 (2016)]},\n  journal = {J. Chem. Phys.},\n  volume = {145},\n  number = {15},\n  pages = {157101},\n  year = {2016},\n  doi = {10.1063/1.4964758},\n  url = {https://doi.org/10.1063/1.4964758}\n}\n",
+  "@article{Karasiev2016_157101,\n  author = {Karasiev, Valentin V.},\n  title = {Comment on ``{Communication}: {Simple} and accurate uniform electron gas correlation energy for the full range of densities'' [{J.} {Chem.} {Phys.} 145, 021101 (2016)]},\n  journal = {J. Chem. Phys.},\n  volume = {145},\n  number = {15},\n  pages = {157101},\n  year = {2016},\n  doi = {10.1063/1.4964758},\n  url = {https://doi.org/10.1063/1.4964758}\n}\n",
   "Karasiev2016_157101"
 };
 
@@ -1505,9 +1505,9 @@ func_reference_type xc_ref_Laricchia2014_164 = {
 };
 
 func_reference_type xc_ref_Lebeda2022_023061 = {
-  "T. Lebeda, T. Aschebrock, and S. Kümmel.,  Phys. Rev. Research 4, 023061 (2022)",
+  "T. Lebeda, T. Aschebrock, and S. Kümmel.,  Phys. Rev. Res. 4, 023061 (2022)",
   "10.1103/PhysRevResearch.4.023061",
-  "@article{Lebeda2022_023061,\n  author = {Lebeda, Timo and Aschebrock, Thilo and K\\\"ummel, Stephan},\n  title = {First steps towards achieving both ultranonlocality and a reliable description of electronic binding in a meta-generalized gradient approximation},\n  journal = {Phys. Rev. Research},\n  volume = {4},\n  issue = {2},\n  pages = {023061},\n  year = {2022},\n  month = {Apr},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevResearch.4.023061},\n  url = {https://link.aps.org/doi/10.1103/PhysRevResearch.4.023061}\n}\n",
+  "@article{Lebeda2022_023061,\n  author = {Lebeda, Timo and Aschebrock, Thilo and K\\\"ummel, Stephan},\n  title = {First steps towards achieving both ultranonlocality and a reliable description of electronic binding in a meta-generalized gradient approximation},\n  journal = {Phys. Rev. Res.},\n  volume = {4},\n  issue = {2},\n  pages = {023061},\n  year = {2022},\n  month = {Apr},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevResearch.4.023061},\n  url = {https://link.aps.org/doi/10.1103/PhysRevResearch.4.023061}\n}\n",
   "Lebeda2022_023061"
 };
 
@@ -1610,9 +1610,9 @@ func_reference_type xc_ref_Liu2000_29 = {
 };
 
 func_reference_type xc_ref_Liu2022_48 = {
-  "Y. Liu, C. Zhang, Z. Liu, D. G. Truhlar, Y. Wang, and X. He.,  Nature Computational Science 3, 48–58 (2022)",
+  "Y. Liu, C. Zhang, Z. Liu, D. G. Truhlar, Y. Wang, and X. He.,  Nat. Comput. Sci. 3, 48–58 (2022)",
   "10.1038/s43588-022-00371-5",
-  "@article{Liu2022_48,\n  author = {Liu, Yiwei and Zhang, Cheng and Liu, Zhonghua and Truhlar, Donald G. and Wang, Ying and He, Xiao},\n  journal = {Nature Computational Science},\n  title = {Supervised learning of a chemistry functional with damped dispersion},\n  year = {2022},\n  issn = {2662-8457},\n  month = {December},\n  number = {1},\n  pages = {48--58},\n  volume = {3},\n  doi = {10.1038/s43588-022-00371-5},\n  publisher = {Springer Science and Business Media LLC}\n}\n",
+  "@article{Liu2022_48,\n  author = {Liu, Yiwei and Zhang, Cheng and Liu, Zhonghua and Truhlar, Donald G. and Wang, Ying and He, Xiao},\n  journal = {Nat. Comput. Sci.},\n  title = {Supervised learning of a chemistry functional with damped dispersion},\n  year = {2022},\n  issn = {2662-8457},\n  month = {December},\n  number = {1},\n  pages = {48--58},\n  volume = {3},\n  doi = {10.1038/s43588-022-00371-5},\n  publisher = {Springer Science and Business Media LLC}\n}\n",
   "Liu2022_48"
 };
 
@@ -2751,9 +2751,9 @@ func_reference_type xc_ref_Urso2021_1 = {
 };
 
 func_reference_type xc_ref_VanVoorhis1998_400 = {
-  "T. V. Voorhis and G. E. Scuseria.,  J. Chem. Phys. 109, 400 (1998)",
+  "T. Van Voorhis and G. E. Scuseria.,  The Journal of Chemical Physics 109, 400–410 (1998)",
   "10.1063/1.476577",
-  "@article{VanVoorhis1998_400,\n  author = {Voorhis, T. Van and Scuseria, G. E.},\n  title = {A novel form for the exchange-correlation energy functional},\n  journal = {J. Chem. Phys.},\n  year = {1998},\n  volume = {109},\n  number = {2},\n  pages = {400},\n  doi = {10.1063/1.476577},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/109/2/10.1063/1.476577}\n}\n",
+  "@article{VanVoorhis1998_400,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {A novel form for the exchange-correlation energy functional},\n  journal = {The Journal of Chemical Physics},\n  volume = {109},\n  number = {2},\n  pages = {400--410},\n  year = {1998},\n  month = {07},\n  issn = {0021-9606},\n  doi = {10.1063/1.476577},\n  url = {https://doi.org/10.1063/1.476577}\n}\n",
   "VanVoorhis1998_400"
 };
 
@@ -3026,7 +3026,7 @@ func_reference_type xc_ref_Yu2016_5032 = {
 func_reference_type xc_ref_Zhang1998_890 = {
   "Y. Zhang and W. Yang.,  Phys. Rev. Lett. 80, 890 (1998)",
   "10.1103/PhysRevLett.80.890",
-  "@article{Zhang1998_890,\n  author = {Zhang, Y. and Yang, W.},\n  title = {Comment on \"{Generalized} Gradient Approximation Made Simple\"},\n  journal = {Phys. Rev. Lett.},\n  volume = {80},\n  issue = {4},\n  pages = {890},\n  year = {1998},\n  month = {Jan},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.80.890},\n  url = {http://link.aps.org/doi/10.1103/PhysRevLett.80.890}\n}\n",
+  "@article{Zhang1998_890,\n  author = {Zhang, Y. and Yang, W.},\n  title = {Comment on ``{Generalized} Gradient Approximation Made Simple''},\n  journal = {Phys. Rev. Lett.},\n  volume = {80},\n  issue = {4},\n  pages = {890},\n  year = {1998},\n  month = {Jan},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.80.890},\n  url = {http://link.aps.org/doi/10.1103/PhysRevLett.80.890}\n}\n",
   "Zhang1998_890"
 };
 
