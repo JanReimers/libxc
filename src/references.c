@@ -1791,6 +1791,13 @@ func_reference_type xc_ref_Menconi2001_3958 = {
   "Menconi2001_3958"
 };
 
+func_reference_type xc_ref_Mendes2025_184107 = {
+  "R. A. Mendes, N. J. King, A. Brown, R. J. Bartlett, and M. Klobukowski.,  J. Chem. Phys. 163, 184107 (2025)",
+  "10.1063/5.0294785",
+  "@article{Mendes2025_184107,\n  author = {Mendes, Rodrigo A. and King, Nathanael J. and Brown, Alex and Bartlett, Rodney J. and Klobukowski, Mariusz},\n  title = {{cQTP25}: A new exchange–correlation functional for core-electron ionization energy},\n  journal = {J. Chem. Phys.},\n  volume = {163},\n  number = {18},\n  pages = {184107},\n  year = {2025},\n  month = {11},\n  issn = {0021-9606},\n  doi = {10.1063/5.0294785},\n  url = {https://doi.org/10.1063/5.0294785}\n}\n",
+  "Mendes2025_184107"
+};
+
 func_reference_type xc_ref_Meyer1976_898 = {
   "A. Meyer, G. C. Wang, and W. H. Young.,  Z. Naturforsch. A 31, 898 (1976)",
   "10.1515/zna-1976-0804",

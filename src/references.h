@@ -267,6 +267,7 @@ extern func_reference_type xc_ref_Mejia2017_052512;
 extern func_reference_type xc_ref_Mejia2018_115161;
 extern func_reference_type xc_ref_Mejia2020_121109;
 extern func_reference_type xc_ref_Menconi2001_3958;
+extern func_reference_type xc_ref_Mendes2025_184107;
 extern func_reference_type xc_ref_Meyer1976_898;
 extern func_reference_type xc_ref_Mezei2018_2469;
 extern func_reference_type xc_ref_Miehlich1989_200;

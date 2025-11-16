@@ -1021,6 +1021,9 @@
  ! Lebeda-Aschebrock-Kummel meta-GGA correlation
  integer(c_int), parameter, public :: XC_MGGA_C_LAK  =    345
 
+ ! CAM-B3LYP retuned for core electron ionization energies
+ integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
+
  ! opB3LYP: B3LYP reoptimized in 6-311++G(2d,2p) basis set
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_OPB3LYP  =    386
 
