@@ -1281,9 +1281,9 @@ func_reference_type xc_ref_Jana2021_063007 = {
 };
 
 func_reference_type xc_ref_Jemmer1995_3571 = {
-  "P. Jemmer and P. J. Knowles.,  Phys. Rev. A 51, 3571–3575 (1995)",
+  "P. \"Jemmer and P. J. Knowles.,  Phys. Rev. A 51, 3571–3575 (1995)",
   "10.1103/PhysRevA.51.3571",
-  "@article{Jemmer1995_3571,\n  author = {Jemmer, Patrick and Knowles, Peter J.},\n  title = {Exchange energy in {Kohn}--{Sham} density-functional theory},\n  journal = {Phys. Rev. A},\n  volume = {51},\n  issue = {5},\n  pages = {3571--3575},\n  year = {1995},\n  month = {May},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevA.51.3571},\n  url = {https://link.aps.org/doi/10.1103/PhysRevA.51.3571}\n}\n",
+  "@article{Jemmer1995_3571,\n  author = {{\\\"J}emmer, Patrick and Knowles, Peter J.},\n  title = {Exchange energy in {Kohn}--{Sham} density-functional theory},\n  journal = {Phys. Rev. A},\n  volume = {51},\n  issue = {5},\n  pages = {3571--3575},\n  year = {1995},\n  month = {May},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevA.51.3571},\n  url = {https://link.aps.org/doi/10.1103/PhysRevA.51.3571}\n}\n",
   "Jemmer1995_3571"
 };
 
