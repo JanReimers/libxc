@@ -355,11 +355,7 @@ int main(int argc, char *argv[])
   /* Functional evaluator */
   xc_func_type func;
   /* Flags for functional */
-#ifdef HAVE_CUDA
-  int flags = XC_FLAGS_ON_DEVICE;
-#else
-  int flags = XC_FLAGS_ON_HOST;
-#endif
+  int flags;
   /* Functional family */
   int family;
   /* Output file */
@@ -384,8 +380,8 @@ int main(int argc, char *argv[])
   void (*plapltau2)(FILE *out, double *x, size_t idx);
   void (*plapltau3)(FILE *out, double *x, size_t idx);
 
-  if(argc != 6) {
-    fprintf(stderr, "Usage:\n%s funct nspin order input output\n", argv[0]);
+  if(argc != 7) {
+    fprintf(stderr, "Usage:\n%s funct nspin order flags input output\n", argv[0]);
     exit(1);
   }
 
@@ -401,9 +397,22 @@ int main(int argc, char *argv[])
 
   /* Order of derivatives to compute */
   order = atoi(argv[3]);
-  
+
+  /* Flags */
+#ifdef HAVE_CUDA
+  if (strcmp(argv[4], "XC_FLAGS_ON_DEVICE") == 0) {
+      flags = XC_FLAGS_ON_DEVICE;
+  } else
+#endif
+  if (strcmp(argv[4], "XC_FLAGS_ON_HOST") == 0) {
+      flags = XC_FLAGS_ON_HOST;
+  } else {
+    fprintf(stderr, "Unknown flags '%s'\n", argv[4]);
+    exit(1);
+  }
+
   /* Read in data */
-  d = read_data(argv[4], nspin, order, flags);
+  d = read_data(argv[5], nspin, order, flags);
 
   /* Initialize functional */
   if(xc_func_init_flags(&func, func_id, nspin, flags)) {
@@ -538,7 +547,7 @@ int main(int argc, char *argv[])
   }
 
   /* Open output file */
-  fname = argv[5];
+  fname = argv[6];
   out = fopen(fname,"w");
   if(!out) {
     fprintf(stderr,"Error opening output file %s.\n",fname);

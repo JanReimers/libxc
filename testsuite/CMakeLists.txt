@@ -6,6 +6,9 @@ add_executable(xc-regression xc-regression.c)
 
 if(ENABLE_CUDA)
   set_source_files_properties(xc-consistency.c xc-error.c xc-get_data.c xc-regression.c PROPERTIES LANGUAGE CUDA)
+  set(XC_TEST_FLAGS "XC_FLAGS_ON_DEVICE" CACHE STRING "Flags that are passed to functional initialization")
+else()
+  set(XC_TEST_FLAGS "XC_FLAGS_ON_HOST" CACHE STRING "Flags that are passed to functional initialization")
 endif()
 
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/workdir)
@@ -45,7 +48,7 @@ foreach(_sdir ${_sdirs})
         # generate test values
         set(test "${PN}-${func}-${system}-${spin}-${order}")
         add_test(NAME ${test}-run
-                 COMMAND xc-regression ${func} ${nspin} ${order} ${CMAKE_CURRENT_SOURCE_DIR}/input/${system} ${CMAKE_CURRENT_BINARY_DIR}/workdir/${_sdir}/${refname})
+                 COMMAND xc-regression ${func} ${nspin} ${order} ${XC_TEST_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/input/${system} ${CMAKE_CURRENT_BINARY_DIR}/workdir/${_sdir}/${refname})
         set_tests_properties(${test}-run PROPERTIES TIMEOUT 3)
 
         # checke the tests values against the reference values

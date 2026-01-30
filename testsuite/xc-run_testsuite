@@ -80,7 +80,7 @@ for dir in $(ls -d $srcdir/regression/*); do
 
     bunzip2 -c $dir/$refname.bz2 > $workdir/${refname}_ref
 
-    $EXEC $builddir/xc-regression $func $nspin $order $srcdir/input/$system $workdir/$refname > /dev/null
+    $EXEC $builddir/xc-regression $func $nspin $order $flags $srcdir/input/$system $workdir/$refname > /dev/null
   
     res=$($builddir/xc-error $workdir/$refname $workdir/${refname}_ref $tol)
     if [ "x$res" = "x1" ]; then
