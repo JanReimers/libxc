@@ -12,7 +12,7 @@ SUBDIRS = pytest
 noinst_PROGRAMS = xc-get_data xc-consistency xc-regression xc-error
 dist_noinst_SCRIPTS = xc-run_testsuite
 TESTS = xc-run_testsuite
-TESTS_ENVIRONMENT = buildir=$(top_builddir)/testsuite
+TESTS_ENVIRONMENT = buildir=$(top_builddir)/testsuite flags=$(XC_TEST_FLAGS)
 
 xc_get_data_SOURCES = xc-get_data.c
 xc_get_data_LDADD = -L../src/ -lxc -lm

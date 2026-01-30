@@ -40,6 +40,7 @@ module xc_f03_lib_m
     ! func
     xc_f03_func_t, &
     xc_f03_func_init, &
+    xc_f03_func_init_flags, &
     xc_f03_func_end, &
     xc_f03_func_get_info, &
     xc_f03_functional_get_name, &

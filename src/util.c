@@ -317,10 +317,10 @@ void (libxc_check_device_ptr)(const void *ptr, const char *file, int line, const
   libxc_check_device_err(cudaPointerGetAttributes(&attrs, ptr));
   switch (attrs.type) {
   case cudaMemoryTypeUnregistered:
-    fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
+    fprintf(stderr, "%s:%d: in %s: cannot use pointer %p of type cudaMemoryTypeUnregistered here\n", file, line, func, ptr);
     abort_with_backtrace();
   case cudaMemoryTypeHost:
-    fprintf(stderr, "%s:%d: in %s: cannot use pointer of type cudaMemoryTypeUnregistered here\n", file, line, func);
+    fprintf(stderr, "%s:%d: in %s: cannot use pointer %p of type cudaMemoryTypeHost here\n", file, line, func, ptr);
     abort_with_backtrace();
   case cudaMemoryTypeDevice:
     break; // all good

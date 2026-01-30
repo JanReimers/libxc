@@ -63,8 +63,10 @@ nvcc_nocuda:
     image: nvidia/cuda:12.2.0-devel-ubuntu20.04
     stage: build
     artifacts:
-        paths:
-          - build/testsuite/test-suite.log
+      when: always
+      paths:
+        - build/config.h
+        - build/testsuite/test-suite.log
     script:
       - apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/3bf863cc.pub
       - apt update -qq
@@ -79,10 +81,15 @@ nvcc_nocuda:
       - make
       - make install
 
-#can't run since the gitlab machines don't have gpus
-cuda_norun:
+#run tests on host since the gitlab machines don't have gpus
+cuda:
     image: nvidia/cuda:12.2.0-devel-ubuntu20.04
     stage: build
+    artifacts:
+      when: always
+      paths:
+        - build/config.h
+        - build/testsuite/test-suite.log
     script:
       - apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/3bf863cc.pub
       - apt update -qq
@@ -93,12 +100,12 @@ cuda_norun:
       - export CC="nvcc -x cu"
       - export CFLAGS="-g -O3 --std=c++03 --compiler-options -g,-Wall"
       - export CCLD="nvcc"
-      - ../configure --enable-cuda --prefix=$HOME
+      - ../configure --enable-cuda --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make
       - make install
 
-#can't run since the gitlab machines don't have gpus
-cuda_cmake_norun:
+#run tests on host since the gitlab machines don't have gpus
+cuda_cmake:
     image: nvidia/cuda:12.2.0-devel-ubuntu20.04
     stage: build
     script:
@@ -107,5 +114,7 @@ cuda_cmake_norun:
       - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 cmake python3 python3-pybtex
       - mkdir build
       - cd build
-      - cmake -DENABLE_CUDA=ON ../
+      - cmake -DENABLE_CUDA=ON -DCMAKE_INSTALL_PREFIX=$HOME -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
       - make
+      - CTEST_OUTPUT_ON_FAILURE=1 make test
+      - make install
