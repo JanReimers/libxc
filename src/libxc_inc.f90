@@ -50,7 +50,7 @@
  integer(c_int), parameter, public :: XC_LDA_C_VBH  =     17
 
  ! Casula, Sorella & Senatore
- integer(c_int), parameter, public :: XC_LDA_C_1D_CSC  =     18
+ integer(c_int), parameter, public :: XC_LDA_C_1D_CSS  =     18
 
  ! Slater exchange
  integer(c_int), parameter, public :: XC_LDA_X_2D  =     19

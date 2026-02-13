@@ -308,7 +308,7 @@ set(raw_sources_list
   hyb_mgga_x_wr2scan.c
   integrate.c
   lda.c
-  lda_c_1d_csc.c
+  lda_c_1d_css.c
   lda_c_1d_loos.c
   lda_c_2d_amgb.c
   lda_c_2d_prm.c

@@ -7,7 +7,7 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
   Maple version     : Maple 2022 (X86 64 LINUX)
-  Maple source      : ./maple/lda_exc/lda_c_1d_csc.mpl
+  Maple source      : ./maple/lda_exc/lda_c_1d_css.mpl
   Type of functional: lda_exc
 */
 
@@ -23,10 +23,10 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   double t14, t15, t16, t17, t18, t21, t24, t25;
   double t26, t29, t30, t31, t33, t34, tzk0;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = 0.1e1 / rho[0];
   t2 = t1 / 0.2e1;
@@ -71,10 +71,10 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   double t37, t40, t41, t42, t44, t49, t50, t52;
   double t54, t55, t56, t64, t65, tvrho0;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = 0.1e1 / rho[0];
   t2 = t1 / 0.2e1;
@@ -142,10 +142,10 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   double t105, t106, t110, t111, t112, t113, t117, t122;
   double t128, t129, tv2rho20;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = 0.1e1 / rho[0];
   t2 = t1 / 0.2e1;
@@ -250,10 +250,10 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   double t227, t229, t232, t233, t238, t239, t240, t243;
   double t246, t247, t248, t251, t252, t255, tv3rho30;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = 0.1e1 / rho[0];
   t2 = t1 / 0.2e1;
@@ -404,10 +404,10 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   double t266, t272, t280, t287, t288, t300, t309, t327;
   double t340, t372, t378, t423, t433, t470, tv4rho40;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = 0.1e1 / rho[0];
   t2 = t1 / 0.2e1;
@@ -563,10 +563,10 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   double t50, t53, t56, t57, t58, t61, t62, t63;
   double t65, t66, t68, t69, t70, t71, t72, tzk0;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = rho[0] + rho[1];
   t2 = 0.1e1 / t1;
@@ -642,10 +642,10 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   double t127, t128, t129, t130, t131, t132, t133, t134;
   double tvrho0, tvrho1;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = rho[0] + rho[1];
   t2 = 0.1e1 / t1;
@@ -774,10 +774,10 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   double t251, t252, t253, t254, t255, t256, t257, t258;
   double t259, t260, t261, tv2rho20, t263, tv2rho21, t265, tv2rho22;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = rho[0] + rho[1];
   t2 = 0.1e1 / t1;
@@ -1017,10 +1017,10 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   double t498, t499, t500, t501, t502, t503, t504, tv3rho31;
   double t507, t508, tv3rho32, t511, t512, tv3rho33;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = rho[0] + rho[1];
   t2 = 0.1e1 / t1;
@@ -1437,10 +1437,10 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   double tv4rho41, t923, t924, t926, t932, tv4rho42, t933, t937;
   double tv4rho43, t938, t939, t943, t944, tv4rho44;
 
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 
   t1 = rho[0] + rho[1];
   t2 = 0.1e1 / t1;

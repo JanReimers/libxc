@@ -15,7 +15,7 @@
 #define  XC_LDA_C_2D_AMGB                   15 /* AMGB (for 2D systems) */
 #define  XC_LDA_C_2D_PRM                    16 /* PRM (for 2D systems) */
 #define  XC_LDA_C_VBH                       17 /* von Barth & Hedin */
-#define  XC_LDA_C_1D_CSC                    18 /* Casula, Sorella & Senatore */
+#define  XC_LDA_C_1D_CSS                    18 /* Casula, Sorella & Senatore */
 #define  XC_LDA_X_2D                        19 /* Slater exchange */
 #define  XC_LDA_XC_TETER93                  20 /* Teter 93 */
 #define  XC_LDA_X_1D_SOFT                   21 /* Exchange in 1D for an soft-Coulomb interaction */

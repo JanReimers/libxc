@@ -8,10 +8,10 @@
 
 (* type: lda_exc *)
 (* prefix:
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
 
   assert(p->params != NULL);
-  params = (lda_c_1d_csc_params * )(p->params);
+  params = (lda_c_1d_css_params * )(p->params);
 *)
 
 $define xc_dimensions_1d
