@@ -196,7 +196,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"gga_x_lag", 193},
   {"gga_xc_mohlyp", 194},
   {"gga_xc_mohlyp2", 195},
-  {"gga_xc_th_fl", 196},
+  {"lda_xc_th_fl", 196},
   {"gga_xc_th_fc", 197},
   {"gga_xc_th_fcfo", 198},
   {"gga_xc_th_fco", 199},

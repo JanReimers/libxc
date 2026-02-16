@@ -193,7 +193,7 @@
 #define  XC_GGA_X_LAG                      193 /* Local Airy Gas */
 #define  XC_GGA_XC_MOHLYP                  194 /* Functional for organometallic chemistry */
 #define  XC_GGA_XC_MOHLYP2                 195 /* Functional for barrier heights */
-#define  XC_GGA_XC_TH_FL                   196 /* Tozer and Handy v. FL */
+#define  XC_LDA_XC_TH_FL                   196 /* Tozer and Handy v. FL */
 #define  XC_GGA_XC_TH_FC                   197 /* Tozer and Handy v. FC */
 #define  XC_GGA_XC_TH_FCFO                 198 /* Tozer and Handy v. FCFO */
 #define  XC_GGA_XC_TH_FCO                  199 /* Tozer and Handy v. FCO */

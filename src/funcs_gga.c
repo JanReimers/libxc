@@ -145,7 +145,6 @@ extern xc_func_info_type xc_func_info_gga_x_airy;
 extern xc_func_info_type xc_func_info_gga_x_lag;
 extern xc_func_info_type xc_func_info_gga_xc_mohlyp;
 extern xc_func_info_type xc_func_info_gga_xc_mohlyp2;
-extern xc_func_info_type xc_func_info_gga_xc_th_fl;
 extern xc_func_info_type xc_func_info_gga_xc_th_fc;
 extern xc_func_info_type xc_func_info_gga_xc_th_fcfo;
 extern xc_func_info_type xc_func_info_gga_xc_th_fco;
@@ -408,7 +407,6 @@ const xc_func_info_type *xc_gga_known_funct[] = {
   &xc_func_info_gga_x_lag,
   &xc_func_info_gga_xc_mohlyp,
   &xc_func_info_gga_xc_mohlyp2,
-  &xc_func_info_gga_xc_th_fl,
   &xc_func_info_gga_xc_th_fc,
   &xc_func_info_gga_xc_th_fcfo,
   &xc_func_info_gga_xc_th_fco,
