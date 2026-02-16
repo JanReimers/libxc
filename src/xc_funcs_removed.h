@@ -8,6 +8,7 @@
 
 
 /* These are old names kept for compatibility */
+#define XC_LDA_C_1D_CSC        18 /* typo; the acronym is CSS not CSC */
 #define XC_LDA_X_1D            21 /* The default was soft-Coulomb */
 #define XC_GGA_X_BGCP          38
 #define XC_GGA_C_BGCP          39 /* renamed to gga_c_acgga by request of authors */

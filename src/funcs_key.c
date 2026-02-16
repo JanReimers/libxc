@@ -18,7 +18,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"lda_c_2d_amgb", 15},
   {"lda_c_2d_prm", 16},
   {"lda_c_vbh", 17},
-  {"lda_c_1d_csc", 18},
+  {"lda_c_1d_css", 18},
   {"lda_x_2d", 19},
   {"lda_xc_teter93", 20},
   {"lda_x_1d_soft", 21},

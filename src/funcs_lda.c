@@ -17,7 +17,7 @@ extern xc_func_info_type xc_func_info_lda_c_ob_pw;
 extern xc_func_info_type xc_func_info_lda_c_2d_amgb;
 extern xc_func_info_type xc_func_info_lda_c_2d_prm;
 extern xc_func_info_type xc_func_info_lda_c_vbh;
-extern xc_func_info_type xc_func_info_lda_c_1d_csc;
+extern xc_func_info_type xc_func_info_lda_c_1d_css;
 extern xc_func_info_type xc_func_info_lda_x_2d;
 extern xc_func_info_type xc_func_info_lda_xc_teter93;
 extern xc_func_info_type xc_func_info_lda_x_1d_soft;
@@ -91,7 +91,7 @@ const xc_func_info_type *xc_lda_known_funct[] = {
   &xc_func_info_lda_c_2d_amgb,
   &xc_func_info_lda_c_2d_prm,
   &xc_func_info_lda_c_vbh,
-  &xc_func_info_lda_c_1d_csc,
+  &xc_func_info_lda_c_1d_css,
   &xc_func_info_lda_x_2d,
   &xc_func_info_lda_xc_teter93,
   &xc_func_info_lda_x_1d_soft,

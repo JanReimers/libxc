@@ -9,7 +9,7 @@
 
 #include "util.h"
 
-#define XC_LDA_C_1D_CSC          18 /* Casula, Sorella, and Senatore 1D correlation     */
+#define XC_LDA_C_1D_CSS          18 /* Casula, Sorella, and Senatore 1D correlation     */
 
 typedef struct{
   double para[10], ferro[10];
@@ -17,7 +17,7 @@ typedef struct{
   int interaction;  /* 0: exponentially screened; 1: soft-Coulomb */
   double bb;         /* screening parameter */
 
-} lda_c_1d_csc_params;
+} lda_c_1d_css_params;
 
 static const double par_para[][10] = { /* paramagnetic */
   /* 0:A    1:B   2:C    3:D    4:E  5:n1   6:n2  7:alpha  8:beta  9:m */
@@ -37,27 +37,27 @@ static const double par_ferro[][10] = { /* ferromagnetic */
 };
 
 static void
-lda_c_1d_csc_init(xc_func_type *p)
+lda_c_1d_css_init(xc_func_type *p)
 {
   assert(p != NULL && p->params == NULL);
-  p->params = libxc_malloc_flags(sizeof(lda_c_1d_csc_params), p->info->flags);
+  p->params = libxc_malloc_flags(sizeof(lda_c_1d_css_params), p->info->flags);
 }
 
-#include "maple2c/lda_exc/lda_c_1d_csc.c"
+#include "maple2c/lda_exc/lda_c_1d_css.c"
 #include "work_lda.c"
 
-static const char  *csc_names[]  = {"interaction", "beta"};
-static const char  *csc_desc[]   = {"0 (exponentially screened) | 1 (soft-Coulomb)", "Screening parameter"};
-static const double csc_values[] = {1, 1.0};
+static const char  *css_names[]  = {"interaction", "beta"};
+static const char  *css_desc[]   = {"0 (exponentially screened) | 1 (soft-Coulomb)", "Screening parameter"};
+static const double css_values[] = {1, 1.0};
 
 static void
-csc_set_ext_params(xc_func_type *p, const double *ext_params)
+css_set_ext_params(xc_func_type *p, const double *ext_params)
 {
-  lda_c_1d_csc_params *params;
+  lda_c_1d_css_params *params;
   int ii;
 
   assert(p != NULL && p->params != NULL);
-  params = (lda_c_1d_csc_params *)(p->params);
+  params = (lda_c_1d_css_params *)(p->params);
 
   params->interaction = (int)round(get_ext_param(p, ext_params, 0));
   params->bb = get_ext_param(p, ext_params, 1);
@@ -99,7 +99,7 @@ csc_set_ext_params(xc_func_type *p, const double *ext_params)
   }
 
   if(ppara == NULL){
-    fprintf(stderr, "Invalid value of parameters (inter,b) = (%d,%f) in lda_c_1d_csc_set_params",
+    fprintf(stderr, "Invalid value of parameters (inter,b) = (%d,%f) in lda_c_1d_css_set_params",
 	    params->interaction, params->bb);
     exit(1);
   }
@@ -116,15 +116,15 @@ csc_set_ext_params(xc_func_type *p, const double *ext_params)
 #ifdef __cplusplus
 extern "C"
 #endif
-const xc_func_info_type xc_func_info_lda_c_1d_csc = {
-  XC_LDA_C_1D_CSC,
+const xc_func_info_type xc_func_info_lda_c_1d_css = {
+  XC_LDA_C_1D_CSS,
   XC_CORRELATION,
   "Casula, Sorella & Senatore",
   XC_FAMILY_LDA,
   {&xc_ref_Casula2006_245427, NULL, NULL, NULL, NULL},
   XC_FLAGS_1D | MAPLE2C_FLAGS,
   1e-25,
-  {2, csc_names, csc_desc, csc_values, csc_set_ext_params},
-  lda_c_1d_csc_init, NULL,
+  {2, css_names, css_desc, css_values, css_set_ext_params},
+  lda_c_1d_css_init, NULL,
   &work_lda, NULL, NULL
 };
