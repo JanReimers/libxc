@@ -3,8 +3,8 @@ project(Libxc
   LANGUAGES C)
 set(Libxc_AUTHORS      "Miguel A.L. Marques and others")
 set(Libxc_DESCRIPTION  "Exchange-correlation functionals for density-functional theory")
-set(Libxc_EMAIL        "libxc@tddft.org")
-set(Libxc_URL          "http://www.tddft.org/programs/Libxc")
+set(Libxc_EMAIL        "https://gitlab.com/libxc/libxc/")
+set(Libxc_URL          "https://libxc.gitlab.io/")
 set(Libxc_LICENSE      "Mozilla Public License, version 2.0 (MPL-2.0)")
 
 cmake_minimum_required(VERSION 3.1...3.10)
