@@ -989,7 +989,7 @@ bell labs, nov. 1981.
 } /* rdqk21_ */
 
 
-static void rdqpsrt(int *limit, int *last, int *maxerr,
+GPU_FUNCTION static void rdqpsrt(int *limit, int *last, int *maxerr,
 		    double *ermax, double *elist, int *iord, int *nrmax)
 {
   /* Local variables */
