@@ -81,32 +81,32 @@ xc_gga_initalize(const xc_func_type *func, size_t np, xc_gga_out_params *out)
 
     /* initialize output to zero */
   if(out->zk != NULL)
-    memset(out->zk, 0, dim->zk*np*sizeof(double));
+    libxc_memset_flags(out->zk, 0, dim->zk*np*sizeof(double), func->info->flags);
 
   if(out->vrho != NULL){
-    memset(out->vrho,   0, dim->vrho  *np*sizeof(double));
-    memset(out->vsigma, 0, dim->vsigma*np*sizeof(double));
+    libxc_memset_flags(out->vrho,   0, dim->vrho  *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->vsigma, 0, dim->vsigma*np*sizeof(double), func->info->flags);
   }
 
   if(out->v2rho2 != NULL){
-    memset(out->v2rho2,     0, dim->v2rho2    *np*sizeof(double));
-    memset(out->v2rhosigma, 0, dim->v2rhosigma*np*sizeof(double));
-    memset(out->v2sigma2,   0, dim->v2sigma2  *np*sizeof(double));
+    libxc_memset_flags(out->v2rho2,     0, dim->v2rho2    *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v2rhosigma, 0, dim->v2rhosigma*np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v2sigma2,   0, dim->v2sigma2  *np*sizeof(double), func->info->flags);
   }
 
   if(out->v3rho3 != NULL){
-    memset(out->v3rho3,      0, dim->v3rho3     *np*sizeof(double));
-    memset(out->v3rho2sigma, 0, dim->v3rho2sigma*np*sizeof(double));
-    memset(out->v3rhosigma2, 0, dim->v3rhosigma2*np*sizeof(double));
-    memset(out->v3sigma3,    0, dim->v3sigma3   *np*sizeof(double));
+    libxc_memset_flags(out->v3rho3,      0, dim->v3rho3     *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v3rho2sigma, 0, dim->v3rho2sigma*np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v3rhosigma2, 0, dim->v3rhosigma2*np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v3sigma3,    0, dim->v3sigma3   *np*sizeof(double), func->info->flags);
   }
 
   if(out->v4rho4 != NULL){
-    memset(out->v4rho4,       0, dim->v4rho4      *np*sizeof(double));
-    memset(out->v4rho3sigma,  0, dim->v4rho3sigma *np*sizeof(double));
-    memset(out->v4rho2sigma2, 0, dim->v4rho2sigma2*np*sizeof(double));
-    memset(out->v4rhosigma3,  0, dim->v4rhosigma3 *np*sizeof(double));
-    memset(out->v4sigma4,     0, dim->v4sigma4    *np*sizeof(double));
+    libxc_memset_flags(out->v4rho4,       0, dim->v4rho4      *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v4rho3sigma,  0, dim->v4rho3sigma *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v4rho2sigma2, 0, dim->v4rho2sigma2*np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v4rhosigma3,  0, dim->v4rhosigma3 *np*sizeof(double), func->info->flags);
+    libxc_memset_flags(out->v4sigma4,     0, dim->v4sigma4    *np*sizeof(double), func->info->flags);
    }
 
 }

@@ -294,7 +294,7 @@ void
 libxc_free(void *ptr)
 {
 #ifdef HAVE_CUDA
-  cudaFree(ptr);
+  (void)cudaFree(ptr);
 #else
   free(ptr);
 #endif
@@ -327,7 +327,8 @@ void (libxc_check_device_ptr)(const void *ptr, const char *file, int line, const
   case cudaMemoryTypeManaged:
     break; // all good
   default:
-    abort_with_backtrace(); // can't happen
+    fprintf(stderr, "%s:%d: in %s: cannot use pointer %p of type unknown here\n", file, line, func, ptr);
+    abort_with_backtrace();
   }
 #endif
 }

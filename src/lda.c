@@ -54,19 +54,19 @@ xc_lda_initalize(const xc_func_type *func, size_t np, xc_lda_out_params *out)
 
   /* initialize output */
   if(out->zk != NULL)
-    memset(out->zk,     0, np*sizeof(double)*dim->zk);
+    libxc_memset_flags(out->zk,     0, np*sizeof(double)*dim->zk, func->info->flags);
 
   if(out->vrho != NULL)
-    memset(out->vrho,   0, np*sizeof(double)*dim->vrho);
+    libxc_memset_flags(out->vrho,   0, np*sizeof(double)*dim->vrho, func->info->flags);
 
   if(out->v2rho2 != NULL)
-    memset(out->v2rho2, 0, np*sizeof(double)*dim->v2rho2);
+    libxc_memset_flags(out->v2rho2, 0, np*sizeof(double)*dim->v2rho2, func->info->flags);
 
   if(out->v3rho3 != NULL)
-    memset(out->v3rho3, 0, np*sizeof(double)*dim->v3rho3);
+    libxc_memset_flags(out->v3rho3, 0, np*sizeof(double)*dim->v3rho3, func->info->flags);
 
   if(out->v4rho4 != NULL)
-    memset(out->v4rho4, 0, np*sizeof(double)*dim->v4rho4);
+    libxc_memset_flags(out->v4rho4, 0, np*sizeof(double)*dim->v4rho4, func->info->flags);
 }
 
 
