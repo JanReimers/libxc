@@ -584,7 +584,7 @@
  integer(c_int), parameter, public :: XC_GGA_XC_MOHLYP2  =    195
 
  ! Tozer and Handy v. FL
- integer(c_int), parameter, public :: XC_GGA_XC_TH_FL  =    196
+ integer(c_int), parameter, public :: XC_LDA_XC_TH_FL  =    196
 
  ! Tozer and Handy v. FC
  integer(c_int), parameter, public :: XC_GGA_XC_TH_FC  =    197

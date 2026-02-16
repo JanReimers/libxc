@@ -34,6 +34,7 @@ extern xc_func_info_type xc_func_info_lda_c_vwn_4;
 extern xc_func_info_type xc_func_info_lda_xc_zlp;
 extern xc_func_info_type xc_func_info_lda_k_tf;
 extern xc_func_info_type xc_func_info_lda_k_lp;
+extern xc_func_info_type xc_func_info_lda_xc_th_fl;
 extern xc_func_info_type xc_func_info_lda_xc_ksdt;
 extern xc_func_info_type xc_func_info_lda_c_chachiyo;
 extern xc_func_info_type xc_func_info_lda_c_lp96;
@@ -108,6 +109,7 @@ const xc_func_info_type *xc_lda_known_funct[] = {
   &xc_func_info_lda_xc_zlp,
   &xc_func_info_lda_k_tf,
   &xc_func_info_lda_k_lp,
+  &xc_func_info_lda_xc_th_fl,
   &xc_func_info_lda_xc_ksdt,
   &xc_func_info_lda_c_chachiyo,
   &xc_func_info_lda_c_lp96,
