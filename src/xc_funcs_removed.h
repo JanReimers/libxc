@@ -16,6 +16,7 @@
 #define XC_GGA_C_VPBE          83
 #define XC_GGA_XC_LB          160
 #define XC_MGGA_C_CC06        229
+#define XC_MGGA_X_MK00        230 /* renamed to mgga_x_gp86 for original authors /*
 #define XC_GGA_K_ABSR1        506
 #define XC_GGA_K_ABSR2        507
 #define XC_LDA_C_LP_A         547 /* the next 3 functionals should be XC, not C */

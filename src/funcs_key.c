@@ -230,7 +230,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"mgga_x_mn12_l", 227},
   {"mgga_x_ms2_rev", 228},
   {"mgga_xc_cc06", 229},
-  {"mgga_x_mk00", 230},
+  {"mgga_x_gp86", 230},
   {"mgga_c_tpss", 231},
   {"mgga_c_vsxc", 232},
   {"mgga_c_m06_l", 233},

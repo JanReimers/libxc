@@ -227,7 +227,7 @@
 #define  XC_MGGA_X_MN12_L                  227 /* Minnesota MN12-L exchange functional */
 #define  XC_MGGA_X_MS2_REV                 228 /* MS2 exchange of Sun, et al with revised value for c */
 #define  XC_MGGA_XC_CC06                   229 /* Cancio and Chou 2006 */
-#define  XC_MGGA_X_MK00                    230 /* Exchange for accurate virtual orbital energies */
+#define  XC_MGGA_X_GP86                    230 /* Ghosh-Parr 1986 meta-GGA exchange, later reinvestigated by Manby and Knowles */
 #define  XC_MGGA_C_TPSS                    231 /* Tao, Perdew, Staroverov & Scuseria */
 #define  XC_MGGA_C_VSXC                    232 /* VSXC (correlation part) */
 #define  XC_MGGA_C_M06_L                   233 /* Minnesota M06-L correlation functional */

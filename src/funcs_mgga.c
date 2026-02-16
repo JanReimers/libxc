@@ -34,7 +34,7 @@ extern xc_func_info_type xc_func_info_mgga_x_m11_l;
 extern xc_func_info_type xc_func_info_mgga_x_mn12_l;
 extern xc_func_info_type xc_func_info_mgga_x_ms2_rev;
 extern xc_func_info_type xc_func_info_mgga_xc_cc06;
-extern xc_func_info_type xc_func_info_mgga_x_mk00;
+extern xc_func_info_type xc_func_info_mgga_x_gp86;
 extern xc_func_info_type xc_func_info_mgga_c_tpss;
 extern xc_func_info_type xc_func_info_mgga_c_vsxc;
 extern xc_func_info_type xc_func_info_mgga_c_m06_l;
@@ -221,7 +221,7 @@ const xc_func_info_type *xc_mgga_known_funct[] = {
   &xc_func_info_mgga_x_mn12_l,
   &xc_func_info_mgga_x_ms2_rev,
   &xc_func_info_mgga_xc_cc06,
-  &xc_func_info_mgga_x_mk00,
+  &xc_func_info_mgga_x_gp86,
   &xc_func_info_mgga_c_tpss,
   &xc_func_info_mgga_c_vsxc,
   &xc_func_info_mgga_c_m06_l,

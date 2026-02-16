@@ -716,7 +716,7 @@ func_reference_type xc_ref_DePristo1987_438 = {
 func_reference_type xc_ref_Desmarais2025_106402 = {
   "J. K. Desmarais, A. Erba, G. Vignale, and S. Pittalis,  Phys. Rev. Lett. 134, 106402 (2025)",
   "10.1103/PhysRevLett.134.106402",
-  "@article{Desmarais2025_106402,\n  author = {Desmarais, Jacques K. and Erba, Alessandro and Vignale, Giovanni and Pittalis, Stefano},\n  title = {Meta-Generalized Gradient Approximation Made Magnetic},\n  journal = {Phys. Rev. Lett.},\n  volume = {134},\n  issue = {10},\n  pages = {106402},\n  numpages = {7},\n  year = {2025},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.134.106402},\n  url = {https://link.aps.org/doi/10.1103/PhysRevLett.134.106402}\n}\n",
+  "@article{Desmarais2025_106402,\n  author = {Desmarais, Jacques K. and Erba, Alessandro and Vignale, Giovanni and Pittalis, Stefano},\n  title = {Meta-Generalized Gradient Approximation Made Magnetic},\n  journal = {Phys. Rev. Lett.},\n  volume = {134},\n  issue = {10},\n  pages = {106402},\n  year = {2025},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevLett.134.106402},\n  url = {https://link.aps.org/doi/10.1103/PhysRevLett.134.106402}\n}\n",
   "Desmarais2025_106402"
 };
 
@@ -956,6 +956,13 @@ func_reference_type xc_ref_Ghosh1985_3307 = {
   "10.1063/1.448229",
   "@article{Ghosh1985_3307,\n  author = {Ghosh, S. K. and Parr, R. G.},\n  title = {Density-determined orthonormal orbital approach to atomic energy functionals},\n  journal = {J. Chem. Phys.},\n  year = {1985},\n  volume = {82},\n  number = {7},\n  pages = {3307},\n  doi = {10.1063/1.448229},\n  url = {http://scitation.aip.org/content/aip/journal/jcp/82/7/10.1063/1.448229}\n}\n",
   "Ghosh1985_3307"
+};
+
+func_reference_type xc_ref_Ghosh1986_785 = {
+  "S. K. Ghosh and R. G. Parr,  Phys. Rev. A 34, 785–791 (1986)",
+  "10.1103/PhysRevA.34.785",
+  "@article{Ghosh1986_785,\n  author = {Ghosh, Swapan K. and Parr, Robert G.},\n  title = {Phase-space approach to the exchange-energy functional of density-functional theory},\n  journal = {Phys. Rev. A},\n  volume = {34},\n  issue = {2},\n  pages = {785--791},\n  year = {1986},\n  month = {Aug},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevA.34.785},\n  url = {https://link.aps.org/doi/10.1103/PhysRevA.34.785}\n}\n",
+  "Ghosh1986_785"
 };
 
 func_reference_type xc_ref_Gilbert1999_511 = {
@@ -1213,7 +1220,7 @@ func_reference_type xc_ref_Hoe2001_319 = {
 func_reference_type xc_ref_Holzwarth2022_125114 = {
   "N. A. W. Holzwarth, M. Torrent, J.-B. Charraud, and M. Côté,  Phys. Rev. B 105, 125144 (2022)",
   "10.1103/PhysRevB.105.125144",
-  "@article{Holzwarth2022_125114,\n  author = {Holzwarth, N. A. W. and Torrent, Marc and Charraud, Jean-Baptiste and C\\^ot\\'e, Michel},\n  title = {Cubic spline solver for generalized density functional treatments of atoms and generation of atomic datasets for use with exchange-correlation functionals including meta-{GGA}},\n  journal = {Phys. Rev. B},\n  volume = {105},\n  issue = {12},\n  pages = {125144},\n  numpages = {15},\n  year = {2022},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.105.125144},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.105.125144}\n}\n",
+  "@article{Holzwarth2022_125114,\n  author = {Holzwarth, N. A. W. and Torrent, Marc and Charraud, Jean-Baptiste and C\\^ot\\'e, Michel},\n  title = {Cubic spline solver for generalized density functional treatments of atoms and generation of atomic datasets for use with exchange-correlation functionals including meta-{GGA}},\n  journal = {Phys. Rev. B},\n  volume = {105},\n  issue = {12},\n  pages = {125144},\n  year = {2022},\n  month = {Mar},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.105.125144},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.105.125144}\n}\n",
   "Holzwarth2022_125114"
 };
 

@@ -148,6 +148,7 @@ extern func_reference_type xc_ref_GellMann1957_364;
 extern func_reference_type xc_ref_Ghiringhelli2008_073104;
 extern func_reference_type xc_ref_Ghiringhelli2010_014106;
 extern func_reference_type xc_ref_Ghosh1985_3307;
+extern func_reference_type xc_ref_Ghosh1986_785;
 extern func_reference_type xc_ref_Gilbert1999_511;
 extern func_reference_type xc_ref_Gill1996_1005;
 extern func_reference_type xc_ref_Gill1996_433;
