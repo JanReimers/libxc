@@ -685,8 +685,8 @@
  ! Cancio and Chou 2006
  integer(c_int), parameter, public :: XC_MGGA_XC_CC06  =    229
 
- ! Exchange for accurate virtual orbital energies
- integer(c_int), parameter, public :: XC_MGGA_X_MK00  =    230
+ ! Ghosh-Parr 1986 meta-GGA exchange, later reinvestigated by Manby and Knowles
+ integer(c_int), parameter, public :: XC_MGGA_X_GP86  =    230
 
  ! Tao, Perdew, Staroverov & Scuseria
  integer(c_int), parameter, public :: XC_MGGA_C_TPSS  =    231
