@@ -29,7 +29,6 @@ static const char  *camb3_desc[CAMYB3_N_PAR]   = {
   "Range separation parameter"
 };
 
-static const double cam_values_PBEH[CAM_N_PAR] = {0.2, 0.8, 0.7};
 static const double cam_values_pbeh[CAM_N_PAR] = {0.2, 0.8, 0.7};
 static const double cam_values_b3lyp[CAMYB3_N_PAR] = {0.81, 0.65, -0.46, 0.34};
 
