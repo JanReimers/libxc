@@ -483,9 +483,9 @@ func_reference_type xc_ref_Carmona2019_303 = {
 };
 
 func_reference_type xc_ref_Carmona2022_114109 = {
-  "J. Carmona-Espíndola, A. Flores, J. L. Gázquez, A. Vela, and S. B. Trickey,  J. Chem. Phys 157, 114109 (2022)",
+  "J. Carmona-Espíndola, A. Flores, J. L. Gázquez, A. Vela, and S. B. Trickey,  J. Chem. Phys. 157, 114109 (2022)",
   "10.1063/5.0096678",
-  "@article{Carmona2022_114109,\n  author = {Carmona-Esp\\'{i}ndola, Javier and Flores, Anaid and G\\'{a}zquez, Jos\\'{e} L. and Vela, Alberto and Trickey, S. B.},\n  title = {Hardness of molecules and bandgap of solids from a generalized gradient approximation exchange energy functional},\n  journal = {J. Chem. Phys},\n  volume = {157},\n  number = {11},\n  pages = {114109},\n  year = {2022},\n  doi = {10.1063/5.0096678},\n  URL = {https://doi.org/10.1063/5.0096678}\n}\n",
+  "@article{Carmona2022_114109,\n  author = {Carmona-Esp\\'{i}ndola, Javier and Flores, Anaid and G\\'{a}zquez, Jos\\'{e} L. and Vela, Alberto and Trickey, S. B.},\n  title = {Hardness of molecules and bandgap of solids from a generalized gradient approximation exchange energy functional},\n  journal = {J. Chem. Phys.},\n  volume = {157},\n  number = {11},\n  pages = {114109},\n  year = {2022},\n  doi = {10.1063/5.0096678},\n  URL = {https://doi.org/10.1063/5.0096678}\n}\n",
   "Carmona2022_114109"
 };
 
@@ -1876,9 +1876,9 @@ func_reference_type xc_ref_Neumann1995_381 = {
 };
 
 func_reference_type xc_ref_Neupane2021_063803 = {
-  "B. Neupane, H. Tang, N. K. Nepal, S. Adhikari, and A. Ruzsinszky,  Phys. Rev. Materials 5, 063803 (2021)",
+  "B. Neupane, H. Tang, N. K. Nepal, S. Adhikari, and A. Ruzsinszky,  Phys. Rev. Mater. 5, 063803 (2021)",
   "10.1103/PhysRevMaterials.5.063803",
-  "@article{Neupane2021_063803,\n  author = {Neupane, Bimal and Tang, Hong and Nepal, Niraj K. and Adhikari, Santosh and Ruzsinszky, Adrienn},\n  title = {Opening band gaps of low-dimensional materials at the meta-{GGA} level of density functional approximations},\n  journal = {Phys. Rev. Materials},\n  volume = {5},\n  issue = {6},\n  pages = {063803},\n  year = {2021},\n  month = {Jun},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevMaterials.5.063803},\n  url = {https://link.aps.org/doi/10.1103/PhysRevMaterials.5.063803}\n}\n",
+  "@article{Neupane2021_063803,\n  author = {Neupane, Bimal and Tang, Hong and Nepal, Niraj K. and Adhikari, Santosh and Ruzsinszky, Adrienn},\n  title = {Opening band gaps of low-dimensional materials at the meta-{GGA} level of density functional approximations},\n  journal = {Phys. Rev. Mater.},\n  volume = {5},\n  issue = {6},\n  pages = {063803},\n  year = {2021},\n  month = {Jun},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevMaterials.5.063803},\n  url = {https://link.aps.org/doi/10.1103/PhysRevMaterials.5.063803}\n}\n",
   "Neupane2021_063803"
 };
 
@@ -2529,7 +2529,7 @@ func_reference_type xc_ref_Sun2015_036402 = {
 func_reference_type xc_ref_Sun2015_685 = {
   "J. Sun, J. P. Perdew, and A. Ruzsinszky,  Proc. Natl. Acad. Sci. U. S. A. 112, 685–689 (2015)",
   "10.1073/pnas.1423145112",
-  "@article{Sun2015_685,\n  author = {Sun, Jianwei and Perdew, John P. and Ruzsinszky, Adrienn},\n  title = {Semilocal density functional obeying a strongly tightened bound for exchange},\n  volume = {112},\n  number = {3},\n  pages = {685--689},\n  year = {2015},\n  doi = {10.1073/pnas.1423145112},\n  url = {http://www.pnas.org/content/112/3/685.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Sun2015_685,\n  author = {Sun, Jianwei and Perdew, John P. and Ruzsinszky, Adrienn},\n  title = {Semilocal density functional obeying a strongly tightened bound for exchange},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.},\n  volume = {112},\n  number = {3},\n  pages = {685--689},\n  year = {2015},\n  doi = {10.1073/pnas.1423145112},\n  url = {http://www.pnas.org/content/112/3/685.abstract}\n}\n",
   "Sun2015_685"
 };
 
@@ -2765,16 +2765,16 @@ func_reference_type xc_ref_Urso2021_1 = {
 };
 
 func_reference_type xc_ref_VanVoorhis1998_400 = {
-  "T. Van Voorhis and G. E. Scuseria,  The Journal of Chemical Physics 109, 400–410 (1998)",
+  "T. Van Voorhis and G. E. Scuseria,  J. Chem. Phys. 109, 400–410 (1998)",
   "10.1063/1.476577",
-  "@article{VanVoorhis1998_400,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {A novel form for the exchange-correlation energy functional},\n  journal = {The Journal of Chemical Physics},\n  volume = {109},\n  number = {2},\n  pages = {400--410},\n  year = {1998},\n  month = {07},\n  issn = {0021-9606},\n  doi = {10.1063/1.476577},\n  url = {https://doi.org/10.1063/1.476577}\n}\n",
+  "@article{VanVoorhis1998_400,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {A novel form for the exchange-correlation energy functional},\n  journal = {J. Chem. Phys.},\n  volume = {109},\n  number = {2},\n  pages = {400--410},\n  year = {1998},\n  month = {07},\n  issn = {0021-9606},\n  doi = {10.1063/1.476577},\n  url = {https://doi.org/10.1063/1.476577}\n}\n",
   "VanVoorhis1998_400"
 };
 
 func_reference_type xc_ref_VanVoorhis2008_219901 = {
   "T. Van Voorhis and G. E. Scuseria,  J. Chem. Phys. 129, 219901 (2008)",
   "10.1063/1.3005348",
-  "@article{VanVoorhis2008_219901,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {Erratum: “A novel form for the exchange-correlation energy functional” [{J}. {Chem}. {Phys}. 109, 400 (1998)]},\n  journal = {J. Chem. Phys.},\n  volume = {129},\n  number = {21},\n  pages = {219901},\n  year = {2008},\n  month = {12},\n  issn = {0021-9606},\n  doi = {10.1063/1.3005348},\n  url = {https://doi.org/10.1063/1.3005348}\n}\n",
+  "@article{VanVoorhis2008_219901,\n  author = {Van Voorhis, Troy and Scuseria, Gustavo E.},\n  title = {Erratum: \"A novel form for the exchange-correlation energy functional\" [{J}. {Chem}. {Phys}. 109, 400 (1998)]},\n  journal = {J. Chem. Phys.},\n  volume = {129},\n  number = {21},\n  pages = {219901},\n  year = {2008},\n  month = {12},\n  issn = {0021-9606},\n  doi = {10.1063/1.3005348},\n  url = {https://doi.org/10.1063/1.3005348}\n}\n",
   "VanVoorhis2008_219901"
 };
 
@@ -2872,21 +2872,21 @@ func_reference_type xc_ref_Vydrov2010_244103 = {
 func_reference_type xc_ref_Wang2017_8487 = {
   "Y. Wang, X. Jin, H. S. Yu, D. G. Truhlar, and X. He,  Proc. Natl. Acad. Sci. U. S. A. 114, 8487–8492 (2017)",
   "10.1073/pnas.1705670114",
-  "@article{Wang2017_8487,\n  author = {Wang, Ying and Jin, Xinsheng and Yu, Haoyu S. and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06}-{L} functional for improved accuracy on chemical reaction barrier heights, noncovalent interactions, and solid-state physics},\n  volume = {114},\n  number = {32},\n  pages = {8487--8492},\n  year = {2017},\n  doi = {10.1073/pnas.1705670114},\n  url = {http://www.pnas.org/content/114/32/8487.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Wang2017_8487,\n  author = {Wang, Ying and Jin, Xinsheng and Yu, Haoyu S. and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06}-{L} functional for improved accuracy on chemical reaction barrier heights, noncovalent interactions, and solid-state physics},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.},\n  volume = {114},\n  number = {32},\n  pages = {8487--8492},\n  year = {2017},\n  doi = {10.1073/pnas.1705670114},\n  url = {http://www.pnas.org/content/114/32/8487.abstract}\n}\n",
   "Wang2017_8487"
 };
 
 func_reference_type xc_ref_Wang2018_10257 = {
   "Y. Wang, P. Verma, X. Jin, D. G. Truhlar, and X. He,  Proc. Natl. Acad. Sci. U. S. A. 115, 10257–10262 (2018)",
   "10.1073/pnas.1810421115",
-  "@article{Wang2018_10257,\n  author = {Wang, Ying and Verma, Pragya and Jin, Xinsheng and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06} density functional for main-group and transition-metal chemistry},\n  volume = {115},\n  number = {41},\n  pages = {10257--10262},\n  year = {2018},\n  doi = {10.1073/pnas.1810421115},\n  publisher = {National Academy of Sciences},\n  issn = {0027-8424},\n  url = {https://www.pnas.org/content/115/41/10257},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Wang2018_10257,\n  author = {Wang, Ying and Verma, Pragya and Jin, Xinsheng and Truhlar, Donald G. and He, Xiao},\n  title = {Revised {M06} density functional for main-group and transition-metal chemistry},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.},\n  volume = {115},\n  number = {41},\n  pages = {10257--10262},\n  year = {2018},\n  doi = {10.1073/pnas.1810421115},\n  publisher = {National Academy of Sciences},\n  issn = {0027-8424},\n  url = {https://www.pnas.org/content/115/41/10257}\n}\n",
   "Wang2018_10257"
 };
 
 func_reference_type xc_ref_Wang2020_2294 = {
   "Y. Wang, P. Verma, L. Zhang, Y. Li, Z. Liu, D. G. Truhlar, and X. He,  Proc. Natl. Acad. Sci. U. S. A. 117, 2294–2301 (2020)",
   "10.1073/pnas.1913699117",
-  "@article{Wang2020_2294,\n  author = {Wang, Ying and Verma, Pragya and Zhang, Lujia and Li, Yaqi and Liu, Zhonghua and Truhlar, Donald G. and He, Xiao},\n  title = {{M06}-{SX} screened-exchange density functional for chemistry and solid-state physics},\n  volume = {117},\n  number = {5},\n  pages = {2294--2301},\n  year = {2020},\n  doi = {10.1073/pnas.1913699117},\n  publisher = {National Academy of Sciences},\n  issn = {0027-8424},\n  url = {https://www.pnas.org/content/117/5/2294},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Wang2020_2294,\n  author = {Wang, Ying and Verma, Pragya and Zhang, Lujia and Li, Yaqi and Liu, Zhonghua and Truhlar, Donald G. and He, Xiao},\n  title = {{M06}-{SX} screened-exchange density functional for chemistry and solid-state physics},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.},\n  volume = {117},\n  number = {5},\n  pages = {2294--2301},\n  year = {2020},\n  doi = {10.1073/pnas.1913699117},\n  publisher = {National Academy of Sciences},\n  issn = {0027-8424},\n  url = {https://www.pnas.org/content/117/5/2294}\n}\n",
   "Wang2020_2294"
 };
 
@@ -2984,7 +2984,7 @@ func_reference_type xc_ref_Xie2021_045130 = {
 func_reference_type xc_ref_Xu2004_2673 = {
   "X. Xu and W. A. Goddard,  Proc. Natl. Acad. Sci. U. S. A. 101, 2673 (2004)",
   "10.1073/pnas.0308730100",
-  "@article{Xu2004_2673,\n  author = {Xu, X. and Goddard, W. A.},\n  title = {The {X3LYP} extended density functional for accurate descriptions of nonbond interactions, spin states, and thermochemical properties},\n  volume = {101},\n  number = {9},\n  pages = {2673},\n  year = {2004},\n  doi = {10.1073/pnas.0308730100},\n  url = {http://www.pnas.org/content/101/9/2673.abstract},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.}\n}\n",
+  "@article{Xu2004_2673,\n  author = {Xu, X. and Goddard, W. A.},\n  title = {The {X3LYP} extended density functional for accurate descriptions of nonbond interactions, spin states, and thermochemical properties},\n  journal = {Proc. Natl. Acad. Sci. U. S. A.},\n  volume = {101},\n  number = {9},\n  pages = {2673},\n  year = {2004},\n  doi = {10.1073/pnas.0308730100},\n  url = {http://www.pnas.org/content/101/9/2673.abstract}\n}\n",
   "Xu2004_2673"
 };
 
