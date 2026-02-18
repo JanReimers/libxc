@@ -620,6 +620,7 @@ if(ENABLE_PYTHON)
     pylibxc/structs.py
     pylibxc/util.py
     pylibxc/version.py
+    pylibxc/example_densities.py
   )
   install(
     FILES ${SOURCE_PYTHON_API}

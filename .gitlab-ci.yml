@@ -17,13 +17,13 @@ gcc:
     stage: build
     script:
       - time apt update -qq
-      - time apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy
       - autoreconf -i
       - mkdir build/
       - cd build/
       - export CC=gcc
       - export CFLAGS="-O3 -pipe -Wall"
-      - ../configure --prefix=$HOME
+      - ../configure --prefix=$HOME --enable-shared
       - make
       - make check
       - make install
@@ -32,31 +32,58 @@ g++:
     stage: build
     script:
       - time apt update -qq
-      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy
       - autoreconf -i
       - mkdir build/
       - cd build/
       - export CFLAGS="-O3 -pipe -Wall"
       - export CC=g++
-      - ../configure --prefix=$HOME
+      - ../configure --prefix=$HOME --enable-shared
       - make
       - make check
       - make install
-
 
 clang++:
     stage: build
     script:
       - time apt update -qq
-      - time apt install --no-install-recommends -y -qq autoconf automake make clang gfortran libtool bzip2 python3 python3-pybtex
+      - time apt install --no-install-recommends -y -qq autoconf automake make clang gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy
       - autoreconf -i
       - mkdir build/
       - cd build/
       - export CFLAGS="-O3 -pipe -Wall -Wno-deprecated"
       - export CC=clang++
-      - ../configure --prefix=$HOME
+      - ../configure --prefix=$HOME --enable-shared
       - make
       - make check
+      - make install
+
+gcc_cmake_python:
+    stage: build
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy cmake
+      - mkdir build/
+      - cd build/
+      - export CFLAGS="-O3 -pipe -Wall"
+      - export CC=gcc
+      - cmake -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON ../
+      - make
+      - CTEST_OUTPUT_ON_FAILURE=1 make test
+      - make install
+
+clang_cmake_python:
+    stage: build
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy cmake clang
+      - mkdir build/
+      - cd build/
+      - export CFLAGS="-O3 -pipe -Wall"
+      - export CC=clang
+      - cmake -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON ../
+      - make
+      - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install
 
 nvcc_nocuda:
@@ -81,7 +108,7 @@ nvcc_nocuda:
       - make
       - make install
 
-#run tests on host since the gitlab machines don't have gpus
+# no tests run since nvcc can't compile shared libraries
 cuda:
     image: nvidia/cuda:12.2.0-devel-ubuntu20.04
     stage: build
@@ -93,7 +120,7 @@ cuda:
     script:
       - apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/3bf863cc.pub
       - apt update -qq
-      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex
+      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy
       - autoreconf -i
       - mkdir build/
       - cd build/
@@ -104,17 +131,16 @@ cuda:
       - make
       - make install
 
-#run tests on host since the gitlab machines don't have gpus
+# no tests run since nvcc can't compile shared libraries
 cuda_cmake:
     image: nvidia/cuda:12.2.0-devel-ubuntu20.04
     stage: build
     script:
       - apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/3bf863cc.pub
       - apt update -qq
-      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 cmake python3 python3-pybtex
+      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 cmake python3 python3-pybtex python3-pytest python3-numpy
       - mkdir build
       - cd build
-      - cmake -DENABLE_CUDA=ON -DCMAKE_INSTALL_PREFIX=$HOME -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
+      - cmake -DENABLE_CUDA=ON -DCMAKE_INSTALL_PREFIX=$HOME -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
       - make
-      - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install

@@ -44,6 +44,20 @@ def test_libxc_functional_build():
     with pytest.raises(KeyError):
         pylibxc.LibXCFunctional("lda_c_vwn", "something")
 
+# allowed flags HAVE_VXC | HAVE_FXC | HAVE_KXC | ENFORCE_FHC | XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST
+def check_flags(func_name, flag_code, needed_flags, allowed_flags=[1, 2, 3, 4, 17, 18, 19]):
+    flags = bin(flag_code)[2:]
+    assert len(flags) == len(pylibxc.flags.XC_FLAGS) # Check that the number of flags is correct
+
+    # Now check the flags
+    flag_list = [flag_code & flag for flag in pylibxc.flags.XC_FLAGS]
+    for iflag, flag in enumerate(flag_list):
+        if flag:
+            if iflag not in needed_flags and iflag not in allowed_flags:
+                raise ValueError(f'Flag {iflag} not permitted in functional {func_name}; {needed_flags=} {allowed_flags=}')
+        else:
+            if iflag in needed_flags:
+                raise ValueError(f'Flag {iflag} should exist in functional {func_name}')
 
 def test_libxc_functional_info():
 
@@ -52,8 +66,8 @@ def test_libxc_functional_info():
     assert func.get_kind() == 0
     assert func.get_name() == "Slater exchange"
     assert func.get_family() == 1
-    # XC_FLAGS_3D + [HAVE_EXC | HAVE_VXC | HAVE_FXC | HAVE_KXC]
-    assert func.get_flags() in [129, 131, 135, 143, 159]
+    # need XC_FLAGS_3D + HAVE_EXC
+    check_flags(func.get_name(), func.get_flags(), [0, 7])
     assert len(func.get_bibtex()) == 2
     assert len(func.get_references()) == 2
     assert len(func.get_doi()) == 2
@@ -62,9 +76,9 @@ def test_libxc_functional_info():
     assert func.get_number() == 531
     assert func.get_kind() == 2
     assert func.get_name() == "wB97M-V exchange-correlation functional"
-    assert func.get_family() == 4
-    # XC_FLAGS_NEEDS_TAU + XC_FLAGS_3D + XC_FLAGS_VV10 + [HAVE_EXC | HAVE_VXC | HAVE_FXC | HAVE_KXC]
-    assert func.get_flags() in [65536+1153, 65536+1155, 65536+1159, 65536+1167, 65536+1183]
+    assert func.get_family() == 64
+    # need HAVE_EXC + XC_FLAGS_3D + XC_FLAGS_HYB_CAM + XC_FLAGS_VV10 + XC_FLAGS_NEEDS_TAU
+    check_flags(func.get_name(), func.get_flags(), [0, 7, 8, 10, 16])
     assert len(func.get_bibtex()) == 1
     assert len(func.get_references()) == 1
     assert len(func.get_doi()) == 1

@@ -9,10 +9,13 @@
 
 SUBDIRS = pytest
 
-noinst_PROGRAMS = xc-get_data xc-consistency xc-regression xc-error
-dist_noinst_SCRIPTS = xc-run_testsuite
-TESTS = xc-run_testsuite
-TESTS_ENVIRONMENT = buildir=$(top_builddir)/testsuite flags=$(XC_TEST_FLAGS)
+noinst_PROGRAMS = xc-get_data xc-consistency
+dist_noinst_SCRIPTS = xc-generate_tests.py
+
+# This disables running tests in parallel in automake (which is not needed since pytest does it anyway) to get the output in stdout
+AUTOMAKE_OPTIONS = serial-tests
+TESTS = xc-run_pytest
+TESTS_ENVIRONMENT = PYTHONPATH='$(abs_srcdir)/../:$(PYTHONPATH)'; export PYTHONPATH; LD_LIBRARY_PATH='$(abs_top_builddir)/src/.libs/:$(LD_LIBRARY_PATH)'; export LD_LIBRARY_PATH; echo "Set PYTHONPATH=$$PYTHONPATH and LD_LIBRARY_PATH=$$LD_LIBRARY_PATH";
 
 xc_get_data_SOURCES = xc-get_data.c
 xc_get_data_LDADD = -L../src/ -lxc -lm
@@ -22,15 +25,7 @@ xc_consistency_SOURCES = xc-consistency.c
 xc_consistency_LDADD = -L../src/ -lxc -lm
 xc_consistency_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
 
-xc_regression_SOURCES = xc-regression.c
-xc_regression_LDADD = -L../src/ -lxc -lm
-xc_regression_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
-
-xc_error_SOURCES = xc-error.c
-xc_error_LDADD = -lm
-xc_error_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
-
-dist_noinst_DATA = CMakeLists.txt $(srcdir)/df_repo/*.data $(srcdir)/regression/*/*.bz2 $(srcdir)/input/*
+dist_noinst_DATA = CMakeLists.txt $(srcdir)/df_repo/*.data $(srcdir)/regression/*/*.py
 
 # Delete temporary working directories from testsuite runs, if they are older than MINTIME (in minutes)
 MINTIME=600
