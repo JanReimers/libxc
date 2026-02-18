@@ -6,6 +6,7 @@
  file, You can obtain one at http://mozilla.org/MPL/2.0/.
 */
 
+/* !!! N.B. the data is replicated in the Fortran interface !!! */
 
 /* These are old names kept for compatibility */
 #define XC_LDA_C_1D_CSC        18 /* typo; the acronym is CSS not CSC */
@@ -14,15 +15,12 @@
 #define XC_GGA_C_BGCP          39 /* renamed to gga_c_acgga by request of authors */
 #define XC_GGA_C_BCGP          39 /* This was a misspel */
 #define XC_GGA_C_VPBE          83
-#define XC_GGA_XC_LB          160
-#define XC_MGGA_C_CC06        229
-#define XC_MGGA_X_MK00        230 /* renamed to mgga_x_gp86 for original authors /*
+#define XC_MGGA_X_MK00        230 /* renamed to mgga_x_gp86 for original authors */
 #define XC_GGA_K_ABSR1        506
 #define XC_GGA_K_ABSR2        507
-#define XC_LDA_C_LP_A         547 /* the next 3 functionals should be XC, not C */
-#define XC_LDA_C_LP_B         548
-#define XC_MGGA_C_LP90        564
 #define XC_HYB_GGA_XC_BHLYP   436
+
+/* End parsed compatibility section */
 
 /* These were converted to all caps */
 #define XC_LDA_C_vBH           17
@@ -38,7 +36,14 @@
 #define XC_HYB_GGA_XC_B3LYPs  459
 #define XC_GGA_X_PBEpow       539
 
-/* These are functionals that were removed */
+/* These functionals were misspecified */
+#define XC_GGA_XC_LB          160 /* exchange not exchange-correlation */
+#define XC_MGGA_C_CC06        229 /* exchange-correlation not correlation */
+#define XC_LDA_C_LP_A         547 /* exchange-correlation not correlation */
+#define XC_LDA_C_LP_B         548 /* exchange-correlation not correlation */
+#define XC_MGGA_C_LP90        564 /* exchange-correlation not correlation */
+
+/* These are functionals that were removed for one reason or another */
 #define XC_GGA_X_HERMAN        104 /* The real functional is a meta-GGA whose form is not clear */
 #define XC_GGA_XC_B97          167 /* Becke 97                                 */
 #define XC_GGA_XC_B97_1        168 /* Becke 97-1                               */
