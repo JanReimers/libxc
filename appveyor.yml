@@ -41,7 +41,7 @@ build_script:
 test_script:
   - cmd: ctest --build-config %CONFIGURATION%
           --output-on-failure
-          --parallel 2
+          --verbose
   - sh: ctest --build-config $CONFIGURATION
           --output-on-failure
-          --parallel 2
+          --verbose
