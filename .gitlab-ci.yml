@@ -4,6 +4,7 @@ image: debian:stable-backports
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
+  PYTEST_ADDOPTS: "--color=yes"
 
 
 # defines when a pipeline (i.e. any job) should run

@@ -55,9 +55,6 @@ include(CMakePackageConfigHelpers)
 
 set(PN ${PROJECT_NAME})
 
-# Need BASH to run test suite
-find_program(BASH_EXECUTABLE bash)
-
 # link -lm only if necessary
 find_package(StandardMathLibraryC)
 # check if cbrt exists and declare HAVE_CBRT if it does
@@ -535,15 +532,9 @@ include_directories(${PROJECT_SOURCE_DIR}/${src_prefix}  # for util.h
 )
 
 if(BUILD_TESTING)
-  find_program(BZip2_EXECUTABLE
-    NAMES bzip2
-    DOC "Path to zipping utility")
-  if(BZip2_EXECUTABLE)
-    enable_testing ()
-    add_subdirectory(testsuite)  
-  else()
-    message(FATAL_ERROR "Install `bzip2` command to enable tests")
-  endif()
+  set(CMAKE_CTEST_ARGUMENTS "-V")
+  enable_testing ()
+  add_subdirectory(testsuite)
 endif()
 
 # <<<  Install  >>>
