@@ -78,6 +78,7 @@ extern xc_func_info_type xc_func_info_mgga_x_ft98;
 extern xc_func_info_type xc_func_info_mgga_c_tpss_gaussian;
 extern xc_func_info_type xc_func_info_mgga_x_eel;
 extern xc_func_info_type xc_func_info_mgga_x_mscan;
+extern xc_func_info_type xc_func_info_mgga_c_mscan;
 extern xc_func_info_type xc_func_info_mgga_c_cf22d;
 extern xc_func_info_type xc_func_info_mgga_x_lak;
 extern xc_func_info_type xc_func_info_mgga_c_lak;
@@ -265,6 +266,7 @@ const xc_func_info_type *xc_mgga_known_funct[] = {
   &xc_func_info_mgga_c_tpss_gaussian,
   &xc_func_info_mgga_x_eel,
   &xc_func_info_mgga_x_mscan,
+  &xc_func_info_mgga_c_mscan,
   &xc_func_info_mgga_c_cf22d,
   &xc_func_info_mgga_x_lak,
   &xc_func_info_mgga_c_lak,

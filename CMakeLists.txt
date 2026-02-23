@@ -455,6 +455,7 @@ set(raw_sources_list
   mgga_x_lak.c
   mgga_c_lak.c
   mgga_x_mscan.c
+  mgga_c_mscan.c
   mix_func.c
   deorbitalize_func.c
   references.c
