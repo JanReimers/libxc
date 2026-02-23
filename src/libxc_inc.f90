@@ -997,6 +997,9 @@
  ! Modified SCAN (mSCAN) exchange of Desmarais, Erba, Vignale, and Pittalis
  integer(c_int), parameter, public :: XC_MGGA_X_MSCAN  =    333
 
+ ! Modified SCAN (mSCAN) correlation of Desmarais, Erba, Vignale, and Pittalis
+ integer(c_int), parameter, public :: XC_MGGA_C_MSCAN  =    334
+
  ! Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL1  =    338
 
