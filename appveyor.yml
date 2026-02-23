@@ -32,16 +32,14 @@ before_build:
 
 build_script:
   - cmd: cmake --build .
-          --config %CONFIGURATION%
           --parallel 2
   - sh: cmake --build .
-          --config $CONFIGURATION
           --parallel 2
 
 test_script:
-  - cmd: ctest --build-config %CONFIGURATION%
+  - cmd: ctest
           --output-on-failure
           --verbose
-  - sh: ctest --build-config $CONFIGURATION
+  - sh: ctest
           --output-on-failure
           --verbose
