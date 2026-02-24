@@ -20,6 +20,7 @@ before_build:
           -DCMAKE_BUILD_TYPE=%CONFIGURATION%
           -DENABLE_XHOST=OFF
           -DENABLE_PYTHON=ON
+          -DBUILD_SHARED_LIBS=ON
           -DDISABLE_KXC=ON
           -DDISABLE_LXC=ON
           -DCMAKE_C_FLAGS="/wd4101 /wd4996"
@@ -28,6 +29,7 @@ before_build:
           -DCMAKE_BUILD_TYPE=$CONFIGURATION
           -DENABLE_XHOST=OFF
           -DENABLE_PYTHON=ON
+          -DBUILD_SHARED_LIBS=ON
           -DDISABLE_KXC=ON
           -DDISABLE_LXC=ON
           ..
