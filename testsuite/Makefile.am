@@ -15,7 +15,7 @@ dist_noinst_SCRIPTS = xc-generate_tests.py
 # This disables running tests in parallel in automake (which is not needed since pytest does it anyway) to get the output in stdout
 AUTOMAKE_OPTIONS = serial-tests
 TESTS = xc-run_pytest
-TESTS_ENVIRONMENT = PYTHONPATH='$(abs_srcdir)/../:$(PYTHONPATH)'; export PYTHONPATH; LD_LIBRARY_PATH='$(abs_top_builddir)/src/.libs/:$(LD_LIBRARY_PATH)'; export LD_LIBRARY_PATH; echo "Set PYTHONPATH=$$PYTHONPATH and LD_LIBRARY_PATH=$$LD_LIBRARY_PATH";
+TESTS_ENVIRONMENT = PYTHONPATH='$(abs_srcdir)/../:$(PYTHONPATH)'; export PYTHONPATH; LD_LIBRARY_PATH='$(abs_top_builddir)/src/.libs/:$(LD_LIBRARY_PATH)'; export LD_LIBRARY_PATH; XC_TEST_FLAGS='$(XC_TEST_FLAGS)'; export XC_TEST_FLAGS; echo "Set PYTHONPATH=$$PYTHONPATH and LD_LIBRARY_PATH=$$LD_LIBRARY_PATH";
 
 xc_get_data_SOURCES = xc-get_data.c
 xc_get_data_LDADD = -L../src/ -lxc -lm

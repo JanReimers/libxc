@@ -10,6 +10,8 @@
 #ifndef _LDA_H
 #define _LDA_H
 
+#include "config.h"
+
 /* These are generic header files that are needed basically everywhere */
 #include <math.h>
 #include <float.h>
@@ -19,7 +21,32 @@
 #include <assert.h>
 
 #ifdef HAVE_CUDA
+#ifdef HAVE_HIP
+#include <hip/hip_runtime.h>
+#include <hip/hip_runtime_api.h>
+// https://rocm.docs.amd.com/projects/HIPIFY/en/latest/reference/tables/CUDA_Runtime_API_functions_supported_by_HIP.html
+#define cudaError hipError_t
+#define cudaError_t hipError_t
+#define cudaFree hipFree
+#define cudaGetErrorString hipGetErrorString
+#define cudaMallocManaged hipMallocManaged
+#define cudaMemcpy hipMemcpy
+#define cudaMemcpyDefault hipMemcpyDefault
+#define cudaMemoryTypeDevice hipMemoryTypeDevice
+#define cudaMemoryTypeHost hipMemoryTypeHost
+#define cudaMemoryTypeManaged hipMemoryTypeManaged
+#define cudaMemset hipMemset
+#define cudaPeekAtLastError hipPeekAtLastError
+#define cudaPointerAttributes hipPointerAttribute_t
+#define cudaPointerGetAttributes hipPointerGetAttributes
+#define cudaSuccess hipSuccess
+// https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_porting_guide.html#identifying-host-or-device-compilation-pass
+#ifdef __HIP_DEVICE_COMPILE__
+#define __CUDA_ARCH__
+#endif
+#else
 #include <cuda.h>
+#endif
 #endif
 
 #include "xc.h"
