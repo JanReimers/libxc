@@ -289,7 +289,7 @@ AC_CONFIG_FILES([Makefile
   src/maple2c/mgga_exc/Makefile
   src/maple2c/mgga_vxc/Makefile
   testsuite/Makefile
-  testsuite/pytest/Makefile
+  testsuite/general/Makefile
   pkgconfig/Makefile
   pkgconfig/libxc.pc
   pkgconfig/libxcf03.pc
