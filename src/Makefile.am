@@ -10,8 +10,11 @@
 SUBDIRS = maple2c
 
 if HAVE_CUDA
+if HAVE_HIP
+else
 #this is a hack for nvcc, this should be improved.
 CC+="-dc"
+endif
 endif
 
 bin_PROGRAMS = xc-info

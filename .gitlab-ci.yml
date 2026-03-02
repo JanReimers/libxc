@@ -146,3 +146,38 @@ cuda_cmake:
       - make
       - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install
+
+rocm:
+    image: rocm/dev-ubuntu-24.04:7.1.1-complete
+    stage: build
+    artifacts:
+      when: always
+      paths:
+        - build/config.h
+        - build/testsuite/test-suite.log
+    script:
+      - apt update
+      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex
+      - autoreconf -i
+      - mkdir build/
+      - cd build/
+      - export CC="hipcc -fgpu-rdc -x hip"
+      - export CFLAGS="-g -O3"
+      - export CCLD="hipcc -fgpu-rdc"
+      - ../configure --enable-hip --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
+      - make
+      - make install
+
+#run tests on host since the gitlab machines don't have gpus
+rocm_cmake:
+    image: rocm/dev-ubuntu-24.04:7.1.1-complete
+    stage: build
+    script:
+      - apt update
+      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y make gcc gfortran bzip2 cmake python3 python3-pybtex python3-pytest python3-numpy
+      - mkdir build
+      - cd build
+      - cmake -DENABLE_HIP=ON -DCMAKE_INSTALL_PREFIX=$HOME -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
+      - make
+      - CTEST_OUTPUT_ON_FAILURE=1 make test
+      - make install

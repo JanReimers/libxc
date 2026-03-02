@@ -127,15 +127,28 @@ AC_ARG_VAR([XC_TEST_FLAGS], [Flags that are passed to functional initialization]
 
 # enable cuda first, since this is required for the compiler selection
 AC_ARG_ENABLE(cuda, AS_HELP_STRING([--enable-cuda], [Cuda support (experimental)]))
+AC_ARG_ENABLE(hip, AS_HELP_STRING([--enable-hip], [Hip support (experimental)]))
 
 if test x"${enable_cuda}" = x"yes" ; then
+  if test x"${enable_hip}" = x"yes" ; then
+    AC_MSG_ERROR([Can only either CUDA or HIP, not both])
+  fi
   AC_DEFINE(HAVE_CUDA, 1, [defined if cuda support is enabled])
   : "${XC_TEST_FLAGS="XC_FLAGS_ON_DEVICE"}"
 else
   : "${XC_TEST_FLAGS="XC_FLAGS_ON_HOST"}"
 fi
 
-AM_CONDITIONAL([HAVE_CUDA], [test x"${enable_cuda}" = x"yes"])
+if test x"${enable_hip}" = x"yes" ; then
+  AC_DEFINE(HAVE_CUDA, 1, [defined if cuda support is enabled])
+  AC_DEFINE(HAVE_HIP, 1, [defined if hip support is enabled])
+  : "${XC_TEST_FLAGS="XC_FLAGS_ON_DEVICE"}"
+else
+  : "${XC_TEST_FLAGS="XC_FLAGS_ON_HOST"}"
+fi
+
+AM_CONDITIONAL([HAVE_CUDA], [test x"${enable_cuda}" = x"yes" -o x"${enable_hip}" = x"yes"])
+AM_CONDITIONAL([HAVE_HIP], [test x"${enable_hip}" = x"yes"])
 
 # Checks for programs.
 AC_PROG_CC
