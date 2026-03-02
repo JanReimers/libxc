@@ -40,6 +40,13 @@
 #define GPU_DEVICE_FUNCTION
 #endif
 
+/* __CUDA_ARCH__ is only defined during the device compilation pass */
+#ifdef __CUDA_ARCH__
+#define GPU_DATA __device__
+#else
+#define GPU_DATA
+#endif
+
 #if defined(__CUDACC__)
 #define FORCE_INLINE __forceinline__
 #elif defined(__clang__) || defined(__GNUC__) || defined(__GNUG__)

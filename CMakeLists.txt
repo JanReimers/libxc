@@ -1,4 +1,11 @@
+cmake_minimum_required(VERSION 3.1...3.10)
+if(ENABLE_CUDA)
+  cmake_minimum_required(VERSION 3.8)
+endif()
 cmake_policy(SET CMP0048 NEW)  # project_VERSION* variables populated from project(... VERSION x.x.x) string
+if(POLICY CMP0148)
+cmake_policy(SET CMP0148 OLD)  # The FindPythonInterp and FindPythonLibs modules are removed in CMake 3.27
+endif()
 project(Libxc
   LANGUAGES C)
 set(Libxc_AUTHORS      "Miguel A.L. Marques and others")
@@ -7,12 +14,10 @@ set(Libxc_EMAIL        "https://gitlab.com/libxc/libxc/")
 set(Libxc_URL          "https://libxc.gitlab.io/")
 set(Libxc_LICENSE      "Mozilla Public License, version 2.0 (MPL-2.0)")
 
-cmake_minimum_required(VERSION 3.1...3.10)
 set(CMAKE_C_STANDARD 99)
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 if(ENABLE_CUDA)
-  cmake_minimum_required(VERSION 3.8)
   set(CMAKE_VERBOSE_MAKEFILE ON)
   enable_language(CUDA)
   set(CMAKE_CUDA_STANDARD 98)
@@ -533,6 +538,13 @@ include_directories(${PROJECT_SOURCE_DIR}/${src_prefix}  # for util.h
 )
 
 if(BUILD_TESTING)
+  find_package(PythonInterp REQUIRED)
+  execute_process(
+    COMMAND ${PYTHON_EXECUTABLE} -m pytest --version
+    RESULT_VARIABLE status)
+  if(NOT status EQUAL 0)
+    message(FATAL_ERROR "Pytest not found")
+  endif()
   set(CMAKE_CTEST_ARGUMENTS "-V")
   enable_testing ()
   add_subdirectory(testsuite)

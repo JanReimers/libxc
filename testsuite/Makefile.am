@@ -7,7 +7,7 @@
 ## file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ##
 
-SUBDIRS = pytest
+SUBDIRS = general
 
 noinst_PROGRAMS = xc-get_data xc-consistency
 dist_noinst_SCRIPTS = xc-generate_tests.py

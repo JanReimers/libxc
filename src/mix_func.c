@@ -48,22 +48,31 @@ __global__ static void add_to_mix_gpu(size_t np, double * dst, double coeff, con
 }
 #endif
 
-static void add_to_mix(size_t np, double * dst, double coeff, const double *src){
-#ifndef HAVE_CUDA
-  size_t ip;
-  for(ip = 0; ip < np; ip++) dst[ip] += coeff*src[ip];
+static void add_to_mix(size_t np, double * dst, double coeff, const double *src, int flags){
+  if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
+#ifdef HAVE_CUDA
+    size_t nblocks = np/CUDA_BLOCK_SIZE;
+    if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
+    add_to_mix_gpu<<<nblocks, CUDA_BLOCK_SIZE>>>(np, dst, coeff, src);
+    libxc_check_device_err(cudaPeekAtLastError());
 #else
-  size_t nblocks = np/CUDA_BLOCK_SIZE;
-  if(np != nblocks*CUDA_BLOCK_SIZE) nblocks++;
-  add_to_mix_gpu<<<nblocks, CUDA_BLOCK_SIZE>>>(np, dst, coeff, src);
+    fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
 #endif
+  } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    size_t ip;
+    for(ip = 0; ip < np; ip++) dst[ip] += coeff*src[ip];
+  } else {
+    fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+  }
 }
 
 #define is_mgga(id)   ((id) == XC_FAMILY_MGGA || (id) == XC_FAMILY_HYB_MGGA)
 #define is_gga(id)    ((id) == XC_FAMILY_GGA  || (id) == XC_FAMILY_HYB_GGA || is_mgga(id))
 #define is_lda(id)    ((id) == XC_FAMILY_LDA  || (id) == XC_FAMILY_HYB_LDA ||  is_gga(id))
 #define safe_free(pt, flags) if(pt != NULL) libxc_free_flags(pt, flags)
-#define sum_var(VAR) add_to_mix(np*dim->VAR, VAR, func->mix_coef[ii], x ## VAR);
+#define sum_var(VAR) add_to_mix(np*dim->VAR, VAR, func->mix_coef[ii], x ## VAR, func->info->flags);
 
 void
 xc_mix_func(const xc_func_type *func, size_t np,

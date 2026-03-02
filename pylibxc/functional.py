@@ -4,6 +4,7 @@ Binds a LibXC Functional struct to a Python object
 
 import ctypes
 import numpy as np
+import os
 
 from .core import core
 from . import flags
@@ -38,6 +39,9 @@ core.xc_func_alloc.restype = _xc_func_p
 
 core.xc_func_init.argtypes = (_xc_func_p, ctypes.c_int, ctypes.c_int)
 core.xc_func_init.restype = ctypes.c_int
+
+core.xc_func_init_flags.argtypes = (_xc_func_p, ctypes.c_int, ctypes.c_int, ctypes.c_int)
+core.xc_func_init_flags.restype = ctypes.c_int
 
 core.xc_func_end.argtypes = (_xc_func_p, )
 
@@ -162,7 +166,7 @@ def _check_arrays(current_arrays, fields, sizes, factor, required, needs_lapl=Fa
 
 
 class LibXCFunctional:
-    def __init__(self, func_name, spin):
+    def __init__(self, func_name, spin, func_flags = flags.XC_FLAGS_ON_HOST):
         """
         The primary LibXCFunctional class used to build and compute DFT exchange-correlation quantities.
 
@@ -172,6 +176,8 @@ class LibXCFunctional:
             Either the functional name or ID used to create the LibXCFunctional.
         spin : int or str
             The spin of the requested functional either "unpolarized" (1) or polarized" (2).
+        func_flags : Optional[int]
+            Flags to be passed to functional initialization, e.g. XC_FLAGS_ON_HOST or XC_FLAGS_ON_DEVICE.
 
         Returns
         -------
@@ -237,7 +243,15 @@ class LibXCFunctional:
         for attr in self.xc_func_size_names:
             setattr(self.xc_func.contents, attr, 0)
 
-        ret = core.xc_func_init(self.xc_func, func_id, self._spin)
+        # Undocumented attribute to set obtain default for func_flags from environment, mainly for testing
+        self._default_func_flags = vars(flags).get(os.environ.get("XC_TEST_FLAGS"))
+
+        if func_flags is not None:
+            ret = core.xc_func_init_flags(self.xc_func, func_id, self._spin, func_flags)
+        elif self._default_func_flags is not None:
+            ret = core.xc_func_init_flags(self.xc_func, func_id, self._spin, self._default_func_flags)
+        else:
+            ret = core.xc_func_init(self.xc_func, func_id, self._spin)
         if ret != 0:
             raise ValueError("LibXC Functional construction did not complete. Error code %d" % ret)
         self._xc_func_init = True
