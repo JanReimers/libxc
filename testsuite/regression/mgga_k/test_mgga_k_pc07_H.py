@@ -1,7 +1,6 @@
 
 import pylibxc
 import pytest
-import numpy
 from pylibxc.example_densities import test_data
 
 
@@ -14,9 +13,10 @@ def test_mgga_k_pc07_H_2_zk():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = numpy.asarray([1.025078709663318e-02, 4.695761249388405e-01, 5.165574778121338e-01, 5.467805497556188e-01, 7.123025658601354e-01])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([1.025078709663318e-02, 4.695761249388405e-01, 5.165574778121338e-01, 5.467805497556188e-01, 7.123025658601354e-01]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
 
@@ -29,9 +29,10 @@ def test_mgga_k_pc07_H_2_vrho():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = numpy.asarray([-1.025078709663322e-02, 1.734723475976807e-18, -4.695761249388425e-01, 5.551115123125783e-17, 4.761351856656362e-01, 0.000000000000000e+00, 1.640227929237403e-02, 2.220446049250313e-16, -7.431915673012424e-01, -1.110223024625157e-16])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-1.025078709663322e-02, 1.734723475976807e-18, -4.695761249388425e-01, 5.551115123125783e-17, 4.761351856656362e-01, 0.000000000000000e+00, 1.640227929237403e-02, 2.220446049250313e-16, -7.431915673012424e-01, -1.110223024625157e-16]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
 
@@ -44,9 +45,10 @@ def test_mgga_k_pc07_H_2_vsigma():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["vsigma"])
     tgt = out["vsigma"].flatten()
-    ref_tgt = numpy.asarray([4.192899183611812e-01, 0.000000000000000e+00, 0.000000000000000e+00, 5.816356732758559e-01, 0.000000000000000e+00, 0.000000000000000e+00, 7.806275372508251e-01, 0.000000000000000e+00, 0.000000000000000e+00, 1.211790633063767e+01, 0.000000000000000e+00, 0.000000000000000e+00, 1.679343751786407e+06, 0.000000000000000e+00, 0.000000000000000e+00])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([4.192899183611812e-01, 0.000000000000000e+00, 0.000000000000000e+00, 5.816356732758559e-01, 0.000000000000000e+00, 0.000000000000000e+00, 7.806275372508251e-01, 0.000000000000000e+00, 0.000000000000000e+00, 1.211790633063767e+01, 0.000000000000000e+00, 0.000000000000000e+00, 1.679343751786407e+06, 0.000000000000000e+00, 0.000000000000000e+00]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
 
@@ -59,7 +61,8 @@ def test_mgga_k_pc07_H_2_vlapl():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["vlapl"])
     tgt = out["vlapl"].flatten()
-    ref_tgt = numpy.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 1.367619143818153e-01, 0.000000000000000e+00, 1.770998955645167e-01, 0.000000000000000e+00, -2.138464762459958e-02, 0.000000000000000e+00])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 1.367619143818153e-01, 0.000000000000000e+00, 1.770998955645167e-01, 0.000000000000000e+00, -2.138464762459958e-02, 0.000000000000000e+00]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05

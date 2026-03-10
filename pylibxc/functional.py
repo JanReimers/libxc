@@ -3,33 +3,18 @@ Binds a LibXC Functional struct to a Python object
 """
 
 import ctypes
-import numpy as np
 import os
 
 from .core import core
+from . import array_backend
 from . import flags
 from . import util
 from . import structs
 
 ### Bind required ctypes
 
-# Build out a few common tmps
-_ndptr = np.ctypeslib.ndpointer(dtype=np.double, flags=("C", "A"))
-
-# Workaround to be able to pass NULL pointers to libxc
-# by subclassing the pointer
-_ndptr_w_base = np.ctypeslib.ndpointer(dtype=np.double, flags=("W", "C", "A"))  # Writable
-
-def _from_param(cls, obj):
-    if obj is None:
-        return obj
-    return _ndptr_w_base.from_param(obj)
-
-_ndptr_w = type(
-    "Writable NP Array",
-    (_ndptr_w_base,),
-    {"from_param": classmethod(_from_param)}
-)
+_ndptr = array_backend.pointer(typestr="f8", flags=("C",))
+_ndptr_w = array_backend.pointer(typestr="f8", flags=("W", "C", "N"))
 
 _xc_func_p = ctypes.POINTER(structs.xc_func_type)
 _xc_func_info_p = ctypes.POINTER(structs.xc_func_info_type)
@@ -158,7 +143,7 @@ def _check_arrays(current_arrays, fields, sizes, factor, required, needs_lapl=Fa
             label_required = False
         if label_required:
             size = sizes[label]
-            current_arrays[label] = np.zeros((factor, size))
+            current_arrays[label] = array_backend._zeros(shape=(factor, size))
         else:
             current_arrays[label] = None
 
@@ -166,7 +151,7 @@ def _check_arrays(current_arrays, fields, sizes, factor, required, needs_lapl=Fa
 
 
 class LibXCFunctional:
-    def __init__(self, func_name, spin, func_flags = flags.XC_FLAGS_ON_HOST):
+    def __init__(self, func_name, spin, func_flags = None):
         """
         The primary LibXCFunctional class used to build and compute DFT exchange-correlation quantities.
 
@@ -211,7 +196,7 @@ class LibXCFunctional:
             func_id = util.xc_functional_get_number(func_name)
             if func_id == -1:
                 raise KeyError("LibXCFunctional: name '%s' not found." % func_name)
-        elif isinstance(func_name, (int, np.integer)):
+        elif array_backend.is_convertible(func_name, ctypes.c_int):
             func_id = func_name
             if util.xc_functional_get_name(func_name) is None:
                 raise KeyError("LibXCFunctional: ID '%d' not found." % func_name)
@@ -539,7 +524,8 @@ class LibXCFunctional:
                 "The length of the input external parameters (%d) does not match the length of the functional's external parameters (%d)."
                 % (len(ext_params), num_param))
 
-        core.xc_func_set_ext_params(self.xc_func, np.asarray(ext_params, dtype=np.double))
+        _ext_params = (ctypes.c_double * num_param)(*ext_params)
+        core.xc_func_set_ext_params(self.xc_func, ctypes.cast(_ext_params, ctypes.c_void_p))
 
     def set_dens_threshold(self, dens_threshold):
         """
@@ -596,7 +582,7 @@ class LibXCFunctional:
 
         Parameters
         ----------
-        inp : np.ndarray or dict of np.ndarray
+        inp : array_like or dict of array_like
             A input dictionary of NumPy array-like structures that provide the density on a grid and its derivaties. These are labled:
                 rho - the density on a grid
                 sigma - the contracted density gradients
@@ -608,7 +594,7 @@ class LibXCFunctional:
                 GGA: rho, sigma
                 MGGA: rho, sigma, lapl (optional), tau
 
-        output : dict of np.ndarray (optional, None)
+        output : dict of array_like (optional, None)
             Contains a dictionary of NumPy array-like structures to use as output data. If none are supplied this
             function will build an output space for you. The output dictionary depends on the derivates requested.
             A comprehensive list is provided below for each functional family.
@@ -679,7 +665,7 @@ class LibXCFunctional:
 
         Returns
         -------
-        output : dict of np.ndarray
+        output : dict of array_like
             A dictionary of NumPy array-like structures. See the output section above for the expected returns.
 
         Examples
@@ -717,12 +703,17 @@ class LibXCFunctional:
             raise ValueError("Functional '%s' does not have LXC capabilities built in." % self.get_name())
 
         # Parse input arrays
-        if isinstance(inp, np.ndarray):
-            inp = {"rho": np.asarray(inp, dtype=np.double)}
+        if hasattr(inp, "__array_interface__"):
+            ns = array_backend.array_namespace(inp)
+            inp = {"rho": ns.asarray(inp, dtype=ns.double)}
         elif isinstance(inp, dict):
-            inp = {k: np.asarray(v, dtype=np.double) for k, v in inp.items()}
+            ns = array_backend.array_namespace(inp["rho"])
+            inp = {k: ns.asarray(v, dtype=ns.double) for k, v in inp.items()}
         else:
             raise KeyError("Input must have a 'rho' variable or a single array.")
+
+        # Brutal hack to get zeros on the same device as rho
+        array_backend._zeros = lambda *args, **kwargs: ns.zeros_like(inp["rho"], *args, **kwargs)
 
         # How long are we?
         npoints = int(inp["rho"].size / self._spin)
@@ -805,13 +796,13 @@ class LibXCFunctional:
                 input_labels.append("lapl")
                 args.extend([inp["lapl"]])
             else:
-                args.extend([np.array([])])  # Add none ptr for laplacian
+                args.extend([ctypes.c_void_p(None)])  # Add none ptr for laplacian
 
             if self._needs_tau:
                 input_labels.append("tau")
                 args.extend([inp["tau"]])
             else:
-                args.extend([np.array([])])  # Add none ptr for tau
+                args.extend([ctypes.c_void_p(None)])  # Add none ptr for tau
 
             input_num_args = 4
 
