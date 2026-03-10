@@ -4,3 +4,4 @@
 .gitignore export-ignore
 .gitlab-ci.yml export-ignore
 appveyor.yml export-ignore
+testsuite/regression/** gitlab-generated linguist-generated

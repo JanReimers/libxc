@@ -3,18 +3,19 @@ Tests the LibXCFunctional class.
 """
 
 import pytest
-import numpy as np
+import random
 
 import pylibxc
+from pylibxc.testing import asarray, allclose
 
 compute_test_dim = 5
 
-rng = np.random.default_rng(seed=0)
+rng = random.Random(0)
 
 
 def _dict_array_comp(test, ref, keys):
     for key in keys:
-        np.testing.assert_allclose(test[key], ref[key])
+        assert allclose(test[key], ref[key])
         # print(key, np.allclose(test[key], ref[key]), np.linalg.norm(test[key] - ref[key]))
     return True
 
@@ -46,8 +47,10 @@ def test_libxc_functional_build():
 
 # allowed flags HAVE_VXC | HAVE_FXC | HAVE_KXC | ENFORCE_FHC | XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST
 def check_flags(func_name, flag_code, needed_flags, allowed_flags=[1, 2, 3, 4, 17, 18, 19]):
-    flags = bin(flag_code)[2:]
-    assert len(flags) == len(pylibxc.flags.XC_FLAGS) # Check that the number of flags is correct
+    flags = flag_code
+    for flag in pylibxc.flags.XC_FLAGS:
+        flags = flags & ~flag # unset each known flag one after another
+    assert flags == 0 # there must be no more flags left, i.e. the result is zero
 
     # Now check the flags
     flag_list = [flag_code & flag for flag in pylibxc.flags.XC_FLAGS]
@@ -117,7 +120,7 @@ def test_lda_compute(polar):
     # Build input
     ndim = _size_tuples[polar]
     inp = {}
-    inp["rho"] = rng.random(compute_test_dim * ndim[0])
+    inp["rho"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[0])])
 
     func = pylibxc.LibXCFunctional("lda_c_vwn", polar)
 
@@ -144,20 +147,20 @@ def test_lda_compute(polar):
         assert ret_full["vrho"].size == compute_test_dim * ndim[0]
 
     if do_e:
-        assert np.allclose(ret_full["zk"], ret_ev["zk"])
+        assert allclose(ret_full["zk"], ret_ev["zk"])
     if do_v:
-        assert np.allclose(ret_full["vrho"], ret_ev["vrho"])
+        assert allclose(ret_full["vrho"], ret_ev["vrho"])
 
     if do_e:
-        assert np.allclose(ret_full["zk"], ret_e["zk"])
+        assert allclose(ret_full["zk"], ret_e["zk"])
     if do_v:
-        assert np.allclose(ret_full["vrho"], ret_v["vrho"])
+        assert allclose(ret_full["vrho"], ret_v["vrho"])
     if do_f:
-        assert np.allclose(ret_full["v2rho2"], ret_f["v2rho2"])
+        assert allclose(ret_full["v2rho2"], ret_f["v2rho2"])
     if do_k:
-        assert np.allclose(ret_full["v3rho3"], ret_k["v3rho3"])
+        assert allclose(ret_full["v3rho3"], ret_k["v3rho3"])
     if do_l:
-        assert np.allclose(ret_full["v4rho4"], ret_l["v4rho4"])
+        assert allclose(ret_full["v4rho4"], ret_l["v4rho4"])
 
 
 @pytest.mark.parametrize("polar", [("unpolarized"), ("polarized")])
@@ -166,8 +169,8 @@ def test_gga_compute(polar):
     # Build input
     ndim = _size_tuples[polar]
     inp = {}
-    inp["rho"] = rng.random(compute_test_dim * ndim[0])
-    inp["sigma"] = rng.random(compute_test_dim * ndim[1])
+    inp["rho"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[0])])
+    inp["sigma"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[1])])
 
     # Compute
     func = pylibxc.LibXCFunctional("gga_c_pbe", polar)
@@ -217,9 +220,9 @@ def test_mgga_compute(polar):
     ndim = _size_tuples[polar]
 
     inp = {}
-    inp["rho"] = rng.random(compute_test_dim * ndim[0])
-    inp["sigma"] = rng.random(compute_test_dim * ndim[1])
-    inp["tau"] = rng.random(compute_test_dim * ndim[3])
+    inp["rho"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[0])])
+    inp["sigma"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[1])])
+    inp["tau"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[3])])
 
     # Compute
     func = pylibxc.LibXCFunctional("mgga_c_tpss", polar)
@@ -244,10 +247,10 @@ def test_mgga_lapl_compute(polar):
     ndim = _size_tuples[polar]
 
     inp = {}
-    inp["rho"] = rng.random(compute_test_dim * ndim[0])
-    inp["sigma"] = rng.random(compute_test_dim * ndim[1])
-    inp["tau"] = rng.random(compute_test_dim * ndim[3])
-    inp["lapl"] = rng.random(compute_test_dim * ndim[3])
+    inp["rho"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[0])])
+    inp["sigma"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[1])])
+    inp["tau"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[3])])
+    inp["lapl"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[3])])
 
     # Compute
     func = pylibxc.LibXCFunctional("mgga_x_br89", polar)
@@ -274,10 +277,10 @@ def test_mgga_lapl_compute(polar):
 def test_deriv_flags(polar):
     ndim = _size_tuples[polar]
     inp = {}
-    inp["rho"] = rng.random(compute_test_dim * ndim[0])
-    inp["sigma"] = rng.random(compute_test_dim * ndim[1])
-    inp["tau"] = rng.random(compute_test_dim * ndim[3])
-    inp["lapl"] = rng.random(compute_test_dim * ndim[3])
+    inp["rho"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[0])])
+    inp["sigma"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[1])])
+    inp["tau"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[3])])
+    inp["lapl"] = asarray([rng.random() for _ in range(compute_test_dim * ndim[3])])
 
     # disabled as mgga_c_tpss now has fxc
     # please fix this better!

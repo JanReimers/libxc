@@ -1,7 +1,6 @@
 
 import pylibxc
 import pytest
-import numpy
 from pylibxc.example_densities import test_data
 
 
@@ -14,9 +13,10 @@ def test_lda_c_epc17_H_restr_1_zk():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = numpy.asarray([-3.612117044250029e-02, -2.523549871018151e-02, -4.674449949121132e-03, -8.716909112254823e-05, -9.110338586915173e-09])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.612117044250029e-02, -2.523549871018151e-02, -4.674449949121132e-03, -8.716909112254823e-05, -9.110338586915173e-09]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
 
@@ -29,7 +29,8 @@ def test_lda_c_epc17_H_restr_1_vrho():
 
     # Evaluate the data
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = numpy.asarray([-7.601566201033172e-02, -5.265186676050820e-02, -9.447768593543290e-03, -1.743746149769219e-04, -1.822067757222199e-08])
-    error = numpy.max(numpy.abs(tgt-ref_tgt))/(1.0+numpy.max([numpy.abs(tgt), numpy.abs(ref_tgt)]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-7.601566201033172e-02, -5.265186676050820e-02, -9.447768593543290e-03, -1.743746149769219e-04, -1.822067757222199e-08]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
