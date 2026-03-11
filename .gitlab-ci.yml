@@ -147,8 +147,6 @@ cuda_cmake:
 rocm:
     image: rocm/dev-ubuntu-24.04:7.1.1-complete
     stage: build
-    tags:
-      - saas-linux-medium-amd64
     artifacts:
       when: always
       paths:
@@ -161,8 +159,8 @@ rocm:
       - mkdir build/
       - cd build/
       - export CC="hipcc -fgpu-rdc -x hip"
-      - export CFLAGS="-g -O3"
-      - export CCLD="hipcc -fgpu-rdc"
+      - export CFLAGS="-O0"
+      - export CCLD="hipcc -fgpu-rdc -flto-partitions=1"
       - ../configure --enable-hip --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make
       - make install
@@ -176,7 +174,22 @@ rocm_cmake:
       - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y make gcc gfortran bzip2 cmake python3 python3-pybtex python3-pytest python3-numpy
       - mkdir build
       - cd build
-      - cmake -DENABLE_HIP=ON -DCMAKE_INSTALL_PREFIX=$HOME -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
+      - cmake -DENABLE_HIP=ON -DCMAKE_INSTALL_PREFIX=$HOME -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
+      - make
+      - CTEST_OUTPUT_ON_FAILURE=1 make test
+      - make install
+
+intel:
+    image: intel/oneapi-hpckit:2025.3.1-0-devel-ubuntu24.04
+    stage: build
+    script:
+      - apt update
+      - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y make cmake python3 python3-pybtex python3-pytest python3-numpy
+      - mkdir build
+      - cd build
+      - export CC=icx FC=ifx
+      - export CFLAGS="-fp-speculation=safe -fp-model=strict" FFLAGS="-fp-speculation=safe -fp-model=strict"
+      - cmake -DCMAKE_INSTALL_PREFIX=$HOME -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON -DXC_TEST_FLAGS=XC_FLAGS_ON_HOST ../
       - make
       - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install
