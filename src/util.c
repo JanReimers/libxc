@@ -409,7 +409,6 @@ void libxc_memset_flags(void* mem, int value, size_t size, int flags){
   }
 }
 
-
 void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const size_t size, int flags){
   if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
@@ -420,6 +419,28 @@ void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     memcpy(dest, src, size);
+  } else {
+    fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+  }
+}
+
+void libxc_memcpy_2d_flags(void *__restrict dst, size_t dpitch, void const *__restrict src, size_t spitch, size_t width, size_t height, int flags) {
+  if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
+#ifdef HAVE_CUDA
+    libxc_check_device_err(cudaMemcpy2D(dst, dpitch, src, spitch, width, height, cudaMemcpyDefault));
+#else
+    fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+#endif
+  } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    const char*__restrict src_row = (const char*)src;
+    char*__restrict dst_row = (char *)dst;
+    for (size_t row = 0; row < height; ++row) {
+      memcpy(dst_row, src_row, width);
+      src_row += spitch;
+      dst_row += dpitch;
+    }
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
     exit(EXIT_FAILURE);

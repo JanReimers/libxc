@@ -31,6 +31,7 @@
 #define cudaGetErrorString hipGetErrorString
 #define cudaMallocManaged hipMallocManaged
 #define cudaMemcpy hipMemcpy
+#define cudaMemcpy2D hipMemcpy2D
 #define cudaMemcpyDefault hipMemcpyDefault
 #define cudaMemoryTypeDevice hipMemoryTypeDevice
 #define cudaMemoryTypeHost hipMemoryTypeHost
@@ -428,14 +429,16 @@ DLL_LOCAL void (libxc_check_device_err)(const int err, const char *file, int lin
 DLL_LOCAL void (libxc_check_device_ptr)(const void *ptr, const char *file, int line, const char *func);
 #define libxc_check_device_ptr(ptr) (libxc_check_device_ptr)((ptr), __FILE__, __LINE__, __func__)
 
-void libxc_free_flags(void *ptr, int flags);
+DLL_LOCAL void libxc_free_flags(void *ptr, int flags);
 
-void * libxc_malloc_flags(size_t size, int flags);
+DLL_LOCAL void * libxc_malloc_flags(size_t size, int flags);
 
-void * libxc_calloc_flags(size_t size1, size_t size2, int flags);
+DLL_LOCAL void * libxc_calloc_flags(size_t size1, size_t size2, int flags);
 
-void libxc_memset_flags(void* mem, int value, size_t size, int flags);
+DLL_LOCAL void libxc_memset_flags(void* mem, int value, size_t size, int flags);
 
-void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const size_t size, int flags);
+DLL_LOCAL void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const size_t size, int flags);
+
+DLL_LOCAL void libxc_memcpy_2d_flags(void *__restrict dst, size_t dpitch, void const *__restrict src, size_t spitch, size_t width, size_t height, int flags);
 
 #endif
