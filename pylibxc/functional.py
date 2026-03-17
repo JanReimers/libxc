@@ -13,8 +13,8 @@ from . import structs
 
 ### Bind required ctypes
 
-_ndptr = array_backend.pointer(typestr="f8", flags=("C",))
-_ndptr_w = array_backend.pointer(typestr="f8", flags=("W", "C", "N"))
+_ndptr = array_backend.pointer(typestr="|f8", flags=("C",))
+_ndptr_w = array_backend.pointer(typestr="|f8", flags=("W", "C", "N"))
 
 _xc_func_p = ctypes.POINTER(structs.xc_func_type)
 _xc_func_info_p = ctypes.POINTER(structs.xc_func_info_type)

@@ -26,8 +26,8 @@ core.xc_functional_get_name.restype = ctypes.c_char_p
 core.xc_family_from_id.argtypes = (ctypes.c_int, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int))
 core.xc_family_from_id.restype = ctypes.c_int
 
-core.xc_available_functional_numbers.argtypes = (array_backend.pointer(typestr="i4", ndim=1, flags=("W", "C")), )
-core.xc_available_functional_numbers_by_name.argtypes = (array_backend.pointer(typestr="i4", ndim=1, flags=("W", "C")), )
+core.xc_available_functional_numbers.argtypes = (array_backend.pointer(typestr="|i4", ndim=1, flags=("W", "C")), )
+core.xc_available_functional_numbers_by_name.argtypes = (array_backend.pointer(typestr="|i4", ndim=1, flags=("W", "C")), )
 
 core.xc_available_functional_names.argtypes = (ctypes.POINTER(ctypes.c_char_p), )
 

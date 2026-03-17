@@ -4,6 +4,33 @@ Backend-agnostic array interface
 
 import ctypes
 import sys
+from . import dlpack
+
+
+def _is_c_contiguous(shape, strides, itemsize):
+    if strides is None:
+        return True
+
+    expected = itemsize
+    for size, stride in zip(reversed(shape), reversed(strides)):
+        if size > 1:
+            if stride != expected:
+                return False
+            expected *= size
+    return True
+
+
+def _is_f_contiguous(shape, strides, itemsize):
+    if strides is None:
+        return True
+
+    expected = itemsize
+    for size, stride in zip(shape, strides):
+        if size > 1:
+            if stride != expected:
+                return False
+            expected *= size
+    return True
 
 
 class ArrayInterfacePointer(ctypes.c_void_p):
@@ -17,8 +44,13 @@ class ArrayInterfacePointer(ctypes.c_void_p):
 
         if hasattr(obj, "__cuda_array_interface__"):
             array_interface = obj.__cuda_array_interface__
-        else:
+        elif hasattr(obj, "__array_interface__"):
             array_interface = obj.__array_interface__
+        elif hasattr(obj, "__dlpack__"):
+            dltensor = dlpack.from_capsule(obj.__dlpack__())
+            array_interface = dltensor.__array_interface__
+        else:
+            raise TypeError(f"Unsupported type {type(obj)}")
 
         version = array_interface["version"]
         if version < 2:
@@ -41,12 +73,29 @@ class ArrayInterfacePointer(ctypes.c_void_p):
             raise TypeError(f"Shape mismatch, expected {cls._shape_} but got {shape}")
 
         typestr = array_interface["typestr"]
-        if cls._typestr_ is not None and not typestr.endswith(cls._typestr_):
-            raise TypeError(f"Type mismatch, {typestr} does not end in {cls._typestr_}")
+        dtype = typestr[0], typestr[1], int(typestr[2:])
+        if not cls._dtype_[0] == "|" and dtype[0] != cls._dtype_[0]:
+            raise TypeError(
+                f"Byteorder mismatch, expected {cls._dtype_[0]} but got {dtype[0]}"
+            )
+        if dtype[1] != cls._dtype_[1]:
+            raise TypeError(
+                f"Typecode mismatch, expected {cls._dtype_[1]} but got {dtype[1]}"
+            )
+        if dtype[2] != cls._dtype_[2]:
+            raise TypeError(
+                f"Itemsize mismatch, expected {cls._dtype_[2]} but got {dtype[2]}"
+            )
 
         strides = array_interface.get("strides", None)
         if cls._contiguous_ and strides is not None:
-            raise TypeError(f"Strided arrays are not supported")
+            if any(s < 0 for s in strides):
+                raise TypeError("Negative strides are not supported")
+            if not (
+                _is_c_contiguous(shape, strides, dtype[2])
+                or _is_f_contiguous(shape, strides, dtype[2])
+            ):
+                raise TypeError("Array must be contiguous in memory")
 
         mask = array_interface.get("mask", None)
         if mask is not None:
@@ -73,13 +122,24 @@ def pointer(typestr=None, ndim=None, shape=None, flags=None):
         contiguous = "C" in flags
         nullable = "N" in flags
 
+    dtype = (typestr[0], typestr[1], int(typestr[2:]))
+    if dtype[0] not in ["<", ">", "|"]:
+        raise TypeError(
+            f"Invalid byteorder {dtype[0]} (<: little-endian, >: big-endian, |: not-relevant)"
+        )
+    if dtype[1] not in ["b", "i", "u", "f", "c", "V"]:
+        raise TypeError(
+            f"Invalid typecode {dtype[1]} (b: bool, i: int, u: unsigned, f: float, c: complex, V: other)"
+        )
+    if dtype[2] <= 0:
+        raise TypeError(f"Invalid itemsize {dtype[2]} (number of bytes the type uses)")
     name = "_".join([str(key) for key in cache_key if key is not None])
     cls = type(
         "ArrayInterfacePointer_" + name,
         (ArrayInterfacePointer,),
         {
             "_readonly_": readonly,
-            "_typestr_": typestr,
+            "_dtype_": dtype,
             "_ndim_": ndim,
             "_shape_": shape,
             "_contiguous_": contiguous,
