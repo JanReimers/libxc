@@ -314,13 +314,144 @@ xc_deorbitalize_init(xc_func_type *p, int mgga_id, int ked_id)
   xc_func_init_flags (p->func_aux[1], ked_id,  p->nspin, flags);
 }
 
+GPU_FUNCTION static void
+xc_deorbitalize_func_combine_update(const xc_func_type *func, size_t ii, const double *null,
+                                    double *zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,      ),
+                                    double *mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, mgga_),
+                                    double *ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked1_),
+                                    double *ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked2_)) {
+  if(zk != NULL){
+    *zk = *mgga_zk;
+  }
+
+#ifndef XC_DONT_COMPILE_VXC
+  if(vrho != NULL){
+#include "maple2c/deorbitalize_1.c"
+  }
+#ifndef XC_DONT_COMPILE_FXC
+  if(v2rho2 != NULL){
+#include "maple2c/deorbitalize_2.c"
+  }
+#ifndef XC_DONT_COMPILE_KXC
+  if(v3rho3 != NULL){
+#include "maple2c/deorbitalize_3.c"
+  }
+#ifndef XC_DONT_COMPILE_LXC
+  if(v4rho4 != NULL){
+#include "maple2c/deorbitalize_4.c"
+  }
+#endif
+#endif
+#endif
+#endif
+}
+GPU_FUNCTION static void
+xc_deorbitalize_func_combine_kernel(const xc_func_type *func, size_t ii, const double **null,
+                                    double **zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **,      ),
+                                    double **mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, mgga_),
+                                    double **ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked1_),
+                                    double **ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked2_)) {
+  xc_deorbitalize_func_combine_update(func, ii, *null,
+                                      *zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *,      ),
+                                      *mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, mgga_),
+                                      *ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, ked1_),
+                                      *ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, ked2_));
+  internal_counters_mgga_next(&(func->dim), 0, null, null, null, null,
+                              zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ));
+  internal_counters_mgga_next(&(func->func_aux[0]->dim), 0, null, null, null, null,
+                              mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_));
+  internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, null, null, null, null,
+                              ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_));
+  if(func->nspin == XC_POLARIZED){
+    internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, null, null, null, null,
+                                ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+  }
+}
+
+GPU_FUNCTION static void
+xc_deorbitalize_func_reset_kernel(const xc_func_type *func, size_t np, const double **null,
+                                    double **mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, mgga_),
+                                    double **ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked1_),
+                                    double **ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked2_)) {
+  internal_counters_mgga_random(&(func->func_aux[0]->dim), -np, 0, null, null, null, null,
+                                mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_));
+  internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, null, null, null, null,
+                                ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_));
+  if(func->nspin == XC_POLARIZED){
+    internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, null, null, null, null,
+                                  ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+  }
+}
+
+#ifdef HAVE_CUDA
+__global__ static void
+xc_deorbitalize_func_combine_gpu(const xc_func_type *pgpu, size_t np, const double **null,
+                                 double **zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **,      ),
+                                 double **mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, mgga_),
+                                 double **ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked1_),
+                                 double **ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked2_)) {
+  for (size_t ii = 0; ii < np; ++ii) {
+    xc_deorbitalize_func_combine_kernel(pgpu, ii, null,
+                                        zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA,      ),
+                                        mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
+                                        ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
+                                        ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+  }
+  xc_deorbitalize_func_reset_kernel(pgpu, np, null,
+                                    mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
+                                    ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
+                                    ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+}
+#endif
+
+static void
+xc_deorbitalize_func_combine(const xc_func_type *p, size_t np, const double **null,
+                             double **zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **,      ),
+                             double **mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, mgga_),
+                             double **ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked1_),
+                             double **ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ked2_)) {
+  if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
+#ifdef HAVE_CUDA
+    xc_func_type *pgpu = (xc_func_type *)libxc_malloc_flags(sizeof(xc_func_type), p->info->flags);
+    libxc_memcpy_flags(pgpu, p, sizeof(xc_func_type), p->info->flags);
+
+    xc_deorbitalize_func_combine_gpu<<<1, 1>>>(pgpu, np, null,
+                                               zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA,      ),
+                                               mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
+                                               ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
+                                               ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+    libxc_check_device_err(cudaPeekAtLastError());
+
+    libxc_free_flags(pgpu, p->info->flags);
+#else
+    fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+#endif
+  } else if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    for (size_t ii = 0; ii < np; ++ii) {
+      xc_deorbitalize_func_combine_kernel(p, ii, null,
+                                          zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA,      ),
+                                          mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
+                                          ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
+                                          ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+    }
+    xc_deorbitalize_func_reset_kernel(p, np, null,
+                                      mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
+                                      ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
+                                      ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+  } else {
+    fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
+    exit(EXIT_FAILURE);
+  }
+}
+
 void
 xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
                      const double *rho, const double *sigma, const double *lapl, const double *tau,
                      double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
 {
   int flags = func->info->flags;
-  double *mrho, *msigma, *mlapl, *mtau;
+  double *mtau = NULL;
   const double *null = NULL;
   double *mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, mgga_);
   double *ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, ked1_);
@@ -350,13 +481,9 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
                        &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_), func->func_aux[1]->info->flags);
 
   if(func->nspin == XC_UNPOLARIZED){
-    mtau   = (double *) libxc_malloc_flags(sizeof(double)*np, flags);
+    mtau = (double *) libxc_malloc_flags(sizeof(double)*np, flags);
   }else{
-    mrho   = (double *) libxc_malloc_flags(2*sizeof(double)*np, flags);
-    msigma = (double *) libxc_malloc_flags(3*sizeof(double)*np, flags);
-    mlapl  = (double *) libxc_malloc_flags(2*sizeof(double)*np, flags);
-    mtau   = (double *) libxc_malloc_flags(2*sizeof(double)*np, flags);
-
+    mtau = (double *) libxc_malloc_flags(2*sizeof(double)*np, flags);
     xc_mgga_vars_allocate_all_flags(func->func_aux[1]->info->family, np, &(func->func_aux[1]->dim),
                          order >= 0, order >= 1, order >= 2, order >= 3, order >= 4,
                          &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_), func->func_aux[1]->info->flags);
@@ -367,93 +494,57 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
     xc_mgga_evaluate_functional(func->func_aux[1], np, rho, sigma, lapl, NULL,
                            ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_));
   }else{
-    for(ii=0; ii<np; ii++){
-      mrho  [2*ii] = rho  [2*ii]; mrho  [2*ii+1] = 0.0;
-      msigma[3*ii] = sigma[3*ii]; msigma[3*ii+1] = 0.0; msigma[3*ii+2] = 0.0;
-      mlapl [2*ii] = lapl [2*ii]; mlapl [2*ii+1] = 0.0;
-    }
+    double *mrho   = (double *) libxc_calloc_flags(2*np, sizeof(double), flags);
+    double *msigma = (double *) libxc_calloc_flags(3*np, sizeof(double), flags);
+    double *mlapl  = (double *) libxc_calloc_flags(2*np, sizeof(double), flags);
+
+    libxc_memcpy_2d_flags(mrho,   2*sizeof(double), rho,   2*sizeof(double), sizeof(double), np, flags);
+    libxc_memcpy_2d_flags(msigma, 3*sizeof(double), sigma, 3*sizeof(double), sizeof(double), np, flags);
+    libxc_memcpy_2d_flags(mlapl,  2*sizeof(double), lapl,  2*sizeof(double), sizeof(double), np, flags);
     xc_mgga_evaluate_functional(func->func_aux[1], np, mrho, msigma, mlapl, NULL,
                            ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_));
 
-    for(ii=0; ii<np; ii++){
-      mrho  [2*ii] = rho  [2*ii + 1];
-      msigma[3*ii] = sigma[3*ii + 2];
-      mlapl [2*ii] = lapl [2*ii + 1];
-    }
+    libxc_memcpy_2d_flags(mrho,   2*sizeof(double), rho   + 1, 2*sizeof(double), sizeof(double), np, flags);
+    libxc_memcpy_2d_flags(msigma, 3*sizeof(double), sigma + 2, 3*sizeof(double), sizeof(double), np, flags);
+    libxc_memcpy_2d_flags(mlapl,  2*sizeof(double), lapl  + 1, 2*sizeof(double), sizeof(double), np, flags);
     xc_mgga_evaluate_functional(func->func_aux[1], np, mrho, msigma, mlapl, NULL,
                            ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
 
+    libxc_free_flags(mrho,   flags);
+    libxc_free_flags(msigma, flags);
+    libxc_free_flags(mlapl,  flags);
   }
 
   /* now evaluate the mgga functional */
   if(func->nspin == XC_UNPOLARIZED){
+    libxc_memcpy_flags(mtau, rho, np*sizeof(double), flags);
     for(ii=0; ii<np; ii++){
-      mtau[ii] = rho[ii]*ked1_zk[ii];
+      mtau[ii] *= ked1_zk[ii];
     }
   }else{
+    libxc_memcpy_flags(mtau, rho, 2*np*sizeof(double), flags);
     for(ii=0; ii<np; ii++){
-      mtau[2*ii    ] = rho[2*ii    ]*ked1_zk[ii];
-      mtau[2*ii + 1] = rho[2*ii + 1]*ked2_zk[ii];
+      mtau[2*ii    ] *= ked1_zk[ii];
+      mtau[2*ii + 1] *= ked2_zk[ii];
     }
   }
   xc_mgga_evaluate_functional(func->func_aux[0], np, rho, sigma, lapl, mtau,
                          mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_));
+  libxc_free_flags(mtau, flags);
 
   /* now we have to combine the results */
-  for(ii=0; ii<np; ii++){
-    if(zk != NULL){
-      *zk = *mgga_zk;
-    }
+  xc_deorbitalize_func_combine(func, np, &null,
+                               &zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &,      ),
+                               &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_),
+                               &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_),
+                               &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
 
-#ifndef XC_DONT_COMPILE_VXC
-    if(vrho != NULL){
-#include "maple2c/deorbitalize_1.c"
-    }
-#ifndef XC_DONT_COMPILE_FXC
-    if(v2rho2 != NULL){
-#include "maple2c/deorbitalize_2.c"
-    }
-#ifndef XC_DONT_COMPILE_KXC
-    if(v3rho3 != NULL){
-#include "maple2c/deorbitalize_3.c"
-    }
-#ifndef XC_DONT_COMPILE_LXC
-    if(v4rho4 != NULL){
-#include "maple2c/deorbitalize_4.c"
-    }
-#endif
-#endif
-#endif
-#endif
-
-    internal_counters_mgga_next(&(func->dim), 0, &null, &null, &null, &null,
-                                &zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ));
-    internal_counters_mgga_next(&(func->func_aux[0]->dim), 0, &null, &null, &null, &null,
-                                &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_));
-    internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, &null, &null, &null, &null,
-                                &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_));
-    if(func->nspin == XC_POLARIZED){
-      internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, &null, &null, &null, &null,
-                                  &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
-    }
-  }
-
-  /* move the counters back to zero and deallocate the memory */
-  internal_counters_mgga_random(&(func->func_aux[0]->dim), -np, 0, &null, &null, &null, &null,
-                                &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_));
+  /* deallocate the memory */
   xc_mgga_vars_free_all_flags(mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_), flags);
-
-  internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, &null, &null, &null, &null,
-                                &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_));
   xc_mgga_vars_free_all_flags(ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_), flags);
   if(func->nspin == XC_POLARIZED){
-    internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, &null, &null, &null, &null,
-                                  &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
     xc_mgga_vars_free_all_flags(ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_), flags);
-
-    libxc_free_flags(mrho, flags); libxc_free_flags(msigma, flags); libxc_free_flags(mlapl, flags);
   }
-  libxc_free_flags(mtau, flags);
 }
 
 static void
