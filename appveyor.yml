@@ -14,12 +14,17 @@ configuration:
   - Debug
   - Release
 
+install:
+  - cmd: choco install cmake -y
+    condition: APPVEYOR_BUILD_WORKER_IMAGE == "Visual Studio 2017"
+  - cmd: refreshenv
+  - cmake --version
+
 before_build:
   - mkdir libxc_build && cd libxc_build
   - cmd: cmake -A %PLATFORM%
           -DCMAKE_BUILD_TYPE=%CONFIGURATION%
           -DBUILD_TESTING=Off
-          -DENABLE_XHOST=OFF
           -DDISABLE_KXC=ON
           -DDISABLE_LXC=ON
           -DCMAKE_C_FLAGS="/wd4101 /wd4996"
@@ -27,7 +32,6 @@ before_build:
   - sh: cmake
           -DCMAKE_BUILD_TYPE=$CONFIGURATION
           -DBUILD_TESTING=Off
-          -DENABLE_XHOST=OFF
           -DDISABLE_KXC=ON
           -DDISABLE_LXC=ON
           ..
