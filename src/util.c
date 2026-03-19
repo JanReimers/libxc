@@ -289,17 +289,6 @@ set_ext_params_cpy_lcy(xc_func_type *p, const double *ext_params)
   set_ext_params_cpy_lc(p, ext_params);
 }
 
-/* Free pointer */
-void
-libxc_free(void *ptr)
-{
-#ifdef HAVE_CUDA
-  (void)cudaFree(ptr);
-#else
-  free(ptr);
-#endif
-}
-
 void (libxc_check_device_err)(const int err, const char *file, int line, const char *func) {
 #ifdef HAVE_CUDA
   cudaError_t cuerr = (cudaError_t)err;

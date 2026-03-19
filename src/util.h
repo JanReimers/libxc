@@ -386,41 +386,6 @@ void set_ext_params_cpy_lcy(xc_func_type *p, const double *ext_params);
 GPU_FUNCTION
 double xc_mgga_x_br89_get_x(double Q);
 
-/* We need to be able to free memory allocated in the C code from the
-   Fortran side */
-void libxc_free(void *ptr);
-
-#ifndef HAVE_CUDA
-#define libxc_malloc malloc
-#define libxc_calloc calloc
-#define libxc_memset memset
-#define libxc_memcpy memcpy
-#else
-
-template <class int_type>
-void * libxc_malloc(const int_type size){
-  void * mem;
-  cudaMallocManaged(&mem, size);
-  return mem;
-}
-
-template <class int_type1, class int_type2>
-void * libxc_calloc(const int_type1 size1, const int_type2 size2){
-  void * mem;
-  cudaMallocManaged(&mem, size1*size2);
-  cudaMemset(mem, 0, size1*size2);
-  return mem;
-}
-
-#define libxc_memset cudaMemset
-
-template <class int_type>
-void libxc_memcpy(void *dest, void const *src, const int_type size){
-  cudaMemcpy(dest, src, size, cudaMemcpyDefault);
-}
-
-#endif
-
 /* memory managemend on cpu or gpu depending on flags */
 
 DLL_LOCAL void (libxc_check_device_err)(const int err, const char *file, int line, const char *func);
