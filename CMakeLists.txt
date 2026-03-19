@@ -1,13 +1,10 @@
-cmake_minimum_required(VERSION 3.1...3.10)
-if(ENABLE_CUDA)
-  cmake_minimum_required(VERSION 3.8)
-endif()
-if(ENABLE_HIP)
-  cmake_minimum_required(VERSION 3.21)
-endif()
-cmake_policy(SET CMP0048 NEW)  # project_VERSION* variables populated from project(... VERSION x.x.x) string
+cmake_minimum_required(VERSION 3.21)
+cmake_policy(SET CMP0048 NEW)   # project_VERSION* variables populated from project(... VERSION x.x.x) string
 if(POLICY CMP0148)
-cmake_policy(SET CMP0148 OLD)  # The FindPythonInterp and FindPythonLibs modules are removed in CMake 3.27
+  cmake_policy(SET CMP0148 OLD) # The FindPythonInterp and FindPythonLibs modules are removed in CMake 3.27
+endif()
+if(POLICY CMP0104)
+  cmake_policy(SET CMP0104 OLD) # Don't initialize CMAKE_CUDA_ARCHITECTURES when CMAKE_CUDA_COMPILER_ID is NVIDIA. Empty CUDA_ARCHITECTURES is allowed.
 endif()
 project(Libxc
   LANGUAGES C)
@@ -17,23 +14,16 @@ set(Libxc_EMAIL        "https://gitlab.com/libxc/libxc/")
 set(Libxc_URL          "https://libxc.gitlab.io/")
 set(Libxc_LICENSE      "Mozilla Public License, version 2.0 (MPL-2.0)")
 
-set(CMAKE_C_STANDARD 99)
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 if(ENABLE_CUDA)
   if(ENABLE_HIP)
     message(FATAL_ERROR "Can only enable either CUDA or HIP, not both")
   endif()
-  set(CMAKE_VERBOSE_MAKEFILE ON)
   enable_language(CUDA)
-  set(CMAKE_CUDA_STANDARD 98)
-  if(POLICY CMP0104)
-    cmake_policy(SET CMP0104 OLD)
-  endif()
 endif()
 
 if(ENABLE_HIP)
-  set(CMAKE_VERBOSE_MAKEFILE ON)
   enable_language(HIP)
 endif()
 
@@ -52,13 +42,11 @@ if((${BUILD_SHARED_LIBS}) AND NOT ${BUILD_FPIC})
   message(FATAL_ERROR "BUILD_SHARED_LIBS ON and BUILD_FPIC OFF are incompatible, as shared library requires position independent code")
 endif()
 option_with_default(NAMESPACE_INSTALL_INCLUDEDIR "Location within CMAKE_INSTALL_INCLUDEDIR to which headers are installed (e.g., /libxc)" /)
-option_with_print(ENABLE_GENERIC "Enable mostly static linking in shared library" OFF)
 option_with_print(ENABLE_FORTRAN "Build Fortran 2003 interface" OFF)
 option_with_print(ENABLE_PYTHON "Install Python API interface" OFF)
 if(${ENABLE_PYTHON} AND NOT ${BUILD_SHARED_LIBS})
   message(FATAL_ERROR "ENABLE_PYTHON ON requires BUILD_SHARED_LIBS ON because only shared libraries can be dynamically loaded")
 endif()
-include(xhost)  # defines: option(ENABLE_XHOST "Enable processor-specific optimization" ON)
 option_with_print(DISABLE_VXC "Don't compile first derivative code" OFF)
 option_with_print(DISABLE_FXC "Don't compile second derivative code" OFF)
 option_with_print(DISABLE_KXC "Don't compile third derivative code" ON)
@@ -68,7 +56,6 @@ option_with_print(XC_DEBUG "Add additional debugging code" OFF)
 
 ######################### Process & Validate Options ###########################
 include(autocmake_safeguards)
-include(custom_static_library)
 
 ################################# Main Project #################################
 include(GNUInstallDirs)
@@ -87,29 +74,6 @@ int main() {
 if (HAVE_CBRT)
   add_definitions (-DHAVE_CBRT)
 endif (HAVE_CBRT)
-
-# Turn off derivative code
-if(DISABLE_VXC)
-  add_definitions (-DXC_DONT_COMPILE_VXC)
-  add_definitions (-DXC_DONT_COMPILE_FXC)
-  add_definitions (-DXC_DONT_COMPILE_KXC)
-  add_definitions (-DXC_DONT_COMPILE_LXC)
-endif(DISABLE_VXC)
-if(DISABLE_FXC)
-  add_definitions (-DXC_DONT_COMPILE_FXC)
-  add_definitions (-DXC_DONT_COMPILE_KXC)
-  add_definitions (-DXC_DONT_COMPILE_LXC)
-endif(DISABLE_FXC)
-if(DISABLE_KXC)
-  add_definitions (-DXC_DONT_COMPILE_KXC)
-  add_definitions (-DXC_DONT_COMPILE_LXC)
-endif(DISABLE_KXC)
-if(DISABLE_LXC)
-  add_definitions (-DXC_DONT_COMPILE_LXC)
-endif(DISABLE_LXC)
-if(NOT DISABLE_FHC)
-  add_definitions (-DXC_ENFORCE_FERMI_HOLE_CURVATURE)
-endif(NOT DISABLE_FHC)
 
 # <<<  Build  >>>
 
@@ -489,6 +453,29 @@ set(raw_sources_list
 set(src_prefix "src/")
 string(REGEX REPLACE "([^;]+)" "${src_prefix}\\1" sources_list "${raw_sources_list}")
 
+# Turn off derivative code
+foreach(source_file ${sources_list})
+  if("${DISABLE_VXC}" OR "${source_file}" IN_LIST DISABLE_VXC)
+    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
+      "XC_DONT_COMPILE_VXC;XC_DONT_COMPILE_FXC;XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
+  endif()
+  if("${DISABLE_FXC}" OR "${source_file}" IN_LIST DISABLE_FXC)
+    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
+      "XC_DONT_COMPILE_FXC;XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
+  endif()
+  if("${DISABLE_KXC}" OR "${source_file}" IN_LIST DISABLE_KXC)
+    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
+      "XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
+  endif()
+  if("${DISABLE_LXC}" OR "${source_file}" IN_LIST DISABLE_LXC)
+    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
+      "XC_DONT_COMPILE_LXC")
+  endif()
+  if(NOT DISABLE_FHC)
+    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
+      "XC_ENFORCE_FERMI_HOLE_CURVATURE")
+  endif()
+endforeach()
 
 if(ENABLE_CUDA)
   set_source_files_properties(${sources_list} PROPERTIES LANGUAGE CUDA)
@@ -528,6 +515,8 @@ elseif(ENABLE_HIP)
   else()
     target_link_options(xc PRIVATE $<$<LINK_LANGUAGE:HIP>:-fgpu-rdc --hip-link>)
   endif()
+else()
+  set_target_properties(xc PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 endif()
 target_link_libraries(xc PUBLIC ${STANDARD_MATH_LIBRARY})
 set_target_properties(xc PROPERTIES POSITION_INDEPENDENT_CODE ${BUILD_FPIC}
@@ -552,6 +541,8 @@ if(ENABLE_CUDA)
   set_source_files_properties("${src_prefix}/xc-info.c" PROPERTIES LANGUAGE CUDA)
 elseif(ENABLE_HIP)
   set_source_files_properties("${src_prefix}/xc-info.c" PROPERTIES LANGUAGE HIP)
+else()
+  set_target_properties(xc-info PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 endif()
 target_link_libraries(xc-info xc)
 
@@ -560,6 +551,8 @@ if(ENABLE_CUDA)
   set_source_files_properties("${src_prefix}/xc-threshold.c" PROPERTIES LANGUAGE CUDA)
 elseif(ENABLE_HIP)
   set_source_files_properties("${src_prefix}/xc-threshold.c" PROPERTIES LANGUAGE HIP)
+else()
+  set_target_properties(xc-threshold PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 endif()
 target_link_libraries(xc-threshold xc)
 
