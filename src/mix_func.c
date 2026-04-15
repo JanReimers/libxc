@@ -57,14 +57,14 @@ static void add_to_mix(size_t np, double * dst, double coeff, const double *src,
     libxc_check_device_err(cudaPeekAtLastError());
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     size_t ip;
     for(ip = 0; ip < np; ip++) dst[ip] += coeff*src[ip];
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
   }
 }
 

@@ -30,7 +30,7 @@ endif()
 ################################### Options ####################################
 include(psi4OptionsTools)
 option_with_default(CMAKE_BUILD_TYPE "Build type" Release)
-option_with_print(BUILD_SHARED_LIBS "Build final library as shared, not static. For Windows, also add CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=ON" OFF)
+option_with_print(BUILD_SHARED_LIBS "Build final library as shared, not static. For Windows, also add CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=ON" ON)
 # Test only if libXC is built directly and not as a dependency of something else
 if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
   option_with_print(BUILD_TESTING "Compile the testing infrastructure" ON)
@@ -534,6 +534,9 @@ if(ENABLE_FORTRAN)
   target_link_libraries(xcf03 xc)
   set_target_properties(xcf03 PROPERTIES POSITION_INDEPENDENT_CODE ${BUILD_FPIC}
     SOVERSION ${${PROJECT_NAME}_SOMAJOR})
+  if(ENABLE_CUDA)
+    set_target_properties(xcf03 PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+  endif()
 endif()
 
 add_executable(xc-info "${src_prefix}/xc-info.c")

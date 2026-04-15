@@ -273,15 +273,9 @@ void xc_func_nullify(xc_func_type *func)
   func->tau_threshold   = 0.0;
 }
 
-
 int xc_func_init(xc_func_type *func, int functional, int nspin)
 {
-  /* check if cpu or gpu version is compiled */
-#ifdef HAVE_CUDA
-  int flags = XC_FLAGS_ON_DEVICE;
-#else
-  int flags = XC_FLAGS_ON_HOST;
-#endif 
+  int flags = xc_func_info_get_default_flags();
   return xc_func_init_flags(func, functional, nspin, flags);
 }
 

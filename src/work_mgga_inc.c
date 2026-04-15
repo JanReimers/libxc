@@ -138,7 +138,7 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
     libxc_free_flags(outgpu, p->info->flags);
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
 #endif
   } else if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     for (size_t ip = 0; ip < np; ip++) {
@@ -146,7 +146,7 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
     }
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
   }
 
   /* check for NaNs */

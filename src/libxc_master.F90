@@ -21,6 +21,8 @@ module xc_f03_lib_m
     xc_f03_reference_key, &
     ! func_info
     xc_f03_func_info_t, &
+    xc_f03_func_info_get_default_flags, &
+    xc_f03_func_info_set_default_flags, &
     xc_f03_func_info_get_number, &
     xc_f03_func_info_get_kind, &
     xc_f03_func_info_get_name, &
@@ -188,6 +190,15 @@ module xc_f03_lib_m
   end type xc_f03_func_info_t
 
   interface
+    integer(c_int) function xc_func_info_get_default_flags() bind(c)
+      import
+    end function xc_func_info_get_default_flags
+
+    subroutine xc_func_info_set_default_flags(flags) bind(c)
+      import
+      integer(c_int), value :: flags
+    end subroutine xc_func_info_set_default_flags
+
     integer(c_int) function xc_func_info_get_number(info) bind(c)
       import
       type(c_ptr), value :: info
@@ -871,6 +882,19 @@ end interface
   end subroutine xc_f03_reference_key
 
   !----------------------------------------------------------------
+  integer(c_int) function xc_f03_func_info_get_default_flags() result(flags)
+
+    flags = xc_func_info_get_default_flags()
+
+  end function xc_f03_func_info_get_default_flags
+
+  subroutine xc_f03_func_info_set_default_flags(flags)
+    integer(c_int), intent(in) :: flags
+
+    call xc_func_info_set_default_flags(flags)
+
+  end subroutine xc_f03_func_info_set_default_flags
+
   integer(c_int) function xc_f03_func_info_get_number(info) result(number)
     type(xc_f03_func_info_t), intent(in) :: info
 
