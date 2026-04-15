@@ -290,6 +290,8 @@ typedef struct{
 #define XC(func) xc_ ## func
 
 
+int xc_func_info_get_default_flags(void);
+void xc_func_info_set_default_flags(int flags);
 int xc_func_info_get_number(const xc_func_info_type *info);
 int xc_func_info_get_kind(const xc_func_info_type *info);
 char const *xc_func_info_get_name(const xc_func_info_type *info);

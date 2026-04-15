@@ -332,13 +332,13 @@ void libxc_free_flags(void *ptr, int flags){
     libxc_check_device_err(cudaFree(ptr));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     free(ptr);
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
 }
 
@@ -350,13 +350,13 @@ void* libxc_malloc_flags(size_t size, int flags){
     libxc_check_device_err(cudaMallocManaged(&mem, size));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     mem = malloc(size);
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
   return mem;
 }
@@ -370,13 +370,13 @@ void* libxc_calloc_flags(size_t size1, size_t size2, int flags) {
     libxc_check_device_err(cudaMemset(mem, 0, size1*size2));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     mem = calloc(size1, size2);
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
   return mem;
 }
@@ -388,13 +388,13 @@ void libxc_memset_flags(void* mem, int value, size_t size, int flags){
     libxc_check_device_err(cudaMemset(mem, value, size));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     memset(mem, value, size);
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
 }
 
@@ -404,13 +404,13 @@ void libxc_memcpy_flags(void *__restrict dest, void const *__restrict src, const
     libxc_check_device_err(cudaMemcpy(dest, src, size, cudaMemcpyDefault));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     memcpy(dest, src, size);
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
 }
 
@@ -420,7 +420,7 @@ void libxc_memcpy_2d_flags(void *__restrict dst, size_t dpitch, void const *__re
     libxc_check_device_err(cudaMemcpy2D(dst, dpitch, src, spitch, width, height, cudaMemcpyDefault));
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
 #endif
   } else if ((flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
     const char*__restrict src_row = (const char*)src;
@@ -432,7 +432,7 @@ void libxc_memcpy_2d_flags(void *__restrict dst, size_t dpitch, void const *__re
     }
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort_with_backtrace();
   }
 }
 

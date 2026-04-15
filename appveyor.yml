@@ -24,6 +24,7 @@ before_build:
   - mkdir libxc_build && cd libxc_build
   - cmd: cmake -A %PLATFORM%
           -DCMAKE_BUILD_TYPE=%CONFIGURATION%
+          -DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=On
           -DBUILD_TESTING=Off
           -DDISABLE_KXC=ON
           -DDISABLE_LXC=ON
