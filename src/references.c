@@ -314,6 +314,13 @@ func_reference_type xc_ref_Boese2004_3405 = {
   "Boese2004_3405"
 };
 
+func_reference_type xc_ref_Borlido2020_96 = {
+  "P. Borlido, J. Schmidt, A. W. Huran, F. Tran, M. A. L. Marques, and S. Botti,  npj Comput. Mater. 6, 96 (2020)",
+  "10.1038/s41524-020-00360-0",
+  "@article{Borlido2020_96,\n  author = {Borlido, Pedro and Schmidt, Jonathan and Huran, Ahmad W. and Tran, Fabien and Marques, Miguel A. L. and Botti, Silvana},\n  journal = {npj Comput. Mater.},\n  title = {{Exchange-correlation functionals for band gaps of solids: benchmark, reparametrization and machine learning}},\n  year = {2020},\n  issn = {2057-3960},\n  pages = {96},\n  volume = {6},\n  doi = {10.1038/s41524-020-00360-0},\n  url = {https://doi.org/10.1038/s41524-020-00360-0},\n  publisher = {Springer US}\n}\n",
+  "Borlido2020_96"
+};
+
 func_reference_type xc_ref_Brandenburg2016_115144 = {
   "J. G. Brandenburg, J. E. Bates, J. Sun, and J. P. Perdew,  Phys. Rev. B 94, 115144 (2016)",
   "10.1103/PhysRevB.94.115144",
