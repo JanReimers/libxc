@@ -332,6 +332,8 @@
 #define  XC_GGA_XC_DLB97                   332 /* dispersionless-optimized B97 */
 #define  XC_MGGA_X_MSCAN                   333 /* Modified SCAN (mSCAN) exchange of Desmarais, Erba, Vignale, and Pittalis */
 #define  XC_MGGA_C_MSCAN                   334 /* Modified SCAN (mSCAN) correlation of Desmarais, Erba, Vignale, and Pittalis */
+#define  XC_GGA_X_T_PBE1                   335 /* PBE reparametrization (version 1) for band gaps */
+#define  XC_GGA_X_T_PBE2                   336 /* PBE reparametrization (version 2) for band gaps */
 #define  XC_GGA_X_BKL1                     338 /* Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee */
 #define  XC_GGA_X_BKL2                     339 /* Exchange part of type-II band gap functional by Bhattacharjee, Koshi and Lee */
 #define  XC_HYB_MGGA_X_CF22D               340 /* Minnesota CF22D hybrid exchange functional */

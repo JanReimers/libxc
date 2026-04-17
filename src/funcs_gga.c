@@ -183,6 +183,8 @@ extern xc_func_info_type xc_func_info_gga_c_pbe_gaussian;
 extern xc_func_info_type xc_func_info_gga_x_ncapr;
 extern xc_func_info_type xc_func_info_gga_xc_b97_3c;
 extern xc_func_info_type xc_func_info_gga_xc_dlb97;
+extern xc_func_info_type xc_func_info_gga_x_t_pbe1;
+extern xc_func_info_type xc_func_info_gga_x_t_pbe2;
 extern xc_func_info_type xc_func_info_gga_x_bkl1;
 extern xc_func_info_type xc_func_info_gga_x_bkl2;
 extern xc_func_info_type xc_func_info_gga_c_bkl1;
@@ -445,6 +447,8 @@ const xc_func_info_type *xc_gga_known_funct[] = {
   &xc_func_info_gga_x_ncapr,
   &xc_func_info_gga_xc_b97_3c,
   &xc_func_info_gga_xc_dlb97,
+  &xc_func_info_gga_x_t_pbe1,
+  &xc_func_info_gga_x_t_pbe2,
   &xc_func_info_gga_x_bkl1,
   &xc_func_info_gga_x_bkl2,
   &xc_func_info_gga_c_bkl1,
