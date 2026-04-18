@@ -1006,6 +1006,9 @@
  ! PBE reparametrization (version 2) for band gaps
  integer(c_int), parameter, public :: XC_GGA_X_T_PBE2  =    336
 
+ ! SLOC reparametrization for band gaps
+ integer(c_int), parameter, public :: XC_LDA_X_T_SLOC  =    337
+
  ! Exchange part of type-I band gap functional by Bhattacharjee, Koshi and Lee
  integer(c_int), parameter, public :: XC_GGA_X_BKL1  =    338
 

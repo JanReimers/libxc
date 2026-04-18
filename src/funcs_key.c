@@ -344,6 +344,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"mgga_c_mscan", 334},
   {"gga_x_t_pbe1", 335},
   {"gga_x_t_pbe2", 336},
+  {"lda_x_t_sloc", 337},
   {"gga_x_bkl1", 338},
   {"gga_x_bkl2", 339},
   {"hyb_mgga_x_cf22d", 340},
