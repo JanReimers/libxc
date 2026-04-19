@@ -342,6 +342,7 @@
 #define  XC_MGGA_C_LAK                     345 /* Lebeda-Aschebrock-Kummel meta-GGA correlation */
 #define  XC_GGA_X_DF3_OPT1                 346 /* Becke 88 reoptimized by Chakraborty et al for use with vdW functional */
 #define  XC_GGA_X_DF3_OPT2                 347 /* Becke 86 reoptimized by Chakraborty et al for use with vdW functional */
+#define  XC_MGGA_XC_T_HLE17                348 /* HLE17 reparametrization for band gaps */
 #define  XC_LDA_C_BJ89                     349 /* Barbiellini & Jarlborg 89 */
 #define  XC_GGA_X_LLP                      350 /* Lee, Lee & Parr reparametrization of B88 */
 #define  XC_HYB_GGA_XC_CQTP25              385 /* CAM-B3LYP retuned for core electron ionization energies */
