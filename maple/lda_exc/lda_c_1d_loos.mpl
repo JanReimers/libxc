@@ -10,12 +10,12 @@
 
 $define xc_dimensions_1d
 
-eta0 := -log(sqrt(2*Pi)) - 3/4:
+eta0 := -log(sqrt(2*Pi)) + 3/4:
 eta1 := 0.359933:
 eps0 := -Pi^2/360:
-eps1 := 0.00714:
+eps1 := 0.00845:
 
-kappa := 0.3083:
+kappa := 0.414254:
 
 c0 := kappa*eta0:
 c1 := 4*kappa*eta0 + kappa*sqrt(kappa)*eta1:
