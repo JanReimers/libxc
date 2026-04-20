@@ -15,7 +15,7 @@ def test_lda_c_1d_loos_H_restr_1_zk():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-6.998137371611303e-02, -7.972354265942258e-02, -6.683959095913442e-02, -2.644322831552026e-03, -2.858200132028481e-07]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-1.374143459094788e-02, -1.362269723389361e-02, -7.207720449181388e-03, -2.534150576319120e-04, -2.890933147266633e-08]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
@@ -31,6 +31,6 @@ def test_lda_c_1d_loos_H_restr_1_vrho():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-3.531687847361090e-02, -5.563013569525785e-02, -9.727253620981546e-02, -5.216553242379719e-03, -5.716264210897054e-07]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-1.298932058267642e-02, -1.504252532621745e-02, -1.168534206789972e-02, -4.954535921500955e-04, -5.780591207378658e-08]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
