@@ -1033,6 +1033,12 @@
  ! Lebeda-Aschebrock-Kummel meta-GGA correlation
  integer(c_int), parameter, public :: XC_MGGA_C_LAK  =    345
 
+ ! Becke 88 reoptimized by Chakraborty et al for use with vdW functional
+ integer(c_int), parameter, public :: XC_GGA_X_DF3_OPT1  =    346
+
+ ! Becke 86 reoptimized by Chakraborty et al for use with vdW functional
+ integer(c_int), parameter, public :: XC_GGA_X_DF3_OPT2  =    347
+
  ! CAM-B3LYP retuned for core electron ionization energies
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
 

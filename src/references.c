@@ -559,6 +559,13 @@ func_reference_type xc_ref_Chai2012_121 = {
   "Chai2012_121"
 };
 
+func_reference_type xc_ref_Chakraborty2020_5893 = {
+  "D. Chakraborty, K. Berland, and T. Thonhauser,  J. Chem. Theory Comput. 16, 5893-5911 (2020)",
+  "10.1021/acs.jctc.0c00471",
+  "@article{Chakraborty2020_5893,\n  author = {Chakraborty, D. and Berland, K. and Thonhauser, T.},\n  title = {Next-Generation Nonlocal van der {Waals} Density Functional},\n  journal = {J. Chem. Theory Comput.},\n  volume = {16},\n  number = {9},\n  pages = {5893-5911},\n  year = {2020},\n  doi = {10.1021/acs.jctc.0c00471},\n  url = {https://doi.org/10.1021/acs.jctc.0c00471}\n}\n",
+  "Chakraborty2020_5893"
+};
+
 func_reference_type xc_ref_Chen2018_073803 = {
   "W. Chen, G. Miceli, G.-M. Rignanese, and A. Pasquarello,  Phys. Rev. Mater. 2, 073803 (2018)",
   "10.1103/PhysRevMaterials.2.073803",

@@ -14,6 +14,7 @@
 #define XC_GGA_X_EB88         271 /* Non-empirical (excogitated) B88 functional of Becke and Elliott */
 #define XC_GGA_X_B88M         570 /* Becke 88 reoptimized to be used with mgga_c_tau1 */
 #define XC_GGA_X_B88_6311G    179 /* Becke 88 reoptimized with 6-311G** basis set */
+#define XC_GGA_X_DF3_OPT1     346 /* Becke 88 reoptimized by Chakraborty et al for use with vdW functional */
 
 typedef struct{
   double beta, gamma;
@@ -44,6 +45,8 @@ static const double b88_b88m_values[B88_N_PAR] =
   {0.0045, 6.0};
 static const double b88_6311g_values[B88_N_PAR] =
   {0.0051, 6.0};
+static const double b88_df3_opt1_values[B88_N_PAR] =
+  {MU_GE*X_FACTOR_C*X2S*X2S, 1.0/(1.10*X_FACTOR_C*X2S)};
 
 #include "maple2c/gga_exc/gga_x_b88.c"
 #include "work_gga.c"
@@ -140,6 +143,22 @@ const xc_func_info_type xc_func_info_gga_x_b88_6311g = {
   XC_FLAGS_3D | MAPLE2C_FLAGS,
   1e-15,
   {B88_N_PAR, b88_names, b88_desc, b88_6311g_values, set_ext_params_cpy},
+  gga_x_b88_init,  NULL,
+  NULL, &work_gga, NULL
+};
+
+#ifdef __cplusplus
+extern "C"
+#endif
+const xc_func_info_type xc_func_info_gga_x_df3_opt1 = {
+  XC_GGA_X_DF3_OPT1,
+  XC_EXCHANGE,
+  "Becke 88 reoptimized by Chakraborty et al for use with vdW functional",
+  XC_FAMILY_GGA,
+  {&xc_ref_Chakraborty2020_5893, NULL, NULL, NULL, NULL},
+  XC_FLAGS_3D | MAPLE2C_FLAGS,
+  1e-15,
+  {B88_N_PAR, b88_names, b88_desc, b88_df3_opt1_values, set_ext_params_cpy},
   gga_x_b88_init,  NULL,
   NULL, &work_gga, NULL
 };
