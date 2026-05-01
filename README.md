@@ -216,9 +216,9 @@ regenerate the list of references, stored in `src/references.h` and
 
 Once you've established the correctness of the functional's
 implementation, add the functional to the test suite.  This is done by
-running `./xc-reset-regression name_of_functional` in the `testsuite/`
-directory, and adding the generated `.tar.bz2` files to the
-repository.
+running `./xc-generate_tests.py` in the `testsuite/` directory, which
+regenerates the entire test suite, and adding the newly generated
+`.py` files to the repository.
 
 
 ## FILE ORGANIZATION
