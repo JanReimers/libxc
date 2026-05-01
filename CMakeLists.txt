@@ -259,6 +259,8 @@ if(BUILD_TESTING)
   add_subdirectory(testsuite)
 endif()
 
+add_subdirectory(examples)
+
 # <<<  Install  >>>
 
 # by default, headers NOT namespace protected

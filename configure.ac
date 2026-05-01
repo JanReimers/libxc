@@ -315,6 +315,8 @@ AC_CONFIG_FILES([Makefile
   maple/mgga_vxc/Makefile
   pylibxc/Makefile
   cmake/Makefile
+  examples/Makefile
+  examples/fortran/Makefile
 ])
 
 AC_OUTPUT
