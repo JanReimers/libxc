@@ -65,6 +65,10 @@ char *xc_functional_get_name(int number)
       /* return duplicated: caller has the responsibility to dealloc string.
          Do this the old way since strdup and strndup aren't C standard. */
       p = (char *) malloc(strlen(xc_functional_keys[ii].name) + 1);
+      if(p == NULL){
+        fprintf(stderr, "malloc failed in xc_functional_get_name\n");
+        exit(1);
+      }
       strcpy(p,xc_functional_keys[ii].name);
       return p;
     }
@@ -225,6 +229,10 @@ void xc_available_functional_names(char **list)
   /* Arrange list of functional IDs by name */
   N=xc_number_of_functionals();
   idlist=(int *) malloc(N*sizeof(int));
+  if(idlist == NULL){
+    fprintf(stderr, "malloc failed in xc_available_functional_names\n");
+    exit(1);
+  }
   for(ii=0;ii<N;ii++) {
     idlist[ii]=ii;
   }
