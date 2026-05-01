@@ -164,7 +164,6 @@ AM_PROG_CC_C_O
 AC_C_INLINE
 
 # Checks for header files.
-AC_HEADER_STDC
 AC_FUNC_ALLOCA
 
 # Checks for typedefs, structures, and compiler characteristics.
