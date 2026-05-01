@@ -94,7 +94,7 @@ python3 scripts/get_references.py libxc.bib
 1. Write the Maple definition in `maple/FAMILY_exc/NAME.mpl`
 2. Generate C: `python3 scripts/maple2c.py --functional=FAMILY_exc/NAME --maxorder=4`
 3. Create `src/NAME.c` with the `#define`, parameter struct, `init`, `#include` lines, and `xc_func_info_type` (follow an existing functional of the same family as a template)
-4. Add the new `.c` file to `Makefile.am` and `CMakeLists.txt`
+4. Add the new `.c` file to `src/sources.mk` (one entry, keep alphabetical order within each family block); run `automake src/Makefile` to regenerate `src/Makefile.in` — CMakeLists.txt reads `sources.mk` automatically
 5. Regenerate the functional list: `cd src && make funcs`
 6. Update bibliography: `make references`
 7. Regenerate test data: `cd testsuite && ./xc-generate_tests.py`

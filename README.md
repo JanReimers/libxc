@@ -201,8 +201,8 @@ directory. This will generate the `funcs_*.c` files that contain the
 definitions of all the functionals, as well as the lists of
 functionals in `xc_funcs.h`, `xc_funcs_worker.h` and `libxc_inc.f90`.
 
-If you add a new C file, it needs to be added to Makefile.am as well
-as CMakeLists.txt.
+If you add a new C file, it needs to be added to `src/sources.mk` in
+Automake syntax. The CMake build system uses the same file.
 
 ### Bibliography updates
 
