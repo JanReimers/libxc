@@ -1,5 +1,6 @@
 # Files found in several places
 *~
+\#*\#
 Makefile
 Makefile.in
 *.a
