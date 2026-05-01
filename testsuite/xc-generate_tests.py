@@ -13,8 +13,10 @@ from subprocess import run, DEVNULL
 from multiprocessing import Pool
 from dataclasses import dataclass, field
 
+# These thresholds appear to be roughly what can be achieved with double precision in the current code
 thresholds = {'zk' : 5e-8, 'vrho' : 5e-5, 'vsigma' : 5e-5, 'vtau' : 5e-5, 'vlapl' : 5e-5}
 
+# These cases are problematic due to issues with floating point errors or large errors due to finite precision
 skipped_cases = '''
 test_gga_c_bmk_H_2_vsigma
 test_gga_c_gam_H_2_vsigma
