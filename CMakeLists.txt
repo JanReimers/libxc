@@ -655,10 +655,13 @@ endif()
 if(ENABLE_PYTHON)
   set(SOURCE_PYTHON_API
     pylibxc/__init__.py
+    pylibxc/array_backend.py
     pylibxc/core.py
+    pylibxc/dlpack.py
     pylibxc/flags.py
     pylibxc/functional.py
     pylibxc/structs.py
+    pylibxc/testing.py
     pylibxc/util.py
     pylibxc/version.py
     pylibxc/example_densities.py
