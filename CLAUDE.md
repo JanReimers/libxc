@@ -52,13 +52,13 @@ Functionals are grouped into four families: **LDA** (local density approximation
 ### Code-generation pipeline (Maple → C)
 Since v4, all functional math is defined symbolically in Maple and converted to C automatically:
 
-1. `maple/FAMILY_exc/NAME.mpl` — Maple source defining `f(rs, z)` (or `f(rho, sigma, ...)` for GGA/meta-GGA)
-2. `scripts/maple2c.py` — converts the Maple file to C, writing output into `src/maple2c/FAMILY_exc/NAME.c` (and `_vxc`, `_fxc`, `_kxc`, `_lxc` variants for derivatives)
+1. `maple/FAMILY_exc/NAME.mpl` — Maple source defining `f(rs, z)` (or `f(rho, sigma, ...)` for GGA/meta-GGA). A few functionals additionally provide a direct potential definition under `maple/FAMILY_vxc/`.
+2. `scripts/maple2c.py` — converts the Maple file to a single C file `src/maple2c/FAMILY_exc/NAME.c` containing all requested derivative orders (`exc`, `vxc`, `fxc`, `kxc`, `lxc` are emitted into the same file, gated on `--maxorder`).
 3. The handwritten `src/NAME.c` file simply `#include`s the generated C and the appropriate `work_*.c` harness
 
-Run the conversion:
+Run the conversion (pass just the functional name — the script auto-locates it under `maple/FAMILY_exc/` or `maple/FAMILY_vxc/`):
 ```bash
-python3 scripts/maple2c.py --functional=lda_exc/lda_x --maxorder=4
+python3 scripts/maple2c.py --functional=lda_x --maxorder=4
 ```
 
 ### Structure of a functional source file (`src/*.c`)
@@ -91,10 +91,10 @@ python3 scripts/get_references.py libxc.bib
 
 ## Adding a new functional
 
-1. Write the Maple definition in `maple/FAMILY_exc/NAME.mpl`
-2. Generate C: `python3 scripts/maple2c.py --functional=FAMILY_exc/NAME --maxorder=4`
+1. Write the Maple definition in `maple/FAMILY_exc/NAME.mpl` and add it to that directory's `Makefile.am` (`FAMILY_order_4` or `FAMILY_order_3` list, depending on the highest derivative order supported)
+2. Generate C: `python3 scripts/maple2c.py --functional=NAME --maxorder=4`, then add the generated `src/maple2c/FAMILY_exc/NAME.c` to `src/maple2c/FAMILY_exc/Makefile.am`
 3. Create `src/NAME.c` with the `#define`, parameter struct, `init`, `#include` lines, and `xc_func_info_type` (follow an existing functional of the same family as a template)
-4. Add the new `.c` file to `src/sources.mk` (one entry, keep alphabetical order within each family block); run `automake src/Makefile` to regenerate `src/Makefile.in` — CMakeLists.txt reads `sources.mk` automatically
+4. Add the new `src/NAME.c` to `src/sources.mk` (one entry, keep alphabetical order within each family block); run `autoreconf -i` to regenerate `src/Makefile.in` — CMakeLists.txt reads `sources.mk` automatically
 5. Regenerate the functional list: `cd src && make funcs`
 6. Update bibliography: `make references`
 7. Regenerate test data: `cd testsuite && ./xc-generate_tests.py`
