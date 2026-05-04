@@ -41,6 +41,7 @@ lib_LTLIBRARIES = libxc.la
 include $(srcdir)/sources.mk
 libxc_la_SOURCES = $(libxc_la_FUNC_SOURCES)
 libxc_la_LDFLAGS = -version-info $(XC_LT_VERSION)
+libxc_la_LIBADD = $(NVCC_LIBS)
 
 if COMPILE_FORTRAN
   lib_LTLIBRARIES += libxcf03.la

@@ -159,6 +159,17 @@ if test x"$CCLD" = x ; then
 fi
 AC_SUBST(CCLD)
 
+# When the C compiler is nvcc, every object file gets CUDA runtime stub
+# code injected (cudaPeekAtLastError when --enable-cuda, plus
+# __cudaRegisterFatBinary etc. unconditionally), so consumers that link
+# through a non-nvcc driver (e.g. the gfortran-linked Fortran example)
+# need an explicit -lcudart. Detect that case and propagate the dep.
+NVCC_LIBS=
+case "$CC" in
+  *nvcc*) NVCC_LIBS="-lcudart" ;;
+esac
+AC_SUBST([NVCC_LIBS])
+
 AC_LANG_PREPROC
 AM_PROG_CC_C_O
 AC_C_INLINE
