@@ -47,14 +47,7 @@ generate ```configure``` with ```autoreconf -i```.
 
 ### CMake
 
-Support for CMake has also been recently contributed by Lori Burns.
-
-The CMake file has the following caveats
-
-* tested on Linux and Mac, static and shared lib, namespaced and non-namespaced headers, but really only to the extent that it works for Psi4
-* all the fancy libtool options and Fortran interface _not_ tested
-* test suite executed after build via `ctest`. But it has always totally passed or totally failed, which doesn't inspire confidence
-* The generated `libxc_docs.txt` is large, and the generation step sometimes balks on it, leading to `xc_funcs.h` not found errors. Just execute again.
+A CMake build system is also provided as an alternative to Autotools. It supports static and shared library builds, namespaced and non-namespaced headers, the Fortran 2003 interface, and CUDA/HIP. CMake is also the supported pathway for building the Python bindings.
 
 #### Building with CMake
 
@@ -63,7 +56,7 @@ Use the following procedure:
 ```bash
 cmake -H. -Bobjdir
 cd objdir && make
-make test
+ctest
 make install
 ```
 
@@ -94,12 +87,13 @@ After `find_package(Libxc ...)`,
 * include header files using `target_include_directories(mytarget PRIVATE $<TARGET_PROPERTY:Libxc::xc,INTERFACE_INCLUDE_DIRECTORIES>)`
 * compile target applying `-DUSING_Libxc` definition using `target_compile_definitions(mytarget PRIVATE $<TARGET_PROPERTY:Libxc::xc,INTERFACE_COMPILE_DEFINITIONS>)`
 
-### GPU support with CUDA
+### GPU support with CUDA or HIP
 
-Libxc has experimental support for GPU execution using Cuda.
-It is enabled with the `--enable-cuda` configure option (CMake is not supported).
-To compile libxc you have to pass the `nvcc -x cu` as compiler and `nvcc` (without `-x cu`) as the linker.
-This is an example of configuring libxc with cuda support (note that you have to adjust the location of `nvcc` and your GPUs architecture):
+Libxc supports GPU execution on both NVIDIA (CUDA) and AMD (HIP) hardware. Only one of the two backends may be enabled in a given build.
+
+#### Autotools
+
+Enable CUDA with `--enable-cuda` or HIP with `--enable-hip`. For CUDA, pass `nvcc -x cu` as the compiler and `nvcc` (without `-x cu`) as the linker. Example (adjust the path to `nvcc` and the target GPU architecture):
 
 ```bash
 export CC="/usr/local/cuda/bin/nvcc -x cu"
@@ -108,20 +102,30 @@ export CCLD="/usr/local/cuda/bin/nvcc"
 ./configure --enable-cuda
 ```
 
-When running with libxc compiled with Cuda, both the input and output arrays must always be allocated on the GPU (or using unified memory).
+For HIP, point the compiler/linker at `hipcc` and configure with `--enable-hip`.
+
+#### CMake
+
+Pass `-DENABLE_CUDA=ON` or `-DENABLE_HIP=ON` to `cmake`. The corresponding CUDA or HIP language toolchain must be available; for CUDA you may also wish to set `CMAKE_CUDA_ARCHITECTURES`.
+
+#### Runtime
+
+When running with libxc compiled with CUDA or HIP, both the input and output arrays must always be allocated on the GPU (or using unified memory).
 Libxc will fail (most likely you will get a segmentation fault) if a CPU array is passed.
 
 ### Python Library
 
-Optional Python bindings are available through the NumPy ctypes module. To install
+Optional Python bindings (`pylibxc`) are available through ctypes. To install
 into Python site-packages please run:
 `pip install .`
 
 or, to install locally for development:
 `pip install -e .`
 
-The Python bindings require the CMake compilation pathway and the Python
-Numerical Python library. A short usage example is provided below:
+The Python bindings are built via the CMake compilation pathway. They
+expose a backend-agnostic array interface that accepts NumPy, CuPy, JAX,
+and other array libraries supporting the array protocol or DLPack. A
+short usage example using NumPy is provided below:
 ```python
 # Import pylibxc and numpy
 >>> import pylibxc
@@ -259,10 +263,8 @@ In addition, developers will be interested in the following
 | gga_*.c             | definition of the different GGA functionals |
 | mgga_*.c	      | definition of the different meta-GGA functionals |
 | work_lda.c          | code that simplifies the implementation of LDAs |
-| work_gga_x.c        | code that simplifies the implementation of exchange GGAs |
-| work_gga_c.c	      | code that simplifies the implementation of some correlation GGAs |
-| work_mgga_x.c       | code that simplifies the implementation of exchange meta-GGAs |
-| work_mgga_c.c       | code that simplifies the implementation of some correlation meta-GGAs |
+| work_gga.c          | code that simplifies the implementation of GGAs |
+| work_mgga.c         | code that simplifies the implementation of meta-GGAs |
 
 Notes:
 

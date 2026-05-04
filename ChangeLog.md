@@ -1,30 +1,72 @@
 ## [7.1.0] - Unreleased
 
-This release introduces significant improvements to GPU support (which previously didn't work at all), build systems, and the Python interface.
+This release introduces significant improvements to GPU support (which previously didn't work at all), build systems, and the Python interface, alongside new functionals, several functional bug fixes and renames, and an overhaul of the test suite and bibliography.
 
 ### Added
 - Runtime switching mechanism between CPU and GPU implementations via a new API with a single function accepting a flags parameter, while maintaining full API (and ABI!) compatibility with the previous version.
 - Support for HIP (ROCm) as an alternative to CUDA for GPU acceleration.
 - Backend-agnostic array interface to pylibxc, supporting NumPy, CuPy, JAX, and possibly other array backends.
-- CUDA and HIP examples demonstrating device-side functional evaluation.
+- DLPack support in the pylibxc array backend.
+- CUDA and HIP examples demonstrating device-side functional evaluation; examples are now compiled as part of the build.
 - AddressSanitizer support in CI for the gcc_cmake_python job and a new CI job for Intel oneAPI.
 - Optional profiling ranges (NVTX for CUDA and ROCTX for HIP) for expensive evaluation paths (CMake only; profiling support is disabled by default).
 - Getter/setter API for default functional flags with matching Fortran bindings.
 - Build-information variables exported to downstream CMake consumers.
+- Test suite rewritten using pytest, with documentation of test thresholds and skipped test cases.
+- New functionals:
+  - GGA_C: BKL1, BKL2 (and corresponding new external parameter in GGA_C_PBE).
+  - GGA_XC: DLB97.
+  - HYB_GGA_XC: cQTP25 (core-electron ionization energies).
+  - HYB_LDA_XC: B93 (Becke's original half-and-half functional).
+  - HYB_MGGA_X: WR2SCAN (range-separated r2SCAN exchange).
+  - MGGA_C: LAK, MSCAN.
+  - MGGA_X: MSCAN, t-PBE1, t-PBE2, t-SLOC.
+  - DF3 family of functionals for vdW-DF.
+  - pi-M06-2X functional family.
+- External parameters for MGGA_XC_LP90.
+- BHLYP alias for HYB_GGA_XC_BHANDHLYP.
 
 ### Changed
 - Bump minimum CMake version to 3.21.
-- Refactored implementation of functional evaluation to reduce code duplication using DRY principles.
+- Refactored implementation of functional evaluation to reduce code duplication using DRY principles, including a common shorthand for the xt → s conversion and removal of variable-length array declarations.
+- Replaced duplicated source lists in CMake and Autotools by a common file.
 - Simplified CMake configuration by removing ENABLE_GENERIC and ENABLE_XHOST options.
 - Enhanced DISABLE_*XC options to accept lists of specific source files instead of all functionals. Allows disabling expensive derivatives selectively (e.g., DISABLE_LXC for specific files). Intended for experts and packagers.
-- Updated CI pipeline configuration to improve testing coverage.
+- Updated CI pipeline configuration to improve testing coverage; merge-request pipelines now use workflow:rules.
 - Removed legacy memory management functions that are now unused. (ABI breaking)
 - In CMake dynamic linking is now the default and CUDA static-linking handling was corrected.
+- Dropped the deprecated `xc-consistency` tool.
+- GPU support (CUDA and HIP) is no longer marked experimental.
+- Functional renames (old names retained as aliases where applicable):
+  - GGA_XC_TH_FL → LDA_XC_TH_FL (it is an LDA functional).
+  - MGGA_X_MK00 → MGGA_X_GP86 (use the original authors' names).
+  - LDA_C_1D_CSC → LDA_C_1D_CSS.
+- HYB_LDA_X_ERF correctly flagged as a hybrid functional.
+- Updated value of β in MGGA_C_MSCAN per request of the authors.
+- d0 parameter of MGGA_XC_LP90 corrected per Zhao et al. (1993).
+- µ^MGE2 in GGA_C_SG4 changed to 0.26.
+- Both `zk` and `exc` are now printed in test output.
+- Maple version is still dumped to source when the Maple license is approaching expiry.
+- Bibliography overhaul: uniform two-dash page-range style, fixed non-ASCII character, removed tddft.org links from source, consistent acronym usage, and corrected author names (Thakkar, Brémond, Brual Jr, Gunnarsson, Della Sala, Jemmer, Vilhena). Added P86 erratum, r2SCAN01 reference, GGA_X_BKL final reference, and a page number for the Libxc entry; VSXC reference corrected to point at the erratum.
 
 ### Fixed
 - Deorbitalize function now works correctly on GPU.
-- Use correct malloc/memset/free functions for host and device variables throughout the entire code.
-- Replace libxc_free with free in Fortran bindings, making the Fortran library independent of internal functions.
+- Use correct malloc/memset/free functions for host and device variables throughout the entire code; do not call `libxc_memset` on local host variables.
+- Replace `libxc_free` with `free` in Fortran bindings, making the Fortran library independent of internal functions.
+- Fortran interface bug (issue #575).
+- Backwards compatibility shims for renamed functionals in the Fortran headers.
+- GGA_X_BPCCAC: bug fix (issue #540).
+- GGA_K_OL1, GGA_K_OL2, GGA_X_OL2: corrected to match the original paper (issue #593).
+- LDA_C_1D_LOOS: corrected coefficients (issue #577).
+- GGA_X_ERF_GWS: rewritten to be numerically stable, eliminating floating-point errors and NaNs (issue #560).
+- GGA_C_WI: typos in parameter values fixed (issue #549).
+- BHLYP: identified as BHandHLYP rather than BHandH; alias added.
+- MGGA_XC_LP90: comment fix (issue #567).
+- `genwiki.c` updated to match the new family API.
+- `xc-reset-regression` script fixed after a prior refactor broke it.
+- Success checks added for two `malloc` calls.
+- Missing Python files added to install paths.
+- Removed use of a deprecated Autoconf macro.
 - Enable new pytest tests for CMake build system.
 - Replaced several fatal `exit(EXIT_FAILURE)` paths with `abort()` to improve debugging diagnostics.
 

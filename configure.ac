@@ -126,8 +126,8 @@ LT_INIT
 AC_ARG_VAR([XC_TEST_FLAGS], [Flags that are passed to functional initialization])
 
 # enable cuda first, since this is required for the compiler selection
-AC_ARG_ENABLE(cuda, AS_HELP_STRING([--enable-cuda], [Cuda support (experimental)]))
-AC_ARG_ENABLE(hip, AS_HELP_STRING([--enable-hip], [Hip support (experimental)]))
+AC_ARG_ENABLE(cuda, AS_HELP_STRING([--enable-cuda], [CUDA support]))
+AC_ARG_ENABLE(hip, AS_HELP_STRING([--enable-hip], [HIP support]))
 
 if test x"${enable_cuda}" = x"yes" ; then
   if test x"${enable_hip}" = x"yes" ; then

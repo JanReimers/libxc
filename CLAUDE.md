@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is libxc
 
-Libxc is a portable, well-tested library of exchange-correlation (XC) functionals for density-functional theory (DFT). It provides a C API with Fortran 2003 and Python (ctypes/NumPy) bindings, and experimental GPU support via CUDA/HIP.
+Libxc is a portable, well-tested library of exchange-correlation (XC) functionals for density-functional theory (DFT). It provides a C API with Fortran 2003 and Python (ctypes/NumPy) bindings, and GPU support via CUDA/HIP.
 
 ## Build
 
@@ -19,7 +19,7 @@ make install
 
 Notable `configure` flags:
 - `--disable-vxc`, `--disable-fxc`, `--disable-kxc`, `--disable-lxc` — skip compilation of higher-order derivatives
-- `--enable-cuda` / `--enable-hip` — GPU support (experimental)
+- `--enable-cuda` / `--enable-hip` — GPU support (NVIDIA / AMD)
 
 ### CMake (alternative)
 ```bash
