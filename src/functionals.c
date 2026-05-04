@@ -67,7 +67,7 @@ char *xc_functional_get_name(int number)
       p = (char *) malloc(strlen(xc_functional_keys[ii].name) + 1);
       if(p == NULL){
         fprintf(stderr, "malloc failed in xc_functional_get_name\n");
-        exit(1);
+        abort();
       }
       strcpy(p,xc_functional_keys[ii].name);
       return p;
@@ -144,7 +144,7 @@ int xc_number_of_functionals(void)
   }
 
   fprintf(stderr, "Internal error in functionals.c\n");
-  exit(1);
+  abort();
 }
 
 int xc_maximum_name_length(void)
@@ -231,7 +231,7 @@ void xc_available_functional_names(char **list)
   idlist=(int *) malloc(N*sizeof(int));
   if(idlist == NULL){
     fprintf(stderr, "malloc failed in xc_available_functional_names\n");
-    exit(1);
+    abort();
   }
   for(ii=0;ii<N;ii++) {
     idlist[ii]=ii;

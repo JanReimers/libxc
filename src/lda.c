@@ -20,31 +20,31 @@ xc_lda_sanity_check(const xc_func_info_type *info, int order, xc_lda_out_params 
   if(order < 0 || order > 4){
     fprintf(stderr, "Order of derivatives '%d' not implemented\n",
 	    order);
-    exit(1);
+    abort();
   }
 
   if(out->zk != NULL && !(info->flags & XC_FLAGS_HAVE_EXC)){
     fprintf(stderr, "Functional '%s' does not provide an implementation of Exc\n",
 	    info->name);
-    exit(1);
+    abort();
   }
 
   if(out->vrho != NULL && !(info->flags & XC_FLAGS_HAVE_VXC)){
     fprintf(stderr, "Functional '%s' does not provide an implementation of vxc\n",
 	    info->name);
-    exit(1);
+    abort();
   }
 
   if(out->v2rho2 != NULL && !(info->flags & XC_FLAGS_HAVE_FXC)){
     fprintf(stderr, "Functional '%s' does not provide an implementation of fxc\n",
 	    info->name);
-    exit(1);
+    abort();
   }
 
   if(out->v3rho3 != NULL && !(info->flags & XC_FLAGS_HAVE_KXC)){
     fprintf(stderr, "Functional '%s' does not provide an implementation of kxc\n",
 	    info->name);
-    exit(1);
+    abort();
   }
 
   traceRangePop(); // __func__

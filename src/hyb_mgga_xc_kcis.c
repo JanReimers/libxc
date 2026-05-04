@@ -44,7 +44,7 @@ hyb_mgga_xc_kcis_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in hyb_mgga_xc_kcis\n");
-    exit(1);
+    abort();
   }
 
   /* Initialize mix */

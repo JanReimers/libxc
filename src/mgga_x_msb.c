@@ -39,7 +39,7 @@ mgga_x_msb_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in mgga_x_msb\n");
-    exit(1);
+    abort();
   }
 }
 

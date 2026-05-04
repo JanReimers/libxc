@@ -13,7 +13,7 @@
 #include "funcs_hyb_mgga.c"
 
 /* macro to check is a buffer exists */
-#define check_out_var(VAR) if(out->VAR == NULL){fprintf(stderr, "error: output variable, out->" #VAR ", is a null pointer\n"); exit(1);}
+#define check_out_var(VAR) if(out->VAR == NULL){fprintf(stderr, "error: output variable, out->" #VAR ", is a null pointer\n"); abort();}
 
 void
 xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_params *out)
@@ -24,21 +24,21 @@ xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_param
   if(order < 0 || order > 4){
     fprintf(stderr, "Order of derivatives '%d' not implemented\n",
             order);
-    exit(1);
+    abort();
   }
   
   /* sanity check */
   if(out->zk != NULL && !(info->flags & XC_FLAGS_HAVE_EXC)){
     fprintf(stderr, "Functional '%s' does not provide an implementation of Exc\n",
 	    info->name);
-    exit(1);
+    abort();
   }
 
   if(out->vrho != NULL){
     if(!(info->flags & XC_FLAGS_HAVE_VXC)){
       fprintf(stderr, "Functional '%s' does not provide an implementation of vxc\n",
               info->name);
-      exit(1);
+      abort();
     }
     check_out_var(vsigma);
     if(info->flags & XC_FLAGS_NEEDS_LAPLACIAN){
@@ -53,7 +53,7 @@ xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_param
     if(!(info->flags & XC_FLAGS_HAVE_FXC)){
       fprintf(stderr, "Functional '%s' does not provide an implementation of fxc\n",
               info->name);
-      exit(1);
+      abort();
     }
     check_out_var(v2rhosigma); 
     check_out_var(v2sigma2);
@@ -76,7 +76,7 @@ xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_param
     if(!(info->flags & XC_FLAGS_HAVE_KXC)){
       fprintf(stderr, "Functional '%s' does not provide an implementation of kxc\n",
               info->name);
-      exit(1);
+      abort();
     }
     check_out_var(v3rho2sigma);
     check_out_var(v3rhosigma2);
@@ -109,7 +109,7 @@ xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_param
     if(!(info->flags & XC_FLAGS_HAVE_LXC)){
       fprintf(stderr, "Functional '%s' does not provide an implementation of lxc\n",
               info->name);
-      exit(1);
+      abort();
     }
     check_out_var(v4rho3sigma);
     check_out_var(v4rho2sigma2);

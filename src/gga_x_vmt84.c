@@ -36,7 +36,7 @@ gga_x_vmt84_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in gga_x_vmt84\n");
-    exit(1);
+    abort();
   }
 }
 

@@ -54,7 +54,7 @@ gga_xc_th3_init(xc_func_type *p)
 
     default:
       fprintf(stderr, "Internal error in gga_xc_th3\n");
-      exit(1);
+      abort();
     }
   }
 }

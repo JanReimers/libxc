@@ -26,7 +26,7 @@ GPU_FUNCTION double LambertW(double z)
   if(z + 1.0/M_E < -10*DBL_EPSILON) {
 #ifndef HAVE_CUDA
     fprintf(stderr,"Error - Lambert function called with argument z = %e.\n",z);
-    exit(1);
+    abort();
 #endif
   } else if(z < -1.0/M_E)
     /* Value of W(x) at x=-1/e is -1 */
