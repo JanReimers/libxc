@@ -17,15 +17,18 @@ noinst_PROGRAMS = basic get_refs
 basic_SOURCES    = basic.c
 get_refs_SOURCES = get_refs.c
 
+# The .cu / .hip sources are stored as .c so automake's standard rules
+# pick them up; CC is nvcc (with -x cu) or hipcc (with -x hip) in these
+# builds, so the GPU-specific syntax compiles correctly.
 if HAVE_CUDA
   noinst_PROGRAMS += cuda_example
-  cuda_example_SOURCES = cuda.cu
+  cuda_example_SOURCES = cuda.c
   cuda_example_LDADD   = $(top_builddir)/src/libxc.la -lm -lcudart
 endif # HAVE_CUDA
 
 if HAVE_HIP
   noinst_PROGRAMS += rocm_example
-  rocm_example_SOURCES = rocm.hip
+  rocm_example_SOURCES = rocm.c
   rocm_example_LDADD   = $(top_builddir)/src/libxc.la -lm
 endif # HAVE_HIP
 
