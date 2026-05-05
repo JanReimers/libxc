@@ -168,7 +168,7 @@ AC_SUBST(CCLD)
 NVCC_LIBS=
 case "$CC" in
   *nvcc*)
-    nvcc_bin=`echo "$CC" | awk '{print $1}'`
+    nvcc_bin=${CC%% *}
     nvcc_path=`which "$nvcc_bin" 2>/dev/null`
     NVCC_LIBS="-lcudart"
     if test -n "$nvcc_path" ; then
