@@ -79,6 +79,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
             const double *rho, const double *sigma, const double *lapl, const double *tau,
             double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
 {
+  traceRangePush(__func__);
   const xc_func_type *aux;
   double *xzk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA *, x);
   int ii;
@@ -322,6 +323,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
 
   /* deallocate internal buffers */
   xc_mgga_vars_free_all_flags(xzk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, x), aux->info->flags);
+  traceRangePop(); // __func__
 }
 
 int

@@ -8,6 +8,9 @@ This release introduces significant improvements to GPU support (which previousl
 - Backend-agnostic array interface to pylibxc, supporting NumPy, CuPy, JAX, and possibly other array backends.
 - CUDA and HIP examples demonstrating device-side functional evaluation.
 - AddressSanitizer support in CI for the gcc_cmake_python job and a new CI job for Intel oneAPI.
+- Optional profiling ranges (NVTX for CUDA and ROCTX for HIP) for expensive evaluation paths (CMake only; profiling support is disabled by default).
+- Getter/setter API for default functional flags with matching Fortran bindings.
+- Build-information variables exported to downstream CMake consumers.
 
 ### Changed
 - Bump minimum CMake version to 3.21.
@@ -16,12 +19,14 @@ This release introduces significant improvements to GPU support (which previousl
 - Enhanced DISABLE_*XC options to accept lists of specific source files instead of all functionals. Allows disabling expensive derivatives selectively (e.g., DISABLE_LXC for specific files). Intended for experts and packagers.
 - Updated CI pipeline configuration to improve testing coverage.
 - Removed legacy memory management functions that are now unused. (ABI breaking)
+- In CMake dynamic linking is now the default and CUDA static-linking handling was corrected.
 
 ### Fixed
 - Deorbitalize function now works correctly on GPU.
 - Use correct malloc/memset/free functions for host and device variables throughout the entire code.
 - Replace libxc_free with free in Fortran bindings, making the Fortran library independent of internal functions.
 - Enable new pytest tests for CMake build system.
+- Replaced several fatal `exit(EXIT_FAILURE)` paths with `abort()` to improve debugging diagnostics.
 
 ## [7.0.0] - 2024-10-09
 

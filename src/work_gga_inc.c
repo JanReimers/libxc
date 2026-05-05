@@ -80,7 +80,7 @@ WORK_GGA(ORDER_TXT, SPIN_TXT)
 (const XC(func_type) *p, size_t np, const double *rho, const double *sigma,
          xc_gga_out_params *out)
 {
-
+  traceRangePush(__func__);
 #ifdef XC_DEBUG
   /* This throws an exception when floating point errors are encountered */
   /*feenableexcept(FE_DIVBYZERO | FE_INVALID);*/
@@ -149,4 +149,5 @@ WORK_GGA(ORDER_TXT, SPIN_TXT)
     }
   }   /* for(ip) */
 #endif
+  traceRangePop(); // __func__
 }

@@ -406,4 +406,19 @@ DLL_LOCAL void libxc_memcpy_flags(void *__restrict dest, void const *__restrict 
 
 DLL_LOCAL void libxc_memcpy_2d_flags(void *__restrict dst, size_t dpitch, void const *__restrict src, size_t spitch, size_t width, size_t height, int flags);
 
+// performance profiling
+
+#if defined(XC_PROFILING) && defined(HAVE_HIP)
+#include <rocprofiler-sdk-roctx/roctx.h>
+#define traceRangePush(...) roctxRangePush(__VA_ARGS__)
+#define traceRangePop(...) roctxRangePop(__VA_ARGS__)
+#elif defined(XC_PROFILING) && defined(HAVE_CUDA)
+#include <nvtx3/nvToolsExt.h>
+#define traceRangePush(...) nvtxRangePush(__VA_ARGS__)
+#define traceRangePop(...) nvtxRangePop(__VA_ARGS__)
+#else
+#define traceRangePush(...) do {} while (0)
+#define traceRangePop(...) do {} while (0)
+#endif
+
 #endif

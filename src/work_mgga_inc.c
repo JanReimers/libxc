@@ -106,6 +106,7 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
  const double *rho, const double *sigma, const double *lapl, const double *tau,
  xc_mgga_out_params *out)
 {
+  traceRangePush(__func__);
 #ifdef XC_DEBUG
     /* This throws an exception when floating point errors are encountered */
     //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
@@ -206,4 +207,5 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
     }
   }   /* for(ip) */
 #endif
+  traceRangePop(); // __func__
 }

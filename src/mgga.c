@@ -18,6 +18,8 @@
 void
 xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_params *out)
 {
+  traceRangePush(__func__);
+
   /* sanity check */
   if(order < 0 || order > 4){
     fprintf(stderr, "Order of derivatives '%d' not implemented\n",
@@ -150,11 +152,15 @@ xc_mgga_sanity_check(const xc_func_info_type *info, int order, xc_mgga_out_param
       check_out_var(v4lapltau3); 
     }
   }
+
+  traceRangePop(); // __func__
 }
 
 void
 xc_mgga_initalize(const xc_func_type *func, size_t np, xc_mgga_out_params *out)
 {
+  traceRangePush(__func__);
+
   const xc_dimensions *dim = &(func->dim);
 
   /* initialize output to zero */
@@ -274,16 +280,21 @@ xc_mgga_initalize(const xc_func_type *func, size_t np, xc_mgga_out_params *out)
     }
   }
 
+  traceRangePop(); // __func__
+
 }
 
 void xc_mgga_new(const xc_func_type *func, int order, size_t np,
                 const double *rho, const double *sigma, const double *lapl, const double *tau,
                 xc_mgga_out_params *out)
 {
+  traceRangePush(__func__);
+
   xc_mgga_sanity_check(func->info, order, out);
   xc_mgga_initalize(func, np, out);
 
   /* call the mGGA routines */
+  traceRangePush("evaluate_functional");
   if(func->info->mgga != NULL){
     if(func->nspin == XC_UNPOLARIZED){
       if(func->info->mgga->unpol[order] != NULL)
@@ -293,6 +304,7 @@ void xc_mgga_new(const xc_func_type *func, int order, size_t np,
         func->info->mgga->pol[order](func, np, rho, sigma, lapl, tau, out);
     }
   }
+  traceRangePop(); // "evaluate_functional"
     
   if(func->mix_coef != NULL)
     xc_mix_func(func, np, rho, sigma, lapl, tau,
@@ -317,6 +329,8 @@ void xc_mgga_new(const xc_func_type *func, int order, size_t np,
                 out->v4sigmalapltau2, out->v4sigmatau3, out->v4lapl4, out->v4lapl3tau,
                 out->v4lapl2tau2, out->v4lapltau3, out->v4tau4
                 );
+
+  traceRangePop(); // __func__
 }
 
 /* old API */

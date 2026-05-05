@@ -19,6 +19,7 @@
 #endif
 
 #cmakedefine XC_DEBUG
+#cmakedefine XC_PROFILING
 
 #include <stdio.h>
 
