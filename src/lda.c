@@ -14,6 +14,8 @@
 void
 xc_lda_sanity_check(const xc_func_info_type *info, int order, xc_lda_out_params *out)
 {
+  traceRangePush(__func__);
+
   /* sanity check */
   if(order < 0 || order > 4){
     fprintf(stderr, "Order of derivatives '%d' not implemented\n",
@@ -44,12 +46,16 @@ xc_lda_sanity_check(const xc_func_info_type *info, int order, xc_lda_out_params 
 	    info->name);
     exit(1);
   }
+
+  traceRangePop(); // __func__
 }
 
 
 void
 xc_lda_initalize(const xc_func_type *func, size_t np, xc_lda_out_params *out)
 {
+  traceRangePush(__func__);
+
   const xc_dimensions *dim = &(func->dim);
 
   /* initialize output */
@@ -67,6 +73,8 @@ xc_lda_initalize(const xc_func_type *func, size_t np, xc_lda_out_params *out)
 
   if(out->v4rho4 != NULL)
     libxc_memset_flags(out->v4rho4, 0, np*sizeof(double)*dim->v4rho4, func->info->flags);
+
+  traceRangePop(); // __func__
 }
 
 
@@ -75,10 +83,13 @@ void
 xc_lda_new(const xc_func_type *func, int order, size_t np, const double *rho,
        xc_lda_out_params *out)
 {
+  traceRangePush(__func__);
+
   xc_lda_sanity_check(func->info, order, out);
   xc_lda_initalize(func, np, out);
 
   /* call the LDA routines */
+  traceRangePush("evaluate_functional");
   if(func->info->lda != NULL){
     if(func->nspin == XC_UNPOLARIZED){
       if(func->info->lda->unpol[order] != NULL)
@@ -88,6 +99,7 @@ xc_lda_new(const xc_func_type *func, int order, size_t np, const double *rho,
         func->info->lda->pol[order](func, np, rho, out);
     }
   }
+  traceRangePop(); // "evaluate_functional"
 
   if(func->mix_coef != NULL)
     xc_mix_func(func, np, rho, NULL, NULL, NULL, out->zk, out->vrho, NULL, NULL, NULL,
@@ -98,6 +110,8 @@ xc_lda_new(const xc_func_type *func, int order, size_t np, const double *rho,
                 NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                 NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                 NULL, NULL, NULL, NULL, NULL);
+
+  traceRangePop(); // __func__
 }
 
 /* old API */

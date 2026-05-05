@@ -35,6 +35,8 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
                      int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
                      double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ), int flags)
 {
+  traceRangePush(__func__);
+
   /* allocate buffers */
   if(do_zk){
     *zk = (double *) libxc_malloc_flags(sizeof(double)*np*dim->zk, flags);
@@ -214,6 +216,8 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
 #endif
 #endif
 #endif
+
+  traceRangePop(); // __func__
 }
 
 void
@@ -227,6 +231,8 @@ xc_mgga_vars_free_all(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
 void
 xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ), int flags)
 {
+  traceRangePush(__func__);
+
 #define safe_free(pt, flags) do { if(pt != NULL) libxc_free_flags(pt, flags); } while (0)
   /* deallocate internal buffers */
   safe_free(zk, flags);
@@ -265,6 +271,8 @@ xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,
 #endif
 #endif
 #undef safe_free
+
+  traceRangePop(); // __func__
 }
 
 void
@@ -272,6 +280,8 @@ xc_mgga_evaluate_functional(const xc_func_type *func, size_t np,
                             const double *rho, const double *sigma, const double *lapl, const double *tau,
                             double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
 {
+  traceRangePush(__func__);
+
   double *mzk = NULL;
 
   if(func->info->flags & XC_FLAGS_HAVE_EXC)
@@ -295,6 +305,8 @@ xc_mgga_evaluate_functional(const xc_func_type *func, size_t np,
             mzk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ));
     break;
   }
+
+  traceRangePop(); // __func__
 }
 
 /* initializes the mixing */
@@ -390,8 +402,11 @@ xc_deorbitalize_func_combine(const xc_func_type *p, size_t np,
                              double *mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, mgga_),
                              double *ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked1_),
                              double *ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked2_)) {
+  traceRangePush(__func__);
+
   if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
+    traceRangePush("device_path");
     xc_func_type *pgpu = (xc_func_type *)libxc_malloc_flags(sizeof(xc_func_type), p->info->flags);
     libxc_memcpy_flags(pgpu, p, sizeof(xc_func_type), p->info->flags);
 
@@ -403,20 +418,25 @@ xc_deorbitalize_func_combine(const xc_func_type *p, size_t np,
     libxc_check_device_err(cudaPeekAtLastError());
 
     libxc_free_flags(pgpu, p->info->flags);
+    traceRangePop(); // "device_path"
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
 #endif
   } else if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_HOST) {
+    traceRangePush("host_path");
     xc_deorbitalize_func_combine_kernel(p, np,
                                         zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA,      ),
                                         mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_),
                                         ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_),
                                         ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
+    traceRangePop(); // "host_path"
   } else {
     fprintf(stderr, "%s:%d: in %s: neither XC_FLAGS_ON_DEVICE nor XC_FLAGS_ON_HOST is set\n", __FILE__, __LINE__, __func__);
-    exit(EXIT_FAILURE);
+    abort();
   }
+
+  traceRangePop(); // __func__
 }
 
 void
@@ -440,12 +460,15 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
 
   if(order < 0) return;
 
+  traceRangePush(__func__);
+
   /* prepare buffers that will hold the results from the individual functionals */
   mgga_zk MGGA_OUT_PARAMS_NO_EXC(=, mgga_ ) = NULL;
   ked1_zk MGGA_OUT_PARAMS_NO_EXC(=, ked1_ ) = NULL;
   ked2_zk MGGA_OUT_PARAMS_NO_EXC(=, ked2_ ) = NULL;
 
   /* allocate buffers */
+  traceRangePush("alloc_buffers");
   xc_mgga_vars_allocate_all_flags(func->func_aux[0]->info->family, np, &(func->func_aux[0]->dim),
                        order >= 0, order >= 1, order >= 2, order >= 3, order >= 4,
                        &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_), func->func_aux[0]->info->flags);
@@ -461,8 +484,10 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
                          order >= 0, order >= 1, order >= 2, order >= 3, order >= 4,
                          &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_), func->func_aux[1]->info->flags);
   }
+  traceRangePop(); // "alloc_buffers"
 
   /* evaluate the kinetic energy functional */
+  traceRangePush("evaluate_ked");
   if(func->nspin == XC_UNPOLARIZED){
     xc_mgga_evaluate_functional(func->func_aux[1], np, rho, sigma, lapl, NULL,
                            ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_));
@@ -487,8 +512,10 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
     libxc_free_flags(msigma, flags);
     libxc_free_flags(mlapl,  flags);
   }
+  traceRangePop(); // "evaluate_ked"
 
   /* now evaluate the mgga functional */
+  traceRangePush("build_mtau");
   if(func->nspin == XC_UNPOLARIZED){
     libxc_memcpy_flags(mtau, rho, np*sizeof(double), flags);
     for(ii=0; ii<np; ii++){
@@ -501,6 +528,8 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
       mtau[2*ii + 1] *= ked2_zk[ii];
     }
   }
+  traceRangePop(); // "build_mtau"
+
   xc_mgga_evaluate_functional(func->func_aux[0], np, rho, sigma, lapl, mtau,
                          mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_));
   libxc_free_flags(mtau, flags);
@@ -513,11 +542,15 @@ xc_deorbitalize_func_work(const xc_func_type *func, size_t np,
                                ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
 
   /* deallocate the memory */
+  traceRangePush("free_buffers");
   xc_mgga_vars_free_all_flags(mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, mgga_), flags);
   xc_mgga_vars_free_all_flags(ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked1_), flags);
   if(func->nspin == XC_POLARIZED){
     xc_mgga_vars_free_all_flags(ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_), flags);
   }
+  traceRangePop(); // "free_buffers"
+
+  traceRangePop(); // __func__
 }
 
 static void

@@ -17,6 +17,8 @@
 void
 xc_gga_sanity_check(const xc_func_info_type *info, int order, xc_gga_out_params *out)
 {
+  traceRangePush(__func__);
+
   /* sanity check */
   if(order < 0 || order > 4){
     fprintf(stderr, "Order of derivatives '%d' not implemented\n",
@@ -72,11 +74,15 @@ xc_gga_sanity_check(const xc_func_info_type *info, int order, xc_gga_out_params 
     check_out_var(v4rhosigma3);
     check_out_var(v4sigma4);
   }
+
+  traceRangePop(); // __func__
 }
 
 void
 xc_gga_initalize(const xc_func_type *func, size_t np, xc_gga_out_params *out)
 {
+  traceRangePush(__func__);
+
   const xc_dimensions *dim = &(func->dim);
 
     /* initialize output to zero */
@@ -108,6 +114,8 @@ xc_gga_initalize(const xc_func_type *func, size_t np, xc_gga_out_params *out)
     libxc_memset_flags(out->v4rhosigma3,  0, dim->v4rhosigma3 *np*sizeof(double), func->info->flags);
     libxc_memset_flags(out->v4sigma4,     0, dim->v4sigma4    *np*sizeof(double), func->info->flags);
    }
+
+  traceRangePop(); // __func__
 
 }
 
@@ -150,11 +158,13 @@ if nspin == 2
 void xc_gga_new(const xc_func_type *func, int order, size_t np, const double *rho, const double *sigma,
             xc_gga_out_params *out)
 {
+  traceRangePush(__func__);
 
   xc_gga_sanity_check(func->info, order, out);
   xc_gga_initalize(func, np, out);
   
   /* call the GGA routines */
+  traceRangePush("evaluate_functional");
   if(func->info->gga != NULL){
     if(func->nspin == XC_UNPOLARIZED){
       if(func->info->gga->unpol[order] != NULL)
@@ -164,6 +174,7 @@ void xc_gga_new(const xc_func_type *func, int order, size_t np, const double *rh
         func->info->gga->pol[order](func, np, rho, sigma, out);
     }
   }
+  traceRangePop(); // "evaluate_functional"
 
   if(func->mix_coef != NULL)
     xc_mix_func(func, np, rho, sigma, NULL, NULL, out->zk, out->vrho, out->vsigma, NULL, NULL,
@@ -174,6 +185,8 @@ void xc_gga_new(const xc_func_type *func, int order, size_t np, const double *rh
                 out->v4rhosigma3, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                 out->v4sigma4, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                 NULL, NULL, NULL, NULL, NULL);
+
+  traceRangePop(); // __func__
 }
 
 /* old API */
