@@ -163,10 +163,21 @@ AC_SUBST(CCLD)
 # code injected (cudaPeekAtLastError when --enable-cuda, plus
 # __cudaRegisterFatBinary etc. unconditionally), so consumers that link
 # through a non-nvcc driver (e.g. the gfortran-linked Fortran example)
-# need an explicit -lcudart. Detect that case and propagate the dep.
+# need an explicit -lcudart. Detect that case and propagate the dep,
+# including the CUDA library directory derived from the nvcc location.
 NVCC_LIBS=
 case "$CC" in
-  *nvcc*) NVCC_LIBS="-lcudart" ;;
+  *nvcc*)
+    nvcc_bin=`echo "$CC" | awk '{print $1}'`
+    nvcc_path=`which "$nvcc_bin" 2>/dev/null`
+    NVCC_LIBS="-lcudart"
+    if test -n "$nvcc_path" ; then
+      nvcc_libdir=`dirname "$nvcc_path"`/../lib64
+      if test -d "$nvcc_libdir" ; then
+        NVCC_LIBS="-L$nvcc_libdir -lcudart"
+      fi
+    fi
+    ;;
 esac
 AC_SUBST([NVCC_LIBS])
 
