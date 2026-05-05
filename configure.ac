@@ -310,6 +310,8 @@ AC_SUBST(ax_cv_f90_modext)
 AM_CONDITIONAL(F90_MOD_UPPERCASE, [test x$ax_f90_mod_uppercase = xyes])
 AM_CONDITIONAL(COMPILE_FORTRAN, test x${HAVE_FORTRAN} = x1)
 AM_CONDITIONAL([COMPILE_FORTRAN03], [test x$ac_cv_build_fortran03 = xyes])
+AM_CONDITIONAL([BUILD_FORTRAN_EXAMPLES],
+  [test x${HAVE_FORTRAN} = x1 -a x"${enable_cuda}" != x"yes" -a x"${enable_hip}" != x"yes"])
 
 
 AC_CONFIG_FILES([Makefile

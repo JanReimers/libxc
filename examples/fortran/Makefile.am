@@ -7,7 +7,13 @@
 ## file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ##
 
-if COMPILE_FORTRAN
+# Skip the Fortran examples in GPU builds: libxc is compiled with
+# relocatable device code (nvcc -dc / hipcc -fgpu-rdc), so its archive
+# contains __cudaRegisterLinkedBinary_* symbols that are only resolved
+# by nvcc/hipcc's device-link step. gfortran can't perform that step,
+# so the Fortran examples fail to link. (HAVE_CUDA covers both CUDA
+# and HIP — see configure.ac.)
+if BUILD_FORTRAN_EXAMPLES
   AM_FCFLAGS = -I$(top_builddir)/src
 
   noinst_PROGRAMS = basic xcinfo
@@ -17,6 +23,6 @@ if COMPILE_FORTRAN
 
   xcinfo_SOURCES = xcinfo.f90
   xcinfo_LDADD   = $(top_builddir)/src/libxcf03.la $(top_builddir)/src/libxc.la
-endif # COMPILE_FORTRAN
+endif # BUILD_FORTRAN_EXAMPLES
 
 CLEANFILES = *~ *.bak
