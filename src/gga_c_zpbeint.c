@@ -35,7 +35,7 @@ gga_c_zpbeint_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in gga_c_zpbeint\n");
-    exit(1);
+    abort();
   }
 }
 

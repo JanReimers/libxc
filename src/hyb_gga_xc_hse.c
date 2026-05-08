@@ -407,7 +407,7 @@ hyb_gga_xc_hjs_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in hyb_gga_xc_hjs\n");
-    exit(1);
+    abort();
   }
 
   xc_mix_init(p, 3, funcs_id, funcs_coef);

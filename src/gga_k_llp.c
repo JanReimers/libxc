@@ -37,7 +37,7 @@ gga_k_llp_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in gga_k_llp\n");
-    exit(1);
+    abort();
   }
 }
 

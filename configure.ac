@@ -126,8 +126,8 @@ LT_INIT
 AC_ARG_VAR([XC_TEST_FLAGS], [Flags that are passed to functional initialization])
 
 # enable cuda first, since this is required for the compiler selection
-AC_ARG_ENABLE(cuda, AS_HELP_STRING([--enable-cuda], [Cuda support (experimental)]))
-AC_ARG_ENABLE(hip, AS_HELP_STRING([--enable-hip], [Hip support (experimental)]))
+AC_ARG_ENABLE(cuda, AS_HELP_STRING([--enable-cuda], [CUDA support]))
+AC_ARG_ENABLE(hip, AS_HELP_STRING([--enable-hip], [HIP support]))
 
 if test x"${enable_cuda}" = x"yes" ; then
   if test x"${enable_hip}" = x"yes" ; then
@@ -159,12 +159,33 @@ if test x"$CCLD" = x ; then
 fi
 AC_SUBST(CCLD)
 
+# When the C compiler is nvcc, every object file gets CUDA runtime stub
+# code injected (cudaPeekAtLastError when --enable-cuda, plus
+# __cudaRegisterFatBinary etc. unconditionally), so consumers that link
+# through a non-nvcc driver (e.g. the gfortran-linked Fortran example)
+# need an explicit -lcudart. Detect that case and propagate the dep,
+# including the CUDA library directory derived from the nvcc location.
+NVCC_LIBS=
+case "$CC" in
+  *nvcc*)
+    nvcc_bin=${CC%% *}
+    nvcc_path=`command -v "$nvcc_bin" 2>/dev/null`
+    NVCC_LIBS="-lcudart"
+    if test -n "$nvcc_path" ; then
+      nvcc_libdir=`dirname "$nvcc_path"`/../lib64
+      if test -d "$nvcc_libdir" ; then
+        NVCC_LIBS="-L$nvcc_libdir -lcudart"
+      fi
+    fi
+    ;;
+esac
+AC_SUBST([NVCC_LIBS])
+
 AC_LANG_PREPROC
 AM_PROG_CC_C_O
 AC_C_INLINE
 
 # Checks for header files.
-AC_HEADER_STDC
 AC_FUNC_ALLOCA
 
 # Checks for typedefs, structures, and compiler characteristics.
@@ -289,6 +310,8 @@ AC_SUBST(ax_cv_f90_modext)
 AM_CONDITIONAL(F90_MOD_UPPERCASE, [test x$ax_f90_mod_uppercase = xyes])
 AM_CONDITIONAL(COMPILE_FORTRAN, test x${HAVE_FORTRAN} = x1)
 AM_CONDITIONAL([COMPILE_FORTRAN03], [test x$ac_cv_build_fortran03 = xyes])
+AM_CONDITIONAL([BUILD_FORTRAN_EXAMPLES],
+  [test x${HAVE_FORTRAN} = x1 -a x"${enable_cuda}" != x"yes" -a x"${enable_hip}" != x"yes"])
 
 
 AC_CONFIG_FILES([Makefile
@@ -316,6 +339,8 @@ AC_CONFIG_FILES([Makefile
   maple/mgga_vxc/Makefile
   pylibxc/Makefile
   cmake/Makefile
+  examples/Makefile
+  examples/fortran/Makefile
 ])
 
 AC_OUTPUT

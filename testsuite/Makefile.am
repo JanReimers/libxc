@@ -9,7 +9,7 @@
 
 SUBDIRS = general
 
-noinst_PROGRAMS = xc-get_data xc-consistency
+noinst_PROGRAMS = xc-get_data
 dist_noinst_SCRIPTS = xc-generate_tests.py
 
 # This disables running tests in parallel in automake (which is not needed since pytest does it anyway) to get the output in stdout
@@ -20,10 +20,6 @@ TESTS_ENVIRONMENT = PYTHONPATH='$(abs_srcdir)/../:$(PYTHONPATH)'; export PYTHONP
 xc_get_data_SOURCES = xc-get_data.c
 xc_get_data_LDADD = -L../src/ -lxc -lm
 xc_get_data_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
-
-xc_consistency_SOURCES = xc-consistency.c
-xc_consistency_LDADD = -L../src/ -lxc -lm
-xc_consistency_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
 
 dist_noinst_DATA = CMakeLists.txt $(srcdir)/df_repo/*.data $(srcdir)/regression/*/*.py
 

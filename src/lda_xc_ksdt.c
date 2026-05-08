@@ -103,7 +103,7 @@ lda_xc_ksdt_init(xc_func_type *p)
     break;
   default:
     fprintf(stderr, "Internal error in lda_xc_ksdt\n");
-    exit(1);
+    abort();
   }
 }
 
