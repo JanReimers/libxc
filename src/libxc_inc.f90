@@ -1039,6 +1039,9 @@
  ! Becke 86 reoptimized by Chakraborty et al for use with vdW functional
  integer(c_int), parameter, public :: XC_GGA_X_DF3_OPT2  =    347
 
+ ! Lee, Lee & Parr reparametrization of B88
+ integer(c_int), parameter, public :: XC_GGA_X_LLP  =    350
+
  ! CAM-B3LYP retuned for core electron ionization energies
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
 
