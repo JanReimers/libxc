@@ -240,6 +240,26 @@ else()
 endif()
 target_link_libraries(xc-threshold xc)
 
+add_executable(xc-sanity "${src_prefix}/xc-sanity.c")
+if(ENABLE_CUDA)
+  set_source_files_properties("${src_prefix}/xc-sanity.c" PROPERTIES LANGUAGE CUDA)
+elseif(ENABLE_HIP)
+  set_source_files_properties("${src_prefix}/xc-sanity.c" PROPERTIES LANGUAGE HIP)
+else()
+  set_target_properties(xc-sanity PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+endif()
+target_link_libraries(xc-sanity xc)
+
+add_executable(genwiki "${src_prefix}/genwiki.c")
+if(ENABLE_CUDA)
+  set_source_files_properties("${src_prefix}/genwiki.c" PROPERTIES LANGUAGE CUDA)
+elseif(ENABLE_HIP)
+  set_source_files_properties("${src_prefix}/genwiki.c" PROPERTIES LANGUAGE HIP)
+else()
+  set_target_properties(genwiki PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+endif()
+target_link_libraries(genwiki xc)
+
 
 include_directories(${PROJECT_SOURCE_DIR}/${src_prefix}  # for util.h
   ${PROJECT_BINARY_DIR}/${src_prefix}  # for xc.h
