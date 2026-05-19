@@ -5,7 +5,13 @@ foreach(example ${examples})
   target_link_libraries(${example} xc)
 endforeach()
 
-if(ENABLE_FORTRAN)
+# Skip the Fortran examples in GPU builds: libxc is compiled with
+# relocatable device code (nvcc -dc / hipcc -fgpu-rdc), so its archive
+# contains __cudaRegisterLinkedBinary_* symbols that are only resolved
+# by nvcc/hipcc's device-link step. gfortran can't perform that step,
+# so the Fortran examples fail to link. Mirrors BUILD_FORTRAN_EXAMPLES
+# in configure.ac.
+if(ENABLE_FORTRAN AND NOT ENABLE_CUDA AND NOT ENABLE_HIP)
   foreach(example basic xcinfo)
     add_executable(${example}_f90 fortran/${example}.f90)
     target_link_libraries(${example}_f90 xcf03 xc)
