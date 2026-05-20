@@ -41,7 +41,7 @@ from sympy2c import (  # noqa: E402
     simplify_conditions,
     zeta_threshold,
 )
-from lda_x_v2 import Helper, HelperCPrinter  # noqa: E402
+from helper import Helper, HelperCPrinter  # noqa: E402
 
 
 # ============================================================================
