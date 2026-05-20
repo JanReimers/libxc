@@ -15,10 +15,16 @@ Usage:
     python3 scripts/sympy2c/mpl2py.py maple/gga_exc/gga_x_pbe.mpl
     python3 scripts/sympy2c/mpl2py.py --check maple/gga_exc/gga_x_pbe.mpl
 """
+import keyword
 import os
 import re
 import sys
 from argparse import ArgumentParser
+
+
+def _safe_ident(name):
+  """Append '_' to identifiers that collide with a Python keyword."""
+  return name + "_" if keyword.iskeyword(name) else name
 
 
 def _strip_block_comment(text):
@@ -37,44 +43,91 @@ _TRIG_MAP = {
 }
 
 
-def _translate_add(expr):
-  """Rewrite Maple `add(BODY, i=LO..HI)` as a Python `sum(...)`.
+def _translate_iterators(expr):
+  """Rewrite Maple's `add(BODY, i=LO..HI)` and `seq(BODY, i=LO..HI)`.
 
-  Processes the right-most occurrence first so nested and sibling
-  `add(...)` calls are all handled."""
-  while True:
-    matches = list(re.finditer(r'\badd\(', expr))
-    if not matches:
-      return expr
-    idx = matches[-1].start()
-    depth, end = 0, -1
-    for k in range(idx + 3, len(expr)):
-      if expr[k] == "(":
-        depth += 1
-      elif expr[k] == ")":
-        depth -= 1
-        if depth == 0:
-          end = k
-          break
-    if end < 0:
-      return expr
-    inner = expr[idx + 4:end]
-    m = re.search(r',\s*(\w+)\s*=\s*(.+?)\.\.(.+)$', inner)
-    if not m:
-      return expr
-    body, var = inner[:m.start()].strip(), m.group(1)
-    lo, hi = m.group(2).strip(), m.group(3).strip()
-    repl = "sum(({}) for {} in range({}, ({}) + 1))".format(body, var, lo, hi)
-    expr = expr[:idx] + repl + expr[end + 1:]
+  add -> a Python `sum(...)`; seq -> a bare generator-expression clause
+  (it almost always sits inside `[ ... ]`, becoming a list
+  comprehension). Each keyword is processed right-most first so nested
+  and sibling occurrences are all handled."""
+  for kw in ("add", "seq"):
+    while True:
+      matches = list(re.finditer(r'\b' + kw + r'\(', expr))
+      if not matches:
+        break
+      idx = matches[-1].start()
+      depth, end = 0, -1
+      for k in range(idx + len(kw), len(expr)):  # start at the '('
+        if expr[k] == "(":
+          depth += 1
+        elif expr[k] == ")":
+          depth -= 1
+          if depth == 0:
+            end = k
+            break
+      if end < 0:
+        break
+      inner = expr[idx + len(kw) + 1:end]
+      m = re.search(r',\s*(\w+)\s*=\s*(.+?)\.\.(.+)$', inner)
+      if not m:
+        break
+      body, var = inner[:m.start()].strip(), m.group(1)
+      lo, hi = m.group(2).strip(), m.group(3).strip()
+      comp = "({}) for {} in range({}, ({}) + 1)".format(body, var, lo, hi)
+      repl = "sum({})".format(comp) if kw == "add" else comp
+      expr = expr[:idx] + repl + expr[end + 1:]
+  return expr
+
+
+def _split_maple_statements(buf):
+  """Split a Maple source buffer into individual ':'-terminated
+  statements. ':=' is not a terminator; (* *) comments are kept intact
+  and never split on."""
+  parts, cur = [], ""
+  i, n = 0, len(buf)
+  in_comment = False
+  while i < n:
+    if in_comment:
+      if buf[i:i + 2] == "*)":
+        cur += "*)"
+        i += 2
+        in_comment = False
+      else:
+        cur += buf[i]
+        i += 1
+      continue
+    if buf[i:i + 2] == "(*":
+      cur += "(*"
+      i += 2
+      in_comment = True
+      continue
+    if buf[i] == ":" and buf[i:i + 2] != ":=":
+      parts.append(cur)
+      cur = ""
+      i += 1
+      continue
+    cur += buf[i]
+    i += 1
+  if cur.strip():
+    parts.append(cur)
+  return [p for p in parts if p.strip()]
 
 
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
+  expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
+  # rename Maple identifiers that collide with Python keywords (e.g. a
+  # variable named `lambda`). The boolean-operator keywords are spelled
+  # the same in Maple and Python, so they are left untouched.
+  for kw in keyword.kwlist:
+    if kw in ("and", "or", "not", "in", "is"):
+      continue
+    expr = re.sub(r'\b' + kw + r'\b', kw + '_', expr)
   expr = expr.replace("^", "**")
   expr = re.sub(r'\bPi\b', 'pi', expr)
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
-  expr = _translate_add(expr)
+  expr = _translate_iterators(expr)
   return expr
 
 
@@ -85,6 +138,7 @@ def _translate_def(text):
   warnings = []
   text = text.strip().rstrip(":").strip()
   name, rhs = re.match(r'(\w+)\s*:?=\s*(.*)', text, re.S).group(1, 2)
+  name = _safe_ident(name)
   rhs = rhs.strip()
 
   # function definition: either (a, b) -> body or single-arg a -> body
@@ -100,7 +154,8 @@ def _translate_def(text):
       return "{} = maple_list({})".format(name, expr), warnings
     return "{} = {}".format(name, expr), warnings
 
-  args = m.group(1).strip()
+  args = ", ".join(_safe_ident(a.strip())
+                   for a in m.group(1).split(",") if a.strip())
   body = _translate_expr(m.group(2))
   body_lines = [ln.rstrip() for ln in body.splitlines() if ln.strip()]
 
@@ -216,42 +271,43 @@ def translate(mpl_text):
       i += 1
       continue
 
-    # ---- parameter assignment (normally inside an $ifdef block) --------
-    m = re.match(r'(params_a_\w+)\s*:?=(?!=)', stripped)
-    if m and "->" not in stripped:
-      pname = m.group(1)
+    # ---- statement(s): one or more `name :?= ...` on the line(s) -------
+    # Accepts both Maple ':=' and a bare '='. A single physical line may
+    # carry several ':'-terminated statements with (* *) comments
+    # interspersed; the buffer is split into individual statements and
+    # any comments are preserved as Python comments.
+    if re.match(r'\w+\s*:?=(?!=)', stripped):
       buf = line
       while not buf.rstrip().endswith(":") and i + 1 < n:
         i += 1
         buf += "\n" + lines[i]
       i += 1
-      target = defs if seen_def else preamble
-      for ln in buf.splitlines():
-        s = ln.strip().rstrip(":").rstrip()
-        if s:
-          target.append("# " + s)
-      # scalar parameters become param(...) calls; array-valued ones
-      # (tabulated coefficient lists) become param_array(...) calls
-      if "[" in buf:
-        if pname not in array_param_names:
-          array_param_names.append(pname)
-      elif pname not in param_names:
-        param_names.append(pname)
-      continue
-
-    # ---- name := ... :  (definition, may span lines) -------------------
-    # accept both Maple ':=' and a bare '=' (some sources use the latter)
-    m = re.match(r'\w+\s*:?=(?!=)', stripped)
-    if m:
-      buf = line
-      while not buf.rstrip().endswith(":") and i + 1 < n:
-        i += 1
-        buf += "\n" + lines[i]
-      i += 1
-      chunk, warn = _translate_def(buf)
-      defs.append(chunk)
-      warnings.extend(warn)
-      seen_def = True
+      for stmt in _split_maple_statements(buf):
+        # keep any (* *) comments, emitted as Python comments
+        for cmt in re.findall(r'\(\*(.*?)\*\)', stmt, re.S):
+          text = " ".join(cmt.split())
+          (defs if seen_def else preamble).append(
+              "# " + text if text else "#")
+        code = re.sub(r'\(\*.*?\*\)', ' ', stmt, flags=re.S).strip()
+        if not code:
+          continue
+        # array-valued / scalar parameter assignment
+        pm = re.match(r'(params_a_\w+)\s*:?=(?!=)', code)
+        if pm and "->" not in code:
+          pname = pm.group(1)
+          (defs if seen_def else preamble).append(
+              "# " + re.sub(r'\s+', ' ', code).rstrip(":").rstrip())
+          if "[" in code:
+            if pname not in array_param_names:
+              array_param_names.append(pname)
+          elif pname not in param_names:
+            param_names.append(pname)
+          continue
+        # ordinary definition / constant
+        chunk, warn = _translate_def(code)
+        defs.append(chunk)
+        warnings.extend(warn)
+        seen_def = True
       continue
 
     # ---- anything else -------------------------------------------------
