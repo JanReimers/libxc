@@ -79,6 +79,79 @@ def _translate_iterators(expr):
   return expr
 
 
+# expansion / substitution dummy variables seen in the file being
+# translated; emitted as module-level Symbols by translate().
+_SERIES_DUMMIES = set()
+
+
+def _split_args(s):
+  """Split a call-argument string on top-level commas."""
+  args, depth, cur = [], 0, ""
+  for c in s:
+    if c in "([":
+      depth += 1
+    elif c in ")]":
+      depth -= 1
+    if c == "," and depth == 0:
+      args.append(cur)
+      cur = ""
+    else:
+      cur += c
+  if cur.strip():
+    args.append(cur)
+  return [a.strip() for a in args]
+
+
+def _translate_series(expr):
+  """Rewrite Maple's symbolic-series calls onto the libxc_codegen
+  helpers: taylor/series(BODY, VAR=POINT, ORDER) and
+  eval(EXPR, VAR=VAL [, ...]). convert() and diff() need no rewrite --
+  they map straight onto helpers of the same name. Expansion and
+  substitution variables are collected into _SERIES_DUMMIES."""
+  for kw, helper in (("taylor", "maple_taylor"),
+                     ("series", "maple_series"),
+                     ("eval", "maple_eval")):
+    while True:
+      matches = list(re.finditer(r'\b' + kw + r'\(', expr))
+      if not matches:
+        break
+      idx = matches[-1].start()
+      depth, end = 0, -1
+      for k in range(idx + len(kw), len(expr)):
+        if expr[k] == "(":
+          depth += 1
+        elif expr[k] == ")":
+          depth -= 1
+          if depth == 0:
+            end = k
+            break
+      if end < 0:
+        break
+      args = _split_args(expr[idx + len(kw) + 1:end])
+      if kw in ("taylor", "series") and len(args) == 3:
+        body, eqn, order = args
+        var, point = (p.strip() for p in eqn.split("=", 1))
+        _SERIES_DUMMIES.add(var)
+        new = "{}({}, {}, {}, {})".format(helper, body, var, point, order)
+      elif kw == "eval" and len(args) == 2:
+        target, subst = args[0], args[1].strip()
+        if subst.startswith("[") and subst.endswith("]"):
+          eqns = _split_args(subst[1:-1])
+        else:
+          eqns = [subst]
+        flat = []
+        for eqn in eqns:
+          var, val = (p.strip() for p in eqn.split("=", 1))
+          if var != "csgn":
+            _SERIES_DUMMIES.add(var)
+          flat += [var, val]
+        new = "maple_eval({}, {})".format(target, ", ".join(flat))
+      else:
+        break  # unrecognised arity; leave for the compile check to flag
+      expr = expr[:idx] + new + expr[end + 1:]
+  return expr
+
+
 def _split_maple_statements(buf):
   """Split a Maple source buffer into individual ':'-terminated
   statements. ':=' is not a terminator; (* *) comments are kept intact
@@ -123,6 +196,7 @@ def _translate_expr(expr):
     if kw in ("and", "or", "not", "in", "is"):
       continue
     expr = re.sub(r'\b' + kw + r'\b', kw + '_', expr)
+  expr = _translate_series(expr)
   expr = expr.replace("^", "**")
   expr = re.sub(r'\bPi\b', 'pi', expr)
   for maple_name, sympy_name in _TRIG_MAP.items():
@@ -178,6 +252,7 @@ def translate(mpl_text):
 
   Returns (py_text, warnings)."""
   warnings = []
+  _SERIES_DUMMIES.clear()
   copyright_lines, rest = _strip_block_comment(mpl_text)
 
   functype = None
@@ -315,6 +390,16 @@ def translate(mpl_text):
     (defs if seen_def else preamble).append("# TODO(mpl2py): " + stripped)
     i += 1
 
+  # Any params_a_* symbol referenced but never assigned in the .mpl
+  # (its default lives only in the C source) still needs a declaration.
+  for pname in re.findall(r'\bparams_a_\w+', rest):
+    if pname in param_names or pname in array_param_names:
+      continue
+    if re.search(re.escape(pname) + r'\s*\[', rest):
+      array_param_names.append(pname)
+    else:
+      param_names.append(pname)
+
   # ---- assemble the module ------------------------------------------
   out = ['"""']
   out += copyright_lines if copyright_lines else [" libxc functional"]
@@ -339,6 +424,12 @@ def translate(mpl_text):
     out.append('{} = param_array("{}")'.format(
         pname, pname[len("params_a_"):]))
   if param_names or array_param_names:
+    out.append("")
+
+  # expansion / substitution dummy variables for the series machinery
+  for dummy in sorted(_SERIES_DUMMIES):
+    out.append('{} = Symbol("{}")'.format(dummy, dummy))
+  if _SERIES_DUMMIES:
     out.append("")
 
   for chunk in defs:

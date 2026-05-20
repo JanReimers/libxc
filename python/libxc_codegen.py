@@ -403,6 +403,54 @@ def kF(rs, z):
 
 
 # ============================================================================
+# Maple symbolic / series machinery
+# ============================================================================
+# A few functionals build a Taylor/series polynomial approximation of an
+# otherwise ill-behaved branch. Maple does this with taylor/series +
+# convert(...,polynom) + eval(...); these mirror those onto SymPy.
+
+infinity = sp.oo
+Symbol = sp.Symbol
+polynom = sp.Symbol("polynom")    # marker argument of convert(...)
+csgn = sp.Function("csgn")        # Maple complex-sign function
+
+
+def maple_taylor(expr, var, point, order):
+    """Maple taylor()/series(): the series of `expr` about var=point,
+    carried to `order`. The O() term is kept; convert(..., polynom)
+    drops it."""
+    return sp.series(expr, var, point, n=order)
+
+
+maple_series = maple_taylor
+
+
+def convert(expr, kind):
+    """Maple convert(expr, polynom): drop the O() term of a series."""
+    return expr.removeO() if hasattr(expr, "removeO") else expr
+
+
+def diff(expr, *variables):
+    """Maple diff(): symbolic differentiation."""
+    return sp.diff(expr, *variables)
+
+
+def maple_eval(expr, *subs):
+    """Maple eval(expr, target=value, ...): substitution.
+
+    `subs` is a flat (target, value, target, value, ...) sequence. A
+    plain symbol target is substituted directly; a function target
+    (e.g. csgn) has every application replaced by the value."""
+    out = expr
+    for tgt, val in zip(subs[0::2], subs[1::2]):
+        if isinstance(tgt, sp.Basic):
+            out = out.subs(tgt, val)
+        else:                       # an undefined Function such as csgn
+            out = out.replace(tgt, lambda *a: val)
+    return out
+
+
+# ============================================================================
 # Per-functional helper / parameter declarations
 # ============================================================================
 
@@ -420,12 +468,15 @@ def helper(func):
     arg_syms = [sp.Symbol(name) for name in sig.parameters]
     try:
         expr = func(*arg_syms)
-    except (TypeError, AttributeError, IndexError):
-        # The function takes a callable or array-valued argument (a
-        # higher-order helper, or one indexing a param_array). It cannot
-        # be wrapped as a standalone helper -- the builder only feeds
-        # plain scalar Symbols -- so fall back to inlining it: return the
-        # undecorated function, which works once called with real args.
+    except (TypeError, AttributeError, IndexError, NameError):
+        # Cannot wrap this as a standalone helper, for one of:
+        #  - it takes a callable or array-valued argument (a higher-order
+        #    helper, or one indexing a param_array); the builder only
+        #    feeds plain scalar Symbols;
+        #  - it references a helper defined later in the file (Maple
+        #    resolves names lazily, the @helper builder eagerly).
+        # Fall back to inlining it: return the undecorated function,
+        # which works once called with real args.
         return func
     h = Helper(func.__name__, arg_syms, expr, max_order=4)
     h._needs_params = any(
@@ -809,6 +860,8 @@ __all__ = [
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF",
     "param_array", "maple_list",
+    "infinity", "Symbol", "polynom", "csgn",
+    "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf",
     "helper", "param",
