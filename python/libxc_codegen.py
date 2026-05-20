@@ -564,6 +564,34 @@ GGA_FIELDS = {
 }
 
 
+def _make_deriv_fields(varnames, max_order):
+    """Build the order -> [(field, count-per-variable...)] table for a
+    functional family whose outputs are mixed partials in `varnames`.
+
+    Field names follow libxc's convention: 'zk' at order 0, 'v<var>' at
+    order 1, and 'v<order><var><count>...' above, the count omitted when
+    1. The per-order entry order matches itertools' combinations (the
+    same order libxc's xc_*_out_params arrays use)."""
+    fields = {}
+    for o in range(max_order + 1):
+        entries = []
+        for combo in combinations_with_replacement(varnames, o):
+            counts = tuple(combo.count(v) for v in varnames)
+            if o == 0:
+                name = "zk"
+            else:
+                parts = "".join(v + ("" if c == 1 else str(c))
+                                for v, c in zip(varnames, counts) if c)
+                name = ("v" if o == 1 else f"v{o}") + parts
+            entries.append((name,) + counts)
+        fields[o] = entries
+    return fields
+
+
+# meta-GGA outputs: mixed partials in rho, sigma, lapl, tau
+MGGA_FIELDS = _make_deriv_fields(("rho", "sigma", "lapl", "tau"), 4)
+
+
 def _emit_helper_c(h, printer):
     """Emit a Helper to C source, injecting params decl when needed."""
     lines = []
@@ -775,9 +803,146 @@ def _emit_gga(f_func, max_order, params_struct, printer):
     return bodies
 
 
+def _mgga_partials(orders, nvars):
+    """orders / nvars are 4-tuples (rho, sigma, lapl, tau). Return every
+    (rho-idx, sigma-idx, lapl-idx, tau-idx) combination of mixed
+    partials."""
+    groups = [_comb_with_repl(nv, o) for nv, o in zip(nvars, orders)]
+    out = []
+    for r in groups[0]:
+        for s in groups[1]:
+            for ll in groups[2]:
+                for t in groups[3]:
+                    out.append((r, s, ll, t))
+    return out
+
+
+def _emit_mgga(f_func, max_order, params_struct, printer):
+    bodies = []
+    for spinmode in ("unpol", "pol"):
+        if spinmode == "unpol":
+            rho_a = sp.Symbol("rho_0_", positive=True)
+            sigma_aa = sp.Symbol("sigma_0_", positive=True)
+            lapl_a = sp.Symbol("lapl_0_")
+            tau_a = sp.Symbol("tau_0_", positive=True)
+            rho_syms = [rho_a]
+            sigma_syms = [sigma_aa]
+            lapl_syms = [lapl_a]
+            tau_syms = [tau_a]
+            n_total_expr = rho_a
+            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            z_expr = sp.S.Zero
+            xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+            xs_expr = sp.sqrt(sigma_aa / 4) / (rho_a / 2) ** sp.Rational(4, 3)
+            u_expr = (lapl_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+            t_expr = (tau_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+            f_expr = f_func(rs_expr, z_expr, xt_expr, xs_expr, xs_expr,
+                            u_expr, u_expr, t_expr, t_expr)
+        else:
+            rho_a = sp.Symbol("rho_0_", positive=True)
+            rho_b = sp.Symbol("rho_1_", positive=True)
+            sigma_aa = sp.Symbol("sigma_0_", positive=True)
+            sigma_ab = sp.Symbol("sigma_1_")
+            sigma_bb = sp.Symbol("sigma_2_", positive=True)
+            lapl_a = sp.Symbol("lapl_0_")
+            lapl_b = sp.Symbol("lapl_1_")
+            tau_a = sp.Symbol("tau_0_", positive=True)
+            tau_b = sp.Symbol("tau_1_", positive=True)
+            rho_syms = [rho_a, rho_b]
+            sigma_syms = [sigma_aa, sigma_ab, sigma_bb]
+            lapl_syms = [lapl_a, lapl_b]
+            tau_syms = [tau_a, tau_b]
+            n_total_expr = rho_a + rho_b
+            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            z_expr = (rho_a - rho_b) / n_total_expr
+            sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
+            xt_expr = sp.sqrt(sigma_total) / n_total_expr ** sp.Rational(4, 3)
+            xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+            xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
+            u0_expr = lapl_a / rho_a ** sp.Rational(5, 3)
+            u1_expr = lapl_b / rho_b ** sp.Rational(5, 3)
+            t0_expr = tau_a / rho_a ** sp.Rational(5, 3)
+            t1_expr = tau_b / rho_b ** sp.Rational(5, 3)
+            f_expr = f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
+                            u0_expr, u1_expr, t0_expr, t1_expr)
+
+        f_expr = simplify_conditions(f_expr)
+        nf = simplify_conditions(n_total_expr * f_expr)
+        groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
+        nvars = tuple(len(g) for g in groups)
+
+        for top_order in range(0, max_order + 1):
+            order_name = ORDER_NAMES[top_order]
+            order_lower = order_name.lower()
+
+            outputs = []
+            for o in range(0, top_order + 1):
+                for field, oR, oS, oL, oT in MGGA_FIELDS[o]:
+                    for k, idxs in enumerate(
+                            _mgga_partials((oR, oS, oL, oT), nvars)):
+                        expr = nf if o > 0 else f_expr
+                        for grp, gidx in zip(groups, idxs):
+                            for i in gidx:
+                                expr = sp.diff(expr, grp[i])
+                        outputs.append((f"o_{field}_{k}", field, k, o, expr))
+
+            syms = sp.numbered_symbols(prefix="t", start=1)
+            repl, reduced = sp.cse([e for _, _, _, _, e in outputs],
+                                    symbols=syms, optimizations="basic")
+            out_red = {lbl: r for (lbl, *_), r in zip(outputs, reduced)}
+
+            lines = [
+                f"#ifndef XC_DONT_COMPILE_{order_name}",
+                "GPU_DEVICE_FUNCTION static inline void",
+                f"func_{order_lower}_{spinmode}(const xc_func_type *p, "
+                "size_t ip, const double *rho, const double *sigma, "
+                "const double *lapl, const double *tau, "
+                "xc_mgga_out_params *out)",
+                "{",
+            ]
+            if params_struct:
+                lines += [
+                    f"  {params_struct} *params;",
+                    "",
+                    "  assert(p->params != NULL);",
+                    f"  params = ({params_struct} *)(p->params);",
+                    "",
+                ]
+            for i, s in enumerate(rho_syms):
+                lines.append(f"  const double {s.name} = rho[{i}];")
+            for i, s in enumerate(sigma_syms):
+                lines.append(f"  const double {s.name} = sigma[{i}];")
+            for i, s in enumerate(lapl_syms):
+                lines.append(f"  const double {s.name} = lapl[{i}];")
+            for i, s in enumerate(tau_syms):
+                lines.append(f"  const double {s.name} = tau[{i}];")
+            lines.append("")
+            for sym, sub in repl:
+                lines.append(f"  const double {sym.name} = {printer.doprint(sub)};")
+            lines.append("")
+            for lbl, _, _, _, _ in outputs:
+                lines.append(
+                    f"  const double {lbl} = {printer.doprint(out_red[lbl])};"
+                )
+            lines.append("")
+            for lbl, field, k, o, _ in outputs:
+                lines.append(
+                    f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))"
+                )
+                lines.append(
+                    f"    out->{field}[ip*p->dim.{field} + {k}] += {lbl};"
+                )
+            lines.append("}")
+            lines.append("#endif")
+            lines.append("")
+            bodies.append("\n".join(lines))
+    return bodies
+
+
 _FAMILY_DISPATCH = {
     "lda_exc": _emit_lda,
     "gga_exc": _emit_gga,
+    "mgga_exc": _emit_mgga,
 }
 
 
