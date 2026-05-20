@@ -43,7 +43,7 @@ def _translate_def(text):
   Returns (chunk, warnings)."""
   warnings = []
   text = text.strip().rstrip(":").strip()
-  name, rhs = re.match(r'(\w+)\s*:=\s*(.*)', text, re.S).group(1, 2)
+  name, rhs = re.match(r'(\w+)\s*:?=\s*(.*)', text, re.S).group(1, 2)
   rhs = rhs.strip()
 
   # function definition: either (a, b) -> body or single-arg a -> body
@@ -168,18 +168,30 @@ def translate(mpl_text):
       continue
 
     # ---- parameter assignment (normally inside an $ifdef block) --------
-    m = re.match(r'(params_a_\w+)\s*:=', stripped)
+    m = re.match(r'(params_a_\w+)\s*:?=(?!=)', stripped)
     if m and "->" not in stripped:
       pname = m.group(1)
-      (defs if seen_def else preamble).append(
-          "# " + stripped.rstrip(":").rstrip())
-      if pname not in param_names:
-        param_names.append(pname)
+      buf = line
+      while not buf.rstrip().endswith(":") and i + 1 < n:
+        i += 1
+        buf += "\n" + lines[i]
       i += 1
+      target = defs if seen_def else preamble
+      for ln in buf.splitlines():
+        s = ln.strip().rstrip(":").rstrip()
+        if s:
+          target.append("# " + s)
+      # scalar parameters become param(...) calls; array-valued ones
+      # (tabulated coefficient lists) need a manual decision
+      if "[" in buf:
+        warnings.append("array-valued parameter '{}'".format(pname))
+      elif pname not in param_names:
+        param_names.append(pname)
       continue
 
     # ---- name := ... :  (definition, may span lines) -------------------
-    m = re.match(r'\w+\s*:=', stripped)
+    # accept both Maple ':=' and a bare '=' (some sources use the latter)
+    m = re.match(r'\w+\s*:?=(?!=)', stripped)
     if m:
       buf = line
       while not buf.rstrip().endswith(":") and i + 1 < n:
