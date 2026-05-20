@@ -83,6 +83,10 @@ def _translate_iterators(expr):
 # translated; emitted as module-level Symbols by translate().
 _SERIES_DUMMIES = set()
 
+# set while translating a file that does `with(orthopoly)`, so Maple's
+# Legendre polynomial P(n, x) is rewritten to SymPy's legendre(n, x).
+_ORTHOPOLY = [False]
+
 
 def _split_args(s):
   """Split a call-argument string on top-level commas."""
@@ -199,6 +203,8 @@ def _translate_expr(expr):
   expr = _translate_series(expr)
   expr = expr.replace("^", "**")
   expr = re.sub(r'\bPi\b', 'pi', expr)
+  if _ORTHOPOLY[0]:                       # Maple orthopoly P -> legendre
+    expr = re.sub(r'\bP\(', 'legendre(', expr)
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   expr = _translate_iterators(expr)
@@ -253,6 +259,7 @@ def translate(mpl_text):
   Returns (py_text, warnings)."""
   warnings = []
   _SERIES_DUMMIES.clear()
+  _ORTHOPOLY[0] = False
   copyright_lines, rest = _strip_block_comment(mpl_text)
 
   functype = None
@@ -343,6 +350,17 @@ def translate(mpl_text):
     # ---- $define / $ifdef / $elif / $else / $endif --------------------
     if re.match(r'\$(define|undef|ifdef|elif|else|endif)\b', stripped):
       (defs if seen_def else preamble).append("# " + stripped)
+      i += 1
+      continue
+
+    # ---- with(PACKAGE): a Maple package load --------------------------
+    m = re.match(r'with\((\w+)\)', stripped)
+    if m:
+      pkg = m.group(1)
+      (defs if seen_def else preamble).append("# with({})".format(pkg))
+      if pkg == "orthopoly":
+        # orthopoly provides P() etc.; SymPy provides legendre() directly
+        _ORTHOPOLY[0] = True
       i += 1
       continue
 

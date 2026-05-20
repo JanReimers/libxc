@@ -24,7 +24,7 @@ import sympy as sp
 # use the Maple spellings) resolve them via `from libxc_codegen import *`.
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
-    asinh, acosh, atanh, erf,
+    asinh, acosh, atanh, erf, legendre,
 )
 
 # Pull in low-level codegen machinery from scripts/sympy2c.
@@ -1079,7 +1079,7 @@ __all__ = [
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
-    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf",
+    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf", "legendre",
     "helper", "param",
     "compile_module",
 ]
