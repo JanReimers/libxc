@@ -24,12 +24,17 @@ typedef struct{
   double T;            /* In units of k_B */
   double thetaParam;  /* This takes into account the difference between t and theta_0 */
 
+  double g[3]; /* power, h1 and h2 */
+  double l[2]; /* lambda1 and lambda2 */
+
   double b[2][5], c[2][3], d[2][5],  e[2][5];
 } lda_xc_ksdt_params;
 
 static const lda_xc_ksdt_params par_ksdt = {
   0.0,  /* T */
   0.0,  /* thetaParam */
+  {2/3, -0.0139261, 0.183208},  /* coefficients in h(rs) function */
+  {1.064009, 0.572565},  /* lambda1 and lambda2 */
   {     /* b5 = Sqrt[3/2]/(lambda)*b3 */
     {0.2839970,  48.9321540, 0.3709190, 61.0953570, 0.871837422702767684673873513724},
     {0.3290010, 111.5983080, 0.5370530,105.0866630, 1.26233194679913807935662124247}
@@ -48,6 +53,8 @@ static const lda_xc_ksdt_params par_ksdt = {
 static const lda_xc_ksdt_params par_corrksdt = {
   0.0,  /* T */
   0.0,  /* thetaParam */
+  {2/3, -0.0139261, 0.183208},  /* coefficients in h(rs) function */
+  {1.064009, 0.572565},  /* lambda1 and lambda2 */
   {     /* b5 = Sqrt[3/2]/(lambda)*b3 */
     {0.342554, 9.141315, 0.448483, 18.553096, 1.05414999729322402165649834296},
     {0.3290010, 111.5983080, 0.5370530,105.0866630, 1.26233194679913807935662124247}
@@ -67,6 +74,8 @@ static const lda_xc_ksdt_params par_corrksdt = {
 static const lda_xc_ksdt_params par_gdsmfb = {
   0.0 , /* T */
   0.0,  /* thetaParam */
+  {2/3, 3.18747258, 7.74662802},  /* coefficients in h(rs) function. The signs of h1 and h2 are wrong in the paper. */
+  {1.85909536, 0.0},  /* lambda1 and lambda2. The sign of lambda1 is wrong in the paper. */
   {     /* b5 = Sqrt[3/2]/(lambda)*b3 */
     {0.34369020, 7.82159531356, 0.300483986662, 15.8443467125, 0.70628138352268528131},
     {0.84987704, 3.04033012073, 0.0775730131248, 7.57703592489, 0.22972614201992673860}
