@@ -450,6 +450,54 @@ def maple_eval(expr, *subs):
     return out
 
 
+def _deep_inline(expr):
+    """Recursively replace every helper-function application in `expr`
+    with its inlined symbolic body, yielding a fully concrete
+    expression. Needed because SymPy cannot series-expand an opaque
+    helper-function application."""
+    while True:
+        applied = [a for a in expr.atoms(sp.Function)
+                   if hasattr(type(a), "helper")]
+        if not applied:
+            return expr
+        for app in applied:
+            cls = type(app)
+            body = cls.helper._derivs[cls.multiindex]
+            body = body.subs(dict(zip(cls.helper.args, app.args)))
+            expr = expr.subs(app, body)
+
+
+def _as_inline(f):
+    """Return an inline version of a possibly @helper-wrapped callable:
+    one that yields a fully concrete (helper-free) expression. SymPy
+    cannot series-expand an opaque helper-function application, in
+    particular at infinity, so the actual formula has to be exposed."""
+    h = getattr(f, "_helper", None)
+    if h is None:
+        return lambda *args: _deep_inline(f(*args))
+    return lambda *args: _deep_inline(
+        h.expr.subs(dict(zip(h.args, args))))
+
+
+def enforce_smooth_lr(f, a, a_cutoff, expansion_order):
+    """Mirrors maple enforce_smooth_lr: below a_cutoff evaluate f
+    directly; at or above it use f's large-argument (a -> oo) series
+    expansion, truncated to `expansion_order` terms. The m_max / m_min
+    clamps keep each branch inside its valid domain.
+
+    Maple's padding_order / throw_out_large_n scaffolding is not
+    mirrored -- it only exists to dodge a Maple series-truncation bug
+    that SymPy does not have."""
+    f_inline = _as_inline(f)
+    b = sp.Symbol("_lr_b", positive=True)
+    large = sp.series(f_inline(b), b, sp.oo, n=expansion_order).removeO()
+    return my_piecewise3(
+        sp.Ge(a, a_cutoff),
+        large.subs(b, m_max(a, a_cutoff)),
+        f(m_min(a, a_cutoff)),
+    )
+
+
 # ============================================================================
 # Per-functional helper / parameter declarations
 # ============================================================================
@@ -1027,6 +1075,7 @@ __all__ = [
     "param_array", "maple_list",
     "infinity", "Symbol", "polynom", "csgn",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
+    "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf",
     "helper", "param",
