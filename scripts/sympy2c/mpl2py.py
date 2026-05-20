@@ -93,13 +93,20 @@ def _translate_def(text):
     m = re.match(r'(\w+)\s*->(.*)', rhs, re.S)
   if not m:
     # plain assignment (a constant or a non-callable expression): a
-    # module-level binding is the faithful translation
-    expr = " ".join(ln.strip() for ln in rhs.splitlines())
-    return "{} = {}".format(name, _translate_expr(expr)), warnings
+    # module-level binding is the faithful translation. A list literal
+    # is wrapped so it keeps Maple's 1-based subscripting.
+    expr = _translate_expr(" ".join(ln.strip() for ln in rhs.splitlines()))
+    if expr.lstrip().startswith("["):
+      return "{} = maple_list({})".format(name, expr), warnings
+    return "{} = {}".format(name, expr), warnings
 
   args = m.group(1).strip()
-  body_lines = [ln.rstrip() for ln in
-                _translate_expr(m.group(2)).splitlines() if ln.strip()]
+  body = _translate_expr(m.group(2))
+  body_lines = [ln.rstrip() for ln in body.splitlines() if ln.strip()]
+
+  # Every definition except the final `f` is offered to @helper; the
+  # decorator itself falls back to inlining when the function takes a
+  # callable or array-valued argument and so cannot be wrapped.
   decorator = "" if name == "f" else "@helper\n"
 
   if len(body_lines) == 1:
@@ -122,7 +129,8 @@ def translate(mpl_text):
   params_struct = None
   header_comments = []   # type / prefix, emitted near the top
   includes = []          # `from <name> import *` from $include directives
-  param_names = []       # ordered unique params_a_* names
+  param_names = []       # ordered unique scalar params_a_* names
+  array_param_names = [] # ordered unique array-valued params_a_* names
   preamble = []          # comments / $ifdef blocks before the first def
   defs = []              # def chunks and any comments between them
   seen_def = False
@@ -223,9 +231,10 @@ def translate(mpl_text):
         if s:
           target.append("# " + s)
       # scalar parameters become param(...) calls; array-valued ones
-      # (tabulated coefficient lists) need a manual decision
+      # (tabulated coefficient lists) become param_array(...) calls
       if "[" in buf:
-        warnings.append("array-valued parameter '{}'".format(pname))
+        if pname not in array_param_names:
+          array_param_names.append(pname)
       elif pname not in param_names:
         param_names.append(pname)
       continue
@@ -270,7 +279,10 @@ def translate(mpl_text):
 
   for pname in param_names:
     out.append('{} = param("{}")'.format(pname, pname[len("params_a_"):]))
-  if param_names:
+  for pname in array_param_names:
+    out.append('{} = param_array("{}")'.format(
+        pname, pname[len("params_a_"):]))
+  if param_names or array_param_names:
     out.append("")
 
   for chunk in defs:

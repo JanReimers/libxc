@@ -390,8 +390,9 @@ def mgga_w(t):
 
 
 def mgga_series_w(a, n, t):
-    """Sum a[i]*mgga_w(t)^i for i in 0..n-1 (a is an array parameter)."""
-    return sum(a[i] * mgga_w(t) ** i for i in range(n))
+    """Sum a[i]*mgga_w(t)^(i-1) for Maple 1-based i in 1..n (a is an
+    array parameter)."""
+    return sum(a[i] * mgga_w(t) ** (i - 1) for i in range(1, n + 1))
 
 
 # --- Fermi wavevector (used by screened functionals) ---
@@ -421,7 +422,15 @@ def helper(func):
     """
     sig = inspect.signature(func)
     arg_syms = [sp.Symbol(name) for name in sig.parameters]
-    expr = func(*arg_syms)
+    try:
+        expr = func(*arg_syms)
+    except (TypeError, AttributeError, IndexError):
+        # The function takes a callable or array-valued argument (a
+        # higher-order helper, or one indexing a param_array). It cannot
+        # be wrapped as a standalone helper -- the builder only feeds
+        # plain scalar Symbols -- so fall back to inlining it: return the
+        # undecorated function, which works once called with real args.
+        return func
     h = Helper(func.__name__, arg_syms, expr, max_order=4)
     h._needs_params = any(
         isinstance(s, sp.Symbol) and s.name.startswith("params_a_")
@@ -439,6 +448,50 @@ def param(name):
     """Declare a per-functional parameter. Returns a sympy Symbol named
     `params_a_<name>` that the C printer maps to `params-><name>`."""
     return sp.Symbol(f"params_a_{name}", real=True)
+
+
+class _ParamArray:
+    """An array-valued per-functional parameter (a tabulated coefficient
+    list).
+
+    Maple indexes parameter arrays from 1, while C -- and libxc's params
+    struct -- index from 0. Subscripting with a Maple 1-based index
+    therefore yields a symbol that the C printer renders as
+    `params->NAME[index-1]`. The codegen unrolls every loop, so the index
+    is always a concrete integer here."""
+
+    def __init__(self, name):
+        self._name = name
+
+    def __getitem__(self, i):
+        return sp.Symbol(f"params_a_{self._name}[{int(i) - 1}]", real=True)
+
+
+def param_array(name):
+    """Declare an array-valued per-functional parameter. Subscript the
+    result with Maple 1-based indices."""
+    return _ParamArray(name)
+
+
+class _MapleList:
+    """A list literal carried over from Maple source.
+
+    Maple indexes lists from 1; this wrapper preserves that so translated
+    code can keep the original 1-based subscripts."""
+
+    def __init__(self, data):
+        self._data = list(data)
+
+    def __getitem__(self, i):
+        return self._data[int(i) - 1]
+
+    def __len__(self):
+        return len(self._data)
+
+
+def maple_list(data):
+    """Wrap a list literal so it is subscripted with Maple 1-based indices."""
+    return _MapleList(data)
 
 
 # ============================================================================
@@ -759,6 +812,7 @@ __all__ = [
     "b88_R_F", "b88_zss", "b88_zab",
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF",
+    "param_array", "maple_list",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf",
     "helper", "param",

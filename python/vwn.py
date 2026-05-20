@@ -12,21 +12,21 @@ from libxc_codegen import *  # noqa: F401, F403
 
 # These numbers are taken from the original reference, but divided by
 # two to convert from Rydbergs to Hartrees
-A_vwn = [ 0.0310907, 0.01554535, -1/(6*pi**2)]
+A_vwn = maple_list([ 0.0310907, 0.01554535, -1/(6*pi**2)])
 
-b_vwn = [ 3.72744,   7.06042,    1.13107  ]
+b_vwn = maple_list([ 3.72744,   7.06042,    1.13107  ])
 
-c_vwn = [12.9352,   18.0578,    13.0045   ]
+c_vwn = maple_list([12.9352,   18.0578,    13.0045   ])
 
-x0_vwn = [-0.10498,  -0.32500,   -0.0047584]
+x0_vwn = maple_list([-0.10498,  -0.32500,   -0.0047584])
 
-A_rpa = [ 0.0310907,  0.01554535,  -1/(6*pi**2)]
+A_rpa = maple_list([ 0.0310907,  0.01554535,  -1/(6*pi**2)])
 
-b_rpa = [13.0720,    20.1231,      1.06835  ]
+b_rpa = maple_list([13.0720,    20.1231,      1.06835  ])
 
-c_rpa = [42.7198,   101.578,      11.4813   ]
+c_rpa = maple_list([42.7198,   101.578,      11.4813   ])
 
-x0_rpa = [-0.409286,  -0.743294,   -0.228344 ]
+x0_rpa = maple_list([-0.409286,  -0.743294,   -0.228344 ])
 
 @helper
 def Q_vwn(b, c):
