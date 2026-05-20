@@ -5,7 +5,8 @@ src/maple2c/<family>/<name>.c.
 
 Usage:
     python3 scripts/sympy2c/compile.py <name> [output.c]
-    python3 scripts/sympy2c/compile.py --all      # regenerate every .py
+    python3 scripts/sympy2c/compile.py --all          # regenerate every .py
+    python3 scripts/sympy2c/compile.py --all -j 8     # ... 8-way parallel
 
 If output.c is omitted, defaults to src/maple2c/<family>/<name>.c.
 """
@@ -13,8 +14,10 @@ If output.c is omitted, defaults to src/maple2c/<family>/<name>.c.
 import argparse
 import importlib.util
 import os
+import subprocess
 import sys
 from argparse import BooleanOptionalAction
+from concurrent.futures import ThreadPoolExecutor
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
@@ -57,15 +60,53 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     print(f"wrote {output}")
 
 
-def compile_all(spin_density=True, maxorder=1):
+def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=600):
+    """Regenerate every functional in parallel.
+
+    Each functional is compiled in its own subprocess, up to `jobs` at a
+    time; per-functional code generation is heavy and independent, so it
+    parallelises cleanly. Each subprocess is capped at `timeout` seconds
+    (SIGKILL) -- some functionals are pathologically slow to generate
+    and must not stall the whole run. timeout=None disables the cap."""
+    names = []
     for family in sorted(os.listdir(_PYTHON_DIR)):
         family_dir = os.path.join(_PYTHON_DIR, family)
         if not os.path.isdir(family_dir):
             continue
         for fname in sorted(os.listdir(family_dir)):
             if fname.endswith(".py") and fname != "__init__.py":
-                compile_one(fname[:-3], spin_density=spin_density,
-                            maxorder=maxorder)
+                names.append(fname[:-3])
+    jobs = jobs or os.cpu_count() or 1
+
+    def _run(name):
+        cmd = [sys.executable, os.path.abspath(__file__), name,
+               "--maxorder", str(maxorder)]
+        if not spin_density:
+            cmd.append("--no-spin-density")
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return name, False, f"timeout (>{timeout}s)"
+        if r.returncode == 0:
+            return name, True, ""
+        last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
+        return name, False, last
+
+    ok, failed = 0, []
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for name, success, err in pool.map(_run, names):
+            if success:
+                ok += 1
+                print(f"  ok    {name}")
+            else:
+                failed.append(name)
+                print(f"  FAIL  {name}: {err}")
+    print(f"\ncompiled {ok} ok, {len(failed)} failed "
+          f"(jobs={jobs}, maxorder={maxorder})")
+    if failed:
+        print("failed: " + " ".join(sorted(failed)))
+    return len(failed)
 
 
 def main():
@@ -86,10 +127,16 @@ def main():
     ap.add_argument("--maxorder", type=int, default=1,
                     help="highest derivative order to generate "
                          "(0=exc, 1=+vxc, 2=+fxc, 3=+kxc, 4=+lxc)")
+    ap.add_argument("-j", "--jobs", type=int, default=None,
+                    help="parallel jobs for --all (default: CPU count)")
+    ap.add_argument("--timeout", type=float, default=600,
+                    help="per-functional timeout in seconds for --all "
+                         "(0 disables)")
     args = ap.parse_args()
 
     if args.all:
-        compile_all(spin_density=args.spin_density, maxorder=args.maxorder)
+        compile_all(spin_density=args.spin_density, maxorder=args.maxorder,
+                    jobs=args.jobs, timeout=(args.timeout or None))
     elif args.name:
         compile_one(args.name, args.output, spin_density=args.spin_density,
                     maxorder=args.maxorder)
