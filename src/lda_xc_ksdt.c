@@ -24,7 +24,7 @@ typedef struct{
   double T;            /* In units of k_B */
   double thetaParam;  /* This takes into account the difference between t and theta_0 */
 
-  double g[3]; /* power, h1 and h2 */
+  double g[3]; /* coefficients in h(rs) function */
   double l[2]; /* lambda1 and lambda2 */
 
   double b[2][5], c[2][3], d[2][5],  e[2][5];
