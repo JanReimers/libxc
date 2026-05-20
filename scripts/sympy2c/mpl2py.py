@@ -37,12 +37,44 @@ _TRIG_MAP = {
 }
 
 
+def _translate_add(expr):
+  """Rewrite Maple `add(BODY, i=LO..HI)` as a Python `sum(...)`.
+
+  Processes the right-most occurrence first so nested and sibling
+  `add(...)` calls are all handled."""
+  while True:
+    matches = list(re.finditer(r'\badd\(', expr))
+    if not matches:
+      return expr
+    idx = matches[-1].start()
+    depth, end = 0, -1
+    for k in range(idx + 3, len(expr)):
+      if expr[k] == "(":
+        depth += 1
+      elif expr[k] == ")":
+        depth -= 1
+        if depth == 0:
+          end = k
+          break
+    if end < 0:
+      return expr
+    inner = expr[idx + 4:end]
+    m = re.search(r',\s*(\w+)\s*=\s*(.+?)\.\.(.+)$', inner)
+    if not m:
+      return expr
+    body, var = inner[:m.start()].strip(), m.group(1)
+    lo, hi = m.group(2).strip(), m.group(3).strip()
+    repl = "sum(({}) for {} in range({}, ({}) + 1))".format(body, var, lo, hi)
+    expr = expr[:idx] + repl + expr[end + 1:]
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = expr.replace("^", "**")
   expr = re.sub(r'\bPi\b', 'pi', expr)
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
+  expr = _translate_add(expr)
   return expr
 
 
@@ -245,7 +277,16 @@ def translate(mpl_text):
     out.append(chunk)
     out.append("")
 
-  return "\n".join(out).rstrip() + "\n", warnings
+  py_text = "\n".join(out).rstrip() + "\n"
+
+  # a clean translation must at least be valid Python
+  try:
+    compile(py_text, "<mpl2py>", "exec")
+  except SyntaxError as e:
+    warnings.append("generated code does not compile (line {}): {}".format(
+        e.lineno, e.msg))
+
+  return py_text, warnings
 
 
 def main():
@@ -260,7 +301,11 @@ def main():
 
   fam = os.path.basename(os.path.dirname(args.mpl))
   name = os.path.basename(args.mpl)[:-len(".mpl")]
-  dest = os.path.join("python", fam, name + ".py")
+  if fam == "maple":
+    # shared library file (maple/<name>.mpl) -> top-level python module
+    dest = os.path.join("python", name + ".py")
+  else:
+    dest = os.path.join("python", fam, name + ".py")
 
   if args.check:
     sys.stderr.write("{}: {} warning(s)\n".format(args.mpl, len(warnings)))
