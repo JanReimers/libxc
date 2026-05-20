@@ -13,15 +13,22 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "lda_exc"
 
 # Data in table 1
-w20_a0 = proc(z) if_ (z=0) then (1-log(2))/pi**2 elif_ (z=1) then (1-log(2))/(2*pi**2) end if_ end proc
+@helper
+def w20_a0(z):
+    return my_piecewise3(Eq(z, 0), (1-log(2))/pi**2, (1-log(2))/(2*pi**2))
 
-w20_a1 = proc(z) if_ (z=0) then (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 7*pi**2/6 - 12*log(2) - 1 ) elif_ (z=1) then 2**(-4/3) * (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 13*pi**2/12 - 12*log(2) + 1/2 ) end if_ end proc
+@helper
+def w20_a1(z):
+    return my_piecewise3(Eq(z, 0), (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 7*pi**2/6 - 12*log(2) - 1 ), 2**(-4/3) * (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 13*pi**2/12 - 12*log(2) + 1/2 ))
 
-w20_b0 = proc(z) if_ (z=0) then -0.071100 + log(2)/6 - 3/(4*pi**2)*evalf(Zeta(3)) elif_ (z=1) then -0.049917 + log(2)/6 - 3/(4*pi**2)*evalf(Zeta(3)) end if_ end proc
+@helper
+def w20_b0(z):
+    return my_piecewise3(Eq(z, 0), -0.071100 + log(2)/6 - 3/(4*pi**2)*evalf(zeta(3)), -0.049917 + log(2)/6 - 3/(4*pi**2)*evalf(zeta(3)))
 
-# Compare eq 12 to eqs 15 and 16
-
-w20_b1 = proc(z) if_ (z=0) then -0.01 elif_ (z=1) then  0 end if_ end proc
+@helper
+def w20_b1(z):
+    # Compare eq 12 to eqs 15 and 16
+    return my_piecewise3(Eq(z, 0), -0.01, 0)
 
 w20_f0 = -0.9
 

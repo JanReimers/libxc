@@ -26,6 +26,7 @@ import sympy as sp
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
     asinh, acosh, atanh, erf, legendre, sech, csch, coth,
+    Eq, Ne,
 )
 
 # Pull in low-level codegen machinery from scripts/sympy2c.
@@ -438,6 +439,14 @@ class xc_erfcx(sp.Function):
         return 2 * y * xc_erfcx(y) - 2 / sp.sqrt(sp.pi)
 
 
+zeta = sp.zeta                    # Maple's Riemann Zeta
+
+
+def evalf(x):
+    """Maple evalf: force numeric evaluation of a constant expression."""
+    return sp.sympify(x).evalf()
+
+
 def maple_taylor(expr, var, point, order):
     """Maple taylor()/series(): the series of `expr` about var=point,
     carried to `order`. The O() term is kept; convert(..., polynom)
@@ -602,6 +611,9 @@ class _MapleList:
 
     def __getitem__(self, i):
         return self._data[int(i) - 1]
+
+    def __setitem__(self, i, value):
+        self._data[int(i) - 1] = value
 
     def __len__(self):
         return len(self._data)
@@ -1106,7 +1118,7 @@ __all__ = [
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
-    "xc_E1_scaled", "xc_erfcx",
+    "xc_E1_scaled", "xc_erfcx", "zeta", "evalf", "Eq", "Ne",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",

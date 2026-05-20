@@ -14,10 +14,12 @@ from gga_c_gapc import *  # $include
 TYPE = "mgga_exc"
 
 # Equations are from the Appendix of Kurth1999_889
+gap_par0[10] = 0.06483*((9*pi)/4)**(2/3)
 
-# TODO(mpl2py): gap_par0[10] = 0.06483*((9*Pi)/4)^(2/3): (* this is approximately equal to 0.23878 *)
+# this is approximately equal to 0.23878
 
 # Eq. (A4)
+
 @helper
 def kcis_G(rs, xt):
     return xt**2*n_total(rs)**(2/3)/8

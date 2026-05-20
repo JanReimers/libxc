@@ -28,21 +28,9 @@ d = 11.02e-3/RS_FACTOR
 
 # this problem.
 
-# TODO(mpl2py): if evalb(Polarization = "unpol") then
-
-@helper
-def f_num(z):
-    return a
-
-# TODO(mpl2py): else
-
-# without the max function we get a float exception for derivatives > 2
-
 @helper
 def f_num(z):
     return a*sqrt(1 -  m_max(m_abs(z), 1e-10)**(5/3))
-
-# TODO(mpl2py): end if:
 
 @helper
 def f_den(rs, xt):

@@ -36,11 +36,56 @@ def _strip_block_comment(text):
   return [ln.rstrip() for ln in body.splitlines()], text[m.end():]
 
 
-# Maple inverse-trig spellings -> SymPy spellings
+# Maple name -> SymPy name rewrites
 _TRIG_MAP = {
     "arcsinh": "asinh", "arccosh": "acosh", "arctanh": "atanh",
     "arcsin": "asin", "arccos": "acos", "arctan": "atan",
+    "Zeta": "zeta",
 }
+
+
+def _translate_cond(cond):
+  """Translate a Maple boolean condition to a SymPy one."""
+  cond = cond.strip()
+  if cond.startswith("(") and cond.endswith(")"):
+    cond = cond[1:-1].strip()
+  m = re.match(r'(.+?)(<=|>=|<>|=|<|>)(.+)', cond)
+  if not m:
+    return _translate_expr(cond)
+  lhs = _translate_expr(m.group(1))
+  rhs = _translate_expr(m.group(3))
+  op = m.group(2)
+  if op == "=":
+    return "Eq({}, {})".format(lhs, rhs)
+  if op == "<>":
+    return "Ne({}, {})".format(lhs, rhs)
+  return "{} {} {}".format(lhs, op, rhs)
+
+
+def _translate_maple_if(s):
+  """Translate `if C then E elif C2 then E2 [else E3] end if` to a
+  my_piecewise3 chain. Returns None if the shape is not recognised."""
+  s = re.sub(r'\bend\s+if\s*$', '', re.sub(r'^if\b', '', s.strip())).strip()
+  else_expr = None
+  m = re.search(r'\belse\b', s)
+  if m:
+    s, else_expr = s[:m.start()], s[m.end():].strip()
+  branches = []
+  for part in re.split(r'\belif\b', s):
+    cm = re.match(r'(.*?)\bthen\b(.*)', part, re.S)
+    if not cm:
+      return None
+    branches.append((_translate_cond(cm.group(1)),
+                     _translate_expr(cm.group(2).strip())))
+  if not branches:
+    return None
+  if else_expr is not None:
+    result = _translate_expr(else_expr)
+  else:
+    result = branches.pop()[1]      # last elif supplies the else value
+  for cond, expr in reversed(branches):
+    result = "my_piecewise3({}, {}, {})".format(cond, expr, result)
+  return result
 
 
 def _translate_iterators(expr):
@@ -160,6 +205,12 @@ def _translate_series(expr):
   return expr
 
 
+def _ends_statement(buf):
+  """True if buf ends a Maple statement -- ends with ':' once any
+  trailing (* *) comments are removed."""
+  return re.sub(r'(\(\*.*?\*\)\s*)+$', '', buf, flags=re.S).rstrip().endswith(":")
+
+
 def _split_maple_statements(buf):
   """Split a Maple source buffer into individual ':'-terminated
   statements. ':=' is not a terminator; (* *) comments are kept intact
@@ -244,6 +295,11 @@ def _translate_def(text):
         s = " ".join(re.sub(r'\(\*.*?\*\)', ' ', st, flags=re.S).split())
         if not s or re.match(r'(local|global|option)\b', s):
           continue                       # declarations: not needed in Python
+        if re.match(r'if\b', s):         # a proc body that is an if-chain
+          piecewise = _translate_maple_if(s)
+          if piecewise is not None:
+            lines.append("    return " + piecewise)
+            continue
         rm = re.match(r'return\b(.*)', s)
         if rm:
           lines.append("    return " + _translate_expr(rm.group(1).strip()))
@@ -455,10 +511,61 @@ def translate(mpl_text):
       i += 1
       continue
 
+    # ---- if evalb(Polarization = "...") then ... else ... end if ------
+    # Defines something differently for unpol vs pol. The engine already
+    # handles unpol (zeta=0) and pol separately, and the pol branch is
+    # the general formula -- emit only that branch.
+    m = re.match(r'if\s+evalb\s*\(\s*Polarization\s*=\s*"(\w+)"', stripped)
+    if m:
+      polariz = m.group(1)
+      buf = line
+      while not re.search(r'\bend\s+if\b', buf) and i + 1 < n:
+        i += 1
+        buf += "\n" + lines[i]
+      i += 1
+      inner = re.sub(r'^.*?\bthen\b', '', buf, count=1, flags=re.S)
+      inner = re.sub(r'\bend\s+if\b.*$', '', inner, flags=re.S)
+      em = re.search(r'\belse\b', inner)
+      pol_blk = (inner[em.end():] if em else "") if polariz == "unpol" \
+          else (inner[:em.start()] if em else inner)
+      for stmt in _split_maple_statements(pol_blk):
+        code = re.sub(r'\(\*.*?\*\)', ' ', stmt, flags=re.S).strip()
+        if code:
+          chunk, warn = _translate_def(code)
+          defs.append(chunk)
+          warnings.extend(warn)
+          seen_def = True
+      continue
+
+    # ---- IDENT[index] := expr : a Maple indexed (element) assignment --
+    if re.match(r'\w+\s*\[\s*\d+\s*\]\s*:?=', stripped):
+      buf = line
+      while not _ends_statement(buf) and i + 1 < n:
+        i += 1
+        buf += "\n" + lines[i]
+      i += 1
+      for stmt in _split_maple_statements(buf):
+        for cmt in re.findall(r'\(\*(.*?)\*\)', stmt, re.S):
+          t = " ".join(cmt.split())
+          defs.append("# " + t if t else "#")
+        code = re.sub(r'\(\*.*?\*\)', ' ', stmt, flags=re.S).strip()
+        if not code:
+          continue
+        am = re.match(r'(\w+)\s*\[\s*(\d+)\s*\]\s*:?=\s*(.*)', code)
+        if am:
+          defs.append("{}[{}] = {}".format(
+              am.group(1), am.group(2),
+              _translate_expr(am.group(3).strip())))
+          seen_def = True
+        else:
+          defs.append("# TODO(mpl2py): " + code)
+          warnings.append("unhandled: " + code[:60])
+      continue
+
     # ---- `diff/FUNC` := ... : a Maple custom-derivative rule ----------
     if stripped.startswith("`diff/"):
       buf = line
-      while not buf.rstrip().endswith(":") and i + 1 < n:
+      while not _ends_statement(buf) and i + 1 < n:
         i += 1
         buf += "\n" + lines[i]
       i += 1
@@ -481,7 +588,7 @@ def translate(mpl_text):
         if re.search(r':?=\s*proc\b', buf):
           if re.search(r'\bend\s+proc\b', buf):
             break
-        elif buf.rstrip().endswith(":"):
+        elif _ends_statement(buf):
           break
         i += 1
         buf += "\n" + lines[i]
