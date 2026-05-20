@@ -1151,8 +1151,12 @@ class _ParamPrefixPrinter(HelperCPrinter):
         return expr.name
 
 
-def compile_module(mod, output_path, max_order=4, spin_density=True):
+def compile_module(mod, output_path, max_order=1, spin_density=True):
     """Generate C code from a math module and write it to output_path.
+
+    max_order is the highest derivative order generated -- 0 is exc, 1
+    adds vxc, and 2/3/4 add fxc/kxc/lxc. It defaults to 1 (first
+    derivatives): the higher orders are far more expensive to generate.
 
     Exchange and kinetic-energy functionals obey exact spin scaling, so
     each spin channel is evaluated independently from its own same-spin
