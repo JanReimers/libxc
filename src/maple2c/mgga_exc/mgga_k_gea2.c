@@ -150,11 +150,11 @@ static inline double gea2_q_d4(const xc_func_type *p, double u) {
 }
 
 static inline double gea2_f0(const xc_func_type *p, double s, double q) {
-  return 2.2222222222222223*q + 0.18518518518518517*(s * s) + 0.1e1;
+  return (0.20e2 / 0.9e1)*q + (0.5e1 / 0.27e2)*(s * s) + 0.1e1;
 }
 
 static inline double gea2_f0_d01(const xc_func_type *p, double s, double q) {
-  return 2.2222222222222223;
+  return 0.20e2 / 0.9e1;
 }
 
 static inline double gea2_f0_d02(const xc_func_type *p, double s, double q) {
@@ -170,7 +170,7 @@ static inline double gea2_f0_d04(const xc_func_type *p, double s, double q) {
 }
 
 static inline double gea2_f0_d10(const xc_func_type *p, double s, double q) {
-  return 0.37037037037037035*s;
+  return (0.10e2 / 0.27e2)*s;
 }
 
 static inline double gea2_f0_d11(const xc_func_type *p, double s, double q) {
@@ -186,7 +186,7 @@ static inline double gea2_f0_d13(const xc_func_type *p, double s, double q) {
 }
 
 static inline double gea2_f0_d20(const xc_func_type *p, double s, double q) {
-  return 0.37037037037037035;
+  return 0.10e2 / 0.27e2;
 }
 
 static inline double gea2_f0_d21(const xc_func_type *p, double s, double q) {
