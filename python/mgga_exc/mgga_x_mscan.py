@@ -20,23 +20,15 @@ TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_x_mscan_params"
 
 # compute sigma1 from xs0, xs1 and xt
-mscan_sigma1 = proc(rs, z, xt, xs0, xs1) local sigma0, sigma1, sigma2
-
-# xs0 = sqrt(sigma0)/na^(4/3)
-
-sigma0 = (xs0*n_spin(rs,z)**(4/3))**2
-
-# xs2 = sqrt(sigma2)/na^(4/3)
-
-sigma2 = (xs1*n_spin(rs,-z)**(4/3))**2
-
-# xt = sqrt(sigma0 + 2*sigma1 + sigma2)/(na+nb)^(4/3)
-
-sigma1 = ((n_total(rs)**(4/3)*xt)**2 - sigma0 - sigma2)/2
-
-# TODO(mpl2py): return sigma1:
-
-# TODO(mpl2py): end proc:
+@helper
+def mscan_sigma1(rs, z, xt, xs0, xs1):
+    # xs0 = sqrt(sigma0)/na^(4/3)
+    sigma0 = (xs0*n_spin(rs,z)**(4/3))**2
+    # xs2 = sqrt(sigma2)/na^(4/3)
+    sigma2 = (xs1*n_spin(rs,-z)**(4/3))**2
+    # xt = sqrt(sigma0 + 2*sigma1 + sigma2)/(na+nb)^(4/3)
+    sigma1 = ((n_total(rs)**(4/3)*xt)**2 - sigma0 - sigma2)/2
+    return sigma1
 
 # Redefine scaled gradient; since this is now the total density the factor is different
 

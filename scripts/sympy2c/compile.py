@@ -19,8 +19,14 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
 _PYTHON_DIR = os.path.join(_REPO, "python")
 
-# Make `from libxc_codegen import *` resolvable inside math files.
+# Make `from libxc_codegen import *` resolvable inside math files, and
+# `from <name> import *` ($include of another functional / library
+# module) resolvable across the python/ family subdirectories.
 sys.path.insert(0, _PYTHON_DIR)
+for _entry in sorted(os.listdir(_PYTHON_DIR)):
+    _sub = os.path.join(_PYTHON_DIR, _entry)
+    if os.path.isdir(_sub):
+        sys.path.insert(0, _sub)
 
 import libxc_codegen  # noqa: E402
 

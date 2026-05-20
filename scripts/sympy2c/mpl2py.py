@@ -230,6 +230,35 @@ def _translate_def(text):
   if not m:
     m = re.match(r'(\w+)\s*->(.*)', rhs, re.S)
   if not m:
+    # proc(PARAMS) STATEMENTS end proc -- a multi-statement function
+    pm = re.match(r'proc\s*\(([^)]*)\)(.*)end\s+proc', rhs, re.S)
+    if pm:
+      pargs = ", ".join(_safe_ident(a.strip())
+                        for a in pm.group(1).split(",") if a.strip())
+      lines = []
+      for st in _split_maple_statements(pm.group(2)):
+        # keep any (* *) comments as Python comments
+        for cmt in re.findall(r'\(\*(.*?)\*\)', st, re.S):
+          t = " ".join(cmt.split())
+          lines.append("    # " + t if t else "    #")
+        s = " ".join(re.sub(r'\(\*.*?\*\)', ' ', st, flags=re.S).split())
+        if not s or re.match(r'(local|global|option)\b', s):
+          continue                       # declarations: not needed in Python
+        rm = re.match(r'return\b(.*)', s)
+        if rm:
+          lines.append("    return " + _translate_expr(rm.group(1).strip()))
+          continue
+        am = re.match(r'(\w+)\s*:?=\s*(.*)', s)
+        if am:
+          lines.append("    {} = {}".format(
+              _safe_ident(am.group(1)), _translate_expr(am.group(2).strip())))
+          continue
+        warnings.append("unhandled proc statement: " + s[:50])
+        lines.append("    # TODO(mpl2py): " + s)
+      decorator = "" if name == "f" else "@helper\n"
+      return ("{}def {}({}):\n{}".format(decorator, name, pargs,
+                                         "\n".join(lines)), warnings)
+
     # plain assignment (a constant or a non-callable expression): a
     # module-level binding is the faithful translation. A list literal
     # is wrapped so it keeps Maple's 1-based subscripting.
@@ -446,10 +475,25 @@ def translate(mpl_text):
     # any comments are preserved as Python comments.
     if re.match(r'\w+\s*:?=(?!=)', stripped):
       buf = line
-      while not buf.rstrip().endswith(":") and i + 1 < n:
+      # a `proc` body has its own ':'-terminated statements -- it runs
+      # to `end proc`, not to the first ':'
+      while i + 1 < n:
+        if re.search(r':?=\s*proc\b', buf):
+          if re.search(r'\bend\s+proc\b', buf):
+            break
+        elif buf.rstrip().endswith(":"):
+          break
         i += 1
         buf += "\n" + lines[i]
       i += 1
+      # a proc definition is one statement; hand it straight to
+      # _translate_def rather than splitting on its inner ':'
+      if re.search(r':?=\s*proc\b', buf):
+        chunk, warn = _translate_def(buf)
+        defs.append(chunk)
+        warnings.extend(warn)
+        seen_def = True
+        continue
       for stmt in _split_maple_statements(buf):
         # keep any (* *) comments, emitted as Python comments
         for cmt in re.findall(r'\(\*(.*?)\*\)', stmt, re.S):
