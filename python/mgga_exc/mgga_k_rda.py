@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_rda_params"
-
 params_a_A0 = param("A0")
 params_a_A1 = param("A1")
 params_a_a = param("a")
@@ -68,3 +65,6 @@ def rda_f(xs, us):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(rda_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_rda_params"

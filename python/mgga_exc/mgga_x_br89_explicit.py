@@ -14,10 +14,8 @@
 #   params = (mgga_x_br89_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_br89 import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_br89_params"
+include('mgga_x_br89')  # $include
 
 # This is only used in B00
 # params_a_at := 0
@@ -68,3 +66,6 @@ def br89_mx(Q):
         pgk_x_upper(m_max(br89_y(Q),  br89_min_Q))
         )
     )
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_br89_params"

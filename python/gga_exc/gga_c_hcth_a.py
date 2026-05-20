@@ -9,10 +9,6 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_vwn import *  # $include
-from b97 import *  # $include
-
-TYPE = "gga_exc"
 
 gamma_ss = Float('0.2')
 
@@ -22,8 +18,14 @@ gamma_ab = Float('0.006')
 
 cc_ab = maple_list([Float('0.836897'),  Float('1.72051'),  -Float('2.78498'),  -Float('4.57504'), Float('0.0')])
 
+include('lda_c_vwn')  # $include
+
+include('b97')  # $include
+
 def f(rs, z, xt, xs0, xs1):
     return (
         b97_f(f_vwn, gamma_ss, cc_ss, gamma_ab, cc_ab,
         rs, z, xs0, xs1)
     )
+
+TYPE = "gga_exc"

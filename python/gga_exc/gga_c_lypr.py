@@ -14,11 +14,8 @@
 #   params = (gga_c_lypr_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_lyp import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_lypr_params"
-
+include('gga_c_lyp')  # $include
 params_a_m2 = param("m2")
 params_a_omega = param("omega")
 params_a_a = param("a")
@@ -66,3 +63,6 @@ def f_lypr(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_lypr(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_lypr_params"

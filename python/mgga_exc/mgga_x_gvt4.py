@@ -9,13 +9,12 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gvt4 import *  # $include
-
-TYPE = "mgga_exc"
 
 gvt4_alpha = Float('0.00186726')
 
 gvt4_coeff_d = maple_list([-Float('9.800683e-01'), -Float('3.556788e-03'), Float('6.250326e-03'), -Float('2.354518e-05'), -Float('1.282732e-04'), Float('3.574822e-04')])
+
+include('gvt4')  # $include
 
 @helper
 def gvt4_f(x, u, t):
@@ -23,3 +22,5 @@ def gvt4_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(gvt4_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

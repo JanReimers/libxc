@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_bkl_params"
-
 params_a_gamma = param("gamma")
 params_a_kappa = param("kappa")
 params_a_alpha = param("alpha")
@@ -34,3 +31,6 @@ def bkl_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(bkl_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_bkl_params"

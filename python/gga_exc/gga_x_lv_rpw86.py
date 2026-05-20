@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pw86 import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_x_rpw86_params
+include('gga_x_pw86')  # $include
 lv_alpha = Float('0.02178')
 
 lv_beta = Float('1.15')
@@ -33,3 +31,5 @@ def lv_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(lv_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

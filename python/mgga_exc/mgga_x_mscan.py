@@ -14,10 +14,8 @@
 #   params = (mgga_x_mscan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_scan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_mscan_params"
+include('mgga_x_scan')  # $include
 
 # compute sigma1 from xs0, xs1 and xt
 @helper
@@ -55,3 +53,6 @@ def mscan_f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mscan_f(rs, z_thr( z), xt, xs0, xs1, u0, u1, t0, t1)*(my_piecewise3(screen_dens(rs, z), Integer(0), lda_x_spin(rs, z_thr(z))) + my_piecewise3(screen_dens(rs, -z), Integer(0), lda_x_spin(rs, z_thr(-z))))
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_mscan_params"

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # $define xc_dimensions_2d
 amgb_aa = maple_list([ -Float('0.1925'),     Float('0.117331'),    Float('0.0234188') ])
 
@@ -54,3 +52,5 @@ def f_amgb(rs, z):
 
 def f(rs, z):
     return f_amgb(rs, z)
+
+TYPE = "lda_exc"

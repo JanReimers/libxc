@@ -16,9 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_hcth_a_params"
-
 # eq 31
 params_a_gamma = param("gamma")
 params_a_c0 = param("c0")
@@ -40,3 +37,6 @@ def hcth_a_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(hcth_a_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_hcth_a_params"

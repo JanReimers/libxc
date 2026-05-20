@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "gga_exc"
 
 # $define lda_c_pw_params
+include('lda_c_pw')  # $include
 pw91_C_c0 = Float('4.235e-3')
 
 pw91_alpha = Float('0.09')
@@ -75,3 +73,5 @@ def f_pw91(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_pw91(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"

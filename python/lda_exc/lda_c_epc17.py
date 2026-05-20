@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_epc17_params"
-
 # Equation (13)
 params_a_a = param("a")
 params_a_b = param("b")
@@ -38,3 +35,6 @@ def f_epc17(rs, zeta):
 
 def f(rs, zeta):
     return f_epc17(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_epc17_params"

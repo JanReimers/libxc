@@ -9,10 +9,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_kcis import *  # $include
 
-TYPE = "mgga_exc"
-
+include('mgga_c_kcis')  # $include
 kcisk_p = Float('0.193')
 
 kcisk_gcnst = Integer(20)/(Integer(3)*pi*(Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3)))
@@ -52,3 +50,5 @@ def kcis_gga1(rs, xt):
         f_pw(rs, Integer(1)) /
         (Integer(1) + kcisk_p*log(Integer(1) + Integer(2)**(-Integer(1)/Integer(3))*kcisk_gamma1(rs)*kcis_t(rs, xt)**Integer(2)/(kcisk_p*m_abs(f_pw(rs, Integer(1)))) ))
     )
+
+TYPE = "mgga_exc"

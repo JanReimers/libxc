@@ -9,11 +9,9 @@
 #   params = (mgga_c_ltapw_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-PARAMS_STRUCT = "mgga_c_ltapw_params"
 
 # $define lda_c_pw_params
+include('lda_c_pw')  # $include
 
 # kinetic energy density to electron density
 params_a_ltafrac = param("ltafrac")
@@ -44,3 +42,5 @@ def eff_z(rs, z, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_pw(eff_rs(rs, z, ts0, ts1), eff_z(rs, z, ts0, ts1))
+
+PARAMS_STRUCT = "mgga_c_ltapw_params"

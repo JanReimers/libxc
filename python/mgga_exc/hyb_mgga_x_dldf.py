@@ -9,12 +9,10 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pbe import *  # $include
-
-TYPE = "mgga_exc"
 
 # params_a_kappa := 4.8827323
 # params_a_mu := 0.3511128
+include('gga_x_pbe')  # $include
 params_a_kappa = param("kappa")
 params_a_mu = param("mu")
 
@@ -28,3 +26,5 @@ def dldf_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(dldf_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

@@ -9,14 +9,12 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pbe import *  # $include
-from gga_x_pw91 import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_x_pbe_tca_params
+include('gga_x_pbe')  # $include
 
 # $define gga_x_pw91_params
+include('gga_x_pw91')  # $include
 bpccac_malpha = Integer(1)
 
 bpccac_mbeta = Integer(19)
@@ -37,3 +35,5 @@ def bpccac_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(bpccac_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

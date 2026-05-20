@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_xc_lp90_params"
-
 # Equation (60)
 params_a_c0 = param("c0")
 params_a_d0 = param("d0")
@@ -29,3 +26,6 @@ def lp90_f(rs, z, xt, us0, us1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return lp90_f(rs, z, xt, us0, us1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_xc_lp90_params"

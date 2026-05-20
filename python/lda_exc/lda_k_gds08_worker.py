@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_k_gds08_params"
-
 params_a_A = param("A")
 params_a_B = param("B")
 params_a_C = param("C")
@@ -43,3 +40,6 @@ def gds08_f(rs, z):
 
 def f(rs, z):
     return gds08_f(rs, z)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_k_gds08_params"

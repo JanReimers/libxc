@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_pw91_params"
-
 # $ifdef gga_x_pw91_params
 # params_a_a := 0.19645
 # params_a_b := 7.7956
@@ -52,3 +49,6 @@ def pw91_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pw91_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_pw91_params"

@@ -14,12 +14,9 @@
 #   params = (mgga_c_m06l_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_vsxc import *  # $include
-from mgga_c_m05 import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_m06l_params"
-
+include('mgga_c_vsxc')  # $include
+include('mgga_c_m05')  # $include
 @helper
 def m06l_f(rs, z, xs0, xs1, ts0, ts1):
     return (
@@ -29,3 +26,6 @@ def m06l_f(rs, z, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return m06l_f(rs, z, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_m06l_params"

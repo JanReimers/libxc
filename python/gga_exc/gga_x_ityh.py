@@ -9,12 +9,10 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_b88 import *  # $include
-from lda_x_erf import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_x_b88_params
+include('gga_x_b88')  # $include
+include('lda_x_erf')  # $include
 @helper
 def ityh_enhancement(xs):
     return b88_f(xs)
@@ -41,3 +39,5 @@ def ityh_f(rs, z, xs):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange_nsp(ityh_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

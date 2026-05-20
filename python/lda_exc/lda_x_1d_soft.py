@@ -18,7 +18,11 @@
 #   params = (lda_x_1d_exponential_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x_1d_exponential import *  # $include
+
+include('lda_x_1d_exponential')  # $include
+@helper
+def x1d_inter(x):
+    return Float('2.0')*BesselK(Integer(0), x)
 
 TYPE = "lda_exc"
 PARAMS_STRUCT = "lda_x_1d_exponential_params"
@@ -28,7 +32,3 @@ REPLACE = [
     ('int1\\(', 'xc_integrate(func1, NULL, 0.0, '),
     ('int2\\(', 'xc_integrate(func2, NULL, 0.0, '),
 ]
-
-@helper
-def x1d_inter(x):
-    return Float('2.0')*BesselK(Integer(0), x)

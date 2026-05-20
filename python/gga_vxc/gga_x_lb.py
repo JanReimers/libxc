@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_vxc"
-PARAMS_STRUCT = "gga_x_lb_params"
-
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 params_a_alpha = param("alpha")
@@ -36,3 +33,6 @@ def lb_f(rs, z, x):
 
 def f(rs, z, xt, xs0, xs1):
     return lb_f(rs, z, xs0)
+
+TYPE = "gga_vxc"
+PARAMS_STRUCT = "gga_x_lb_params"

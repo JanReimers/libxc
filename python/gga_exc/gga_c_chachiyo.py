@@ -14,12 +14,9 @@
 #   params = (gga_c_chachiyo_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_chachiyo_mod import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_chachiyo_params"
 
 # Functional is based on Chachiyo correlation with modified spin scaling
+include('lda_c_chachiyo_mod')  # $include
 
 # Reduced gradient parameter
 params_a_h = param("h")
@@ -36,3 +33,6 @@ def f_chachiyo_gga(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_chachiyo_gga(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_chachiyo_params"

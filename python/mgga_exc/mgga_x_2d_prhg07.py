@@ -12,12 +12,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-REPLACE = [
-    ('BesselI\\(0, ', 'xc_bessel_I0('),
-    ('BesselI\\(1, ', 'xc_bessel_I1('),
-]
-
 # $define xc_dimensions_2d
 @helper
 def prhg07_C(x, u, t):
@@ -39,3 +33,9 @@ def prhg07_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(prhg07_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+REPLACE = [
+    ('BesselI\\(0, ', 'xc_bessel_I0('),
+    ('BesselI\\(1, ', 'xc_bessel_I1('),
+]

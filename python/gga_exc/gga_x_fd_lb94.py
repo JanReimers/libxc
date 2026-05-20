@@ -17,13 +17,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_fd_lb94_params"
-REPLACE = [
-    ('fd_int0\\(', 'xc_integrate(func0, &(params->beta), 0.0, '),
-    ('fd_int1\\(', 'xc_integrate(func1, &(params->beta), 0.0, '),
-]
-
 params_a_beta = param("beta")
 
 class fd_int0(Function):
@@ -57,3 +50,10 @@ def fd_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(fd_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_fd_lb94_params"
+REPLACE = [
+    ('fd_int0\\(', 'xc_integrate(func0, &(params->beta), 0.0, '),
+    ('fd_int1\\(', 'xc_integrate(func1, &(params->beta), 0.0, '),
+]

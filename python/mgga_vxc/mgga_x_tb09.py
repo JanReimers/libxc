@@ -15,13 +15,8 @@
 # replace: "br89_x\(" -> "xc_mgga_x_br89_get_x("
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_br89 import *  # $include
 
-TYPE = "mgga_vxc"
-PARAMS_STRUCT = "mgga_x_tb09_params"
-REPLACE = [
-    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
-]
+include('mgga_x_br89')  # $include
 
 # params_a_gamma := 0.8
 params_a_gamma = param("gamma")
@@ -41,3 +36,9 @@ def tb09_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return tb09_f(rs, z, xs0, u0, t0)
+
+TYPE = "mgga_vxc"
+PARAMS_STRUCT = "mgga_x_tb09_params"
+REPLACE = [
+    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
+]

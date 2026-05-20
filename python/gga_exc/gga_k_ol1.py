@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 # The third terms in Equations (14) and (15) are wrong.
 # The expression below reproduces the OL1 results in Table I.
 @helper
@@ -20,3 +18,5 @@ def ol1_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(ol1_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

@@ -11,11 +11,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-REPLACE = [
-    ('mbrxc_x\\(', 'xc_mgga_x_mbrxc_get_x('),
-]
-
 y = Symbol("y")
 
 mbrxc_a1 = Float('0.074746')
@@ -69,3 +64,8 @@ def mbrxc_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(mbrxc_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+REPLACE = [
+    ('mbrxc_x\\(', 'xc_mgga_x_mbrxc_get_x('),
+]

@@ -10,10 +10,9 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_tm import *  # $include
-from lda_x_erf import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_x_tm')  # $include
+include('lda_x_erf')  # $include
 
 # See text after eq 7
 @helper
@@ -49,3 +48,5 @@ def pjs18_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(pjs18_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

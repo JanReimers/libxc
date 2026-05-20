@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_csk_params"
-
 params_a_csk_a = param("csk_a")
 
 @helper
@@ -74,3 +71,6 @@ def csk_f(x, u):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(csk_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_csk_params"

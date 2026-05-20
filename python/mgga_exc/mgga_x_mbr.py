@@ -16,13 +16,8 @@
 # replace: "br89_x\(" -> "xc_mgga_x_br89_get_x("
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_br89 import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_mbr_params"
-REPLACE = [
-    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
-]
+include('mgga_x_br89')  # $include
 
 # params_a_at := 0
 
@@ -73,3 +68,9 @@ def br89_Q(x, u, t):
         - Integer(2)*params_a_gamma*mbr_D(t, x)
         )
     )
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_mbr_params"
+REPLACE = [
+    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
+]

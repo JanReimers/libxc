@@ -15,12 +15,9 @@
 #   params = (gga_c_p86_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pz import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_p86_params"
 
 # $define lda_c_pz_params
+include('lda_c_pz')  # $include
 
 # Equation (4)
 params_a_aa = param("aa")
@@ -68,3 +65,6 @@ def f_p86(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_p86(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_p86_params"

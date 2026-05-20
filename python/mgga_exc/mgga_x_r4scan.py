@@ -14,10 +14,8 @@
 #   params = (mgga_x_r4scan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_r2scan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_r4scan_params"
+include('mgga_x_r2scan')  # $include
 
 # r4SCAN is obtained from r2SCAN by replacing the enhancement factor
 
@@ -77,3 +75,6 @@ def r4scan_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(r4scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_r4scan_params"

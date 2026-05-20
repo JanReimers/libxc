@@ -9,12 +9,10 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x import *  # $include
-from attenuation import *  # $include
-
-TYPE = "lda_exc"
 
 # $define lda_x_params
+include('lda_x')  # $include
+include('attenuation')  # $include
 a_cnst = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))*p_a_cam_omega/Integer(2)
 
 lda_x_ax = -RS_FACTOR*X_FACTOR_C/Integer(2)**(Integer(4)/Integer(3))
@@ -29,3 +27,5 @@ def f_lda_x_erf(rs, z):
 
 def f(rs, z):
     return f_lda_x_erf(rs, z)
+
+TYPE = "lda_exc"

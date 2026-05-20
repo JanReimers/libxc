@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_rational_p_params"
-
 params_a_C2 = param("C2")
 params_a_p = param("p")
 
@@ -31,3 +28,6 @@ def rational_p_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(rational_p_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_rational_p_params"

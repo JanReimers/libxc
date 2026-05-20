@@ -14,10 +14,10 @@
 #   params = (gga_k_lc94_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pw91 import *  # $include
+
+include('gga_x_pw91')  # $include
+def f(rs, z, xt, xs0, xs1):
+    return gga_kinetic(pw91_f, rs, z, xs0, xs1)
 
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_k_lc94_params"
-
-def f(rs, z, xt, xs0, xs1):
-    return gga_kinetic(pw91_f, rs, z, xs0, xs1)

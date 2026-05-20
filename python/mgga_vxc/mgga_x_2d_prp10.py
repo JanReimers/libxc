@@ -11,15 +11,9 @@
 # replace: "BesselI\(1, " -> "xc_bessel_I1("
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_2d_prhg07 import *  # $include
-
-TYPE = "mgga_vxc"
-REPLACE = [
-    ('BesselI\\(0, ', 'xc_bessel_I0('),
-    ('BesselI\\(1, ', 'xc_bessel_I1('),
-]
 
 # $define xc_dimensions_2d
+include('mgga_x_2d_prhg07')  # $include
 
 # we add here a threshold of 1e-10 for either tau or the Fermi curvature
 @helper
@@ -31,3 +25,9 @@ def prp10_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return prp10_f(rs, z, xs0, u0, t0)
+
+TYPE = "mgga_vxc"
+REPLACE = [
+    ('BesselI\\(0, ', 'xc_bessel_I0('),
+    ('BesselI\\(1, ', 'xc_bessel_I1('),
+]

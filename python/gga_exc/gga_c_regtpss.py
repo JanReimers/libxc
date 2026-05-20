@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_c_pbe_params
+include('gga_c_pbe')  # $include
 
 # in the paper we have beta_a = 0.066725
 beta_a = Float('0.066724550603149220')
@@ -29,3 +27,5 @@ beta_c = Float('0.1778')
 @helper
 def mbeta(rs, t):
     return beta_a*(Integer(1) + beta_b*rs)/(Integer(1) + beta_c*rs)
+
+TYPE = "gga_exc"

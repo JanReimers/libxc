@@ -16,9 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_gdme_params"
-
 params_a_AA = param("AA")
 params_a_BB = param("BB")
 params_a_a = param("a")
@@ -33,3 +30,6 @@ def gdme_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(gdme_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_gdme_params"

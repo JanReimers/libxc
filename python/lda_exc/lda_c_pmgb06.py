@@ -9,12 +9,10 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "lda_exc"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 alpha = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))
 
 # Eq. (46) of Phys. Rev. A 73, 032506 (2006)
@@ -176,3 +174,5 @@ def pmgb_ec_LR(rs, z):
 
 def f(rs, z):
     return pmgb_ec_LR(rs, z)
+
+TYPE = "lda_exc"

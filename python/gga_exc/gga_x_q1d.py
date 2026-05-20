@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pbe import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_x_pbe_sol_params
+include('gga_x_pbe')  # $include
 q1d_a = Float('0.06525')
 
 @helper
@@ -26,3 +24,5 @@ def q1d_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(q1d_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

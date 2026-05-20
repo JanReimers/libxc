@@ -19,13 +19,9 @@
 #   params = (gga_x_pbe_erf_gws_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x_erf import *  # $include
-from lda_x_erf import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_pbe_erf_gws_params"
 
 # short-range LDA is the basis of short-range PBE
+include('lda_x_erf')  # $include
 
 #
 # in short-range PBE, the constant b is now mu-dependent.
@@ -109,6 +105,8 @@ def nu_2(rs, z):
 def pbe_x_erf_gws_Fx(rs, z, s):
     return Integer(1) + pbe_x_erf_gws_kappa_fx(rs,z)*(Integer(1) - pbe_x_erf_gws_kappa_fx(rs,z)/(pbe_x_erf_gws_kappa_fx(rs,z) + pbe_x_erf_gws_b_mod(nu_2(rs,z))*s**Integer(2)))
 
+include('lda_x_erf')  # $include
+
 # first part of eq. (3)
 
 @helper
@@ -130,3 +128,6 @@ def f(rs, z, xt, xs0, xs1):
         + my_piecewise3(screen_dens(rs,-z),Integer(0),f_pbe_x_erf_gws_spin(rs_b(rs,z),Integer(1),xs1)*n_spin(rs,-z))
         )/n_total(rs))
     )
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_pbe_erf_gws_params"

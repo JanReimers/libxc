@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_ol2_params"
-
 # The third terms in Equations (14) and (15) are wrong.
 # The expression below reproduces the OL2 results in Table I.
 params_a_aa = param("aa")
@@ -34,3 +31,6 @@ def ol2_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(ol2_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_ol2_params"

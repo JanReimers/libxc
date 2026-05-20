@@ -17,9 +17,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_2d_prm_params"
-
 # $define xc_dimensions_2d
 params_a_c = param("c")
 
@@ -51,3 +48,6 @@ def f0(rs):
 
 def f(rs, z):
     return f0(rs)*pi/(Integer(2)*prm_q*prm_q)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_2d_prm_params"

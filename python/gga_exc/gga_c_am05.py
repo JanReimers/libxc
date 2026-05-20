@@ -15,13 +15,10 @@
 #   params = (gga_c_am05_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_am05_params"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 params_a_alpha = param("alpha")
 params_a_gamma = param("gamma")
 
@@ -40,3 +37,6 @@ def f(rs, z, xt, xs0, xs1):
         + opz_pow_n(-z,Integer(1))/Integer(2) * ff(X2S*xs1)
         )
     )
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_am05_params"

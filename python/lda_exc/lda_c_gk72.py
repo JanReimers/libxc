@@ -11,8 +11,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # eq 21
 @helper
 def f_ls(rs, zeta):
@@ -39,3 +37,5 @@ def f(rs, zeta):
         my_piecewise5(
         rs < Float('0.7'), f_ls(rs, zeta),  rs < Integer(10),  f_ms(rs, zeta), f_hs(rs, zeta))
     )
+
+TYPE = "lda_exc"

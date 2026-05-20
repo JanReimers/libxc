@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 c09x_mu = Float('0.0617')
 
 c09x_kappa = Float('1.245')
@@ -28,3 +26,5 @@ def c09x_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(c09x_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

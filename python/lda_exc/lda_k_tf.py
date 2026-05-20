@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_k_tf_params"
-
 params_a_ax = param("ax")
 
 @helper
@@ -26,3 +23,6 @@ def f_zeta_k(z):
 
 def f(rs, zeta):
     return params_a_ax*f_zeta_k(zeta)/rs**Integer(2)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_k_tf_params"

@@ -14,11 +14,6 @@
 #   params = (hyb_mgga_xc_wb97_mv_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x_erf import *  # $include
-from b97mv import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "hyb_mgga_xc_wb97_mv_params"
 
 params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
@@ -38,6 +33,10 @@ b97mv_gamma_os = Float('0.006')
 
 b97mv_par_os = maple_list([ [  params_a_c_os[Integer(1)],  Integer(0), Integer(0)], [  params_a_c_os[Integer(2)],  Integer(1), Integer(0)], [  params_a_c_os[Integer(3)],  Integer(2), Integer(0)], [  params_a_c_os[Integer(4)],  Integer(2), Integer(1)], [  params_a_c_os[Integer(5)],  Integer(6), Integer(0)], [  params_a_c_os[Integer(6)],  Integer(6), Integer(1)] ])
 
+include('lda_x_erf')  # $include
+
+include('b97mv')  # $include
+
 @helper
 def wb97mv_f(rs, z, xs0, xs1, ts0, ts1):
     return (
@@ -52,3 +51,6 @@ def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
         wb97mv_f(rs, z, xs0, xs1, ts0, ts1) +
         b97mv_f(rs, z, xs0, xs1, ts0, ts1)
     )
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "hyb_mgga_xc_wb97_mv_params"

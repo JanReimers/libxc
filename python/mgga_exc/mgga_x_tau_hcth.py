@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_tau_hcth_params"
-
 params_a_cx_local = param_array("cx_local")
 params_a_cx_nlocal = param_array("cx_nlocal")
 
@@ -45,3 +42,6 @@ def hcth_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(hcth_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_tau_hcth_params"

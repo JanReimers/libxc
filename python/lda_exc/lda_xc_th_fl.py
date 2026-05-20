@@ -14,10 +14,6 @@
 #   params = (lda_xc_th_fl_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from th import *  # $include
-
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_xc_th_fl_params"
 
 # params_a_n := 4
 
@@ -26,6 +22,8 @@ PARAMS_STRUCT = "lda_xc_th_fl_params"
 # params_a_b := [0, 0, 0, 0]
 # params_a_c := [0, 0, 0, 0]
 # params_a_d := [0, 0, 0, 0]
+
+include('th')  # $include
 params_a_n = param("n")
 params_a_a = param_array("a")
 params_a_b = param_array("b")
@@ -34,3 +32,6 @@ params_a_d = param_array("d")
 
 def f(rs, z):
     return f_th(rs, z, Integer(0), Integer(0), Integer(0))
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_xc_th_fl_params"

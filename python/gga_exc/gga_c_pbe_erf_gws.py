@@ -18,13 +18,10 @@
 #   params = (gga_c_pbe_erf_gws_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw_erf import *  # $include
-from lda_c_pw import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_pbe_erf_gws_params"
 
 # $define lda_c_pw_params
+include('lda_c_pw_erf')  # $include
+include('lda_c_pw')  # $include
 
 # default parameters
 # $ifdef gga_c_pbe_erf_gws_params
@@ -66,3 +63,6 @@ def pbe_c_erf_gws_H(rs, z, t):
 
 def f(rs, z, xt, xs0, xs1):
     return lda_c_pw_erf_f(rs,z) + pbe_c_erf_gws_H(rs, z, tt(rs,z,xt))
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_pbe_erf_gws_params"

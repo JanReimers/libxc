@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_pgslb_params"
-
 # Equation (4) and (8)
 params_a_pgslb_mu = param("pgslb_mu")
 params_a_pgslb_beta = param("pgslb_beta")
@@ -32,3 +29,6 @@ def pgslb_f(x, u):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(pgslb_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_pgslb_params"

@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_lgap_params"
-
 # Equation (20)
 params_a_kappa = param("kappa")
 params_a_mu = param_array("mu")
@@ -32,3 +29,6 @@ def lgap_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(lgap_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_lgap_params"

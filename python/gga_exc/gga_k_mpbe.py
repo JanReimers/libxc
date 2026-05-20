@@ -14,10 +14,10 @@
 #   params = (gga_k_mpbe_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_mpbe import *  # $include
+
+include('gga_x_mpbe')  # $include
+def f(rs, z, xt, xs0, xs1):
+    return gga_kinetic(mpbe_f, rs, z, xs0, xs1)
 
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_k_mpbe_params"
-
-def f(rs, z, xt, xs0, xs1):
-    return gga_kinetic(mpbe_f, rs, z, xs0, xs1)

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 AA = -Float('0.655868')
 
 BB = Float('4.888270')
@@ -30,3 +28,5 @@ def f_rc04(rs, zeta):
 
 def f(rs, zeta):
     return f_rc04(rs, zeta)
+
+TYPE = "lda_exc"

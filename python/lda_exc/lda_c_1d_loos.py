@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # $define xc_dimensions_1d
 eta0 = -log(sqrt(Integer(2)*pi)) + Integer(3)/Integer(4)
 
@@ -37,3 +35,5 @@ def t(rs):
 
 def f(rs, z):
     return t(rs)**Integer(2)*(c0*(Integer(1) - t(rs))**Integer(3) + c1*t(rs)*(Integer(1) - t(rs))**Integer(2) + c2*t(rs)**Integer(2)*(Integer(1) - t(rs)) + c3*t(rs)**Integer(3))
+
+TYPE = "lda_exc"

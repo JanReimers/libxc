@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_kt_params"
-
 params_a_gamma = param("gamma")
 params_a_delta = param("delta")
 
@@ -29,3 +26,6 @@ def kt_fx(rs, z, xs):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange_nsp(kt_fx, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_kt_params"

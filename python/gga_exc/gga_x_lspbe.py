@@ -16,9 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_lspbe_params"
-
 params_a_kappa = param("kappa")
 params_a_mu = param("mu")
 params_a_alpha = param("alpha")
@@ -36,3 +33,6 @@ def lspbe_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(lspbe_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_lspbe_params"

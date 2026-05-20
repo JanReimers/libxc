@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 pbea_mu = Float('0.00361218645365094697')
 
 pbea_alpha = Float('0.52')
@@ -22,3 +20,5 @@ def pbea_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbea_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

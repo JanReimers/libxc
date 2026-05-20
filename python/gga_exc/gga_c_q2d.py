@@ -9,13 +9,11 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-from lda_c_2d_amgb import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_c_pbe_params
+include('gga_c_pbe')  # $include
 
+include('lda_c_2d_amgb')  # $include
 # $undef xc_dimensions_2d
 rs2D_factor = Float('1.704')
 
@@ -35,3 +33,5 @@ def q2d_f(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return q2d_f(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"

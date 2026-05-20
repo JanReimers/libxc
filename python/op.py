@@ -9,14 +9,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+op_a1 = Float('1.5214')
 
-op_a1 = 1.5214
+op_a2 = Float('0.5764')
 
-op_a2 = 0.5764
+op_b1 = Float('1.1284')
 
-op_b1 = 1.1284
-
-op_b2 = 0.3183
+op_b2 = Float('0.3183')
 
 # This wrapper is to avoid overflows in the OP functionals. The
 
@@ -28,9 +27,9 @@ op_b2 = 0.3183
 def op_b88_zab(f_x, rs, z, xs0, xs1):
     return (
         my_piecewise3(
-        b88_zab(1, op_enhancement, rs, z, xs0, xs1) = 0,
+        b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1) = Integer(0),
         DBL_EPSILON,
-        b88_zab(1, op_enhancement, rs, z, xs0, xs1)
+        b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1)
         )
     )
 
@@ -41,15 +40,15 @@ def op_beta(rs, z, xs0, xs1):
 @helper
 def op_f_s(rs, z, xt, xs0, xs1):
     return (
-        - (1 - z**2)*n_total(rs)/4.0
+        - (Integer(1) - z**Integer(2))*n_total(rs)/Float('4.0')
         * (op_a1*op_beta(rs, z, xs0, xs1) + op_a2)
-        / (op_beta(rs, z, xs0, xs1)**4 + op_b1*op_beta(rs, z, xs0, xs1)**3 + op_b2*op_beta(rs, z, xs0, xs1)**2)
+        / (op_beta(rs, z, xs0, xs1)**Integer(4) + op_b1*op_beta(rs, z, xs0, xs1)**Integer(3) + op_b2*op_beta(rs, z, xs0, xs1)**Integer(2))
     )
 
 @helper
 def op_f(rs, z, xt, xs0, xs1):
     return (
-        my_piecewise3(1 - abs(z) <= p_a_zeta_threshold or (screen_dens(rs,z) and screen_dens(rs,-z)), 0,
+        my_piecewise3(Integer(1) - abs(z) <= p_a_zeta_threshold or (screen_dens(rs,z) and screen_dens(rs,-z)), Integer(0),
         op_f_s(rs, z_thr(z), xt, xs0, xs1))
     )
 

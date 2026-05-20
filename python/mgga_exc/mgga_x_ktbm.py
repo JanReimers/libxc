@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-PARAMS_STRUCT = "mgga_x_ktbm_params"
-
 params_a_ct = param("ct")
 params_a_at = param("at")
 params_a_bt = param("bt")
@@ -47,3 +45,5 @@ def ktbm_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(ktbm_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+PARAMS_STRUCT = "mgga_x_ktbm_params"

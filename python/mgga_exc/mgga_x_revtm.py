@@ -10,9 +10,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_tm import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_x_tm')  # $include
 
 # revtm uses the tpss definition of qtilde
 tm_b = Float('0.4')
@@ -23,3 +22,5 @@ def tm_qtilde(x, t):
         Integer(9)/Integer(20) * (tm_alpha(x, t) - Integer(1))/sqrt(Integer(1) + tm_b*tm_alpha(x, t)*(tm_alpha(x, t) - Integer(1)))
         + Integer(2)*tm_p(x)/Integer(3)
     )
+
+TYPE = "mgga_exc"

@@ -9,9 +9,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_scan import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_c_scan')  # $include
 
 # Override definition of beta
 @helper
@@ -67,3 +66,5 @@ def rmggac_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return rmggac_f(rs, z, xt, xs0, xs1, Integer(2)*ts0, Integer(2)*ts1)
+
+TYPE = "mgga_exc"

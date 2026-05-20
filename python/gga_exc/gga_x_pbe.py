@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_pbe_params"
-
 # standard PBE
 # $ifdef gga_x_pbe_params
 # params_a_kappa := 0.8040
@@ -47,3 +44,6 @@ def pbe_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbe_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_pbe_params"

@@ -9,24 +9,23 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
-mbeef_k = 6.5124
+mbeef_k = Float('6.5124')
 
 # PBEsol transformation
 
 @helper
 def mbeef_xi(p):
-    return 2*p/(mbeef_k + p) - 1
+    return Integer(2)*p/(mbeef_k + p) - Integer(1)
 
 # expansion is better than 1e-13 for large a
 
 @helper
 def mbeef_xj0(a):
-    return - (1 - a**2)**3/(1 + a**3*(1 + a**3))
+    return - (Integer(1) - a**Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + a**Integer(3)))
 
 @helper
 def mbeef_xj(a):
-    return enforce_smooth_lr(mbeef_xj0, a, 1e4, 4)
+    return enforce_smooth_lr(mbeef_xj0, a, Float('1e4'), Integer(4))
 
 # with(orthopoly)
 
@@ -34,6 +33,6 @@ def mbeef_xj(a):
 def mbeef_expansion(x, t):
     return (
         sum((sum((+ mbeef_coefs[i][j]
-        * legendre(j-1, mbeef_xi(X2S**2*x**2))
-        * legendre(i-1, mbeef_xj((t - x**2/8)/K_FACTOR_C))) for i in range(1, (mbeef_n) + 1))) for j in range(1, (mbeef_n) + 1))
+        * legendre(j-Integer(1), mbeef_xi(X2S**Integer(2)*x**Integer(2)))
+        * legendre(i-Integer(1), mbeef_xj((t - x**Integer(2)/Integer(8))/K_FACTOR_C))) for i in range(Integer(1), (mbeef_n) + Integer(1)))) for j in range(Integer(1), (mbeef_n) + Integer(1)))
     )

@@ -9,7 +9,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 # no scaling
 @helper
 def s_scaling_0(s):
@@ -19,18 +18,18 @@ def s_scaling_0(s):
 
 # (2004), doi:10.1063/1.1668634
 
-strans = 8.3
+strans = Float('8.3')
 
-smax = 8.572844
+smax = Float('8.572844')
 
-sconst = 18.79622316
+sconst = Float('18.79622316')
 
 @helper
 def s_scaling_1(s):
     return (
         my_piecewise3(
         s < strans, s,
-        smax - sconst/s**2
+        smax - sconst/s**Integer(2)
         )
     )
 
@@ -42,8 +41,8 @@ def s_scaling_1(s):
 def s_scaling_2(s):
     return (
         my_piecewise3(
-        s < 1,  s,
-        my_piecewise3(s > 15, smax, m_max(m_min(s, 15), 1) - log(1 + exp(m_max(m_min(s, 15), 1) - smax)))
+        s < Integer(1),  s,
+        my_piecewise3(s > Integer(15), smax, m_max(m_min(s, Integer(15)), Integer(1)) - log(Integer(1) + exp(m_max(m_min(s, Integer(15)), Integer(1)) - smax)))
         )
     )
 
@@ -53,14 +52,14 @@ def s_scaling_2(s):
 
 @helper
 def s_scaling_3(s):
-    return s - (1 - exp(-s))*log(1 + exp(s - smax))
+    return s - (Integer(1) - exp(-s))*log(Integer(1) + exp(s - smax))
 
 # appendix of JCP 128, 194105 (2008), doi:10.1063/1.2921797
 
-s_p = maple_list([0.615482, 1.136921, -0.449154, 0.0175739*8.572844])
+s_p = maple_list([Float('0.615482'), Float('1.136921'), -Float('0.449154'), Float('0.0175739')*Float('8.572844')])
 
-s_q = maple_list([1.229195, -0.0269253, 0.313417, -0.0508314, 0.0175739])
+s_q = maple_list([Float('1.229195'), -Float('0.0269253'), Float('0.313417'), -Float('0.0508314'), Float('0.0175739')])
 
 @helper
 def s_scaling_4(s):
-    return s*(1 + s**3*sum((s_p[i]*s**i) for i in range(1, (4) + 1)))/(1 + s**3*sum((s_q[i]*s**i) for i in range(1, (5) + 1)))
+    return s*(Integer(1) + s**Integer(3)*sum((s_p[i]*s**i) for i in range(Integer(1), (Integer(4)) + Integer(1))))/(Integer(1) + s**Integer(3)*sum((s_q[i]*s**i) for i in range(Integer(1), (Integer(5)) + Integer(1))))

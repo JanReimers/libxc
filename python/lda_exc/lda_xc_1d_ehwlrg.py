@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_xc_1d_ehwlrg_params"
-
 # $define xc_dimensions_1d
 params_a_a1 = param("a1")
 params_a_a2 = param("a2")
@@ -29,3 +26,6 @@ def f(rs, zeta):
         \
         (params_a_a1 + params_a_a2*n_total(rs) + params_a_a3*n_total(rs)**Integer(2)) * n_total(rs)**params_a_alpha
     )
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_xc_1d_ehwlrg_params"

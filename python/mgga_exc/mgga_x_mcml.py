@@ -10,9 +10,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mbeef import *  # $include
 
-TYPE = "mgga_exc"
+include('mbeef')  # $include
 
 # MS2 f(alpha) transformation
 @helper
@@ -29,3 +28,5 @@ def mcml_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(mcml_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

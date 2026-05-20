@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_x_params"
-
 # $ifdef lda_x_params
 # params_a_alpha := 1
 # $endif
@@ -32,3 +29,6 @@ def f_lda_x(rs, z):
 
 def f(rs, z):
     return f_lda_x(rs, z)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_x_params"

@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_pz_params"
-
 # $ifdef lda_c_pz_params
 # params_a_gamma := [-0.1423, -0.0843]
 # params_a_beta1 := [ 1.0529, 1.3981]
@@ -66,3 +63,6 @@ def f_pz(rs, zeta):
 
 def f(rs, zeta):
     return f_pz(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_pz_params"

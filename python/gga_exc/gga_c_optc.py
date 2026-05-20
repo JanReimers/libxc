@@ -15,11 +15,8 @@
 #   params = (gga_c_optc_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pw91 import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_optc_params"
-
+include('gga_c_pw91')  # $include
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 
@@ -32,3 +29,6 @@ def optc_f2(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return + params_a_c1*f_pw91(rs, z, xt, xs0, xs1) + (params_a_c2 - params_a_c1)*optc_f2(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_optc_params"

@@ -17,9 +17,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_mspbel_params"
-
 # Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator
 params_a_b = param("b")
 params_a_kappa = param("kappa")
@@ -47,3 +44,6 @@ def mspbel_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(mspbel_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_mspbel_params"

@@ -14,16 +14,13 @@
 #   params = (mgga_c_m08_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from gga_c_pbe import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_m08_params"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 
 # $define gga_c_pbe_params
+include('gga_c_pbe')  # $include
 
 # the prefactor of t was chosen to get the right K_FACTOR_C in mgga_series_w
 params_a_m08_a = param("m08_a")
@@ -40,3 +37,6 @@ def m08_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return m08_f(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_m08_params"

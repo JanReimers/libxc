@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_pc07_params"
-
 params_a_a = param("a")
 params_a_b = param("b")
 
@@ -81,3 +78,6 @@ def pc07_f(x, u):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(pc07_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_pc07_params"

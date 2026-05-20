@@ -14,12 +14,9 @@
 #   params = (mgga_x_mn12_params * ) (p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_mn12_params"
 
 # $define lda_x_params
+include('lda_x')  # $include
 params_a_c = param_array("c")
 
 mn12_omega_x = Float('2.5')
@@ -104,3 +101,6 @@ def mn12_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(mn12_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_mn12_params"

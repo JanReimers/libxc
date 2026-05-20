@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_ak13_params"
-
 params_a_B1 = param("B1")
 params_a_B2 = param("B2")
 
@@ -31,3 +28,6 @@ def ak13_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(ak13_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_ak13_params"

@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_ml1_params"
-
 params_a_fc = param("fc")
 params_a_q = param("q")
 
@@ -81,3 +78,6 @@ def ml1_f(rs, z):
 
 def f(rs, z):
     return ml1_f(rs, z)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_ml1_params"

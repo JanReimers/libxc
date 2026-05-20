@@ -14,10 +14,8 @@
 #   params = (mgga_k_csk_loc_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_k_csk import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_csk_loc_params"
+include('mgga_k_csk')  # $include
 
 # Equation (21)
 params_a_csk_cp = param("csk_cp")
@@ -26,3 +24,6 @@ params_a_csk_cq = param("csk_cq")
 @helper
 def csk_z(p, q):
     return Integer(1) + params_a_csk_cp*p + params_a_csk_cq*q - (Integer(1) + Integer(5)*p/Integer(3))
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_csk_loc_params"

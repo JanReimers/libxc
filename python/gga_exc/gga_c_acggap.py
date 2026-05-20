@@ -9,9 +9,6 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-
-TYPE = "gga_exc"
 
 params_a_beta = param("beta")
 
@@ -35,6 +32,8 @@ def fbeta_modRasoltGeldart(rs):
 
 # $define gga_c_pbe_params
 
+include('gga_c_pbe')  # $include
+
 # override definition of tp
 
 @helper
@@ -46,3 +45,5 @@ def tp(rs, z, xt):
 @helper
 def mbeta(rs, t):
     return params_a_beta*fbeta_modRasoltGeldart(rs)
+
+TYPE = "gga_exc"

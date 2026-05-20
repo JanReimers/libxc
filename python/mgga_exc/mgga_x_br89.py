@@ -16,12 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_br89_params"
-REPLACE = [
-    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
-]
-
 # This is the derivative of f = x*exp(-2.0/3.0*x)/(x - 2) = y = 2*Pi^(2/3)/(3*Q)
 params_a_gamma = param("gamma")
 params_a_at = param("at")
@@ -67,3 +61,9 @@ def br89_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(br89_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_br89_params"
+REPLACE = [
+    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
+]

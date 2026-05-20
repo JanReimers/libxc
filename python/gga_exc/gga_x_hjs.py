@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_hjs_params"
-
 params_a_a = param_array("a")
 params_a_b = param_array("b")
 
@@ -84,3 +81,6 @@ def hjs_fx(rs, z, x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange_nsp(hjs_fx, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_hjs_params"

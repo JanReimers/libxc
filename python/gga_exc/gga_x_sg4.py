@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 sg4_mu1 = Float('0.042')
 
 sg4_mu2 = Float('0.26') - sg4_mu1
@@ -36,3 +34,5 @@ def sg4_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(sg4_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

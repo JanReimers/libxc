@@ -14,11 +14,8 @@
 #   params = (gga_x_vmt84_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_vmt import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_vmt84_params"
-
+include('gga_x_vmt')  # $include
 params_a_alpha = param("alpha")
 
 @helper
@@ -31,3 +28,6 @@ def vmt84_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(vmt84_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_vmt84_params"

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 a = -Integer(1)
 
 b = Float('11.8')
@@ -40,3 +38,5 @@ def f_den(rs, xt):
 
 def f(rs, z, xt, xs0, xs1):
     return f_num(z)/f_den(rs, xt)
+
+TYPE = "gga_exc"

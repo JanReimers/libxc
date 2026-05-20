@@ -10,20 +10,19 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 # Equation 28 squared with Equation 25 built in
 params_a_C0_c = param("C0_c")
 params_a_d = param("d")
 
 @helper
 def tpss_xi2(z, xt, xs0, xs1):
-    return (1 - z**2)*(t_total(z, xs0**2, xs1**2) - xt**2)/(2*(3*pi**2)**(1/3))**2
+    return (Integer(1) - z**Integer(2))*(t_total(z, xs0**Integer(2), xs1**Integer(2)) - xt**Integer(2))/(Integer(2)*(Integer(3)*pi**Integer(2))**(Integer(1)/Integer(3)))**Integer(2)
 
 # Equation 33
 
 @helper
 def tpss_C00(cc, z):
-    return + sum((cc[i]*z**(2*(i-1))) for i in range(1, (4) + 1))
+    return + sum((cc[i]*z**(Integer(2)*(i-Integer(1)))) for i in range(Integer(1), (Integer(4)) + Integer(1)))
 
 # Equation 34
 
@@ -37,31 +36,31 @@ def tpss_C00(cc, z):
 
 @helper
 def tpss_C0_den(z, xt, xs0, xs1):
-    return 1 + tpss_xi2(z, xt, xs0, xs1)*((1 + z)**(-4/3) + (1 - z)**(-4/3))/2
+    return Integer(1) + tpss_xi2(z, xt, xs0, xs1)*((Integer(1) + z)**(-Integer(4)/Integer(3)) + (Integer(1) - z)**(-Integer(4)/Integer(3)))/Integer(2)
 
 @helper
 def tpss_C0(cc, z, xt, xs0, xs1):
     return (
-        my_piecewise3(1 - m_abs(z) <= 1e-12,
-        sum((cc[i]) for i in range(1, (4) + 1)),
-        tpss_C00(cc, z) / tpss_C0_den(z_thr(z), xt, xs0, xs1)**4)
+        my_piecewise3(Integer(1) - m_abs(z) <= Float('1e-12'),
+        sum((cc[i]) for i in range(Integer(1), (Integer(4)) + Integer(1))),
+        tpss_C00(cc, z) / tpss_C0_den(z_thr(z), xt, xs0, xs1)**Integer(4))
     )
 
 # Equation 11, with tau_W from Equation 12
 
 @helper
 def tpss_aux(z, xt, ts0, ts1):
-    return m_min(xt**2/(8*t_total(z, ts0, ts1)), 1)
+    return m_min(xt**Integer(2)/(Integer(8)*t_total(z, ts0, ts1)), Integer(1))
 
 # n_sigma/n \epsilon^sigma in Equation 25
 
 @helper
 def tpss_par_s0(f_gga, rs, z, xt, xs0, xs1):
-    return m_max(f_gga(rs*(2/(1 + z))**(1/3),  1, xs0, xs0, 0), f_gga(rs, z, xt, xs0, xs1))*(1 + z)/2
+    return m_max(f_gga(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1), xs0, xs0, Integer(0)), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) + z)/Integer(2)
 
 @helper
 def tpss_par_s1(f_gga, rs, z, xt, xs0, xs1):
-    return m_max(f_gga(rs*(2/(1 - z))**(1/3), -1, xs1, 0, xs1), f_gga(rs, z, xt, xs0, xs1))*(1 - z)/2
+    return m_max(f_gga(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)), -Integer(1), xs1, Integer(0), xs1), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) - z)/Integer(2)
 
 # Second line of Equation 25
 
@@ -72,13 +71,13 @@ def tpss_par_s1(f_gga, rs, z, xt, xs0, xs1):
 @helper
 def tpss_par(f_gga, rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        - (1 + tpss_C0(params_a_C0_c, z, xt, xs0, xs1))*tpss_aux(z, xt, ts0, ts1)**2*(
+        - (Integer(1) + tpss_C0(params_a_C0_c, z, xt, xs0, xs1))*tpss_aux(z, xt, ts0, ts1)**Integer(2)*(
         + my_piecewise3(screen_dens_zeta(rs,  z),
-        f_gga(rs, z_thr(z), xt, xs0, xs1)*(1 + z)/2,
+        f_gga(rs, z_thr(z), xt, xs0, xs1)*(Integer(1) + z)/Integer(2),
         tpss_par_s0(f_gga, rs, z_thr(z), xt, xs0, xs1)
         )
         + my_piecewise3(screen_dens_zeta(rs, -z),
-        f_gga(rs, z_thr(z), xt, xs0, xs1)*(1 - z)/2,
+        f_gga(rs, z_thr(z), xt, xs0, xs1)*(Integer(1) - z)/Integer(2),
         tpss_par_s1(f_gga, rs, z_thr(z), xt, xs0, xs1)
         )
         )
@@ -89,7 +88,7 @@ def tpss_par(f_gga, rs, z, xt, xs0, xs1, ts0, ts1):
 @helper
 def tpss_perp(f_gga, rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        (1 + tpss_C0(params_a_C0_c, z, xt, xs0, xs1)*tpss_aux(z, xt, ts0, ts1)**2)
+        (Integer(1) + tpss_C0(params_a_C0_c, z, xt, xs0, xs1)*tpss_aux(z, xt, ts0, ts1)**Integer(2))
         * f_gga(rs, z, xt, xs0, xs1)
     )
 
@@ -108,5 +107,5 @@ def tpss_f0(f_gga, rs, z, xt, xs0, xs1, ts0, ts1):
 def tpss_f(f_gga, rs, z, xt, xs0, xs1, ts0, ts1):
     return (
         + tpss_f0(f_gga, rs, z, xt, xs0, xs1, ts0, ts1)
-        * (1 + params_a_d*tpss_f0(f_gga, rs, z, xt, xs0, xs1, ts0, ts1)*tpss_aux(z, xt, ts0, ts1)**3)
+        * (Integer(1) + params_a_d*tpss_f0(f_gga, rs, z, xt, xs0, xs1, ts0, ts1)*tpss_aux(z, xt, ts0, ts1)**Integer(3))
     )

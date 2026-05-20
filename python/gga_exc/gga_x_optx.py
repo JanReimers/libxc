@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_optx_params"
-
 params_a_a = param("a")
 params_a_b = param("b")
 params_a_gamma = param("gamma")
@@ -28,3 +25,6 @@ def optx_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(optx_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_optx_params"

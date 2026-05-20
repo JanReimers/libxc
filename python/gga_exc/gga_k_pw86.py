@@ -9,9 +9,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pw86 import *  # $include
 
-TYPE = "gga_exc"
+include('gga_x_pw86')  # $include
 
 # params_a_aa := 2.208
 # params_a_bb := 9.27
@@ -22,3 +21,5 @@ params_a_cc = param("cc")
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(pw86_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

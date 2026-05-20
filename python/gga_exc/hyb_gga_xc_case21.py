@@ -14,14 +14,11 @@
 #   params = (hyb_gga_xc_case21_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from lda_x import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "hyb_gga_xc_case21_params"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
+include('lda_x')  # $include
 
 # Teach maple to differentiate the B spline functions
 params_a_gammax = param("gammax")
@@ -86,3 +83,6 @@ def f_case21(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_case21(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "hyb_gga_xc_case21_params"

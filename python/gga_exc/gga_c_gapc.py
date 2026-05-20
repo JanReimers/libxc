@@ -10,11 +10,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "gga_exc"
 
 # $define lda_c_pw_params
+include('lda_c_pw')  # $include
 
 # Parameters from Table 6
 # a1, a2, a3
@@ -117,3 +115,5 @@ def f_gap(rs, z, xt):
 
 def f(rs, z, xt, xs0, xs1):
     return f_gap(rs, z, xt)
+
+TYPE = "gga_exc"

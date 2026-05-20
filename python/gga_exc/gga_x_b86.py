@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_b86_params"
-
 # $ifdef gga_x_b86_mgc_params
 # params_a_beta := 0.00375/X_FACTOR_C
 # params_a_gamma := 0.007
@@ -33,3 +30,6 @@ def b86_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(b86_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_b86_params"

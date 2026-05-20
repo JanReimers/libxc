@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_1d_css_params"
-
 # $define xc_dimensions_1d
 
 # factor of 2 is the conversion from Ry to Hartree
@@ -33,3 +30,6 @@ def f_aux(a, rs):
 
 def f(rs, z):
     return f_aux(params_a_para, rs) + (f_aux(params_a_ferro, rs) - f_aux(params_a_para, rs))*z**Integer(2)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_1d_css_params"

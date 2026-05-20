@@ -10,9 +10,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_xc_b98 import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_xc_b98')  # $include
 
 # Fitted parameters, given below Eq. 50
 edmgga_mu = Float('0.21')
@@ -97,3 +96,5 @@ def edmgga_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(edmgga_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

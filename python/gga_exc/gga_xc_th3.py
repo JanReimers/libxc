@@ -14,10 +14,6 @@
 #   params = (gga_xc_th3_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from th import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_xc_th3_params"
 
 # params_a_n := 19
 
@@ -26,6 +22,8 @@ PARAMS_STRUCT = "gga_xc_th3_params"
 # params_a_b := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0]
 # params_a_c := [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0]
 # params_a_d := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0]
+
+include('th')  # $include
 params_a_n = param("n")
 params_a_a = param_array("a")
 params_a_b = param_array("b")
@@ -34,3 +32,6 @@ params_a_d = param_array("d")
 
 def f(rs, z, xt, xs0, xs1):
     return f_th(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_xc_th3_params"

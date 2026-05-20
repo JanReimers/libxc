@@ -14,11 +14,8 @@
 #   params = (gga_x_hjs_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_hjs import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_hjs_params"
-
+include('gga_x_hjs')  # $include
 hjs2_xi = Integer(1)/(exp(Integer(20)) - Integer(1))
 
 @helper
@@ -28,3 +25,6 @@ def hjs2_fs(s):
 @helper
 def hjs_fx(rs, z, x):
     return hjs_f1(rs, z, hjs2_fs(X2S*x))
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_hjs_params"

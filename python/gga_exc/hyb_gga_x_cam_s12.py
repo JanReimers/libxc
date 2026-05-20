@@ -14,11 +14,9 @@
 #   params = (hyb_gga_x_cam_s12_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_s12 import *  # $include
-from gga_x_ityh import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "hyb_gga_x_cam_s12_params"
+include('gga_x_s12')  # $include
+include('gga_x_ityh')  # $include
 
 # we remove the params_a_bx parameter from the definition of s12g_f
 params_a_bx = param("bx")
@@ -36,3 +34,6 @@ def cam_s12_f(rs, z, xs):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange_nsp(cam_s12_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "hyb_gga_x_cam_s12_params"

@@ -9,9 +9,6 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from tpss_x import *  # $include
-
-TYPE = "mgga_exc"
 
 # params_a_mu := MU_GE
 # params_a_b := 0.4
@@ -32,6 +29,8 @@ def tpss_ff(z):
 def tpss_kappa(x, t):
     return Integer(1)/(vt84_gamma/params_a_mu**Integer(2) + vt84_gamma/params_a_mu + Integer(1))
 
+include('tpss_x')  # $include
+
 # Equation (8)
 
 @helper
@@ -44,3 +43,5 @@ def vt84_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(vt84_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

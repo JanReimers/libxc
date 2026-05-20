@@ -15,12 +15,9 @@
 #   params = (gga_c_lm_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_hl import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_lm_params"
 
 # $define lda_c_vbh_params
+include('lda_c_hl')  # $include
 
 # Constant after equation (2.25) in Hu-Langreth. It is equal to the
 # numerical constant in equation (12) of the Langreth-Mehl paper,
@@ -63,3 +60,6 @@ def f(rs, z, xt, xs0, xs1):
         + hl_f(rs, z)
         + lm_J*(lm_t1(z, xs0, xs1) + lm_t2(rs, z, xt))*n_total(rs)**(Integer(1)/Integer(3))
     )
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_lm_params"

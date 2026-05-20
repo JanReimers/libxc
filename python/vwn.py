@@ -9,42 +9,41 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 # These numbers are taken from the original reference, but divided by
 # two to convert from Rydbergs to Hartrees
-A_vwn = maple_list([ 0.0310907, 0.01554535, -1/(6*pi**2)])
+A_vwn = maple_list([ Float('0.0310907'), Float('0.01554535'), -Integer(1)/(Integer(6)*pi**Integer(2))])
 
-b_vwn = maple_list([ 3.72744,   7.06042,    1.13107  ])
+b_vwn = maple_list([ Float('3.72744'),   Float('7.06042'),    Float('1.13107')  ])
 
-c_vwn = maple_list([12.9352,   18.0578,    13.0045   ])
+c_vwn = maple_list([Float('12.9352'),   Float('18.0578'),    Float('13.0045')   ])
 
-x0_vwn = maple_list([-0.10498,  -0.32500,   -0.0047584])
+x0_vwn = maple_list([-Float('0.10498'),  -Float('0.32500'),   -Float('0.0047584')])
 
-A_rpa = maple_list([ 0.0310907,  0.01554535,  -1/(6*pi**2)])
+A_rpa = maple_list([ Float('0.0310907'),  Float('0.01554535'),  -Integer(1)/(Integer(6)*pi**Integer(2))])
 
-b_rpa = maple_list([13.0720,    20.1231,      1.06835  ])
+b_rpa = maple_list([Float('13.0720'),    Float('20.1231'),      Float('1.06835')  ])
 
-c_rpa = maple_list([42.7198,   101.578,      11.4813   ])
+c_rpa = maple_list([Float('42.7198'),   Float('101.578'),      Float('11.4813')   ])
 
-x0_rpa = maple_list([-0.409286,  -0.743294,   -0.228344 ])
+x0_rpa = maple_list([-Float('0.409286'),  -Float('0.743294'),   -Float('0.228344') ])
 
 @helper
 def Q_vwn(b, c):
-    return sqrt(4*c - b**2)
+    return sqrt(Integer(4)*c - b**Integer(2))
 
 @helper
 def f1_vwn(b, c):
-    return 2*b/Q_vwn(b, c)
+    return Integer(2)*b/Q_vwn(b, c)
 
 @helper
 def f2_vwn(b, c, x0):
-    return b*x0/(x0**2 + b*x0 + c)
+    return b*x0/(x0**Integer(2) + b*x0 + c)
 
 @helper
 def f3_vwn(b, c, x0):
-    return 2*(2*x0 + b)/Q_vwn(b, c)
+    return Integer(2)*(Integer(2)*x0 + b)/Q_vwn(b, c)
 
-fpp_vwn = 4/(9*(2**(1/3) - 1))
+fpp_vwn = Integer(4)/(Integer(9)*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1)))
 
 @helper
 def fx_vwn(b, c, rs):
@@ -55,21 +54,21 @@ def f_aux(A, b, c, x0, rs):
     return (
         A*(
         + log(rs/fx_vwn(b, c, rs))
-        + (f1_vwn(b, c) - f2_vwn(b, c, x0)*f3_vwn(b, c, x0))*atan(Q_vwn(b, c)/(2*sqrt(rs) + b))
-        - f2_vwn(b, c, x0)*log((sqrt(rs) - x0)**2/fx_vwn(b, c, rs))
+        + (f1_vwn(b, c) - f2_vwn(b, c, x0)*f3_vwn(b, c, x0))*atan(Q_vwn(b, c)/(Integer(2)*sqrt(rs) + b))
+        - f2_vwn(b, c, x0)*log((sqrt(rs) - x0)**Integer(2)/fx_vwn(b, c, rs))
         )
     )
 
 @helper
 def DMC(rs, z):
     return (
-        + f_aux(A_vwn[2], b_vwn[2], c_vwn[2], x0_vwn[2], rs)
-        - f_aux(A_vwn[1], b_vwn[1], c_vwn[1], x0_vwn[1], rs)
+        + f_aux(A_vwn[Integer(2)], b_vwn[Integer(2)], c_vwn[Integer(2)], x0_vwn[Integer(2)], rs)
+        - f_aux(A_vwn[Integer(1)], b_vwn[Integer(1)], c_vwn[Integer(1)], x0_vwn[Integer(1)], rs)
     )
 
 @helper
 def DRPA(rs, z):
     return (
-        + f_aux(A_rpa[2], b_rpa[2], c_rpa[2], x0_rpa[2], rs)
-        - f_aux(A_rpa[1], b_rpa[1], c_rpa[1], x0_rpa[1], rs)
+        + f_aux(A_rpa[Integer(2)], b_rpa[Integer(2)], c_rpa[Integer(2)], x0_rpa[Integer(2)], rs)
+        - f_aux(A_rpa[Integer(1)], b_rpa[Integer(1)], c_rpa[Integer(1)], x0_rpa[Integer(1)], rs)
     )

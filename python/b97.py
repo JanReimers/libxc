@@ -9,11 +9,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 # The B97 function g
 @helper
 def b97_g(gamma, cc, x):
-    return sum((cc[i]*(gamma*x**2/(1 + gamma*x**2))**(i-1)) for i in range(1, (5) + 1))
+    return sum((cc[i]*(gamma*x**Integer(2)/(Integer(1) + gamma*x**Integer(2)))**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
 
 # The parallel and perpendicular components of the energy
 
@@ -26,7 +25,7 @@ def b97_fpar(lda_func, mgamma, cc, rs, z, xs0, xs1):
 
 @helper
 def b97_fperp(lda_func, mgamma, cc, rs, z, xs0, xs1):
-    return lda_stoll_perp(lda_func, rs, z) * b97_g(mgamma, cc, sqrt(xs0**2 + xs1**2)/sqrt(2))
+    return lda_stoll_perp(lda_func, rs, z) * b97_g(mgamma, cc, sqrt(xs0**Integer(2) + xs1**Integer(2))/sqrt(Integer(2)))
 
 @helper
 def b97_f(lda_func, gamma_ss, cc_ss, gamma_ab, cc_ab, rs, z, xs0, xs1):

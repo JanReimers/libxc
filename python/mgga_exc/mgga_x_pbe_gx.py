@@ -9,11 +9,9 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_gx import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define mgga_x_gx_params
+include('mgga_x_gx')  # $include
 pbe_gx_mu = Float('0.001015549')
 
 @helper
@@ -26,3 +24,5 @@ def pbe_gx_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(pbe_gx_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

@@ -9,10 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_zvpbeint import *  # $include
-from gga_c_pbeloc import *  # $include
 
-TYPE = "gga_exc"
+include('gga_c_zvpbeint')  # $include
+include('gga_c_pbeloc')  # $include
 
 # params_a_alpha := 0.5
 # params_a_omega := 2
@@ -29,3 +28,5 @@ def zvpbeint_nu(rs, z, t):
 
 def f(rs, z, xt, xs0, xs1):
     return zvpbeint_ff(rs, z, Integer(0)) * f_pbe(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"

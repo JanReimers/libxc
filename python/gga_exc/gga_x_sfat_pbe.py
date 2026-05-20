@@ -9,12 +9,12 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pbe import *  # $include
-from gga_x_sfat import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_x_pbe_params
+include('gga_x_pbe')  # $include
+include('gga_x_sfat')  # $include
 @helper
 def ityh_enhancement(xs):
     return pbe_f(xs)
+
+TYPE = "gga_exc"

@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_c_pbe_params
+include('gga_c_pbe')  # $include
 pbeloc_b0 = Float('0.0375')
 
 pbeloc_a = Float('0.08')
@@ -23,3 +21,5 @@ pbeloc_a = Float('0.08')
 @helper
 def mbeta(rs, t):
     return pbeloc_b0 + pbeloc_a*t**Integer(2)*(Integer(1) - exp(-rs**Integer(2)))
+
+TYPE = "gga_exc"

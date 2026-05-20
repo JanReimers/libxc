@@ -577,6 +577,31 @@ def param(name):
     return sp.Symbol(f"params_a_{name}", real=True)
 
 
+def _find_include(name):
+    """Locate a math fragment <name>.py anywhere under the python/ tree."""
+    for root, _dirs, files in os.walk(_HERE):
+        if name + ".py" in files:
+            return os.path.join(root, name + ".py")
+    raise FileNotFoundError(f"include: no python/**/{name}.py found")
+
+
+def include(name):
+    """Mirror Maple's textual `$include`: run the named math fragment in
+    the *caller's* namespace, so the fragment and its includer share one
+    scope.
+
+    A plain Python `import` gives the fragment its own module globals,
+    which hides the helpers the includer defines around the $include
+    point -- e.g. maple/tpss_x.mpl references tpss_ff / tpss_kappa,
+    which maple/mgga_x_tpss.mpl defines just above its $include. exec'ing
+    the fragment in the caller's globals makes every name resolve in the
+    single shared scope, exactly as Maple's paste does."""
+    caller = sys._getframe(1).f_globals
+    path = _find_include(name)
+    with open(path) as fh:
+        exec(compile(fh.read(), path, "exec"), caller)
+
+
 class _ParamArray:
     """An array-valued per-functional parameter (a tabulated coefficient
     list).
@@ -1217,6 +1242,6 @@ __all__ = [
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf", "legendre",
     "sech", "csch", "coth",
-    "helper", "param",
+    "helper", "param", "include",
     "compile_module",
 ]

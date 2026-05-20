@@ -11,8 +11,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-
 tm_lambda = Float('0.6866')
 
 tm_beta = Float('79.873')
@@ -83,3 +81,5 @@ def tm_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(tm_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

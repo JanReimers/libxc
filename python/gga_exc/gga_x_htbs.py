@@ -9,10 +9,6 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_rpbe import *  # $include
-from gga_x_wc import *  # $include
-
-TYPE = "gga_exc"
 
 htbs_s1 = Float('0.6')
 
@@ -46,6 +42,10 @@ htbs_cc5 = -Integer(6)/(htbs_s1 - htbs_s2)**Integer(5)
 
 # $define gga_x_rpbe_params
 
+include('gga_x_rpbe')  # $include
+
+include('gga_x_wc')  # $include
+
 @helper
 def htbs_g(s):
     return htbs_cc0 + htbs_cc1*s + htbs_cc2*s**Integer(2) + htbs_cc3*s**Integer(3) + htbs_cc4*s**Integer(4) + htbs_cc5*s**Integer(5)
@@ -64,3 +64,5 @@ def htbs_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(htbs_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

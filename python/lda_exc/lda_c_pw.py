@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_pw_params"
-
 # $ifdef lda_c_pw_params
 # params_a_pp := [1, 1, 1]
 # params_a_a := [0.031091, 0.015545, 0.016887]
@@ -71,3 +68,6 @@ def f_pw(rs, zeta):
 
 def f(rs, zeta):
     return f_pw(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_pw_params"

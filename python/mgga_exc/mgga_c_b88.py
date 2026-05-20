@@ -9,11 +9,9 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_b86 import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define gga_x_b86_mgc_params
+include('gga_x_b86')  # $include
 cab = Float('0.63')
 
 css = Float('0.96')
@@ -61,3 +59,5 @@ def b88_c_f(rs, z, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return b88_c_f(rs, z, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"

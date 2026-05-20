@@ -9,9 +9,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_scan import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_c_scan')  # $include
 
 # interpolation function, defined in main text
 rregtm_gamma1 = Float('0.2')
@@ -41,3 +40,5 @@ def rregtm_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return scan_f(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"

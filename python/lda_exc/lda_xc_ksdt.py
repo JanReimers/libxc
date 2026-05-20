@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_xc_ksdt_params"
-
 params_a_T = param("T")
 params_a_thetaParam = param("thetaParam")
 params_a_b_0_ = param("b_0_")
@@ -86,3 +83,6 @@ def f(rs, z):
         params_a_b_1_, params_a_c_1_, params_a_d_1_, params_a_e_1_,
         rs, mtt(rs, z)/Integer(2)**(Integer(2)/Integer(3)))*phi(alpha(mtt(rs, z), rs), z)
     )
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_xc_ksdt_params"

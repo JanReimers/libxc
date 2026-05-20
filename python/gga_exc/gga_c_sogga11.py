@@ -14,13 +14,10 @@
 #   params = (gga_c_sogga11_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_sogga11_params"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 params_a_sogga11_a = param_array("sogga11_a")
 params_a_sogga11_b = param_array("sogga11_b")
 
@@ -56,3 +53,6 @@ def sogga11_f(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return sogga11_f(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_sogga11_params"

@@ -9,10 +9,8 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from vwn import *  # $include
 
-TYPE = "lda_exc"
-
+include('vwn')  # $include
 @helper
 def f_vwn(rs, z):
     return (
@@ -24,3 +22,5 @@ def f_vwn(rs, z):
 
 def f(rs, z):
     return f_vwn(rs, z)
+
+TYPE = "lda_exc"

@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_task_params"
-
 params_a_task_c = param("task_c")
 params_a_task_h0x = param("task_h0x")
 params_a_task_d = param("task_d")
@@ -53,3 +50,6 @@ def task_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(task_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_task_params"

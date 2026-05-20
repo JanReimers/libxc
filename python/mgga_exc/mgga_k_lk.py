@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_k_lk_params"
-
 params_a_kappa = param("kappa")
 
 @helper
@@ -60,3 +57,6 @@ def lk_f(x, u):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(lk_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_k_lk_params"

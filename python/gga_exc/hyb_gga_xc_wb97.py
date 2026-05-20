@@ -14,14 +14,13 @@
 #   params = (gga_xc_wb97_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from lda_x_erf import *  # $include
-from b97 import *  # $include
-
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_xc_wb97_params"
 
 # $define lda_c_pw_params
+include('lda_c_pw')  # $include
+
+include('lda_x_erf')  # $include
+
+include('b97')  # $include
 params_a_c_x = param("c_x")
 params_a_c_ss = param("c_ss")
 params_a_c_ab = param("c_ab")
@@ -38,3 +37,6 @@ def f(rs, z, xt, xs0, xs1):
         wb97_x(rs, z, xs0, xs1) +
         b97_f(f_pw, Float('0.2'), params_a_c_ss, Float('0.006'), params_a_c_ab, rs, z, xs0, xs1)
     )
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_xc_wb97_params"

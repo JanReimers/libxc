@@ -448,7 +448,6 @@ def translate(mpl_text):
   functype = None
   params_struct = None
   header_comments = []   # type / prefix, emitted near the top
-  includes = []          # `from <name> import *` from $include directives
   param_names = []       # ordered unique scalar params_a_* names
   array_param_names = [] # ordered unique array-valued params_a_* names
   preamble = []          # comments / $ifdef blocks before the first def
@@ -528,13 +527,19 @@ def translate(mpl_text):
         target.append("# " + s if s else "#")
       continue
 
-    # ---- $include "foo.mpl" -> import the translated module ------------
+    # ---- $include "foo.mpl" --------------------------------------------
+    # Maple's $include is a textual paste. Emit a runtime include() at
+    # this exact position so the fragment shares the includer's
+    # namespace (see libxc_codegen.include). A system include such as
+    # <util.mpl> is already covered by the libxc_codegen import.
     m = re.match(r'\$include\s+"?([^"\s]+)"?', stripped)
     if m:
       inc = m.group(1)
-      if inc.endswith(".mpl"):
-        inc = inc[:-len(".mpl")]
-      includes.append("from {} import *  # $include".format(inc))
+      if not inc.startswith("<"):
+        if inc.endswith(".mpl"):
+          inc = inc[:-len(".mpl")]
+        (defs if seen_def else preamble).append(
+            "include({!r})  # $include".format(inc))
       i += 1
       continue
 
@@ -693,20 +698,7 @@ def translate(mpl_text):
   out += copyright_lines if copyright_lines else [" libxc functional"]
   out += ['"""', ""]
   out += header_comments
-  out += ["", "from libxc_codegen import *  # noqa: F401, F403"]
-  out += includes
-  out += [""]
-  if functype:
-    out.append('TYPE = "{}"'.format(functype))
-  if params_struct:
-    out.append('PARAMS_STRUCT = "{}"'.format(params_struct))
-  if _REPLACE:
-    # post-process substitutions for the generated C (see compile_module)
-    out.append("REPLACE = [")
-    for pat, repl in _REPLACE:
-      out.append("    ({!r}, {!r}),".format(pat, repl))
-    out.append("]")
-  out.append("")
+  out += ["", "from libxc_codegen import *  # noqa: F401, F403", ""]
 
   while preamble and preamble[-1] == "":
     preamble.pop()
@@ -729,6 +721,23 @@ def translate(mpl_text):
   for chunk in defs:
     out.append(chunk)
     out.append("")
+
+  # TYPE / PARAMS_STRUCT / REPLACE are module constants read after the
+  # module is imported; emit them last so a runtime include() earlier in
+  # the file cannot clobber this functional's own values.
+  tail = []
+  if functype:
+    tail.append('TYPE = "{}"'.format(functype))
+  if params_struct:
+    tail.append('PARAMS_STRUCT = "{}"'.format(params_struct))
+  if _REPLACE:
+    # post-process substitutions for the generated C (see compile_module)
+    tail.append("REPLACE = [")
+    for pat, repl in _REPLACE:
+      tail.append("    ({!r}, {!r}),".format(pat, repl))
+    tail.append("]")
+  if tail:
+    out += tail + [""]
 
   py_text = "\n".join(out).rstrip() + "\n"
 

@@ -14,10 +14,10 @@
 #   params = (gga_x_ol2_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_k_ol2 import *  # $include
+
+include('gga_k_ol2')  # $include
+def f(rs, zeta, xt, xs0, xs1):
+    return gga_exchange(ol2_f, rs, zeta, xs0, xs1)
 
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_x_ol2_params"
-
-def f(rs, zeta, xt, xs0, xs1):
-    return gga_exchange(ol2_f, rs, zeta, xs0, xs1)

@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_tflw_params"
-
 params_a_gamma = param("gamma")
 params_a_lambda = param("lambda")
 
@@ -27,3 +24,6 @@ def tflw_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(tflw_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_tflw_params"

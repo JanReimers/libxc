@@ -9,10 +9,10 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_ityh import *  # $include
 
-TYPE = "gga_exc"
-
+include('gga_x_ityh')  # $include
 @helper
 def ityh_attenuation(a):
     return attenuation_yukawa(a)
+
+TYPE = "gga_exc"

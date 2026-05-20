@@ -17,13 +17,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_x_1d_exponential_params"
-REPLACE = [
-    ('int1\\(', 'xc_integrate(func1, NULL, 1e-20, '),
-    ('int2\\(', 'xc_integrate(func2, NULL, 1e-20, '),
-]
-
 # $define xc_dimensions_1d
 params_a_beta = param("beta")
 
@@ -65,3 +58,10 @@ def x1d_f(rs, z):
 
 def f(rs, z):
     return x1d_f(rs, z)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_x_1d_exponential_params"
+REPLACE = [
+    ('int1\\(', 'xc_integrate(func1, NULL, 1e-20, '),
+    ('int2\\(', 'xc_integrate(func2, NULL, 1e-20, '),
+]

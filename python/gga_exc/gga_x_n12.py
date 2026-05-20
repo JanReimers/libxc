@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_n12_params"
-
 params_a_CC_0_ = param_array("CC_0_")
 params_a_CC_1_ = param_array("CC_1_")
 params_a_CC_2_ = param_array("CC_2_")
@@ -50,3 +47,6 @@ def n12_FN12(rs, z, x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange_nsp(n12_FN12, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_n12_params"

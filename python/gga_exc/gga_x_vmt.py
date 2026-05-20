@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_vmt_params"
-
 params_a_mu = param("mu")
 params_a_alpha = param("alpha")
 
@@ -31,3 +28,6 @@ def vmt_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(vmt_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_vmt_params"

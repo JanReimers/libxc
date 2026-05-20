@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 @helper
 def pearson_f0(s):
     return Integer(1) + Integer(5)/Integer(27)*s**Integer(2)/(Integer(1) + s**Integer(6))
@@ -22,3 +20,5 @@ def pearson_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(pearson_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

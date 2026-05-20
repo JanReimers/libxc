@@ -9,11 +9,9 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x import *  # $include
-
-TYPE = "lda_exc"
 
 # params_a_alpha := 1
+include('lda_x')  # $include
 params_a_alpha = param("alpha")
 
 @helper
@@ -26,3 +24,5 @@ def phi(rs):
 
 def f(rs, z):
     return f_lda_x(rs, z)*phi(rs)
+
+TYPE = "lda_exc"

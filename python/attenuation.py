@@ -10,7 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 # NOTE: the implementations in this file are for short-range exchange functionals.
 # The naming merely implicates which type of kernel is used.
 
@@ -21,27 +20,27 @@ from libxc_codegen import *  # noqa: F401, F403
 # The implementation follows Tawada et al.
 @helper
 def att_erf_aux1(a):
-    return sqrt(pi)*erf(1/(2*a))
+    return sqrt(pi)*erf(Integer(1)/(Integer(2)*a))
 
 @helper
 def att_erf_aux2(a):
-    return exp(-1/(4*a**2)) - 1
+    return exp(-Integer(1)/(Integer(4)*a**Integer(2))) - Integer(1)
 
 @helper
 def att_erf_aux3(a):
-    return 2*a**2*att_erf_aux2(a) + 1/2
+    return Integer(2)*a**Integer(2)*att_erf_aux2(a) + Integer(1)/Integer(2)
 
 # This is the full function, which is numerically unstable for large a
 
 @helper
 def attenuation_erf0(a):
-    return 1 - 8/3*a*(att_erf_aux1(a) + 2*a*(att_erf_aux2(a) - att_erf_aux3(a)))
+    return Integer(1) - Integer(8)/Integer(3)*a*(att_erf_aux1(a) + Integer(2)*a*(att_erf_aux2(a) - att_erf_aux3(a)))
 
 # The cutoff and order are determined by check_attenuation.mpl
 
 @helper
 def attenuation_erf(a):
-    return enforce_smooth_lr(attenuation_erf0, a, 1.35, 16)
+    return enforce_smooth_lr(attenuation_erf0, a, Float('1.35'), Integer(16))
 
 # These are for hyb_mgga_x_js18 and hyb_mgga_x_pjs18. This is the
 
@@ -50,33 +49,33 @@ def attenuation_erf(a):
 @helper
 def attenuation_erf_f20(a):
     return (
-        1 + 24*a**2*( (20*a**2 - 64*a**4)*exp(-1/(4*a**2))
-        - 3 - 36*a**2 + 64*a**4
-        + 10*a*sqrt(pi)*erf(1/(2*a)))
+        Integer(1) + Integer(24)*a**Integer(2)*( (Integer(20)*a**Integer(2) - Integer(64)*a**Integer(4))*exp(-Integer(1)/(Integer(4)*a**Integer(2)))
+        - Integer(3) - Integer(36)*a**Integer(2) + Integer(64)*a**Integer(4)
+        + Integer(10)*a*sqrt(pi)*erf(Integer(1)/(Integer(2)*a)))
     )
 
 # The cutoff and order are determined by check_attenuation.mpl
 
 @helper
 def attenuation_erf_f2(a):
-    return enforce_smooth_lr(attenuation_erf_f20, a, 0.27, 46)
+    return enforce_smooth_lr(attenuation_erf_f20, a, Float('0.27'), Integer(46))
 
 # This is eqn (11) in Patra et al, 2018
 
 @helper
 def attenuation_erf_f30(a):
     return (
-        1 + 8/7*a*(
-        (-8*a + 256*a**3 - 576*a**5 + 3840*a**7 - 122880*a**9)*exp(-1/(4*a**2))
-        + 24*a**3*(-35 + 224*a**2 - 1440*a**4 + 5120*a**6)
-        + 2*sqrt(pi)*(-2 + 60*a**2)*erf(1/(2*a)))
+        Integer(1) + Integer(8)/Integer(7)*a*(
+        (-Integer(8)*a + Integer(256)*a**Integer(3) - Integer(576)*a**Integer(5) + Integer(3840)*a**Integer(7) - Integer(122880)*a**Integer(9))*exp(-Integer(1)/(Integer(4)*a**Integer(2)))
+        + Integer(24)*a**Integer(3)*(-Integer(35) + Integer(224)*a**Integer(2) - Integer(1440)*a**Integer(4) + Integer(5120)*a**Integer(6))
+        + Integer(2)*sqrt(pi)*(-Integer(2) + Integer(60)*a**Integer(2))*erf(Integer(1)/(Integer(2)*a)))
     )
 
 # The cutoff and order are determined by check_attenuation.mpl
 
 @helper
 def attenuation_erf_f3(a):
-    return enforce_smooth_lr(attenuation_erf_f30, a, 0.32, 38)
+    return enforce_smooth_lr(attenuation_erf_f30, a, Float('0.32'), Integer(38))
 
 # erf_gau - screening function = + 2 mu/sqrt(pi) exp(-mu^2 r^2)
 
@@ -88,13 +87,13 @@ def attenuation_erf_f3(a):
 
 @helper
 def attenuation_gau0(a):
-    return -8/3*a*(att_erf_aux1(a) + 2*a*att_erf_aux2(a)*(1 - 8*a**2) - 4*a)
+    return -Integer(8)/Integer(3)*a*(att_erf_aux1(a) + Integer(2)*a*att_erf_aux2(a)*(Integer(1) - Integer(8)*a**Integer(2)) - Integer(4)*a)
 
 # The cutoff and order are determined by check_attenuation.mpl
 
 @helper
 def attenuation_gau(a):
-    return enforce_smooth_lr(attenuation_gau0, a, 2.07, 14)
+    return enforce_smooth_lr(attenuation_gau0, a, Float('2.07'), Integer(14))
 
 # yukawa
 
@@ -102,22 +101,22 @@ def attenuation_gau(a):
 
 @helper
 def att_yuk_aux1(a):
-    return atan(1, a)
+    return atan(Integer(1), a)
 
 @helper
 def att_yuk_aux2(a):
-    return log(1 + 1/a**2)
+    return log(Integer(1) + Integer(1)/a**Integer(2))
 
 @helper
 def att_yuk_aux3(a):
-    return a**2 + 1
+    return a**Integer(2) + Integer(1)
 
 @helper
 def attenuation_yukawa0(a):
-    return 1 - 8/3*a*(att_yuk_aux1(a) + a/4*(1 - (att_yuk_aux3(a) + 2)*att_yuk_aux2(a)))
+    return Integer(1) - Integer(8)/Integer(3)*a*(att_yuk_aux1(a) + a/Integer(4)*(Integer(1) - (att_yuk_aux3(a) + Integer(2))*att_yuk_aux2(a)))
 
 # The cutoff and order are determined by check_attenuation.mpl
 
 @helper
 def attenuation_yukawa(a):
-    return enforce_smooth_lr(attenuation_yukawa0, a, 1.92, 36)
+    return enforce_smooth_lr(attenuation_yukawa0, a, Float('1.92'), Integer(36))

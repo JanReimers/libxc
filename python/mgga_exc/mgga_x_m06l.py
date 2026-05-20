@@ -14,13 +14,10 @@
 #   params = (mgga_x_m06l_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_pbe import *  # $include
-from gvt4 import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_m06l_params"
 
 # $define gga_x_pbe_params
+include('gga_x_pbe')  # $include
+include('gvt4')  # $include
 params_a_d = param("d")
 params_a_a = param("a")
 
@@ -41,3 +38,6 @@ def m06_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(m06_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_m06l_params"

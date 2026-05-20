@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_pbeint_params"
-
 params_a_muGE = param("muGE")
 params_a_muPBE = param("muPBE")
 params_a_alpha = param("alpha")
@@ -42,3 +39,6 @@ def pbeint_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbeint_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_pbeint_params"

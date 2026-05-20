@@ -9,9 +9,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from hyb_mgga_x_pjs18 import *  # $include
 
-TYPE = "mgga_exc"
+include('hyb_mgga_x_pjs18')  # $include
 
 # This expression (10) has \tilde A, and not A
 @helper
@@ -27,3 +26,5 @@ def js18_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(js18_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

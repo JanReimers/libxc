@@ -15,11 +15,8 @@
 #   params = (gga_c_pbe_vwn_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_vwn import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_pbe_vwn_params"
-
+include('lda_c_vwn')  # $include
 # $ifdef gga_c_pbe_params
 # params_a_beta := 0.06672455060314922
 # params_a_gamma := (1 - log(2))/Pi^2
@@ -67,3 +64,6 @@ def f_pbe(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_pbe(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_pbe_vwn_params"

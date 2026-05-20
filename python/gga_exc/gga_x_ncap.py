@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_ncap_params"
-
 params_a_mu = param("mu")
 params_a_alpha = param("alpha")
 params_a_zeta = param("zeta")
@@ -33,3 +30,6 @@ def ncap_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(ncap_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_ncap_params"

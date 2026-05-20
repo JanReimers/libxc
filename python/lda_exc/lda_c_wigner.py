@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_wigner_params"
-
 params_a_a = param("a")
 params_a_b = param("b")
 
 def f(rs, z):
     return (Integer(1) - z**Integer(2))*params_a_a/(params_a_b + rs)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_wigner_params"

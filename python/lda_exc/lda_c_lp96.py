@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_lp96_params"
-
 params_a_C1 = param("C1")
 params_a_C2 = param("C2")
 params_a_C3 = param("C3")
 
 def f(rs, zeta):
     return params_a_C1 + params_a_C2*n_total(rs)**(-Integer(1)/Integer(3)) + params_a_C3*n_total(rs)**(-Integer(2)/Integer(3))
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_lp96_params"

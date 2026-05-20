@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-
 pkzb_a2 = Integer(146)/Integer(2025)
 
 pkzb_a3 = -Integer(73)/Integer(405)
@@ -35,3 +33,5 @@ def pkzb_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(pkzb_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

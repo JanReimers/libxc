@@ -9,9 +9,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from scaling import *  # $include
 
-TYPE = "gga_exc"
+include('scaling')  # $include
 
 # parameters
 wpbeh_A = Float('1.0161144')
@@ -322,3 +321,5 @@ def f_wpbeh(rs, z, x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange_nsp(f_wpbeh, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

@@ -10,9 +10,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_tca import *  # $include
 
-TYPE = "gga_exc"
+include('gga_c_tca')  # $include
 
 # 4th order Taylor expansion of sinc(x) at x=0
 y = Symbol("y")
@@ -45,3 +44,5 @@ def revtca_fD(rs, z, s):
 
 def f(rs, z, xt, xs0, xs1):
     return f_tcs(rs, z, xt)*revtca_fD(rs, z, XT2S*xt)
+
+TYPE = "gga_exc"

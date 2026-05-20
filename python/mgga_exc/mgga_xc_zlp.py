@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-
 zlp_c = Float('0.828432')   *RS_FACTOR
 
 zlp_d = Float('2.15509e-2') *RS_FACTOR
@@ -27,3 +25,5 @@ def zlp_f(rs, z, xt, us0, us1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return zlp_f(rs, z, xt, us0, us1)
+
+TYPE = "mgga_exc"

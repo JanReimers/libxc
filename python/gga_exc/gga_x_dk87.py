@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_dk87_params"
-
 params_a_a1 = param("a1")
 params_a_alpha = param("alpha")
 params_a_b1 = param("b1")
@@ -30,3 +27,6 @@ def dk87_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(dk87_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_dk87_params"

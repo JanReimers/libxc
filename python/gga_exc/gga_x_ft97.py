@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_ft97_params"
-
 params_a_beta0 = param("beta0")
 params_a_beta1 = param("beta1")
 params_a_beta2 = param("beta2")
@@ -38,3 +35,6 @@ def ft97_fx(rs, z, xs):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange_nsp(ft97_fx, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_ft97_params"

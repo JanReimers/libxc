@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # eq 26
 a1 = -Float('0.0357')
 
@@ -28,3 +26,5 @@ def f(rs, zeta):
         a1/(Integer(1) + a2*rs/RS_FACTOR)
         + b1*log((rs/RS_FACTOR + b2)/(rs/RS_FACTOR))
     )
+
+TYPE = "lda_exc"

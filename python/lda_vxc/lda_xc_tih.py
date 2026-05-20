@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_vxc"
-
 tih_par = maple_list([ -Float('1.0953'), -Float('0.0334789'), Float('0.414661'), -Float('0.152399'), -Float('0.354691'), Float('0.0390837'), -Float('0.0748531'), -Float('0.136598'), -Float('1.41063'), Float('0.00496577'), Float('0.48315'), Float('4.02905'), -Float('0.420166'), Float('0.0104352'), -Float('1.47409'), -Float('0.442455'), Float('0.625039'), Float('1.30351'), Float('1.37026'), -Float('1.29598'), -Float('1.04305'), -Float('0.909651'), -Float('0.991782'), -Float('0.915745'), Float('1.95026') ])
 
 @helper
@@ -24,3 +22,5 @@ def tih_vxc(n):
 
 def f(rs, z):
     return tih_vxc(n_total(rs))
+
+TYPE = "lda_vxc"

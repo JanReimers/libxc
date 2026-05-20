@@ -14,14 +14,12 @@
 #   params = (mgga_c_m05_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from b97 import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_m05_params"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
+
+include('b97')  # $include
 
 # The parallel and perpendicular components of the energy
 params_a_gamma_ss = param("gamma_ss")
@@ -60,3 +58,6 @@ def m05_f(rs, z, xs0, xs1, t0, t1):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return m05_f(rs, z, xs0, xs1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_m05_params"

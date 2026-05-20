@@ -9,9 +9,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from op import *  # $include
 
-TYPE = "gga_exc"
+include('op')  # $include
 
 # Xalpha
 op_qab = Float('2.5654')
@@ -19,3 +18,5 @@ op_qab = Float('2.5654')
 @helper
 def op_enhancement(xs):
     return Integer(1)
+
+TYPE = "gga_exc"

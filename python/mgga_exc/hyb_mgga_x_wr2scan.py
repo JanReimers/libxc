@@ -14,11 +14,9 @@
 #   params = (mgga_x_wr2scan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_r2scan import *  # $include
-from lda_x_erf import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_wr2scan_params"
+include('mgga_x_r2scan')  # $include
+include('lda_x_erf')  # $include
 
 # Lukas Wittmann confirmed that the factor 1-ax is missing in the supporting information; the fraction of short-range exact exchange is alpha*HF + beta*srHF so we include 1-alpha-beta here
 @helper
@@ -27,3 +25,6 @@ def wr2scan_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(wr2scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_wr2scan_params"

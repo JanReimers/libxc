@@ -9,14 +9,12 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from lda_x import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define lda_c_pw_params
+include('lda_c_pw')  # $include
 
 # $define lda_x_params
+include('lda_x')  # $include
 cc06_cnst = (Integer(3)/(Integer(4)*pi))**(Integer(2)/Integer(3))
 
 cc06_alpha = -Float('0.0007')
@@ -35,3 +33,5 @@ def cc06_f(rs, z, us0, us1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return cc06_f(rs, z, us0, us1)
+
+TYPE = "mgga_exc"

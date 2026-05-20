@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_hl_params"
-
 # $ifdef lda_c_vbh_params
 # params_a_hl_r := [30, 75.0]
 # params_a_hl_c := [0.0252, 0.0127]
@@ -42,3 +39,6 @@ def hl_f(rs, zeta):
 
 def f(rs, zeta):
     return hl_f(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_hl_params"

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-
 @helper
 def gea4_s(x):
     return X2S*x
@@ -30,3 +28,5 @@ def gea4_f(x, u):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(gea4_f, rs, z, xs0, xs1, u0, u1)
+
+TYPE = "mgga_exc"

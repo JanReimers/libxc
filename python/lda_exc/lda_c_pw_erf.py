@@ -14,13 +14,11 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "lda_exc"
 
 #$define lda_x_params
 # $define lda_c_pw_params
 #$include "lda_x.mpl"
+include('lda_c_pw')  # $include
 
 # params
 lda_c_pw_erf_mu = p_a_cam_omega
@@ -143,3 +141,5 @@ def lda_c_pw_erf_f(rs, z):
 
 def f(rs, z):
     return lda_c_pw_erf_f(rs,z)
+
+TYPE = "lda_exc"

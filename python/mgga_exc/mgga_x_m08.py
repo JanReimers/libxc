@@ -14,17 +14,14 @@
 #   params = (mgga_x_m08_params * ) (p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_rpbe import *  # $include
-from gga_x_pbe import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_m08_params"
 
 # params_a_rpbe_kappa := 0.552
 # params_a_rpbe_mu := MU_GE
+include('gga_x_rpbe')  # $include
 
 # params_a_kappa := KAPPA_PBE
 # params_a_mu := 0.21951
+include('gga_x_pbe')  # $include
 params_a_rpbe_kappa = param("rpbe_kappa")
 params_a_rpbe_mu = param("rpbe_mu")
 params_a_kappa = param("kappa")
@@ -45,3 +42,6 @@ def m08_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(m08_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_m08_params"

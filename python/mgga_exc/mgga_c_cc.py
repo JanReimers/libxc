@@ -9,12 +9,10 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 
 # equation 2 in Lebeda 2022, tau_W / tau
 @helper
@@ -29,3 +27,5 @@ def f_cc(rs, z, xt, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_cc(rs, z, xt, ts0, ts1)
+
+TYPE = "mgga_exc"

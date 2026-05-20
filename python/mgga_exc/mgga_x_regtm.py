@@ -9,10 +9,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_tm import *  # $include
 
-TYPE = "mgga_exc"
-
+include('mgga_x_tm')  # $include
 reg_c = Integer(3)
 
 reg_d = Float('1.475')
@@ -40,3 +38,5 @@ def regtm_w(zp):
 @helper
 def tm_w(x, t):
     return regtm_w(regtm_zp(tm_alpha(x, t), tm_p(x)))
+
+TYPE = "mgga_exc"

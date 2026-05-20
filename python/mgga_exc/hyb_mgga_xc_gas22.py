@@ -15,12 +15,9 @@
 #   params = (hyb_mgga_xc_gas22_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from hyb_mgga_xc_wb97mv import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "hyb_mgga_xc_gas22_params"
 
 # the functional form is nearly identical to wb97mv
+include('hyb_mgga_xc_wb97mv')  # $include
 
 # these definitions must come after inserting the file
 
@@ -52,3 +49,6 @@ def b97mv_ux_os(mgamma, x):
     return x
 
 b97mv_par_os = maple_list([ [ params_a_c_os[Integer(1)], Integer(0), Integer(0)], [ params_a_c_os[Integer(2)], Integer(2), Integer(0)], [ params_a_c_os[Integer(3)], Integer(6), Integer(0)], [ params_a_c_os[Integer(4)], Integer(6), Integer(2)/Integer(3)], [ params_a_c_os[Integer(5)], Integer(2), Integer(2)/Integer(3)] ])
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "hyb_mgga_xc_gas22_params"

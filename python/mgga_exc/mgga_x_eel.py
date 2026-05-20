@@ -14,10 +14,8 @@
 #   params = (mgga_x_eel_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_scan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_eel_params"
+include('mgga_x_scan')  # $include
 
 # Equation 14
 params_a_x0 = param("x0")
@@ -54,3 +52,6 @@ def eel_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(eel_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_eel_params"

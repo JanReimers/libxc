@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 bayesian_theta0 = Float('1.0008')
 
 bayesian_theta1 = Float('0.1926')
@@ -28,3 +26,5 @@ def bayesian_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(bayesian_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

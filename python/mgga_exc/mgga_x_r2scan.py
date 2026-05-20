@@ -14,11 +14,9 @@
 #   params = (mgga_x_r2scan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_rscan import *  # $include
-from mgga_x_scan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_r2scan_params"
+include('mgga_x_rscan')  # $include
+include('mgga_x_scan')  # $include
 
 # eqn S6
 params_a_eta = param("eta")
@@ -61,3 +59,6 @@ def r2scan_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(r2scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_r2scan_params"

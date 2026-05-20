@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_lkt_params"
-
 # The m_min avoids divisions by zero
 params_a_a = param("a")
 
@@ -31,3 +28,6 @@ def lkt_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(lkt_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_lkt_params"

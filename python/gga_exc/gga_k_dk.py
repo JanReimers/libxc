@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_dk_params"
-
 params_a_aa = param_array("aa")
 params_a_bb = param_array("bb")
 
@@ -30,3 +27,6 @@ def dk_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(dk_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_dk_params"

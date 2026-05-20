@@ -14,11 +14,6 @@
 #   params = (mgga_xc_b97_mv_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x import *  # $include
-from b97mv import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_xc_b97_mv_params"
 
 params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
@@ -40,6 +35,10 @@ b97mv_par_os = maple_list([ [params_a_c_os[Integer(1)], Integer(0), Integer(0)],
 
 # $define lda_x_params
 
+include('lda_x')  # $include
+
+include('b97mv')  # $include
+
 # This is the exchange term that also has to be added to the functional
 
 @helper
@@ -56,3 +55,6 @@ def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
         + b97mv_f_aux(rs, z, xs0, xs1, ts0, ts1)
         + b97mv_f(rs, z, xs0, xs1, ts0, ts1)
     )
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_xc_b97_mv_params"

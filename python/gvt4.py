@@ -9,15 +9,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-
 @helper
 def gvt4_gamm(alpha, x, z):
-    return 1 + alpha*(x**2 + z)
+    return Integer(1) + alpha*(x**Integer(2) + z)
 
 @helper
 def gtv4(alpha, dd, x, z):
     return (
-        dd[1]/gvt4_gamm(alpha, x, z) +
-        (dd[2]*x**2 + dd[3]*z)/gvt4_gamm(alpha, x, z)**2 +
-        (dd[4]*x**4 + dd[5]*x**2*z + dd[6]*z**2)/gvt4_gamm(alpha, x, z)**3
+        dd[Integer(1)]/gvt4_gamm(alpha, x, z) +
+        (dd[Integer(2)]*x**Integer(2) + dd[Integer(3)]*z)/gvt4_gamm(alpha, x, z)**Integer(2) +
+        (dd[Integer(4)]*x**Integer(4) + dd[Integer(5)]*x**Integer(2)*z + dd[Integer(6)]*z**Integer(2))/gvt4_gamm(alpha, x, z)**Integer(3)
     )

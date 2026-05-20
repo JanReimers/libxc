@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_k_vt84f_params"
-
 # Equation (5)
 params_a_mu = param("mu")
 params_a_alpha = param("alpha")
@@ -48,3 +45,6 @@ def vt84f_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(vt84f_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_k_vt84f_params"

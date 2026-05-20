@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_wi_params"
-
 params_a_a = param("a")
 params_a_b = param("b")
 params_a_k = param("k")
@@ -34,3 +31,6 @@ def f_den(rs, xt):
 
 def f(rs, zeta, xt, xs0, xs1):
     return f_num(xt)/f_den(rs, xt)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_wi_params"

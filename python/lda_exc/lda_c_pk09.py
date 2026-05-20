@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # This was checked against code kindly provided by Emil Proynov
 
 # Equations (24)
@@ -296,3 +294,5 @@ def ec_par(rs, z):
 
 def f(rs, z):
     return n_total(rs)*(ec_opp(rs, z) + ec_par(rs, z))
+
+TYPE = "lda_exc"

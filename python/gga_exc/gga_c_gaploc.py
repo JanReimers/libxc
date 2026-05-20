@@ -9,9 +9,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_gapc import *  # $include
 
-TYPE = "gga_exc"
+include('gga_c_gapc')  # $include
 
 # The two parameters were fixed by fitting to the exact correlation
 # energy per particle of the He atom
@@ -40,3 +39,5 @@ def gap_G(rs, z, xt, par):
         * gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt)))/rs**Integer(2)
         * (gaploc_b + gaploc_s(xt)**Integer(2))/(Integer(1) + gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt))))
     )
+
+TYPE = "gga_exc"

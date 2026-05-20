@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 exp4_a1 = Float('199.81')
 
 exp4_a2 = Float('4.3476')
@@ -32,3 +30,5 @@ def exp4_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(exp4_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

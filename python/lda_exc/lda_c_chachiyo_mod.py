@@ -14,12 +14,9 @@
 #   params = (lda_c_chachiyo_mod_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_chachiyo import *  # $include
-
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_chachiyo_mod_params"
 
 # Functional is based on Chachiyo correlation
+include('lda_c_chachiyo')  # $include
 # .. but with a different scaling function
 @helper
 def g(z):
@@ -35,3 +32,6 @@ def f_chachiyo(rs, zeta):
 
 def f(rs, zeta):
     return f_chachiyo(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_chachiyo_mod_params"

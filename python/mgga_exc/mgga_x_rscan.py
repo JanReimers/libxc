@@ -14,10 +14,8 @@
 #   params = (mgga_x_rscan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_scan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_x_rscan_params"
+include('mgga_x_scan')  # $include
 
 # Coefficients of the rSCAN switching function from SI, in reversed(!) order: 7, 6, ..., 0
 params_a_taur = param("taur")
@@ -68,3 +66,6 @@ def rscan_f(rs, z, x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(rscan_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_rscan_params"

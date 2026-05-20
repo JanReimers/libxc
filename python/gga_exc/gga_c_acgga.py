@@ -9,9 +9,6 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-
-TYPE = "gga_exc"
 
 cac = Float('1.467')
 
@@ -23,8 +20,12 @@ def bcgp_pt(t):
 
 # $define gga_c_pbe_params
 
+include('gga_c_pbe')  # $include
+
 # override definition of tp
 
 @helper
 def tp(rs, z, xt):
     return bcgp_pt(tt(rs, z, xt))
+
+TYPE = "gga_exc"

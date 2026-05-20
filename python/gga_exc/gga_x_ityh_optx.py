@@ -14,12 +14,12 @@
 #   params = (gga_x_ityh_optx_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_optx import *  # $include
-from gga_x_ityh import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_ityh_optx_params"
-
+include('gga_x_optx')  # $include
+include('gga_x_ityh')  # $include
 @helper
 def ityh_enhancement(xs):
     return optx_f(xs)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_ityh_optx_params"

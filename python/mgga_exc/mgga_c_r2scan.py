@@ -14,14 +14,11 @@
 #   params = (mgga_c_r2scan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_rscan import *  # $include
-from lda_c_pw import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_r2scan_params"
-
+include('mgga_c_rscan')  # $include
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 
 # These come from pbe correlation
 # params_a_gamma := (1 - log(2))/Pi^2
@@ -164,3 +161,6 @@ def r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_r2scan_params"

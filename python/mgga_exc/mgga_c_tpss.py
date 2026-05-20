@@ -14,17 +14,18 @@
 #   params = (mgga_c_tpss_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_pbe import *  # $include
-from tpss_c import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_tpss_params"
 
 # beta is taken from the params
 # params_a_gamma := (1 - log(2))/Pi^2
 # params_a_BB := 1
+include('gga_c_pbe')  # $include
+
+include('tpss_c')  # $include
 params_a_gamma = param("gamma")
 params_a_BB = param("BB")
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return + tpss_f(f_pbe, rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_tpss_params"

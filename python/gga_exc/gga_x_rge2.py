@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 rge2_kappa = Float('0.8040')
 
 @helper
@@ -28,3 +26,5 @@ def rge2_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(rge2_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"

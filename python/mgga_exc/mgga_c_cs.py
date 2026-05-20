@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "mgga_exc"
-
 cs_a = -Float('0.04918')
 
 cs_b = Float('0.132')
@@ -38,3 +36,5 @@ def f_cs(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return f_cs(rs, z, xt, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

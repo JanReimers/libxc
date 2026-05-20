@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 C0 = (Integer(1) - log(Integer(2)))/(Integer(2)*pi**Integer(2))
 
 # Equation (9)
@@ -147,3 +145,5 @@ def f_ft97(rs, z, xs):
 
 def f(rs, z, xt, xs0, xs1):
     return f_ft97(rs, z, xs0) + f_ft97(rs, -z, xs1)
+
+TYPE = "gga_exc"

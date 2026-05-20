@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_s12_params"
-
 params_a_bx = param("bx")
 params_a_A = param("A")
 params_a_B = param("B")
@@ -31,3 +28,6 @@ def s12g_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(s12g_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_s12_params"

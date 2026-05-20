@@ -16,9 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_x_sloc_params"
-
 # https://onlinelibrary.wiley.com/doi/full/10.1002/qua.25312
 params_a_a = param("a")
 params_a_b = param("b")
@@ -32,3 +29,6 @@ def f_sloc(rs, z):
 
 def f(rs, z):
     return f_sloc(rs, z)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_x_sloc_params"

@@ -9,11 +9,10 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_gapc import *  # $include
-
-TYPE = "mgga_exc"
 
 # Equations are from the Appendix of Kurth1999_889
+
+include('gga_c_gapc')  # $include
 gap_par0[10] = Float('0.06483')*((Integer(9)*pi)/Integer(4))**(Integer(2)/Integer(3))
 
 # this is approximately equal to 0.23878
@@ -87,3 +86,5 @@ def kcis_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return kcis_f(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"

@@ -9,10 +9,8 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_rc04 import *  # $include
 
-TYPE = "gga_exc"
-
+include('lda_c_rc04')  # $include
 msigma = Float('1.43')
 
 malpha = Float('2.30')
@@ -27,3 +25,5 @@ def f_tcs(rs, z, xt):
 
 def f(rs, z, xt, xs0, xs1):
     return f_tcs(rs, z, xt)
+
+TYPE = "gga_exc"

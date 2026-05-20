@@ -10,13 +10,8 @@
 # replace: "br89_x\(" -> "xc_mgga_x_br89_get_x("
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_br89 import *  # $include
 
-TYPE = "mgga_exc"
-REPLACE = [
-    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
-]
-
+include('mgga_x_br89')  # $include
 params_a_at = param("at")
 
 mbrxh_a1 = Float('0.23432')
@@ -32,3 +27,8 @@ mbrxh_a3 = Float('0.0053')
 @helper
 def br89_Q(x, u, t):
     return mbrxh_a1*(Integer(2)*t) - K_FACTOR_C + mbrxh_a2*x**Integer(2) + mbrxh_a3*x**Integer(4)
+
+TYPE = "mgga_exc"
+REPLACE = [
+    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
+]

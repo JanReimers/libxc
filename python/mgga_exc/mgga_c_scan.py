@@ -9,11 +9,9 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_scan_e0 import *  # $include
-from mgga_x_scan import *  # $include
 
-TYPE = "mgga_exc"
-
+include('gga_c_scan_e0')  # $include
+include('mgga_x_scan')  # $include
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 params_a_d = param("d")
@@ -73,3 +71,5 @@ def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return scan_f(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"

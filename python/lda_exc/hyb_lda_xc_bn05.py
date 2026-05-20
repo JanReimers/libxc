@@ -10,13 +10,11 @@
 # type: lda_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_x_yukawa import *  # $include
-from lda_c_pw import *  # $include
 
-TYPE = "lda_exc"
-
+include('lda_x_yukawa')  # $include
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
 bn05_A = Float('3.4602')
 
 bn05_C0 = Float('3.2')
@@ -25,3 +23,5 @@ bn05_C1 = -Float('0.9')
 
 def f(rs, z):
     return f_lda_x_yukawa(rs, z) + f_pw(rs, z)*bn05_A/(bn05_C0 + bn05_C1*rs + rs**Integer(2))
+
+TYPE = "lda_exc"

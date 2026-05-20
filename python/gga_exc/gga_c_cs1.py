@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 cs1_gamma = Float('0.006')
 
 # as in B88
@@ -56,3 +54,5 @@ def f_cs1(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_cs1(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 wc_mu = Float('0.2195149727645171')
 
 wc_c = (Integer(146)/Integer(2025))*(Integer(4)/Integer(9)) - (Integer(73)/Integer(405))*(Integer(2)/Integer(3)) + (wc_mu - MU_GE)
@@ -32,3 +30,5 @@ def wc_f(x):
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(wc_f, rs, z, xs0, xs1)
+
+TYPE = "gga_exc"

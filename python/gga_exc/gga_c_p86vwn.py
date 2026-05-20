@@ -15,15 +15,15 @@
 #   params = (gga_c_p86vwn_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_p86 import *  # $include
-from lda_c_vwn import *  # $include
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_p86vwn_params"
-
+include('gga_c_p86')  # $include
+include('lda_c_vwn')  # $include
 @helper
 def f_p86(rs, z, xt, xs0, xs1):
     return f_vwn(rs, z) + p86_H(rs, z, xt)
 
 def f(rs, z, xt, xs0, xs1):
     return f_p86(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_p86vwn_params"

@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-
 # Data in table 1
 @helper
 def w20_a0(z):
@@ -80,3 +78,5 @@ def f_w20(rs, zeta):
 
 def f(rs, zeta):
     return f_w20(rs, zeta)
+
+TYPE = "lda_exc"

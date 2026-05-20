@@ -15,15 +15,9 @@
 # replace: "br89_x\(" -> "xc_mgga_x_br89_get_x("
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_br89 import *  # $include
-
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_b94_params"
-REPLACE = [
-    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
-]
 
 # $define mgga_x_br89_params
+include('mgga_x_br89')  # $include
 
 # This is a fake parameter in libxc
 # params_a_at := 0
@@ -75,3 +69,9 @@ def b94_c_f(rs, z, xs0, xs1, us0, us1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return b94_c_f(rs, z, xs0, xs1, us0, us1, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_b94_params"
+REPLACE = [
+    ('br89_x\\(', 'xc_mgga_x_br89_get_x('),
+]

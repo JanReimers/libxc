@@ -9,13 +9,11 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from lda_c_pw import *  # $include
-from mgga_x_lak import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
+include('lda_c_pw')  # $include
+include('mgga_x_lak')  # $include
 
 # parameters from page 4 of SI
 y = Symbol("y")
@@ -230,3 +228,5 @@ def lak_ec(rs, z, xt, xs0, xs1, ts0, ts1):
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return lak_ec(rs, z, xt, xs0, xs1, ts0, ts1)
+
+TYPE = "mgga_exc"

@@ -14,14 +14,15 @@
 #   params = (mgga_c_rppscan_params * )(p->params);
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_scan import *  # $include
-from mgga_c_r2scan import *  # $include
-from mgga_c_rscan import *  # $include
 
-TYPE = "mgga_exc"
-PARAMS_STRUCT = "mgga_c_rppscan_params"
+include('mgga_c_scan')  # $include
+include('mgga_c_r2scan')  # $include
+include('mgga_c_rscan')  # $include
 
 # r++SCAN is obtained from rSCAN by using the r2SCAN definition of alpha
 @helper
 def rscan_alpha(rs, z, xt, ts0, ts1):
     return r2scan_alpha(z, xt, ts0, ts1)
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_c_rppscan_params"

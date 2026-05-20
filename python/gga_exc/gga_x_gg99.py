@@ -12,11 +12,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-REPLACE = [
-    ('my_dilog\\(', 'xc_dilogarithm('),
-]
-
 class my_dilog(Function):
     def fdiff(self, argindex=1):
         g, = self.args
@@ -72,3 +67,8 @@ def gg99_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(gg99_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+REPLACE = [
+    ('my_dilog\\(', 'xc_dilogarithm('),
+]

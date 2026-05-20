@@ -9,14 +9,15 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_x_g96 import *  # $include
-from op import *  # $include
-
-TYPE = "gga_exc"
 
 # Not that the files have to be included in this specific order
+include('gga_x_g96')  # $include
+
+include('op')  # $include
 op_qab = Float('2.3638')
 
 @helper
 def op_enhancement(xs):
     return f_g96(xs)
+
+TYPE = "gga_exc"

@@ -10,9 +10,8 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_c_scan import *  # $include
 
-TYPE = "mgga_exc"
+include('mgga_c_scan')  # $include
 
 # we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan
 # eq 1
@@ -51,3 +50,5 @@ scan_b3c = Float('0.16672')
 # params_a_c2 := 1.7
 
 # params_a_d := 1.37
+
+TYPE = "mgga_exc"

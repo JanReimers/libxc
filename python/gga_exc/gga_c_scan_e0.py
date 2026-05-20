@@ -9,11 +9,9 @@
 # type: gga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from gga_c_regtpss import *  # $include
-
-TYPE = "gga_exc"
 
 # $define gga_c_pbe_params
+include('gga_c_regtpss')  # $include
 @helper
 def scan_e0_g(rs, z, t):
     return (Integer(1) + Integer(4)*A(rs, z, t)*t**Integer(2))**(-Integer(1)/Integer(4))
@@ -21,3 +19,5 @@ def scan_e0_g(rs, z, t):
 @helper
 def f2(rs, z, t):
     return mbeta(rs, t)*(Integer(1) - scan_e0_g(rs, z, t))/(mgamma*A(rs, z, t))
+
+TYPE = "gga_exc"

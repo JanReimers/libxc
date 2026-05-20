@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_c_lyp_params"
-
 params_a_b = param("b")
 params_a_c = param("c")
 params_a_d = param("d")
@@ -83,3 +80,6 @@ def f_lyp(rs, z, xt, xs0, xs1):
 
 def f(rs, z, xt, xs0, xs1):
     return f_lyp(rs, z, xt, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_lyp_params"

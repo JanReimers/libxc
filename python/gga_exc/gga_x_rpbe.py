@@ -15,9 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-PARAMS_STRUCT = "gga_x_rpbe_params"
-
 # $ifdef gga_x_rpbe_params
 # params_a_rpbe_kappa := KAPPA_PBE
 # params_a_rpbe_mu := MU_PBE
@@ -39,3 +36,6 @@ def rpbe_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(rpbe_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_x_rpbe_params"

@@ -9,11 +9,9 @@
 # type: mgga_exc
 
 from libxc_codegen import *  # noqa: F401, F403
-from mgga_x_tpss import *  # $include
-
-TYPE = "mgga_exc"
 
 # $define mgga_x_revtpss_params
+include('mgga_x_tpss')  # $include
 reg_c = Integer(3)
 
 reg_d = Float('1.475')
@@ -30,3 +28,5 @@ def reg_f(x, u, t):
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(reg_f, rs, z, xs0, xs1, u0, u1, t0, t1)
+
+TYPE = "mgga_exc"

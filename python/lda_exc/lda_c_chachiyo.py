@@ -16,9 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "lda_exc"
-PARAMS_STRUCT = "lda_c_chachiyo_params"
-
 params_a_ap = param("ap")
 params_a_bp = param("bp")
 params_a_cp = param("cp")
@@ -40,3 +37,6 @@ def f_chachiyo(rs, zeta):
 
 def f(rs, zeta):
     return f_chachiyo(rs, zeta)
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_chachiyo_params"

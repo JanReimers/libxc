@@ -10,8 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-TYPE = "gga_exc"
-
 @helper
 def thakkar_f0(x):
     return Integer(1) + Float('0.0055')*x**Integer(2)/(Integer(1) + Float('0.0253')*x*asinh(x))
@@ -26,3 +24,5 @@ def thakkar_f(x):
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(thakkar_f, rs, zeta, xs0, xs1)
+
+TYPE = "gga_exc"
