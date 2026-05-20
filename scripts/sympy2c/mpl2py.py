@@ -197,8 +197,6 @@ def _split_maple_statements(buf):
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
-  for pat, repl in _REPLACE:                            # `replace:` headers
-    expr = re.sub(pat, repl, expr)
   # rename Maple identifiers that collide with Python keywords (e.g. a
   # variable named `lambda`). The boolean-operator keywords are spelled
   # the same in Maple and Python, so they are left untouched.
@@ -291,19 +289,10 @@ def _translate_diff_rule(buf):
   argindex = fargs.index(dm.group(1)) + 1
   partial = _translate_expr(body[:dm.start()] + "1" + body[dm.end():])
 
-  # the function's C name may be set by a `replace:` header
+  # The SymPy class keeps the Maple name; any `replace:` header is a
+  # post-process on the generated C, applied by the engine -- it may
+  # rename the call or inject fixed leading C arguments.
   cls = fname
-  for pat, repl in _REPLACE:
-    cls = re.sub(pat, repl, cls + "(").rstrip("(")
-  if not cls.isidentifier():
-    # the replace: header rewrites the call into a C routine taking a
-    # function pointer (e.g. xc_integrate) -- a runtime numerical
-    # integral the symbolic engine cannot represent
-    return ("# TODO(mpl2py): '{}' maps to a C numerical routine "
-            "({}...) and cannot be a symbolic function".format(
-                fname, cls.split('(')[0]),
-            ["diff rule needs a C integrator: " + fname])
-
   unpack = ", ".join(_safe_ident(a) for a in fargs)
   if len(fargs) == 1:
     unpack += ","
@@ -516,6 +505,12 @@ def translate(mpl_text):
     out.append('TYPE = "{}"'.format(functype))
   if params_struct:
     out.append('PARAMS_STRUCT = "{}"'.format(params_struct))
+  if _REPLACE:
+    # post-process substitutions for the generated C (see compile_module)
+    out.append("REPLACE = [")
+    for pat, repl in _REPLACE:
+      out.append("    ({!r}, {!r}),".format(pat, repl))
+    out.append("]")
   out.append("")
 
   while preamble and preamble[-1] == "":

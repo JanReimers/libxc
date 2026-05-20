@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import re
 import sys
 from itertools import combinations_with_replacement
 
@@ -419,6 +420,22 @@ Symbol = sp.Symbol
 Function = sp.Function
 polynom = sp.Symbol("polynom")    # marker argument of convert(...)
 csgn = sp.Function("csgn")        # Maple complex-sign function
+
+
+# libxc special functions: opaque C routines whose derivatives util.mpl
+# supplies through `diff/` rules.
+class xc_E1_scaled(sp.Function):
+    """exp(x) * E1(x); d/dy xc_E1_scaled(y) = xc_E1_scaled(y) - 1/y."""
+    def fdiff(self, argindex=1):
+        (y,) = self.args
+        return xc_E1_scaled(y) - 1 / y
+
+
+class xc_erfcx(sp.Function):
+    """exp(x^2) * erfc(x); d/dy = 2*y*xc_erfcx(y) - 2/sqrt(pi)."""
+    def fdiff(self, argindex=1):
+        (y,) = self.args
+        return 2 * y * xc_erfcx(y) - 2 / sp.sqrt(sp.pi)
 
 
 def maple_taylor(expr, var, point, order):
@@ -1054,8 +1071,17 @@ def compile_module(mod, output_path, max_order=4):
     out.append("")
     out.extend(bodies)
 
+    c_text = "\n".join(out)
+
+    # `replace:` headers are post-process text substitutions on the
+    # generated C (mirroring maple2c). They rename a function to its
+    # libxc C name -- which may also inject fixed leading arguments,
+    # e.g. fd_int0( -> xc_integrate(func0, &(params->beta), 0.0, .
+    for pattern, replacement in getattr(mod, "REPLACE", []):
+        c_text = re.sub(pattern, replacement, c_text)
+
     with open(output_path, "w") as fh:
-        fh.write("\n".join(out))
+        fh.write(c_text)
 
 
 __all__ = [
@@ -1080,6 +1106,7 @@ __all__ = [
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
+    "xc_E1_scaled", "xc_erfcx",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
