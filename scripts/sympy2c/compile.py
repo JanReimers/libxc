@@ -14,6 +14,7 @@ import argparse
 import importlib.util
 import os
 import sys
+from argparse import BooleanOptionalAction
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
@@ -46,23 +47,23 @@ def _import_math(path, name):
     return mod
 
 
-def compile_one(name, output=None):
+def compile_one(name, output=None, spin_density=True):
     family, src = _find_math_file(name)
     if output is None:
         output = os.path.join(_REPO, "src", "maple2c", family, f"{name}.c")
     mod = _import_math(src, name)
-    libxc_codegen.compile_module(mod, output)
+    libxc_codegen.compile_module(mod, output, spin_density=spin_density)
     print(f"wrote {output}")
 
 
-def compile_all():
+def compile_all(spin_density=True):
     for family in sorted(os.listdir(_PYTHON_DIR)):
         family_dir = os.path.join(_PYTHON_DIR, family)
         if not os.path.isdir(family_dir):
             continue
         for fname in sorted(os.listdir(family_dir)):
             if fname.endswith(".py") and fname != "__init__.py":
-                compile_one(fname[:-3])
+                compile_one(fname[:-3], spin_density=spin_density)
 
 
 def main():
@@ -71,12 +72,18 @@ def main():
     ap.add_argument("output", nargs="?", help="explicit output path")
     ap.add_argument("--all", action="store_true",
                     help="regenerate every functional under python/")
+    # Exchange / kinetic-energy functionals obey exact spin scaling, so
+    # each spin channel can be evaluated from its own same-spin density.
+    # On by default; --no-spin-density restores the legacy (rs, zeta) path.
+    ap.add_argument("--spin-density", default=True, action=BooleanOptionalAction,
+                    help="use the spin-density evaluation path for "
+                         "spin-scaled (exchange / kinetic) functionals")
     args = ap.parse_args()
 
     if args.all:
-        compile_all()
+        compile_all(spin_density=args.spin_density)
     elif args.name:
-        compile_one(args.name, args.output)
+        compile_one(args.name, args.output, spin_density=args.spin_density)
     else:
         ap.error("specify a name or --all")
 

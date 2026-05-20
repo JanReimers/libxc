@@ -708,25 +708,40 @@ def _gga_partials(order_rho, order_sigma, n_rho, n_sigma):
     return [(r, s) for r in rho_combos for s in sigma_combos]
 
 
-def _emit_lda(f_func, max_order, params_struct, printer):
+def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             rho_a = sp.Symbol("rho_0_", positive=True)
             rho_syms = [rho_a]
             n_total_expr = rho_a
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = sp.S.Zero
         else:
             rho_a = sp.Symbol("rho_0_", positive=True)
             rho_b = sp.Symbol("rho_1_", positive=True)
             rho_syms = [rho_a, rho_b]
             n_total_expr = rho_a + rho_b
+
+        if spin_scaled:
+            # Spin-density path: exchange / kinetic functionals obey
+            # exact spin scaling, so each channel is evaluated from its
+            # own spin density at full polarization (z = 1). This avoids
+            # reconstructing the spin densities from (rs, zeta), which is
+            # ill-conditioned for small or strongly polarized densities;
+            # cross-spin derivatives also become structurally zero.
+            def f_chan(n_s):
+                return n_s * f_func(r_ws(n_s), sp.S.One)
+            if spinmode == "unpol":
+                nf = 2 * f_chan(rho_a / 2)
+            else:
+                nf = f_chan(rho_a) + f_chan(rho_b)
+            nf = simplify_conditions(nf)
+            f_expr = simplify_conditions(nf / n_total_expr)
+        else:
             rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = (rho_a - rho_b) / n_total_expr
-        f_expr = f_func(rs_expr, z_expr)
-        f_expr = simplify_conditions(f_expr)
-        nf = simplify_conditions(n_total_expr * f_expr)
+            z_expr = (sp.S.Zero if spinmode == "unpol"
+                      else (rho_a - rho_b) / n_total_expr)
+            f_expr = simplify_conditions(f_func(rs_expr, z_expr))
+            nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
 
         for top_order in range(0, max_order + 1):
@@ -787,7 +802,7 @@ def _emit_lda(f_func, max_order, params_struct, printer):
     return bodies
 
 
-def _emit_gga(f_func, max_order, params_struct, printer):
+def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
@@ -796,11 +811,6 @@ def _emit_gga(f_func, max_order, params_struct, printer):
             rho_syms = [rho_a]
             sigma_syms = [sigma_aa]
             n_total_expr = rho_a
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = sp.S.Zero
-            xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-            xs_expr = sp.sqrt(sigma_aa / 4) / (rho_a / 2) ** sp.Rational(4, 3)
-            f_expr = f_func(rs_expr, z_expr, xt_expr, xs_expr, xs_expr)
         else:
             rho_a = sp.Symbol("rho_0_", positive=True)
             rho_b = sp.Symbol("rho_1_", positive=True)
@@ -810,16 +820,41 @@ def _emit_gga(f_func, max_order, params_struct, printer):
             rho_syms = [rho_a, rho_b]
             sigma_syms = [sigma_aa, sigma_ab, sigma_bb]
             n_total_expr = rho_a + rho_b
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = (rho_a - rho_b) / n_total_expr
-            sigma_total = sigma_aa + 2*sigma_ab + sigma_bb
-            xt_expr = sp.sqrt(sigma_total) / n_total_expr ** sp.Rational(4, 3)
-            xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-            xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
-            f_expr = f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr)
 
-        f_expr = simplify_conditions(f_expr)
-        nf = simplify_conditions(n_total_expr * f_expr)
+        if spin_scaled:
+            # Spin-density path for exchange / kinetic functionals (see
+            # _emit_lda). Each channel is evaluated from its own
+            # same-spin density and gradient at full polarization
+            # (z = 1); the total reduced gradient xt is unused by
+            # spin-scaled exchange and is passed as zero, and the
+            # opposite-channel argument feeds only a screened-out branch.
+            def f_chan(n_s, sigma_ss):
+                xc = sp.sqrt(sigma_ss) / n_s ** sp.Rational(4, 3)
+                return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero, xc, xc)
+            if spinmode == "unpol":
+                nf = 2 * f_chan(rho_a / 2, sigma_aa / 4)
+            else:
+                nf = f_chan(rho_a, sigma_aa) + f_chan(rho_b, sigma_bb)
+            nf = simplify_conditions(nf)
+            f_expr = simplify_conditions(nf / n_total_expr)
+        else:
+            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            if spinmode == "unpol":
+                z_expr = sp.S.Zero
+                xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+                xs0_expr = (sp.sqrt(sigma_aa / 4)
+                            / (rho_a / 2) ** sp.Rational(4, 3))
+                xs1_expr = xs0_expr
+            else:
+                z_expr = (rho_a - rho_b) / n_total_expr
+                sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
+                xt_expr = (sp.sqrt(sigma_total)
+                           / n_total_expr ** sp.Rational(4, 3))
+                xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+                xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
+            f_expr = simplify_conditions(
+                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr))
+            nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
         n_sigma = len(sigma_syms)
 
@@ -900,7 +935,7 @@ def _mgga_partials(orders, nvars):
     return out
 
 
-def _emit_mgga(f_func, max_order, params_struct, printer):
+def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
@@ -913,14 +948,6 @@ def _emit_mgga(f_func, max_order, params_struct, printer):
             lapl_syms = [lapl_a]
             tau_syms = [tau_a]
             n_total_expr = rho_a
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = sp.S.Zero
-            xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-            xs_expr = sp.sqrt(sigma_aa / 4) / (rho_a / 2) ** sp.Rational(4, 3)
-            u_expr = (lapl_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
-            t_expr = (tau_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
-            f_expr = f_func(rs_expr, z_expr, xt_expr, xs_expr, xs_expr,
-                            u_expr, u_expr, t_expr, t_expr)
         else:
             rho_a = sp.Symbol("rho_0_", positive=True)
             rho_b = sp.Symbol("rho_1_", positive=True)
@@ -936,21 +963,55 @@ def _emit_mgga(f_func, max_order, params_struct, printer):
             lapl_syms = [lapl_a, lapl_b]
             tau_syms = [tau_a, tau_b]
             n_total_expr = rho_a + rho_b
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
-            z_expr = (rho_a - rho_b) / n_total_expr
-            sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
-            xt_expr = sp.sqrt(sigma_total) / n_total_expr ** sp.Rational(4, 3)
-            xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-            xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
-            u0_expr = lapl_a / rho_a ** sp.Rational(5, 3)
-            u1_expr = lapl_b / rho_b ** sp.Rational(5, 3)
-            t0_expr = tau_a / rho_a ** sp.Rational(5, 3)
-            t1_expr = tau_b / rho_b ** sp.Rational(5, 3)
-            f_expr = f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
-                            u0_expr, u1_expr, t0_expr, t1_expr)
 
-        f_expr = simplify_conditions(f_expr)
-        nf = simplify_conditions(n_total_expr * f_expr)
+        if spin_scaled:
+            # Spin-density path for meta-GGA exchange / kinetic
+            # functionals (see _emit_lda). Each channel is evaluated from
+            # its own same-spin density, gradient, laplacian and kinetic
+            # energy density at full polarization (z = 1); xt is unused
+            # and passed as zero, opposite-channel arguments feed only a
+            # screened-out branch.
+            def f_chan(n_s, sigma_ss, lapl_s, tau_s):
+                xc = sp.sqrt(sigma_ss) / n_s ** sp.Rational(4, 3)
+                uc = lapl_s / n_s ** sp.Rational(5, 3)
+                tc = tau_s / n_s ** sp.Rational(5, 3)
+                return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero,
+                                    xc, xc, uc, uc, tc, tc)
+            if spinmode == "unpol":
+                nf = 2 * f_chan(rho_a / 2, sigma_aa / 4,
+                                lapl_a / 2, tau_a / 2)
+            else:
+                nf = (f_chan(rho_a, sigma_aa, lapl_a, tau_a)
+                      + f_chan(rho_b, sigma_bb, lapl_b, tau_b))
+            nf = simplify_conditions(nf)
+            f_expr = simplify_conditions(nf / n_total_expr)
+        else:
+            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            if spinmode == "unpol":
+                z_expr = sp.S.Zero
+                xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+                xs0_expr = (sp.sqrt(sigma_aa / 4)
+                            / (rho_a / 2) ** sp.Rational(4, 3))
+                xs1_expr = xs0_expr
+                u0_expr = (lapl_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+                u1_expr = u0_expr
+                t0_expr = (tau_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+                t1_expr = t0_expr
+            else:
+                z_expr = (rho_a - rho_b) / n_total_expr
+                sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
+                xt_expr = (sp.sqrt(sigma_total)
+                           / n_total_expr ** sp.Rational(4, 3))
+                xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
+                xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
+                u0_expr = lapl_a / rho_a ** sp.Rational(5, 3)
+                u1_expr = lapl_b / rho_b ** sp.Rational(5, 3)
+                t0_expr = tau_a / rho_a ** sp.Rational(5, 3)
+                t1_expr = tau_b / rho_b ** sp.Rational(5, 3)
+            f_expr = simplify_conditions(
+                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
+                       u0_expr, u1_expr, t0_expr, t1_expr))
+            nf = simplify_conditions(n_total_expr * f_expr)
         groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
         nvars = tuple(len(g) for g in groups)
 
@@ -1029,6 +1090,31 @@ _FAMILY_DISPATCH = {
 }
 
 
+# Spin-scaling wrappers (mirrors maple/util.mpl). A functional routing
+# through one of these is exchange or kinetic energy and obeys exact
+# spin scaling, so the spin-density evaluation path applies. The
+# non-separable *_nsp wrappers genuinely depend on the total density
+# and are excluded by the \b word boundaries.
+_SPIN_SCALED_WRAPPERS = ("lda_x_spin", "lda_k_spin", "gga_exchange",
+                         "gga_kinetic", "mgga_exchange", "mgga_kinetic")
+
+
+def _is_spin_scaled(mod):
+    """True if the functional's math file references a spin-scaling
+    wrapper, i.e. it is a spin-scaled exchange / kinetic functional."""
+    src_path = getattr(mod, "__file__", None)
+    try:
+        if src_path and os.path.isfile(src_path):
+            with open(src_path) as fh:
+                src = fh.read()
+        else:
+            src = inspect.getsource(mod)
+    except (OSError, TypeError):
+        return False
+    return any(re.search(r'\b' + w + r'\b', src)
+               for w in _SPIN_SCALED_WRAPPERS)
+
+
 class _ParamPrefixPrinter(HelperCPrinter):
     """Printer that auto-maps `params_a_NAME` symbols to `params->NAME`."""
 
@@ -1040,10 +1126,15 @@ class _ParamPrefixPrinter(HelperCPrinter):
         return expr.name
 
 
-def compile_module(mod, output_path, max_order=4):
-    """Generate C code from a math module and write it to output_path."""
+def compile_module(mod, output_path, max_order=4, spin_density=True):
+    """Generate C code from a math module and write it to output_path.
+
+    Exchange and kinetic-energy functionals obey exact spin scaling, so
+    each spin channel is evaluated independently from its own same-spin
+    density. Set spin_density=False to force the legacy (rs, zeta) path."""
     type_str = mod.TYPE
     params_struct = getattr(mod, "PARAMS_STRUCT", None)
+    spin_scaled = spin_density and _is_spin_scaled(mod)
 
     # Per-functional helpers (collected from module namespace, in order).
     per_functional_helpers = []
@@ -1058,7 +1149,8 @@ def compile_module(mod, output_path, max_order=4):
 
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
-    bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct, printer)
+    bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
+                                        printer, spin_scaled)
 
     family = type_str.split("_")[0] + "_exc"
     name = mod.__name__.split(".")[-1]
