@@ -20,6 +20,13 @@ from itertools import combinations_with_replacement
 
 import sympy as sp
 
+# Plain math functions re-exported so translated functional files (which
+# use the Maple spellings) resolve them via `from libxc_codegen import *`.
+from sympy import (  # noqa: F401
+    exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
+    asinh, acosh, atanh, erf,
+)
+
 # Pull in low-level codegen machinery from scripts/sympy2c.
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "scripts", "sympy2c"))
@@ -165,6 +172,237 @@ def gga_exchange(func, rs, z, xs0, xs1):
       + my_piecewise3(screen_dens(rs, -z), 0,
                        lda_x_spin(rs, z_thr(-z)) * func(xs1))
     )
+
+
+# ============================================================================
+# Further maple/util.mpl primitives
+# ============================================================================
+#
+# Maple's series machinery (padding_order, throw_out_large_n,
+# enforce_smooth_lr, f_large) is intentionally not mirrored here: it relies
+# on Maple's symbolic `series`/`convert`/`degree` and needs a separate
+# SymPy design. Functionals using it stay on the manual-port list.
+
+_R3 = sp.Rational           # local shorthand
+
+# --- physical / numerical constants ---
+M_C = sp.Float("137.0359996287515")              # speed of light
+XT2S = _R3(1, 2) * (sp.Integer(3) * sp.pi**2) ** _R3(-1, 3)
+X2S_2D = _R3(1, 2) * (sp.Integer(4) * sp.pi) ** _R3(-1, 2)
+X_FACTOR_2D_C = sp.Integer(8) / (3 * sp.sqrt(sp.pi))
+DBL_EPSILON = sp.Symbol("DBL_EPSILON", positive=True)
+
+
+# --- differentiable min / max / abs (mirror m_min, m_max, m_abs) ---
+def m_min(x1, x2):
+    return my_piecewise3(sp.Gt(x1, x2), x2, x1)
+
+
+def m_max(x1, x2):
+    return my_piecewise3(sp.Gt(x1, x2), x1, x2)
+
+
+def m_abs(x):
+    return my_piecewise3(sp.Ge(x, 0), x, -x)
+
+
+def m_recexp(x):
+    """exp(-1/x), made well-behaved as x -> 0."""
+    cut = -1 / sp.log(DBL_EPSILON)
+    return my_piecewise3(sp.Le(x, cut), 0, sp.exp(-1 / m_max(cut, x)))
+
+
+# --- spin-resolved kinetic / laplacian aggregates ---
+def t_total(z, ts0, ts1):
+    return (ts0 * ((1 + z) / 2) ** _R3(5, 3)
+            + ts1 * ((1 - z) / 2) ** _R3(5, 3))
+
+
+def u_total(z, us0, us1):
+    return t_total(z, us0, us1)
+
+
+def t_vw(z, xt, us0, us1):
+    """von Weizsaecker term."""
+    return (xt**2 - u_total(z, us0, us1)) / 8
+
+
+# --- zeta-interpolation functions ---
+def f_zeta(z):
+    return ((opz_pow_n(z, _R3(4, 3)) + opz_pow_n(-z, _R3(4, 3)) - 2)
+            / (sp.Integer(2) ** _R3(4, 3) - 2))
+
+
+def f_zeta_2d(z):
+    return _R3(1, 2) * (opz_pow_n(z, _R3(3, 2)) + opz_pow_n(-z, _R3(3, 2)))
+
+
+def mphi(z):
+    return (opz_pow_n(z, _R3(2, 3)) + opz_pow_n(-z, _R3(2, 3))) / 2
+
+
+def tt(rs, z, xt):
+    return xt / (4 * sp.Integer(2) ** _R3(1, 3) * mphi(z) * sp.sqrt(rs))
+
+
+def beta_Hu_Langreth(rs):
+    return (sp.Float("0.066724550603149220") * (1 + sp.Float("0.1") * rs)
+            / (1 + sp.Float("0.1778") * rs))
+
+
+# --- per-spin Slater-type LDA kinetic energy (mirror lda_k_spin) ---
+_rsk = sp.Symbol("rs", positive=True)
+_zk = sp.Symbol("z")
+_lda_k_spin_helper = _build_library_helper(
+    "lda_k_spin", [_rsk, _zk],
+    K_FACTOR_C * opz_pow_n(_zk, _R3(5, 3))
+    * sp.Integer(2) ** _R3(-5, 3) * (RS_FACTOR / _rsk) ** 2,
+)
+
+
+def lda_k_spin(rs, z):
+    return _lda_k_spin_helper.call(rs, z)
+
+
+def screen_dens_zeta(rs, z):
+    return sp.Or(screen_dens(rs, z), sp.Le(1 + z, p_a_zeta_threshold))
+
+
+# --- spin-scaling wrappers ---
+def gga_exchange_nsp(func, rs, z, xs0, xs1):
+    """Non-separable GGA exchange (func also receives rs, z)."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z)) * func(rs, z_thr( z), xs0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z)) * func(rs, z_thr(-z), xs1))
+    )
+
+
+def gga_kinetic(func, rs, z, xs0, xs1):
+    """Separable GGA kinetic energy."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_k_spin(rs, z_thr( z)) * func(xs0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_k_spin(rs, z_thr(-z)) * func(xs1))
+    )
+
+
+def mgga_exchange(func, rs, z, xs0, xs1, u0, u1, t0, t1):
+    """Separable meta-GGA exchange."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z)) * func(xs0, u0, t0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z)) * func(xs1, u1, t1))
+    )
+
+
+def mgga_exchange_nsp(func, rs, z, xs0, xs1, u0, u1, t0, t1):
+    """Non-separable meta-GGA exchange (func also receives rs, z)."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z))
+                      * func(rs, z_thr( z), xs0, u0, t0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z))
+                      * func(rs, z_thr(-z), xs1, u1, t1))
+    )
+
+
+def mgga_kinetic(func, rs, z, xs0, xs1, u0, u1):
+    """Separable meta-GGA kinetic energy."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_k_spin(rs, z_thr( z)) * func(xs0, u0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_k_spin(rs, z_thr(-z)) * func(xs1, u1))
+    )
+
+
+# --- Stoll decomposition ---
+def lda_stoll_par(lda_func, rs, z):
+    return my_piecewise3(
+        screen_dens_zeta(rs, z), 0,
+        opz_pow_n(z, 1) / 2
+        * lda_func(rs * sp.Integer(2) ** _R3(1, 3) * opz_pow_n(z, _R3(-1, 3)), 1))
+
+
+def lda_stoll_perp(lda_func, rs, z):
+    return (lda_func(rs, z)
+            - lda_stoll_par(lda_func, rs,  z)
+            - lda_stoll_par(lda_func, rs, -z))
+
+
+def gga_stoll_par(gga_func, rs, z, xs, spin):
+    return my_piecewise3(
+        screen_dens_zeta(rs, z), 0,
+        gga_func(rs * sp.Integer(2) ** _R3(1, 3) * opz_pow_n(z, _R3(-1, 3)),
+                 spin, xs, xs * (1 + spin) / 2, xs * (1 - spin) / 2)
+        * opz_pow_n(z, 1) / 2)
+
+
+# --- curvature of the Fermi hole ---
+def Fermi_D(xs, ts):
+    return 1 - xs**2 / (8 * ts)
+
+
+def Fermi_D_corrected(xs, ts):
+    cnst = param("Fermi_D_cnst")
+    return (1 - xs**2 / (8 * ts)) * (1 - sp.exp(-4 * ts**2 / cnst**2))
+
+
+# --- Becke R_F factors used in several correlation functionals ---
+def b88_R_F(f_x, rs, z, xs):
+    return 1 / (2 * X_FACTOR_C * n_spin(rs, z) ** _R3(1, 3) * f_x(xs))
+
+
+def b88_zss(css, f_x, rs, z, xs):
+    return 2 * css * b88_R_F(f_x, rs, z, xs)
+
+
+def b88_zab(cab, f_x, rs, z, xs0, xs1):
+    return cab * (
+        my_piecewise3(screen_dens(rs,  z), 0, b88_R_F(f_x, rs, z_thr( z), xs0))
+      + my_piecewise3(screen_dens(rs, -z), 0, b88_R_F(f_x, rs, z_thr(-z), xs1)))
+
+
+def b94_R_F(f_x, rs, z, xs, us, ts):
+    return 1 / (2 * X_FACTOR_C * n_spin(rs, z) ** _R3(1, 3) * f_x(xs, us, ts))
+
+
+def b94_zss(css, f_x, rs, z, xs, us, ts):
+    return 2 * css * b94_R_F(f_x, rs, z, xs, us, ts)
+
+
+def b94_zab(cab, f_x, rs, z, xs0, xs1, us0, us1, ts0, ts1):
+    return cab * (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      b94_R_F(f_x, rs, z_thr( z), xs0, us0, ts0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      b94_R_F(f_x, rs, z_thr(-z), xs1, us1, ts1)))
+
+
+# --- power series often used in meta-GGAs ---
+def mgga_w(t):
+    return (K_FACTOR_C - t) / (K_FACTOR_C + t)
+
+
+def mgga_series_w(a, n, t):
+    """Sum a[i]*mgga_w(t)^i for i in 0..n-1 (a is an array parameter)."""
+    return sum(a[i] * mgga_w(t) ** i for i in range(n))
+
+
+# --- Fermi wavevector (used by screened functionals) ---
+def kF(rs, z):
+    return ((3 * sp.pi**2) ** _R3(1, 3) * opz_pow_n(z, _R3(1, 3))
+            * RS_FACTOR / rs)
+
+# Note: maple's `nu := (rs,z) -> p_a_cam_omega/kF(rs,z)` is not mirrored
+# yet -- it needs the range-separation parameter p_a_cam_omega wired into
+# the C printer's symbol map. Screened functionals that use `nu` stay on
+# the manual-port list until that is added.
 
 
 # ============================================================================
@@ -503,12 +741,26 @@ def compile_module(mod, output_path, max_order=4):
 
 __all__ = [
     "my_piecewise3", "my_piecewise5",
-    "X2S", "X_FACTOR_C", "LDA_X_FACTOR", "K_FACTOR_C",
-    "RS_FACTOR", "DIMENSIONS", "pi",
+    "X2S", "XT2S", "X2S_2D", "X_FACTOR_C", "X_FACTOR_2D_C",
+    "LDA_X_FACTOR", "K_FACTOR_C", "M_C",
+    "RS_FACTOR", "DIMENSIONS", "pi", "DBL_EPSILON",
     "MU_GE", "MU_PBE", "KAPPA_PBE",
     "p_a_zeta_threshold", "p_a_dens_threshold",
     "r_ws", "n_total", "n_spin", "sigma_spin", "screen_dens",
-    "z_thr", "lda_x_spin", "opz_pow_n", "gga_exchange",
+    "screen_dens_zeta",
+    "z_thr", "lda_x_spin", "lda_k_spin", "opz_pow_n",
+    "m_min", "m_max", "m_abs", "m_recexp",
+    "t_total", "u_total", "t_vw",
+    "f_zeta", "f_zeta_2d", "mphi", "tt", "beta_Hu_Langreth",
+    "gga_exchange", "gga_exchange_nsp", "gga_kinetic",
+    "mgga_exchange", "mgga_exchange_nsp", "mgga_kinetic",
+    "lda_stoll_par", "lda_stoll_perp", "gga_stoll_par",
+    "Fermi_D", "Fermi_D_corrected",
+    "b88_R_F", "b88_zss", "b88_zab",
+    "b94_R_F", "b94_zss", "b94_zab",
+    "mgga_w", "mgga_series_w", "kF",
+    "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
+    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf",
     "helper", "param",
     "compile_module",
 ]

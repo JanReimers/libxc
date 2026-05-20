@@ -30,10 +30,19 @@ def _strip_block_comment(text):
   return [ln.rstrip() for ln in body.splitlines()], text[m.end():]
 
 
+# Maple inverse-trig spellings -> SymPy spellings
+_TRIG_MAP = {
+    "arcsinh": "asinh", "arccosh": "acosh", "arctanh": "atanh",
+    "arcsin": "asin", "arccos": "acos", "arctan": "atan",
+}
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = expr.replace("^", "**")
   expr = re.sub(r'\bPi\b', 'pi', expr)
+  for maple_name, sympy_name in _TRIG_MAP.items():
+    expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   return expr
 
 
