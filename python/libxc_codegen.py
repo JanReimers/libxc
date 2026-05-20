@@ -45,6 +45,9 @@ p_a_dens_threshold = dens_threshold
 DIMENSIONS = 3
 RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
 
+# Maple's Pi constant
+pi = sp.pi
+
 _M_CBRT3 = sp.Symbol("M_CBRT3", positive=True)
 _M_CBRTPI = sp.Symbol("M_CBRTPI", positive=True)
 
@@ -501,7 +504,7 @@ def compile_module(mod, output_path, max_order=4):
 __all__ = [
     "my_piecewise3", "my_piecewise5",
     "X2S", "X_FACTOR_C", "LDA_X_FACTOR", "K_FACTOR_C",
-    "RS_FACTOR", "DIMENSIONS",
+    "RS_FACTOR", "DIMENSIONS", "pi",
     "MU_GE", "MU_PBE", "KAPPA_PBE",
     "p_a_zeta_threshold", "p_a_dens_threshold",
     "r_ws", "n_total", "n_spin", "sigma_spin", "screen_dens",
