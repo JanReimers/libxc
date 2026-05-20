@@ -250,18 +250,14 @@ def beta_Hu_Langreth(rs):
             / (1 + sp.Float("0.1778") * rs))
 
 
-# --- per-spin Slater-type LDA kinetic energy (mirror lda_k_spin) ---
-_rsk = sp.Symbol("rs", positive=True)
-_zk = sp.Symbol("z")
-_lda_k_spin_helper = _build_library_helper(
-    "lda_k_spin", [_rsk, _zk],
-    K_FACTOR_C * opz_pow_n(_zk, _R3(5, 3))
-    * sp.Integer(2) ** _R3(-5, 3) * (RS_FACTOR / _rsk) ** 2,
-)
-
-
+# --- per-spin Slater (Thomas-Fermi) LDA kinetic energy ---
+# Inlined rather than registered as a library helper: library helpers
+# are emitted into every generated functional, and lda_k_spin is only
+# used by kinetic functionals -- registering it would dump dead code
+# into every exchange/correlation file.
 def lda_k_spin(rs, z):
-    return _lda_k_spin_helper.call(rs, z)
+    return (K_FACTOR_C * opz_pow_n(z, _R3(5, 3))
+            * sp.Integer(2) ** _R3(-5, 3) * (RS_FACTOR / rs) ** 2)
 
 
 def screen_dens_zeta(rs, z):
