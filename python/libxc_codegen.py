@@ -24,7 +24,7 @@ import sympy as sp
 # use the Maple spellings) resolve them via `from libxc_codegen import *`.
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
-    asinh, acosh, atanh, erf, legendre,
+    asinh, acosh, atanh, erf, legendre, sech, csch, coth,
 )
 
 # Pull in low-level codegen machinery from scripts/sympy2c.
@@ -388,8 +388,11 @@ def mgga_w(t):
 
 
 def mgga_series_w(a, n, t):
-    """Sum a[i]*mgga_w(t)^(i-1) for Maple 1-based i in 1..n (a is an
-    array parameter)."""
+    """Sum a[i]*mgga_w(t)^(i-1) for Maple 1-based i in 1..n. `a` is an
+    array parameter or list literal; a raw Python list is wrapped so it
+    too uses Maple 1-based indexing."""
+    if isinstance(a, list):
+        a = maple_list(a)
     return sum(a[i] * mgga_w(t) ** (i - 1) for i in range(1, n + 1))
 
 
@@ -413,6 +416,7 @@ def nu(rs, z):
 
 infinity = sp.oo
 Symbol = sp.Symbol
+Function = sp.Function
 polynom = sp.Symbol("polynom")    # marker argument of convert(...)
 csgn = sp.Function("csgn")        # Maple complex-sign function
 
@@ -1075,11 +1079,12 @@ __all__ = [
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
     "param_array", "maple_list",
-    "infinity", "Symbol", "polynom", "csgn",
+    "infinity", "Symbol", "Function", "polynom", "csgn",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf", "legendre",
+    "sech", "csch", "coth",
     "helper", "param",
     "compile_module",
 ]

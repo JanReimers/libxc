@@ -154,7 +154,14 @@ class HelperCPrinter(LibxcCPrinter):
             cname = getattr(cls, "cname", cls.helper.name)
             args = ", ".join(["p"] + [self._print(a) for a in expr.args])
             return f"{cname}({args})"
-        return super()._print_Function(expr)
+        try:
+            return super()._print_Function(expr)
+        except Exception:
+            # A custom external function -- e.g. a diff-rule function
+            # such as xc_dilogarithm or xc_mgga_x_br89_get_x, backed by
+            # a libxc C routine. Emit a plain C call.
+            args = ", ".join(self._print(a) for a in expr.args)
+            return f"{cls.__name__}({args})"
 
 
 # ---------------------------------------------------------------------------

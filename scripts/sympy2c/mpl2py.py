@@ -87,6 +87,10 @@ _SERIES_DUMMIES = set()
 # Legendre polynomial P(n, x) is rewritten to SymPy's legendre(n, x).
 _ORTHOPOLY = [False]
 
+# (regex, replacement) pairs from `(* replace: "A" -> "B" *)` headers,
+# applied to every translated expression.
+_REPLACE = []
+
 
 def _split_args(s):
   """Split a call-argument string on top-level commas."""
@@ -193,6 +197,8 @@ def _split_maple_statements(buf):
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
+  for pat, repl in _REPLACE:                            # `replace:` headers
+    expr = re.sub(pat, repl, expr)
   # rename Maple identifiers that collide with Python keywords (e.g. a
   # variable named `lambda`). The boolean-operator keywords are spelled
   # the same in Maple and Python, so they are left untouched.
@@ -253,6 +259,64 @@ def _translate_def(text):
   return "{}def {}({}):\n{}".format(decorator, name, args, ret), warnings
 
 
+def _translate_diff_rule(buf):
+  """Translate a Maple `diff/FUNC` derivative rule into a SymPy Function
+  subclass with an fdiff method.
+
+  The rule body is the chain rule, PARTIAL * diff(arg, x); setting that
+  diff(...) factor to 1 recovers PARTIAL, the partial derivative the
+  fdiff method must return."""
+  text = " ".join(buf.split()).rstrip(":").strip()
+  m = re.match(r'`diff/(\w+)`\s*:=\s*(.*)', text)
+  if not m:
+    return "# TODO(mpl2py): " + text[:70], ["unhandled diff rule"]
+  fname, rest = m.group(1), m.group(2).strip()
+
+  pm = re.match(r'proc\s*\(([^)]*)\)(.*?)end\s+proc', rest)
+  if not pm:
+    pm = re.match(r'\(([^)]*)\)\s*->(.*)', rest)
+  if not pm:
+    return "# TODO(mpl2py): " + text[:70], ["unhandled diff rule: " + fname]
+
+  params = [p.strip() for p in pm.group(1).split(",") if p.strip()]
+  body = pm.group(2).strip()
+  if len(params) < 2:
+    return "# TODO(mpl2py): " + text[:70], ["diff rule arity: " + fname]
+  fargs, dvar = params[:-1], params[-1]
+
+  # locate the chain-rule factor diff(<one of fargs>, dvar)
+  dm = re.search(r'diff\(\s*(\w+)\s*,\s*' + re.escape(dvar) + r'\s*\)', body)
+  if not dm or dm.group(1) not in fargs:
+    return "# TODO(mpl2py): " + text[:70], ["diff rule shape: " + fname]
+  argindex = fargs.index(dm.group(1)) + 1
+  partial = _translate_expr(body[:dm.start()] + "1" + body[dm.end():])
+
+  # the function's C name may be set by a `replace:` header
+  cls = fname
+  for pat, repl in _REPLACE:
+    cls = re.sub(pat, repl, cls + "(").rstrip("(")
+  if not cls.isidentifier():
+    # the replace: header rewrites the call into a C routine taking a
+    # function pointer (e.g. xc_integrate) -- a runtime numerical
+    # integral the symbolic engine cannot represent
+    return ("# TODO(mpl2py): '{}' maps to a C numerical routine "
+            "({}...) and cannot be a symbolic function".format(
+                fname, cls.split('(')[0]),
+            ["diff rule needs a C integrator: " + fname])
+
+  unpack = ", ".join(_safe_ident(a) for a in fargs)
+  if len(fargs) == 1:
+    unpack += ","
+  chunk = (
+      "class {}(Function):\n".format(cls)
+      + "    def fdiff(self, argindex=1):\n"
+      + "        {} = self.args\n".format(unpack)
+      + "        if argindex == {}:\n".format(argindex)
+      + "            return {}\n".format(partial)
+      + "        return 0")
+  return chunk, []
+
+
 def translate(mpl_text):
   """Translate Maple functional source to a SymPy .py module.
 
@@ -260,6 +324,7 @@ def translate(mpl_text):
   warnings = []
   _SERIES_DUMMIES.clear()
   _ORTHOPOLY[0] = False
+  _REPLACE.clear()
   copyright_lines, rest = _strip_block_comment(mpl_text)
 
   functype = None
@@ -290,6 +355,14 @@ def translate(mpl_text):
     if m:
       functype = m.group(1)
       header_comments.append("# type: " + functype)
+      i += 1
+      continue
+
+    # ---- (* replace: "A" -> "B" *) -------------------------------------
+    m = re.match(r'\(\*\s*replace:\s*"([^"]*)"\s*->\s*"([^"]*)"', stripped)
+    if m:
+      _REPLACE.append((m.group(1), m.group(2)))
+      header_comments.append('# replace: "{}" -> "{}"'.format(*m.groups()))
       i += 1
       continue
 
@@ -362,6 +435,19 @@ def translate(mpl_text):
         # orthopoly provides P() etc.; SymPy provides legendre() directly
         _ORTHOPOLY[0] = True
       i += 1
+      continue
+
+    # ---- `diff/FUNC` := ... : a Maple custom-derivative rule ----------
+    if stripped.startswith("`diff/"):
+      buf = line
+      while not buf.rstrip().endswith(":") and i + 1 < n:
+        i += 1
+        buf += "\n" + lines[i]
+      i += 1
+      chunk, warn = _translate_diff_rule(buf)
+      defs.append(chunk)
+      warnings.extend(warn)
+      seen_def = True
       continue
 
     # ---- statement(s): one or more `name :?= ...` on the line(s) -------
