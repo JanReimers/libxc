@@ -10,6 +10,13 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 
+params_a_n = param("n")
+params_a_omega = param_array("omega")
+params_a_a = param_array("a")
+params_a_b = param_array("b")
+params_a_c = param_array("c")
+params_a_d = param_array("d")
+
 @helper
 def XX(z, xs):
     return xs*opz_pow_n(z,4/3)*2**(-4/3)

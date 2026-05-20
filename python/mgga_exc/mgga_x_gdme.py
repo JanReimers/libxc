@@ -1,0 +1,35 @@
+"""
+ Copyright (C) 2017 M.A.L. Marques
+               2019 Susi Lehtola
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""
+
+# type: mgga_exc
+# prefix:
+#   mgga_x_gdme_params *params;
+#
+#   assert(p->params != NULL);
+#   params = (mgga_x_gdme_params * )(p->params);
+
+from libxc_codegen import *  # noqa: F401, F403
+
+TYPE = "mgga_exc"
+PARAMS_STRUCT = "mgga_x_gdme_params"
+
+params_a_AA = param("AA")
+params_a_BB = param("BB")
+params_a_a = param("a")
+
+gdme_at = (params_a_AA + 3/5*params_a_BB)*2**(1/3)/(X_FACTOR_C*(3*pi**2)**(2/3))
+
+gdme_bt = params_a_BB/(X_FACTOR_C*2**(1/3)*(3*pi**2)**(4/3))
+
+@helper
+def gdme_f(x, u, t):
+    return gdme_at + gdme_bt*((params_a_a**2 - params_a_a + 1/2)*u - 2*t)
+
+def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
+    return mgga_exchange(gdme_f, rs, z, xs0, xs1, u0, u1, t0, t1)

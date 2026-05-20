@@ -12,6 +12,9 @@ from libxc_codegen import *  # noqa: F401, F403
 
 
 # Equation 28 squared with Equation 25 built in
+params_a_C0_c = param("C0_c")
+params_a_d = param("d")
+
 @helper
 def tpss_xi2(z, xt, xs0, xs1):
     return (1 - z**2)*(t_total(z, xs0**2, xs1**2) - xt**2)/(2*(3*pi**2)**(1/3))**2

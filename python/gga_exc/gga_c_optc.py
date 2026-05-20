@@ -1,0 +1,34 @@
+"""
+ Copyright (C) 2017 M.A.L. Marques
+               2019 Susi Lehtola
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""
+
+# type: gga_exc
+# prefix:
+#   gga_c_optc_params *params;
+#
+#   assert(p->params != NULL);
+#   params = (gga_c_optc_params * )(p->params);
+
+from libxc_codegen import *  # noqa: F401, F403
+from gga_c_pw91 import *  # $include
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_optc_params"
+
+params_a_c1 = param("c1")
+params_a_c2 = param("c2")
+
+@helper
+def optc_f2(rs, z, xt, xs0, xs1):
+    return (
+        + f_pw91(rs*(2/(1 + z))**(1/3),  1, xs0, xs0, 0)*opz_pow_n( z,1)/2
+        + f_pw91(rs*(2/(1 - z))**(1/3), -1, xs1, 0, xs1)*opz_pow_n(-z,1)/2
+    )
+
+def f(rs, z, xt, xs0, xs1):
+    return + params_a_c1*f_pw91(rs, z, xt, xs0, xs1) + (params_a_c2 - params_a_c1)*optc_f2(rs, z, xt, xs0, xs1)

@@ -1,0 +1,73 @@
+"""
+ Copyright (C) 2017 M.A.L. Marques
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""
+
+# type: lda_exc
+# prefix:
+#   lda_c_pw_params *params;
+#
+#   assert(p->params != NULL);
+#   params = (lda_c_pw_params * )(p->params);
+
+from libxc_codegen import *  # noqa: F401, F403
+
+TYPE = "lda_exc"
+PARAMS_STRUCT = "lda_c_pw_params"
+
+# $ifdef lda_c_pw_params
+# params_a_pp := [1, 1, 1]
+# params_a_a := [0.031091, 0.015545, 0.016887]
+# params_a_alpha1 := [0.21370, 0.20548, 0.11125]
+# params_a_beta1 := [7.5957, 14.1189, 10.357]
+# params_a_beta2 := [3.5876, 6.1977, 3.6231]
+# params_a_beta3 := [1.6382, 3.3662, 0.88026]
+# params_a_beta4 := [0.49294, 0.62517, 0.49671]
+# params_a_fz20 := 1.709921
+# $endif
+
+# $ifdef lda_c_pw_modified_params
+# params_a_a := [0.0310907, 0.01554535, 0.0168869]
+# params_a_fz20 := 1.709920934161365617563962776245
+# $endif
+
+# Equation (10)
+params_a_fz20 = param("fz20")
+params_a_pp = param_array("pp")
+params_a_a = param_array("a")
+params_a_alpha1 = param_array("alpha1")
+params_a_beta1 = param_array("beta1")
+params_a_beta2 = param_array("beta2")
+params_a_beta3 = param_array("beta3")
+params_a_beta4 = param_array("beta4")
+
+@helper
+def g_aux(k, rs):
+    return (
+        params_a_beta1[k]*sqrt(rs) + params_a_beta2[k]*rs
+        + params_a_beta3[k]*rs**1.5 + params_a_beta4[k]*rs**(params_a_pp[k] + 1)
+    )
+
+@helper
+def g(k, rs):
+    return (
+        -2*params_a_a[k]*(1 + params_a_alpha1[k]*rs)
+        * log(1 +  1/(2*params_a_a[k]*g_aux(k, rs)))
+    )
+
+# Equation (8)
+
+# Attention, the function g parametrizes -alpha
+
+@helper
+def f_pw(rs, zeta):
+    return (
+        g(1, rs) + zeta**4*f_zeta(zeta)*(g(2, rs) - g(1, rs) + g(3, rs)/params_a_fz20)
+        - f_zeta(zeta)*g(3, rs)/params_a_fz20
+    )
+
+def f(rs, zeta):
+    return f_pw(rs, zeta)

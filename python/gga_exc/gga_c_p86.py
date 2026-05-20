@@ -1,0 +1,70 @@
+"""
+ Copyright (C) 2017 M.A.L. Marques
+               2020 Susi Lehtola
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""
+
+# type: gga_exc
+# prefix:
+#   gga_c_p86_params *params;
+#
+#   assert(p->params != NULL);
+#   params = (gga_c_p86_params * )(p->params);
+
+from libxc_codegen import *  # noqa: F401, F403
+from lda_c_pz import *  # $include
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_p86_params"
+
+# $define lda_c_pz_params
+
+# Equation (4)
+params_a_aa = param("aa")
+params_a_bb = param("bb")
+params_a_malpha = param("malpha")
+params_a_mbeta = param("mbeta")
+params_a_mgamma = param("mgamma")
+params_a_mdelta = param("mdelta")
+params_a_ftilde = param("ftilde")
+
+@helper
+def p86_DD(z):
+    return sqrt(opz_pow_n(z,5/3) + opz_pow_n(-z,5/3))/sqrt(2)
+
+# Equation (6)
+
+@helper
+def p86_CC(rs):
+    return (
+        + params_a_aa
+        + (params_a_bb + params_a_malpha*rs + params_a_mbeta*rs**2)/(1 + params_a_mgamma*rs + params_a_mdelta*rs**2 + 1.0e4*params_a_mbeta*rs**3)
+    )
+
+p86_CCinf = params_a_aa + params_a_bb
+
+# Equation (9)
+
+@helper
+def p86_x1(rs, xt):
+    return xt/sqrt(rs/RS_FACTOR)
+
+@helper
+def p86_mPhi(rs, xt):
+    return params_a_ftilde*(p86_CCinf/p86_CC(rs))*p86_x1(rs, xt)
+
+# Equation (8)
+
+@helper
+def p86_H(rs, z, xt):
+    return p86_x1(rs, xt)**2*exp(-p86_mPhi(rs, xt))*p86_CC(rs)/p86_DD(z)
+
+@helper
+def f_p86(rs, z, xt, xs0, xs1):
+    return f_pz(rs, z) + p86_H(rs, z, xt)
+
+def f(rs, z, xt, xs0, xs1):
+    return f_p86(rs, z, xt, xs0, xs1)

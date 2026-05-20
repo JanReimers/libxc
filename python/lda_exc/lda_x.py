@@ -23,13 +23,12 @@ PARAMS_STRUCT = "lda_x_params"
 # $endif
 params_a_alpha = param("alpha")
 
-
+@helper
 def f_lda_x(rs, z):
     return (
         + params_a_alpha*my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs,  z))
         + params_a_alpha*my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, -z))
     )
-
 
 def f(rs, z):
     return f_lda_x(rs, z)

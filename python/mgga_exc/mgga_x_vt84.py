@@ -1,0 +1,46 @@
+"""
+ Copyright (C) 2017 M.A.L. Marques
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""
+
+# type: mgga_exc
+
+from libxc_codegen import *  # noqa: F401, F403
+from tpss_x import *  # $include
+
+TYPE = "mgga_exc"
+
+# params_a_mu := MU_GE
+# params_a_b := 0.4
+# params_a_c := 2.14951
+# params_a_e := 1.987
+params_a_mu = param("mu")
+params_a_b = param("b")
+params_a_c = param("c")
+params_a_e = param("e")
+
+vt84_gamma = 0.000023
+
+@helper
+def tpss_ff(z):
+    return 3
+
+@helper
+def tpss_kappa(x, t):
+    return 1/(vt84_gamma/params_a_mu**2 + vt84_gamma/params_a_mu + 1)
+
+# Equation (8)
+
+@helper
+def vt84_f(x, u, t):
+    return (
+        1
+        + tpss_fx(x, t)*exp(-vt84_gamma*tpss_fx(x, t)/params_a_mu)/(1 + tpss_fx(x, t))
+        + (1 - exp(-vt84_gamma*tpss_fx(x, t)**2/params_a_mu**2))*(params_a_mu/tpss_fx(x, t) - 1)
+    )
+
+def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
+    return mgga_exchange(vt84_f, rs, z, xs0, xs1, u0, u1, t0, t1)

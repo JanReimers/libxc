@@ -1,0 +1,68 @@
+"""
+ 2018 Authored by Andrea Kreppel
+ 2022 Edited by Henryk Laqua
+
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+ Short-range PBE correlation functional Goll/Werner/Stoll
+ Goll, Werner, Stoll Phys. Chem. Chem. Phys. 7, (2005) 3917.
+"""
+
+# type: gga_exc
+# prefix:
+#   gga_c_pbe_erf_gws_params *params;
+#
+#   assert(p->params != NULL);
+#   params = (gga_c_pbe_erf_gws_params * )(p->params);
+
+from libxc_codegen import *  # noqa: F401, F403
+from lda_c_pw_erf import *  # $include
+from lda_c_pw import *  # $include
+
+TYPE = "gga_exc"
+PARAMS_STRUCT = "gga_c_pbe_erf_gws_params"
+
+# $define lda_c_pw_params
+
+# default parameters
+# $ifdef gga_c_pbe_erf_gws_params
+# params_a_beta := 0.06672455060314922
+# params_a_gamma := 0.031090690869654895034
+# params
+# params_a_a_c := 2.78 $endif pbe_c_erf_gws_gamma := params_a_gamma
+params_a_beta = param("beta")
+params_a_gamma = param("gamma")
+params_a_a_c = param("a_c")
+
+pbe_c_erf_gws_beta_orig = params_a_beta
+
+pbe_c_erf_gws_a_c = params_a_a_c
+
+@helper
+def pbe_c_erf_gws_kS(rs):
+    return (3/(4*pi*n_total(rs)))**(1/3)
+
+# eq. (6)
+
+@helper
+def pbe_c_erf_gws_beta(rs, z):
+    return pbe_c_erf_gws_beta_orig * (lda_c_pw_erf_f(rs,z)/f_pw(rs,z))**pbe_c_erf_gws_a_c
+
+# third eq. of eq. (6)
+
+@helper
+def pbe_c_erf_gws_A(rs, z):
+    return pbe_c_erf_gws_beta(rs, z)/(pbe_c_erf_gws_gamma*(exp(-lda_c_pw_erf_f(rs,z)/((mphi(z)**3)*pbe_c_erf_gws_gamma))-1))
+
+# second eq. of eq. (6)
+
+@helper
+def pbe_c_erf_gws_H(rs, z, t):
+    return pbe_c_erf_gws_gamma*(mphi(z)**3)*ln(1 + pbe_c_erf_gws_beta(rs,z)*t**2/pbe_c_erf_gws_gamma*((1+pbe_c_erf_gws_A(rs,z)*t**2)/(1+pbe_c_erf_gws_A(rs,z)*t**2+pbe_c_erf_gws_A(rs,z)**2*t**4)))
+
+# first eq. of eq. (6)
+
+def f(rs, z, xt, xs0, xs1):
+    return lda_c_pw_erf_f(rs,z) + pbe_c_erf_gws_H(rs, z, tt(rs,z,xt))
