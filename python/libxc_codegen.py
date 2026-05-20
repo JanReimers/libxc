@@ -32,6 +32,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "scripts", "sympy2c"))
 from sympy2c import (  # noqa: E402
     LibxcCPrinter,
+    cam_omega,
     dens_threshold,
     my_piecewise3,
     my_piecewise5,
@@ -45,9 +46,10 @@ from lda_x_v2 import Helper, HelperCPrinter  # noqa: E402
 # Maple-equivalent primitives (mirrors maple/util.mpl)
 # ============================================================================
 
-# libxc per-functional thresholds (Maple uses the p_a_* names).
+# libxc per-functional runtime quantities (Maple uses the p_a_* names).
 p_a_zeta_threshold = zeta_threshold
 p_a_dens_threshold = dens_threshold
+p_a_cam_omega = cam_omega          # range-separation parameter omega
 
 DIMENSIONS = 3
 RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
@@ -396,10 +398,10 @@ def kF(rs, z):
     return ((3 * sp.pi**2) ** _R3(1, 3) * opz_pow_n(z, _R3(1, 3))
             * RS_FACTOR / rs)
 
-# Note: maple's `nu := (rs,z) -> p_a_cam_omega/kF(rs,z)` is not mirrored
-# yet -- it needs the range-separation parameter p_a_cam_omega wired into
-# the C printer's symbol map. Screened functionals that use `nu` stay on
-# the manual-port list until that is added.
+def nu(rs, z):
+    """Maple nu: the range-separation parameter divided by the Fermi
+    wavevector, used by screened functionals."""
+    return p_a_cam_omega / kF(rs, z)
 
 
 # ============================================================================
@@ -1071,7 +1073,7 @@ __all__ = [
     "Fermi_D", "Fermi_D_corrected",
     "b88_R_F", "b88_zss", "b88_zab",
     "b94_R_F", "b94_zss", "b94_zab",
-    "mgga_w", "mgga_series_w", "kF",
+    "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
     "param_array", "maple_list",
     "infinity", "Symbol", "polynom", "csgn",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
