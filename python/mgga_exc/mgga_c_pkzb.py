@@ -14,21 +14,21 @@ from gga_c_pbe import *  # $include
 TYPE = "mgga_exc"
 
 # $define gga_c_pbe_params
-pkzb_c = 0.53
+pkzb_c = Float('0.53')
 
 @helper
 def pkzb_perp(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        + (1 + pkzb_c*(t_total(z, xs0**2, xs1**2)/(8*t_total(z, ts0, ts1)))**2)
+        + (Integer(1) + pkzb_c*(t_total(z, xs0**Integer(2), xs1**Integer(2))/(Integer(8)*t_total(z, ts0, ts1)))**Integer(2))
         * f_pbe(rs, z, xt, xs0, xs1)
     )
 
 @helper
 def pkzb_par(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        - (1 + pkzb_c)*(
-        + (xs0**2/(8*ts0))**2*gga_stoll_par(f_pbe, rs,  z, xs0,  1)
-        + (xs1**2/(8*ts1))**2*gga_stoll_par(f_pbe, rs, -z, xs1, -1)
+        - (Integer(1) + pkzb_c)*(
+        + (xs0**Integer(2)/(Integer(8)*ts0))**Integer(2)*gga_stoll_par(f_pbe, rs,  z, xs0,  Integer(1))
+        + (xs1**Integer(2)/(Integer(8)*ts1))**Integer(2)*gga_stoll_par(f_pbe, rs, -z, xs1, -Integer(1))
         )
     )
 

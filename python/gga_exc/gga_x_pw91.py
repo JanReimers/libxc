@@ -38,17 +38,17 @@ params_a_expo = param("expo")
 @helper
 def pw91_num(s):
     return (
-        (params_a_c + params_a_d*exp(-params_a_alpha*s**2))*s**2
+        (params_a_c + params_a_d*exp(-params_a_alpha*s**Integer(2)))*s**Integer(2)
         - params_a_f*s**params_a_expo
     )
 
 @helper
 def pw91_den(s):
-    return 1 + s*params_a_a*asinh(params_a_b*s) + params_a_f*s**params_a_expo
+    return Integer(1) + s*params_a_a*asinh(params_a_b*s) + params_a_f*s**params_a_expo
 
 @helper
 def pw91_f(x):
-    return 1 + pw91_num(X2S*x)/pw91_den(X2S*x)
+    return Integer(1) + pw91_num(X2S*x)/pw91_den(X2S*x)
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pw91_f, rs, z, xs0, xs1)

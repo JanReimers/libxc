@@ -12,9 +12,9 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "lda_exc"
 
-a0 = 0.93222*RS_FACTOR
+a0 = Float('0.93222')*RS_FACTOR
 
-kk = 9.47362e-3*RS_FACTOR
+kk = Float('9.47362e-3')*RS_FACTOR
 
 def f(rs, zeta):
-    return -a0*(1 - kk*log(1 + rs/kk)/rs)/rs
+    return -a0*(Integer(1) - kk*log(Integer(1) + rs/kk)/rs)/rs

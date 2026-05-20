@@ -27,16 +27,16 @@ params_a_gamma = param("gamma")
 
 @helper
 def XX(s):
-    return 1/(1 + params_a_alpha*s**2)
+    return Integer(1)/(Integer(1) + params_a_alpha*s**Integer(2))
 
 @helper
 def ff(s):
-    return XX(s) + params_a_gamma*(1 - XX(s))
+    return XX(s) + params_a_gamma*(Integer(1) - XX(s))
 
 def f(rs, z, xt, xs0, xs1):
     return (
         f_pw(rs, z)*(
-        + opz_pow_n( z,1)/2 * ff(X2S*xs0)
-        + opz_pow_n(-z,1)/2 * ff(X2S*xs1)
+        + opz_pow_n( z,Integer(1))/Integer(2) * ff(X2S*xs0)
+        + opz_pow_n(-z,Integer(1))/Integer(2) * ff(X2S*xs1)
         )
     )

@@ -43,52 +43,52 @@ mgamma = params_a_gamma
 
 @helper
 def r2scan_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**2/8) / (K_FACTOR_C*t_total(z, 1, 1) + params_a_eta*xt**2/8)
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8)) / (K_FACTOR_C*t_total(z, Integer(1), Integer(1)) + params_a_eta*xt**Integer(2)/Integer(8))
 
 # Equation (S26)
 
 @helper
 def r2scan_f_alpha_neg(a):
-    return exp(-params_a_c1*a/(1 - a))
+    return exp(-params_a_c1*a/(Integer(1) - a))
 
 @helper
 def r2scan_f_alpha(a, ff):
     return (
         my_piecewise5(
-        a <= 0, r2scan_f_alpha_neg(m_min(a, 0)),
-        a <= 2.5, rscan_f_alpha_small(m_min(a, 2.5), ff),
-        rscan_f_alpha_large(m_max(a, 2.5)))
+        a <= Integer(0), r2scan_f_alpha_neg(m_min(a, Integer(0))),
+        a <= Float('2.5'), rscan_f_alpha_small(m_min(a, Float('2.5')), ff),
+        rscan_f_alpha_large(m_max(a, Float('2.5'))))
     )
 
 # Equation (S28)
 
 @helper
 def r2scan_d(z):
-    return (opz_pow_n(z,5/3) + opz_pow_n(-z,5/3))/2
+    return (opz_pow_n(z,Integer(5)/Integer(3)) + opz_pow_n(-z,Integer(5)/Integer(3)))/Integer(2)
 
 # Equation (S33): beta(rs), this is the same as in gga_c_regtpss
 
-beta_a = 0.066724550603149220
+beta_a = Float('0.066724550603149220')
 
-beta_b = 0.1
+beta_b = Float('0.1')
 
-beta_c = 0.1778
+beta_c = Float('0.1778')
 
 @helper
 def mbeta(rs):
-    return beta_a*(1 + beta_b*rs)/(1 + beta_c*rs)
+    return beta_a*(Integer(1) + beta_b*rs)/(Integer(1) + beta_c*rs)
 
 # Equation (S30)
 
 @helper
 def w1(rs, z):
-    return exp(-f_pw(rs, z)/(mgamma*mphi(z)**3)) - 1
+    return exp(-f_pw(rs, z)/(mgamma*mphi(z)**Integer(3))) - Integer(1)
 
 # Equation (S27); note that the paper indexes starting from zero
 
 @helper
 def r2scan_dfc2(ff):
-    return sum((i*ff[8-i]) for i in range(1, (7) + 1))
+    return sum((i*ff[Integer(8)-i]) for i in range(Integer(1), (Integer(7)) + Integer(1)))
 
 # According to James Furness, this is LSDA0 - see also Equation (S25)
 
@@ -117,29 +117,29 @@ def r2scan_delsda1(rs, z):
 @helper
 def r2scan_dy(rs, z, s):
     return (
-        r2scan_dfc2(rscan_fc)/(27 * mgamma * r2scan_d(z) * mphi(z)**3 * w1(rs, z)) * (
-        + 20*rs*(r2scan_delsda0(rs, z) - r2scan_delsda1(rs, z))
-        - 45*params_a_eta*(r2scan_elsda0(rs, z) - r2scan_elsda1(rs, z))
-        ) * s**2*exp(-s**4/params_a_dp2**4)
+        r2scan_dfc2(rscan_fc)/(Integer(27) * mgamma * r2scan_d(z) * mphi(z)**Integer(3) * w1(rs, z)) * (
+        + Integer(20)*rs*(r2scan_delsda0(rs, z) - r2scan_delsda1(rs, z))
+        - Integer(45)*params_a_eta*(r2scan_elsda0(rs, z) - r2scan_elsda1(rs, z))
+        ) * s**Integer(2)*exp(-s**Integer(4)/params_a_dp2**Integer(4))
     )
 
 # Equation (S32)
 
 @helper
 def r2scan_y(rs, z, t):
-    return mbeta(rs)*t**2/(mgamma*w1(rs, z))
+    return mbeta(rs)*t**Integer(2)/(mgamma*w1(rs, z))
 
 # Equation (S31)
 
 @helper
 def r2scan_g(rs, z, s, t):
-    return 1/(1 + 4*(r2scan_y(rs, z, t) - r2scan_dy(rs, z, s)))**(1/4)
+    return Integer(1)/(Integer(1) + Integer(4)*(r2scan_y(rs, z, t) - r2scan_dy(rs, z, s)))**(Integer(1)/Integer(4))
 
 # Equation (S29)
 
 @helper
 def fH(rs, z, s, t):
-    return mgamma*mphi(z)**3*log(1 + w1(rs, z)*(1 - r2scan_g(rs, z, s, t)))
+    return mgamma*mphi(z)**Integer(3)*log(Integer(1) + w1(rs, z)*(Integer(1) - r2scan_g(rs, z, s, t)))
 
 # Now we can build ec1 from (S24)
 

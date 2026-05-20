@@ -21,17 +21,17 @@ PARAMS_STRUCT = "gga_x_hjs_params"
 params_a_a = param_array("a")
 params_a_b = param_array("b")
 
-hjs_AA = 0.757211
+hjs_AA = Float('0.757211')
 
-hjs_BB = -0.106364
+hjs_BB = -Float('0.106364')
 
-hjs_CC = -0.118649
+hjs_CC = -Float('0.118649')
 
-hjs_DD = 0.609650
+hjs_DD = Float('0.609650')
 
 @helper
 def hjs_fH(s):
-    return sum((params_a_a[i]*s**(1+i)) for i in range(1, (6) + 1))/(1 + sum((params_a_b[i]*s**i) for i in range(1, (9) + 1)))
+    return sum((params_a_a[i]*s**(Integer(1)+i)) for i in range(Integer(1), (Integer(6)) + Integer(1)))/(Integer(1) + sum((params_a_b[i]*s**i) for i in range(Integer(1), (Integer(9)) + Integer(1))))
 
 # The m_max functions are necessary as in some cases the arguments of the
 
@@ -39,11 +39,11 @@ def hjs_fH(s):
 
 @helper
 def hjs_zeta(s):
-    return m_max(s**2*hjs_fH(s), 1e-10)
+    return m_max(s**Integer(2)*hjs_fH(s), Float('1e-10'))
 
 @helper
 def hjs_eta(s):
-    return m_max(hjs_AA + hjs_zeta(s), 1e-10)
+    return m_max(hjs_AA + hjs_zeta(s), Float('1e-10'))
 
 @helper
 def hjs_lambda(s):
@@ -51,31 +51,31 @@ def hjs_lambda(s):
 
 @helper
 def hjs_chi(rs, z, s):
-    return nu(rs, z)/sqrt(hjs_lambda(s) + nu(rs, z)**2)
+    return nu(rs, z)/sqrt(hjs_lambda(s) + nu(rs, z)**Integer(2))
 
 @helper
 def hjs_fF(rs, z, s):
-    return 1 - s**2/(27*hjs_CC*(1 + s**2/4)) - hjs_zeta(s)/(2*hjs_CC)
+    return Integer(1) - s**Integer(2)/(Integer(27)*hjs_CC*(Integer(1) + s**Integer(2)/Integer(4))) - hjs_zeta(s)/(Integer(2)*hjs_CC)
 
 @helper
 def hjs_fG(rs, z, s):
     return (
-        - 2/5  * hjs_CC*hjs_fF(rs, z, s)*hjs_lambda(s)
-        - 4/15 * hjs_BB*hjs_lambda(s)**2
-        - 6/5  * hjs_AA*hjs_lambda(s)**3
-        - hjs_lambda(s)**(7/2)*(4/5*sqrt(pi) + 12/5*(sqrt(hjs_zeta(s)) - sqrt(hjs_eta(s))))
+        - Integer(2)/Integer(5)  * hjs_CC*hjs_fF(rs, z, s)*hjs_lambda(s)
+        - Integer(4)/Integer(15) * hjs_BB*hjs_lambda(s)**Integer(2)
+        - Integer(6)/Integer(5)  * hjs_AA*hjs_lambda(s)**Integer(3)
+        - hjs_lambda(s)**(Integer(7)/Integer(2))*(Integer(4)/Integer(5)*sqrt(pi) + Integer(12)/Integer(5)*(sqrt(hjs_zeta(s)) - sqrt(hjs_eta(s))))
     )
 
 @helper
 def hjs_f1(rs, z, s):
     return (
         + hjs_AA
-        - 4/9 * hjs_BB*(1 - hjs_chi(rs, z, s))/hjs_lambda(s)
-        - 2/9 * hjs_CC*hjs_fF(rs, z, s)*(2 - 3*hjs_chi(rs, z, s) + hjs_chi(rs, z, s)**3)/hjs_lambda(s)**2
-        - 1/9 * hjs_fG(rs, z, s)*(8 - 15*hjs_chi(rs, z, s) + 10*hjs_chi(rs, z, s)**3 - 3*hjs_chi(rs, z, s)**5)/hjs_lambda(s)**3
-        + 2*nu(rs, z)*(sqrt(hjs_zeta(s) + nu(rs, z)**2) -  sqrt(hjs_eta(s) + nu(rs, z)**2))
-        + 2*hjs_zeta(s)*log((nu(rs, z) + sqrt(hjs_zeta(s) + nu(rs, z)**2))/(nu(rs, z) + sqrt(hjs_lambda(s) + nu(rs, z)**2)))
-        - 2*hjs_eta(s)*log((nu(rs, z) + sqrt(hjs_eta(s) + nu(rs, z)**2))/(nu(rs, z) + sqrt(hjs_lambda(s) + nu(rs, z)**2)))
+        - Integer(4)/Integer(9) * hjs_BB*(Integer(1) - hjs_chi(rs, z, s))/hjs_lambda(s)
+        - Integer(2)/Integer(9) * hjs_CC*hjs_fF(rs, z, s)*(Integer(2) - Integer(3)*hjs_chi(rs, z, s) + hjs_chi(rs, z, s)**Integer(3))/hjs_lambda(s)**Integer(2)
+        - Integer(1)/Integer(9) * hjs_fG(rs, z, s)*(Integer(8) - Integer(15)*hjs_chi(rs, z, s) + Integer(10)*hjs_chi(rs, z, s)**Integer(3) - Integer(3)*hjs_chi(rs, z, s)**Integer(5))/hjs_lambda(s)**Integer(3)
+        + Integer(2)*nu(rs, z)*(sqrt(hjs_zeta(s) + nu(rs, z)**Integer(2)) -  sqrt(hjs_eta(s) + nu(rs, z)**Integer(2)))
+        + Integer(2)*hjs_zeta(s)*log((nu(rs, z) + sqrt(hjs_zeta(s) + nu(rs, z)**Integer(2)))/(nu(rs, z) + sqrt(hjs_lambda(s) + nu(rs, z)**Integer(2))))
+        - Integer(2)*hjs_eta(s)*log((nu(rs, z) + sqrt(hjs_eta(s) + nu(rs, z)**Integer(2)))/(nu(rs, z) + sqrt(hjs_lambda(s) + nu(rs, z)**Integer(2))))
     )
 
 @helper

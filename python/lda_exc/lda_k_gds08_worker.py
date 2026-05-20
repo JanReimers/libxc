@@ -25,10 +25,10 @@ params_a_C = param("C")
 @helper
 def gds08_fs(rs, z):
     return (
-        (1 + z)/2 *(
+        (Integer(1) + z)/Integer(2) *(
         + params_a_A
-        + params_a_B*log(2*n_spin(rs, z))
-        + params_a_C*log(2*n_spin(rs, z))**2
+        + params_a_B*log(Integer(2)*n_spin(rs, z))
+        + params_a_C*log(Integer(2)*n_spin(rs, z))**Integer(2)
         )
     )
 
@@ -37,8 +37,8 @@ def gds08_fs(rs, z):
 @helper
 def gds08_f(rs, z):
     return (
-        + my_piecewise3(screen_dens(rs,  z), 0, gds08_fs(rs, z_thr( z)))
-        + my_piecewise3(screen_dens(rs, -z), 0, gds08_fs(rs, z_thr(-z)))
+        + my_piecewise3(screen_dens(rs,  z), Integer(0), gds08_fs(rs, z_thr( z)))
+        + my_piecewise3(screen_dens(rs, -z), Integer(0), gds08_fs(rs, z_thr(-z)))
     )
 
 def f(rs, z):

@@ -28,8 +28,8 @@ params_a_rpbe_mu = param("rpbe_mu")
 @helper
 def rpbe_f0(s):
     return (
-        1 + params_a_rpbe_kappa * (
-        1 - exp(-params_a_rpbe_mu*s**2/params_a_rpbe_kappa)
+        Integer(1) + params_a_rpbe_kappa * (
+        Integer(1) - exp(-params_a_rpbe_mu*s**Integer(2)/params_a_rpbe_kappa)
         )
     )
 

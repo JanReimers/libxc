@@ -29,31 +29,31 @@ params_a_c_1_ = param("c_1_")
 params_a_d_1_ = param("d_1_")
 params_a_e_1_ = param("e_1_")
 
-g = maple_list([2/3, -0.0139261, 0.183208])
+g = maple_list([Integer(2)/Integer(3), -Float('0.0139261'), Float('0.183208')])
 
-l = maple_list([1.064009, 0.572565])
+l = maple_list([Float('1.064009'), Float('0.572565')])
 
 @helper
 def alpha(t, rs):
-    return 2 - (g[1] + g[2]*rs)/(1 + g[3]*rs)*exp(-t*(l[1] + l[2]*t*sqrt(rs)))
+    return Integer(2) - (g[Integer(1)] + g[Integer(2)]*rs)/(Integer(1) + g[Integer(3)]*rs)*exp(-t*(l[Integer(1)] + l[Integer(2)]*t*sqrt(rs)))
 
 @helper
 def phi(malpha, z):
-    return (opz_pow_n(z,malpha) + opz_pow_n(-z,malpha) - 2)/(2**malpha - 2)
+    return (opz_pow_n(z,malpha) + opz_pow_n(-z,malpha) - Integer(2))/(Integer(2)**malpha - Integer(2))
 
-lambda_ = (4/(9*pi))**(1/3)
+lambda_ = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))
 
-a0 = 1/(pi*lambda_)
+a0 = Integer(1)/(pi*lambda_)
 
-a = maple_list([0.750, 3.043630, -0.0922700, 1.703500, 8.310510, 5.11050])
+a = maple_list([Float('0.750'), Float('3.043630'), -Float('0.0922700'), Float('1.703500'), Float('8.310510'), Float('5.11050')])
 
 @helper
 def aa(t):
-    return a0*tanh(1/t)*(a[1] + a[2]*t**2 + a[3]*t**3 + a[4]*t**4)/(1 + a[5]*t**2 + a[6]*t**4)
+    return a0*tanh(Integer(1)/t)*(a[Integer(1)] + a[Integer(2)]*t**Integer(2) + a[Integer(3)]*t**Integer(3) + a[Integer(4)]*t**Integer(4))/(Integer(1) + a[Integer(5)]*t**Integer(2) + a[Integer(6)]*t**Integer(4))
 
 @helper
 def bb(b, t):
-    return tanh(1/sqrt(t))*(b[1] + b[2]*t**2 + b[3]*t**4)/(1 + b[4]*t**2 + b[5]*t**4)
+    return tanh(Integer(1)/sqrt(t))*(b[Integer(1)] + b[Integer(2)]*t**Integer(2) + b[Integer(3)]*t**Integer(4))/(Integer(1) + b[Integer(4)]*t**Integer(2) + b[Integer(5)]*t**Integer(4))
 
 @helper
 def dd(d, t):
@@ -61,28 +61,28 @@ def dd(d, t):
 
 @helper
 def ee(e, t):
-    return tanh(1/t)*(e[1] + e[2]*t**2 + e[3]*t**4)/(1 + e[4]*t**2 + e[5]*t**4)
+    return tanh(Integer(1)/t)*(e[Integer(1)] + e[Integer(2)]*t**Integer(2) + e[Integer(3)]*t**Integer(4))/(Integer(1) + e[Integer(4)]*t**Integer(2) + e[Integer(5)]*t**Integer(4))
 
 @helper
 def cc(c, e, t):
-    return (c[1] + c[2]*exp(-c[3]/t))*ee(e, t)
+    return (c[Integer(1)] + c[Integer(2)]*exp(-c[Integer(3)]/t))*ee(e, t)
 
 @helper
 def fxc(omega, b, c, d, e, rs, t):
-    return -(omega*aa(t) + bb(b, t)*sqrt(rs) + cc(c, e, t)*rs)/(rs*(1 + dd(d, t)*sqrt(rs) + ee(e, t)*rs))
+    return -(omega*aa(t) + bb(b, t)*sqrt(rs) + cc(c, e, t)*rs)/(rs*(Integer(1) + dd(d, t)*sqrt(rs) + ee(e, t)*rs))
 
 # (T/T_F)*opz_pow_n(z,2/3)
 
 @helper
 def mtt(rs, z):
-    return 2*(4/(9*pi))**(2/3)*params_a_T*rs**2*(1 + params_a_thetaParam*z)**(2/3)
+    return Integer(2)*(Integer(4)/(Integer(9)*pi))**(Integer(2)/Integer(3))*params_a_T*rs**Integer(2)*(Integer(1) + params_a_thetaParam*z)**(Integer(2)/Integer(3))
 
 def f(rs, z):
     return (
-        + fxc(1,
+        + fxc(Integer(1),
         params_a_b_0_, params_a_c_0_, params_a_d_0_, params_a_e_0_,
-        rs, mtt(rs, z))*(1 - phi(alpha(mtt(rs, z), rs), z))
-        + fxc(2**(1/3),
+        rs, mtt(rs, z))*(Integer(1) - phi(alpha(mtt(rs, z), rs), z))
+        + fxc(Integer(2)**(Integer(1)/Integer(3)),
         params_a_b_1_, params_a_c_1_, params_a_d_1_, params_a_e_1_,
-        rs, mtt(rs, z)/2**(2/3))*phi(alpha(mtt(rs, z), rs), z)
+        rs, mtt(rs, z)/Integer(2)**(Integer(2)/Integer(3)))*phi(alpha(mtt(rs, z), rs), z)
     )

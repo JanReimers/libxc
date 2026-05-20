@@ -23,7 +23,7 @@ def sinc(x):
 
 @helper
 def sinc_taylor(x):
-    return maple_eval(convert(maple_taylor(sinc(y), y, 0, 9),polynom), y, x)
+    return maple_eval(convert(maple_taylor(sinc(y), y, Integer(0), Integer(9)),polynom), y, x)
 
 # Switch to Taylor expansion when x^4 = epsilon. Remember that we
 
@@ -31,17 +31,17 @@ def sinc_taylor(x):
 
 # accurate as well.
 
-sinc_cutoff = DBL_EPSILON**(1/4)
+sinc_cutoff = DBL_EPSILON**(Integer(1)/Integer(4))
 
 @helper
 def msinc(x):
     return my_piecewise3(x <= sinc_cutoff, sinc_taylor(x), sinc(m_max(x, sinc_cutoff)))
 
-revtca_aa = pi*(9*pi/4)**(1/3)
+revtca_aa = pi*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3))
 
 @helper
 def revtca_fD(rs, z, s):
-    return 1 - z**4*(1 - msinc(revtca_aa*s/rs)**2)
+    return Integer(1) - z**Integer(4)*(Integer(1) - msinc(revtca_aa*s/rs)**Integer(2))
 
 def f(rs, z, xt, xs0, xs1):
     return f_tcs(rs, z, xt)*revtca_fD(rs, z, XT2S*xt)

@@ -28,8 +28,8 @@ params_a_E = param("E")
 def ssb_sw_f0(s):
     return (
         params_a_A
-        + params_a_B*s**2/(1 + params_a_C*s**2)
-        - params_a_D*s**2/(1 + params_a_E*s**4)
+        + params_a_B*s**Integer(2)/(Integer(1) + params_a_C*s**Integer(2))
+        - params_a_D*s**Integer(2)/(Integer(1) + params_a_E*s**Integer(4))
     )
 
 @helper

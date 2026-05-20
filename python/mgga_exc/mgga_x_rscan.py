@@ -25,11 +25,11 @@ params_a_alphar = param("alphar")
 params_a_d = param("d")
 params_a_c2 = param("c2")
 
-rscan_fx = maple_list([-0.023185843322, 0.234528941479, -0.887998041597, 1.451297044490, -0.663086601049, -0.4445555, -0.667, 1])
+rscan_fx = maple_list([-Float('0.023185843322'), Float('0.234528941479'), -Float('0.887998041597'), Float('1.451297044490'), -Float('0.663086601049'), -Float('0.4445555'), -Float('0.667'), Integer(1)])
 
 @helper
 def np53(rs, z):
-    return n_spin(rs,z)**(5/3)
+    return n_spin(rs,z)**(Integer(5)/Integer(3))
 
 # First regularization: tau^u -> tau^u + tau_r.
 
@@ -37,32 +37,32 @@ def np53(rs, z):
 
 @helper
 def rscan_alpha0(rs, z, x, t):
-    return (np53(rs,z)*m_max(t - x**2/8, 0))/(np53(rs,z)*K_FACTOR_C + params_a_taur/2)
+    return (np53(rs,z)*m_max(t - x**Integer(2)/Integer(8), Integer(0)))/(np53(rs,z)*K_FACTOR_C + params_a_taur/Integer(2))
 
 # Second regularization: alpha -> alpha^3/(alpha^2 + alpha_r)
 
 @helper
 def rscan_alpha(rs, z, x, t):
-    return rscan_alpha0(rs, z, x, t)**3/(rscan_alpha0(rs, z, x ,t)**2 + params_a_alphar)
+    return rscan_alpha0(rs, z, x, t)**Integer(3)/(rscan_alpha0(rs, z, x ,t)**Integer(2) + params_a_alphar)
 
 # f(alpha) replaced with a polynomial for alpha in [0, 2.5]
 
 @helper
 def rscan_f_alpha_small(a, ff):
-    return sum((ff[8-i]*a**i) for i in range(0, (7) + 1))
+    return sum((ff[Integer(8)-i]*a**i) for i in range(Integer(0), (Integer(7)) + Integer(1)))
 
 @helper
 def rscan_f_alpha_large(a):
-    return -params_a_d*exp(params_a_c2/(1 - a))
+    return -params_a_d*exp(params_a_c2/(Integer(1) - a))
 
 @helper
 def rscan_f_alpha(a, ff):
-    return my_piecewise3(a <= 2.5, rscan_f_alpha_small(m_min(a, 2.5), ff), rscan_f_alpha_large(m_max(a, 2.5)))
+    return my_piecewise3(a <= Float('2.5'), rscan_f_alpha_small(m_min(a, Float('2.5')), ff), rscan_f_alpha_large(m_max(a, Float('2.5'))))
 
 @helper
 def rscan_f(rs, z, x, u, t):
     return (
-        (scan_h1x(scan_y(x, rscan_alpha(rs, z, x, t)))*(1 - rscan_f_alpha(rscan_alpha(rs, z, x, t), rscan_fx))
+        (scan_h1x(scan_y(x, rscan_alpha(rs, z, x, t)))*(Integer(1) - rscan_f_alpha(rscan_alpha(rs, z, x, t), rscan_fx))
         + scan_h0x*rscan_f_alpha(rscan_alpha(rs, z, x, t), rscan_fx))*scan_gx(x)
     )
 

@@ -17,11 +17,11 @@ TYPE = "lda_exc"
 
 # $define lda_c_pw_params
 # $define lda_c_pw_modified_params
-bn05_A = 3.4602
+bn05_A = Float('3.4602')
 
-bn05_C0 = 3.2
+bn05_C0 = Float('3.2')
 
-bn05_C1 = -0.9
+bn05_C1 = -Float('0.9')
 
 def f(rs, z):
-    return f_lda_x_yukawa(rs, z) + f_pw(rs, z)*bn05_A/(bn05_C0 + bn05_C1*rs + rs**2)
+    return f_lda_x_yukawa(rs, z) + f_pw(rs, z)*bn05_A/(bn05_C0 + bn05_C1*rs + rs**Integer(2))

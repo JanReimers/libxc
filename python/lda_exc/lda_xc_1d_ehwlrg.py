@@ -27,5 +27,5 @@ params_a_alpha = param("alpha")
 def f(rs, zeta):
     return (
         \
-        (params_a_a1 + params_a_a2*n_total(rs) + params_a_a3*n_total(rs)**2) * n_total(rs)**params_a_alpha
+        (params_a_a1 + params_a_a2*n_total(rs) + params_a_a3*n_total(rs)**Integer(2)) * n_total(rs)**params_a_alpha
     )

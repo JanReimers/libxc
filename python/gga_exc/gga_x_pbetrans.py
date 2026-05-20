@@ -13,37 +13,37 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "gga_exc"
 
 # constants from text in section 2
-pbetrans_kappa_pbe = 0.814
+pbetrans_kappa_pbe = Float('0.814')
 
 # This is probably a misprint in the manuscript as KAPPA_PBE is 0.8040
 
-pbetrans_kappa_revpbe = 1.227
+pbetrans_kappa_revpbe = Float('1.227')
 
-pbetrans_mu = 0.219
+pbetrans_mu = Float('0.219')
 
 # parameters from section 4
 
-pbetrans_alpha = 2*(3*pi**2)**(1/3)
+pbetrans_alpha = Integer(2)*(Integer(3)*pi**Integer(2))**(Integer(1)/Integer(3))
 
-pbetrans_beta = 3
+pbetrans_beta = Integer(3)
 
 # eq 3
 
 @helper
 def pbetrans_fermi(s):
-    return 1/(1+exp(-pbetrans_alpha*(s-pbetrans_beta)))
+    return Integer(1)/(Integer(1)+exp(-pbetrans_alpha*(s-pbetrans_beta)))
 
 # eq 5
 
 @helper
 def pbetrans_kappa(s):
-    return (1-pbetrans_fermi(s))*pbetrans_kappa_revpbe + pbetrans_fermi(s)*pbetrans_kappa_pbe
+    return (Integer(1)-pbetrans_fermi(s))*pbetrans_kappa_revpbe + pbetrans_fermi(s)*pbetrans_kappa_pbe
 
 # eq 4
 
 @helper
 def pbetrans_f0(s):
-    return 1 + pbetrans_kappa(s)*(1 - pbetrans_kappa(s)/(pbetrans_kappa(s) + pbetrans_mu*s**2))
+    return Integer(1) + pbetrans_kappa(s)*(Integer(1) - pbetrans_kappa(s)/(pbetrans_kappa(s) + pbetrans_mu*s**Integer(2)))
 
 @helper
 def pbetrans_f(x):

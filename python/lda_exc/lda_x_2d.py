@@ -13,7 +13,7 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "lda_exc"
 
 # $define xc_dimensions_2d
-ax = -4/3*sqrt(2)/pi
+ax = -Integer(4)/Integer(3)*sqrt(Integer(2))/pi
 
 def f(rs, z):
     return ax*f_zeta_2d(z)/rs

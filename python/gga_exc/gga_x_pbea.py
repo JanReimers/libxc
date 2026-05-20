@@ -12,13 +12,13 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-pbea_mu = 0.00361218645365094697
+pbea_mu = Float('0.00361218645365094697')
 
-pbea_alpha = 0.52
+pbea_alpha = Float('0.52')
 
 @helper
 def pbea_f(x):
-    return 1 + KAPPA_PBE*(1 - (1 + pbea_mu*x**2/(pbea_alpha*KAPPA_PBE))**(-pbea_alpha))
+    return Integer(1) + KAPPA_PBE*(Integer(1) - (Integer(1) + pbea_mu*x**Integer(2)/(pbea_alpha*KAPPA_PBE))**(-pbea_alpha))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbea_f, rs, z, xs0, xs1)

@@ -15,7 +15,7 @@ TYPE = "mgga_exc"
 # This is the definition in the paper
 @helper
 def th_f0(x, u, t):
-    return -27*pi/(10*t) * (1 + 7*x**2/(108*t))
+    return -Integer(27)*pi/(Integer(10)*t) * (Integer(1) + Integer(7)*x**Integer(2)/(Integer(108)*t))
 
 # Since we write this as an enhancement functional, we need to divide
 
@@ -23,7 +23,7 @@ def th_f0(x, u, t):
 
 @helper
 def th_f(x, u, t):
-    return -th_f0(x,u,2*t) / X_FACTOR_C
+    return -th_f0(x,u,Integer(2)*t) / X_FACTOR_C
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(th_f, rs, z, xs0, xs1, u0, u1, t0, t1)

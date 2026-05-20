@@ -36,9 +36,9 @@ params_a_cab = param("cab")
 @helper
 def b94_css(rs, z, xs, us, ts):
     return (
-        - 0.01 * (1 + z)**(8/3) * 2**(-8/3) * n_total(rs)**(5/3) * (2*ts - xs**2/4)
-        * b94_zss(params_a_css, br89_f, rs, z, xs, us, ts)**4 * (
-        1 - 2*log(1 + b94_zss(params_a_css, br89_f, rs, z, xs, us, ts)/2)
+        - Float('0.01') * (Integer(1) + z)**(Integer(8)/Integer(3)) * Integer(2)**(-Integer(8)/Integer(3)) * n_total(rs)**(Integer(5)/Integer(3)) * (Integer(2)*ts - xs**Integer(2)/Integer(4))
+        * b94_zss(params_a_css, br89_f, rs, z, xs, us, ts)**Integer(4) * (
+        Integer(1) - Integer(2)*log(Integer(1) + b94_zss(params_a_css, br89_f, rs, z, xs, us, ts)/Integer(2))
         / b94_zss(params_a_css, br89_f, rs, z, xs, us, ts)
         )
     )
@@ -48,8 +48,8 @@ def b94_css(rs, z, xs, us, ts):
 @helper
 def b94_par(rs, z, xs0, xs1, us0, us1, ts0, ts1):
     return (
-        + my_piecewise3(screen_dens(rs,  z), 0, b94_css(rs, z_thr( z), xs0, us0, ts0))
-        + my_piecewise3(screen_dens(rs, -z), 0, b94_css(rs, z_thr(-z), xs1, us1, ts1))
+        + my_piecewise3(screen_dens(rs,  z), Integer(0), b94_css(rs, z_thr( z), xs0, us0, ts0))
+        + my_piecewise3(screen_dens(rs, -z), Integer(0), b94_css(rs, z_thr(-z), xs1, us1, ts1))
     )
 
 # Equation 8, opposite-spin correlation
@@ -57,10 +57,10 @@ def b94_par(rs, z, xs0, xs1, us0, us1, ts0, ts1):
 @helper
 def b94_cab(rs, z, xs0, xs1, us0, us1, ts0, ts1):
     return (
-        - 0.8 * (1 - z**2)/4 * n_total(rs)
+        - Float('0.8') * (Integer(1) - z**Integer(2))/Integer(4) * n_total(rs)
         * b94_zab(params_a_cab, br89_f, rs, z, xs0, xs1, us0, us1, ts0, ts1) * (
         b94_zab(params_a_cab, br89_f, rs, z, xs0, xs1, us0, us1, ts0, ts1)
-        - log(1 + b94_zab(params_a_cab, br89_f, rs, z, xs0, xs1, us0, us1, ts0, ts1))
+        - log(Integer(1) + b94_zab(params_a_cab, br89_f, rs, z, xs0, xs1, us0, us1, ts0, ts1))
         )
     )
 

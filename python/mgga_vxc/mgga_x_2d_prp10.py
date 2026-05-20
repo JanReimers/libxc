@@ -26,7 +26,7 @@ REPLACE = [
 def prp10_f(rs, z, x, u, t):
     return (
         -(X_FACTOR_2D_C*prhg07_v(prhg07_y(prhg07_C(x, u, t)))
-        - (2*sqrt(2)/(3*pi)) * sqrt(2*m_max(t - x**2/8, 1e-10)))*n_spin(rs, z)**(1/2)
+        - (Integer(2)*sqrt(Integer(2))/(Integer(3)*pi)) * sqrt(Integer(2)*m_max(t - x**Integer(2)/Integer(8), Float('1e-10'))))*n_spin(rs, z)**(Integer(1)/Integer(2))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

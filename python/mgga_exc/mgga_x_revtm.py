@@ -15,11 +15,11 @@ from mgga_x_tm import *  # $include
 TYPE = "mgga_exc"
 
 # revtm uses the tpss definition of qtilde
-tm_b = 0.4
+tm_b = Float('0.4')
 
 @helper
 def tm_qtilde(x, t):
     return (
-        9/20 * (tm_alpha(x, t) - 1)/sqrt(1 + tm_b*tm_alpha(x, t)*(tm_alpha(x, t) - 1))
-        + 2*tm_p(x)/3
+        Integer(9)/Integer(20) * (tm_alpha(x, t) - Integer(1))/sqrt(Integer(1) + tm_b*tm_alpha(x, t)*(tm_alpha(x, t) - Integer(1)))
+        + Integer(2)*tm_p(x)/Integer(3)
     )

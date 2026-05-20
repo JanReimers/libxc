@@ -15,23 +15,23 @@ TYPE = "gga_exc"
 
 params_a_beta = param("beta")
 
-cac = 1.467
+cac = Float('1.467')
 
-mtau = 4.5
+mtau = Float('4.5')
 
 @helper
 def bcgp_pt(t):
     return t*sqrt((mtau + t)/(mtau + cac*t))
 
-arg = 0.5
+arg = Float('0.5')
 
-crg = 0.16667
+crg = Float('0.16667')
 
-drg = 0.29633
+drg = Float('0.29633')
 
 @helper
 def fbeta_modRasoltGeldart(rs):
-    return (1.0 + arg*rs*(1+crg*rs)) / (1.0 + arg*rs*(1+drg*rs))
+    return (Float('1.0') + arg*rs*(Integer(1)+crg*rs)) / (Float('1.0') + arg*rs*(Integer(1)+drg*rs))
 
 # $define gga_c_pbe_params
 

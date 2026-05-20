@@ -23,13 +23,13 @@ params_a_AA = param("AA")
 params_a_BB = param("BB")
 params_a_a = param("a")
 
-gdme_at = (params_a_AA + 3/5*params_a_BB)*2**(1/3)/(X_FACTOR_C*(3*pi**2)**(2/3))
+gdme_at = (params_a_AA + Integer(3)/Integer(5)*params_a_BB)*Integer(2)**(Integer(1)/Integer(3))/(X_FACTOR_C*(Integer(3)*pi**Integer(2))**(Integer(2)/Integer(3)))
 
-gdme_bt = params_a_BB/(X_FACTOR_C*2**(1/3)*(3*pi**2)**(4/3))
+gdme_bt = params_a_BB/(X_FACTOR_C*Integer(2)**(Integer(1)/Integer(3))*(Integer(3)*pi**Integer(2))**(Integer(4)/Integer(3)))
 
 @helper
 def gdme_f(x, u, t):
-    return gdme_at + gdme_bt*((params_a_a**2 - params_a_a + 1/2)*u - 2*t)
+    return gdme_at + gdme_bt*((params_a_a**Integer(2) - params_a_a + Integer(1)/Integer(2))*u - Integer(2)*t)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(gdme_f, rs, z, xs0, xs1, u0, u1, t0, t1)

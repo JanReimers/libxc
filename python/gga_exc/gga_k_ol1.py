@@ -16,7 +16,7 @@ TYPE = "gga_exc"
 # The expression below reproduces the OL1 results in Table I.
 @helper
 def ol1_f(x):
-    return 1 + (x**2/72 + 0.00677*2**(1/3)*x)/K_FACTOR_C
+    return Integer(1) + (x**Integer(2)/Integer(72) + Float('0.00677')*Integer(2)**(Integer(1)/Integer(3))*x)/K_FACTOR_C
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(ol1_f, rs, zeta, xs0, xs1)

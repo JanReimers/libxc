@@ -16,9 +16,9 @@ TYPE = "lda_exc"
 @helper
 def f_vwn(rs, z):
     return (
-        + f_aux(A_vwn[1], b_vwn[1], c_vwn[1], x0_vwn[1], rs)
-        + f_aux(A_rpa[3], b_rpa[3], c_rpa[3], x0_rpa[3], rs)*f_zeta(z)*(1 - z**4)/fpp_vwn
-        +  DMC(rs, z)*f_zeta(z)*z**4
+        + f_aux(A_vwn[Integer(1)], b_vwn[Integer(1)], c_vwn[Integer(1)], x0_vwn[Integer(1)], rs)
+        + f_aux(A_rpa[Integer(3)], b_rpa[Integer(3)], c_rpa[Integer(3)], x0_rpa[Integer(3)], rs)*f_zeta(z)*(Integer(1) - z**Integer(4))/fpp_vwn
+        +  DMC(rs, z)*f_zeta(z)*z**Integer(4)
     )
 
 def f(rs, z):

@@ -21,12 +21,12 @@ class my_dilog(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return -log(1 - g)/g * 1
+            return -log(Integer(1) - g)/g * Integer(1)
         return 0
 
-gg99_a = 3**(1/4)/(2*sqrt(2)*pi**(3/2))
+gg99_a = Integer(3)**(Integer(1)/Integer(4))/(Integer(2)*sqrt(Integer(2))*pi**(Integer(3)/Integer(2)))
 
-gg99_b = 4*sqrt(3)*pi**3
+gg99_b = Integer(4)*sqrt(Integer(3))*pi**Integer(3)
 
 # Equation 22 in the paper, i.e.
 
@@ -34,13 +34,13 @@ gg99_b = 4*sqrt(3)*pi**3
 
 @helper
 def gg99_r_branch1(x):
-    return asinh( (gg99_a * x * sqrt(x**2 + (gg99_b + sqrt(gg99_b**2 - x**6))**(2/3))) / (gg99_b + sqrt(gg99_b**2 - x**6))**(1/6) )
+    return asinh( (gg99_a * x * sqrt(x**Integer(2) + (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(2)/Integer(3)))) / (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(1)/Integer(6)) )
 
 # The second branch is from Andrew Gilbert via email
 
 @helper
 def gg99_r_branch2(x):
-    return asinh(sqrt(x**3*(3/gg99_b)*cos(atan(sqrt(1/(gg99_b**2)*x**6-1))/3)))
+    return asinh(sqrt(x**Integer(3)*(Integer(3)/gg99_b)*cos(atan(sqrt(Integer(1)/(gg99_b**Integer(2))*x**Integer(6)-Integer(1)))/Integer(3))))
 
 # Glue the pieces together. The min and max are required
 
@@ -49,9 +49,9 @@ def gg99_r_branch2(x):
 @helper
 def gg99_r(x):
     return (
-        my_piecewise3(x < gg99_b**(1/3),
-        gg99_r_branch1(m_min(x, gg99_b**(1/3) - 1e-10)),
-        gg99_r_branch2(m_max(x, gg99_b**(1/3) + 1e-10))
+        my_piecewise3(x < gg99_b**(Integer(1)/Integer(3)),
+        gg99_r_branch1(m_min(x, gg99_b**(Integer(1)/Integer(3)) - Float('1e-10'))),
+        gg99_r_branch2(m_max(x, gg99_b**(Integer(1)/Integer(3)) + Float('1e-10')))
         )
     )
 
@@ -60,8 +60,8 @@ def gg99_r(x):
 @helper
 def gg99_f0(r):
     return (
-        (pi**2 - 12*r*log(1 + exp(-2*r)) +
-        12*my_dilog(-exp(-2*r))) / (2*3**(1/3)*pi*r*sech(r)**(2/3)) / X_FACTOR_C
+        (pi**Integer(2) - Integer(12)*r*log(Integer(1) + exp(-Integer(2)*r)) +
+        Integer(12)*my_dilog(-exp(-Integer(2)*r))) / (Integer(2)*Integer(3)**(Integer(1)/Integer(3))*pi*r*sech(r)**(Integer(2)/Integer(3))) / X_FACTOR_C
     )
 
 # Assemble the function

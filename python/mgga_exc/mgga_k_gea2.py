@@ -18,11 +18,11 @@ def gea2_s(x):
 
 @helper
 def gea2_q(u):
-    return X2S**2*u
+    return X2S**Integer(2)*u
 
 @helper
 def gea2_f0(s, q):
-    return 1 + 5/27*s**2 + 20/9*q
+    return Integer(1) + Integer(5)/Integer(27)*s**Integer(2) + Integer(20)/Integer(9)*q
 
 @helper
 def gea2_f(x, u):

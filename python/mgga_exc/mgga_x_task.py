@@ -26,25 +26,25 @@ params_a_task_bnu = param_array("task_bnu")
 
 @helper
 def task_alpha(x, t):
-    return (t/K_FACTOR_C) * m_max(1 - x**2/(8*t), 1e-10)
+    return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))
 
 @helper
 def task_gx(x):
-    return 1 - m_recexp(x**(1/4)/params_a_task_c)
+    return Integer(1) - m_recexp(x**(Integer(1)/Integer(4))/params_a_task_c)
 
 @helper
 def task_hx1(r):
-    return simplify(sum((params_a_task_anu[i+1]*ChebyshevT(i, (r - 1)/(r + 1))) for i in range(0, (2) + 1)))
+    return simplify(sum((params_a_task_anu[i+Integer(1)]*ChebyshevT(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(2)) + Integer(1))))
 
 @helper
 def task_fx(r):
-    return simplify(sum((params_a_task_bnu[i+1]*ChebyshevT(i, (r - 1)/(r + 1))) for i in range(0, (4) + 1)))
+    return simplify(sum((params_a_task_bnu[i+Integer(1)]*ChebyshevT(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(4)) + Integer(1))))
 
 @helper
 def task_f0(s, a):
     return (
-        params_a_task_h0x*task_gx(s**2) +
-        (1.0 - task_fx(a))*(task_hx1(s**2) - params_a_task_h0x)*task_gx(s**2)**params_a_task_d
+        params_a_task_h0x*task_gx(s**Integer(2)) +
+        (Float('1.0') - task_fx(a))*(task_hx1(s**Integer(2)) - params_a_task_h0x)*task_gx(s**Integer(2))**params_a_task_d
     )
 
 @helper

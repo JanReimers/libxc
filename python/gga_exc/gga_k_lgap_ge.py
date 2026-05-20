@@ -23,7 +23,7 @@ params_a_mu = param_array("mu")
 
 @helper
 def lgap_ge_f0(s):
-    return 1 + sum((params_a_mu[i]*s**(i)) for i in range(1, (3) + 1))
+    return Integer(1) + sum((params_a_mu[i]*s**(i)) for i in range(Integer(1), (Integer(3)) + Integer(1)))
 
 @helper
 def lgap_ge_f(x):

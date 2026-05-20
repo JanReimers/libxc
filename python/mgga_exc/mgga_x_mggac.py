@@ -19,17 +19,17 @@ REPLACE = [
 
 @helper
 def task_alpha(x, t):
-    return (t/K_FACTOR_C) * m_max(1 - x**2/(8*t), 1e-10)
+    return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))
 
-mggac_b1 = 3.712
+mggac_b1 = Float('3.712')
 
-mggac_b2 = 2.0
+mggac_b2 = Float('2.0')
 
-mggac_b4 = 0.1
+mggac_b4 = Float('0.1')
 
-mggac_b3 = 2.595 + 0.5197*mggac_b4 + 0.559*mggac_b2
+mggac_b3 = Float('2.595') + Float('0.5197')*mggac_b4 + Float('0.559')*mggac_b2
 
-mggac_b5 = -3*mggac_b3
+mggac_b5 = -Integer(3)*mggac_b3
 
 # new definition of Q. The rest of the functional remains the same
 
@@ -38,7 +38,7 @@ mggac_b5 = -3*mggac_b3
 @helper
 def mbrxc_Q(x, t):
     return (
-        + (32*pi)**(2/3)/6
-        * (1 + mggac_b4*task_alpha(x, t) + mggac_b5*task_alpha(x, t)**2)
-        / (mggac_b1 + mggac_b2*task_alpha(x, t) + mggac_b3*task_alpha(x, t)**2)
+        + (Integer(32)*pi)**(Integer(2)/Integer(3))/Integer(6)
+        * (Integer(1) + mggac_b4*task_alpha(x, t) + mggac_b5*task_alpha(x, t)**Integer(2))
+        / (mggac_b1 + mggac_b2*task_alpha(x, t) + mggac_b3*task_alpha(x, t)**Integer(2))
     )

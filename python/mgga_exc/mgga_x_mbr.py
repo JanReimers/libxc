@@ -36,27 +36,27 @@ params_a_gamma = param("gamma")
 
 @helper
 def tm_p(x):
-    return (X2S*x)**2
+    return (X2S*x)**Integer(2)
 
 @helper
 def tm_y(x):
-    return (2*params_a_lambda - 1)**2 * tm_p(x)
+    return (Integer(2)*params_a_lambda - Integer(1))**Integer(2) * tm_p(x)
 
 @helper
 def tm_f0(x):
-    return (1 + 10*(70/27)*tm_y(x) + params_a_beta*tm_y(x)**2)**(1/10)
+    return (Integer(1) + Integer(10)*(Integer(70)/Integer(27))*tm_y(x) + params_a_beta*tm_y(x)**Integer(2))**(Integer(1)/Integer(10))
 
 # definition below equation 16
 
 @helper
 def mbr_D(ts, xs):
-    return 2*ts - 1/4 * (2*params_a_lambda - 1)**2 * xs**2
+    return Integer(2)*ts - Integer(1)/Integer(4) * (Integer(2)*params_a_lambda - Integer(1))**Integer(2) * xs**Integer(2)
 
 # k_\sigma is not defined in the paper, but Subrata Jana
 
 # said on GitLab that k_\sigma = (6\pi^2\rho_\sigma)^{1/3}
 
-k_sigma = (6*pi**2)**(1/3)
+k_sigma = (Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3))
 
 # Equation 18. Note that there's a typo in the paper: since Becke's
 
@@ -67,9 +67,9 @@ k_sigma = (6*pi**2)**(1/3)
 @helper
 def br89_Q(x, u, t):
     return (
-        1/6*(
-        + 6*(params_a_lambda**2 - params_a_lambda + 1/2)*(2*t - 2*K_FACTOR_C - 1/36*x**2)
-        + 6/5*k_sigma**2*(tm_f0(x)**2 - 1)
-        - 2*params_a_gamma*mbr_D(t, x)
+        Integer(1)/Integer(6)*(
+        + Integer(6)*(params_a_lambda**Integer(2) - params_a_lambda + Integer(1)/Integer(2))*(Integer(2)*t - Integer(2)*K_FACTOR_C - Integer(1)/Integer(36)*x**Integer(2))
+        + Integer(6)/Integer(5)*k_sigma**Integer(2)*(tm_f0(x)**Integer(2) - Integer(1))
+        - Integer(2)*params_a_gamma*mbr_D(t, x)
         )
     )

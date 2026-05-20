@@ -23,7 +23,7 @@ params_a_alpha = param("alpha")
 
 @helper
 def vmt_f0(s):
-    return 1 + params_a_mu*s**2*exp(-params_a_alpha*s**2)/(1 + params_a_mu*s**2)
+    return Integer(1) + params_a_mu*s**Integer(2)*exp(-params_a_alpha*s**Integer(2))/(Integer(1) + params_a_mu*s**Integer(2))
 
 @helper
 def vmt_f(x):

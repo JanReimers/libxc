@@ -19,37 +19,37 @@ params_a_taur = param("taur")
 params_a_d = param("d")
 params_a_c2 = param("c2")
 
-rscan_fc = maple_list([-0.051848879792, 0.516884468372, -1.915710236206, 3.061560252175, -1.535685604549, -0.4352, -0.64, 1])
+rscan_fc = maple_list([-Float('0.051848879792'), Float('0.516884468372'), -Float('1.915710236206'), Float('3.061560252175'), -Float('1.535685604549'), -Float('0.4352'), -Float('0.64'), Integer(1)])
 
 @helper
 def np53(rs):
-    return n_total(rs)**(5/3)
+    return n_total(rs)**(Integer(5)/Integer(3))
 
 # First regularization: tau^u -> tau^u + tau^r
 
 @helper
 def rscan_alpha0(rs, z, xt, ts0, ts1):
-    return (np53(rs)*m_max(t_total(z, ts0, ts1) - xt**2/8, 0))/((K_FACTOR_C*np53(rs) + 2**(2/3)*params_a_taur)*t_total(z, 1, 1))
+    return (np53(rs)*m_max(t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8), Integer(0)))/((K_FACTOR_C*np53(rs) + Integer(2)**(Integer(2)/Integer(3))*params_a_taur)*t_total(z, Integer(1), Integer(1)))
 
 # Second regularization: alpha -> alpha^3/(alpha^2 + alpha_r)
 
 @helper
 def rscan_alpha(rs, z, xt, ts0, ts1):
-    return rscan_alpha0(rs, z, xt, ts0, ts1)**3/(rscan_alpha0(rs, z, xt, ts0, ts1)**2 + params_a_alphar)
+    return rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(3)/(rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(2) + params_a_alphar)
 
 # f(alpha) replaced with a polynomial for alpha in [0, 2.5]
 
 @helper
 def rscan_f_alpha_small(a, ff):
-    return sum((ff[8-i]*a**i) for i in range(0, (7) + 1))
+    return sum((ff[Integer(8)-i]*a**i) for i in range(Integer(0), (Integer(7)) + Integer(1)))
 
 @helper
 def rscan_f_alpha_large(a):
-    return -params_a_d*exp(params_a_c2/(1 - a))
+    return -params_a_d*exp(params_a_c2/(Integer(1) - a))
 
 @helper
 def rscan_f_alpha(a, ff):
-    return my_piecewise3( a <= 2.5, rscan_f_alpha_small(m_min(a, 2.5),ff), rscan_f_alpha_large(m_max(a, 2.5)) )
+    return my_piecewise3( a <= Float('2.5'), rscan_f_alpha_small(m_min(a, Float('2.5')),ff), rscan_f_alpha_large(m_max(a, Float('2.5'))) )
 
 # set parameters of f_alpha
 

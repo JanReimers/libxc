@@ -28,7 +28,7 @@ params_a_gamma = param("gamma")
 params_a_c = param("c")
 params_a_alpha = param("alpha")
 
-tb09_c_HEG = (3*params_a_c - 2)*sqrt(5/12)/(pi)
+tb09_c_HEG = (Integer(3)*params_a_c - Integer(2))*sqrt(Integer(5)/Integer(12))/(pi)
 
 # we add here a threshold of 1e-10 for either tau or the Fermi curvature
 
@@ -36,7 +36,7 @@ tb09_c_HEG = (3*params_a_c - 2)*sqrt(5/12)/(pi)
 def tb09_f(rs, z, x, u, t):
     return (
         (params_a_c*X_FACTOR_C*br89_v(br89_x(br89_cQ(br89_Q(x, u, t))))
-        + tb09_c_HEG*sqrt(2*m_max(t - params_a_alpha*x**2/8, 1e-10)))*n_spin(rs, z)**(1/3)
+        + tb09_c_HEG*sqrt(Integer(2)*m_max(t - params_a_alpha*x**Integer(2)/Integer(8), Float('1e-10'))))*n_spin(rs, z)**(Integer(1)/Integer(3))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

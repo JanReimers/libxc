@@ -29,47 +29,47 @@ params_a_dp4 = param("dp4")
 
 @helper
 def df2(ff):
-    return sum((i*ff[9-i]) for i in range(1, (8) + 1))
+    return sum((i*ff[Integer(9)-i]) for i in range(Integer(1), (Integer(8)) + Integer(1)))
 
 # df4 ~=  0.8500359204920018
 
 @helper
 def df4(ff):
-    return sum(((i-1)*(i-2)*ff[9-i]) for i in range(2, (8) + 1))
+    return sum(((i-Integer(1))*(i-Integer(2))*ff[Integer(9)-i]) for i in range(Integer(2), (Integer(8)) + Integer(1)))
 
 # eq 53
 
-Cn = (20/27 + params_a_eta*5/3)
+Cn = (Integer(20)/Integer(27) + params_a_eta*Integer(5)/Integer(3))
 
 # eq 61
 
 @helper
 def Caa(ff):
-    return 73/5000 - df4(ff)/2*(scan_h0x-1)
+    return Integer(73)/Integer(5000) - df4(ff)/Integer(2)*(scan_h0x-Integer(1))
 
 # eq 62
 
 @helper
 def Cpa(ff):
-    return 511/13500 - 73/1500*params_a_eta - df2(ff)*(Cn*C2(ff)+MU_GE)
+    return Integer(511)/Integer(13500) - Integer(73)/Integer(1500)*params_a_eta - df2(ff)*(Cn*C2(ff)+MU_GE)
 
 # eq 63
 
 @helper
 def Cpp(ff):
-    return 146/2025*(params_a_eta*3/4 + 2/3)**2 - 73/405*(params_a_eta*3/4 + 2/3) + (Cn * C2(ff) + MU_GE)**2 / params_a_k1
+    return Integer(146)/Integer(2025)*(params_a_eta*Integer(3)/Integer(4) + Integer(2)/Integer(3))**Integer(2) - Integer(73)/Integer(405)*(params_a_eta*Integer(3)/Integer(4) + Integer(2)/Integer(3)) + (Cn * C2(ff) + MU_GE)**Integer(2) / params_a_k1
 
 # eq 59
 
 @helper
 def r4scan_dF(ff, p, a):
-    return (C2(ff) * ((1-a)-Cn*p) + Caa(ff)*(1-a)**2 + Cpa(ff)*p*(1-a) + Cpp(ff)*p**2)*r4scan_dFdamp(p,a)
+    return (C2(ff) * ((Integer(1)-a)-Cn*p) + Caa(ff)*(Integer(1)-a)**Integer(2) + Cpa(ff)*p*(Integer(1)-a) + Cpp(ff)*p**Integer(2))*r4scan_dFdamp(p,a)
 
 # eq 60
 
 @helper
 def r4scan_dFdamp(p, a):
-    return 2*a**2/(1+a**4) * exp(-(1-a)**2/params_a_da4**2 - p**2/params_a_dp4**4)
+    return Integer(2)*a**Integer(2)/(Integer(1)+a**Integer(4)) * exp(-(Integer(1)-a)**Integer(2)/params_a_da4**Integer(2) - p**Integer(2)/params_a_dp4**Integer(4))
 
 @helper
 def r4scan_f(x, u, t):

@@ -27,7 +27,7 @@ params_a_E = param("E")
 
 @helper
 def s12g_f(x):
-    return params_a_bx*(params_a_A + params_a_B*(1 - 1/(1 + params_a_C*x**2 + params_a_D*x**4))*(1 - 1/(1 + params_a_E*x**2)))
+    return params_a_bx*(params_a_A + params_a_B*(Integer(1) - Integer(1)/(Integer(1) + params_a_C*x**Integer(2) + params_a_D*x**Integer(4)))*(Integer(1) - Integer(1)/(Integer(1) + params_a_E*x**Integer(2))))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(s12g_f, rs, z, xs0, xs1)

@@ -12,15 +12,15 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-bayesian_theta0 = 1.0008
+bayesian_theta0 = Float('1.0008')
 
-bayesian_theta1 = 0.1926
+bayesian_theta1 = Float('0.1926')
 
-bayesian_theta2 = 1.8962
+bayesian_theta2 = Float('1.8962')
 
 @helper
 def bayesian_f0(s):
-    return s**2/(1 + s)**2
+    return s**Integer(2)/(Integer(1) + s)**Integer(2)
 
 @helper
 def bayesian_f(x):

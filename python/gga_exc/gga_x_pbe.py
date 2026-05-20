@@ -39,7 +39,7 @@ params_a_mu = param("mu")
 
 @helper
 def pbe_f0(s):
-    return 1 + params_a_kappa*(1 - params_a_kappa/(params_a_kappa + params_a_mu*s**2))
+    return Integer(1) + params_a_kappa*(Integer(1) - params_a_kappa/(params_a_kappa + params_a_mu*s**Integer(2)))
 
 @helper
 def pbe_f(x):

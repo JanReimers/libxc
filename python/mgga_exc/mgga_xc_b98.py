@@ -21,11 +21,11 @@ params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
 params_a_c_ab = param_array("c_ab")
 
-b98_gamma_x = 0.11
+b98_gamma_x = Float('0.11')
 
-b98_gamma_ss = 1.6
+b98_gamma_ss = Float('1.6')
 
-b98_gamma_ab = 0.14
+b98_gamma_ab = Float('0.14')
 
 # params_a_c_x := [0.8085, 0.6682, 0.1420]
 
@@ -35,11 +35,11 @@ b98_gamma_ab = 0.14
 
 @helper
 def b98_q(x, u, t):
-    return 1 - (t - x**2/8 - u/4)/K_FACTOR_C
+    return Integer(1) - (t - x**Integer(2)/Integer(8) - u/Integer(4))/K_FACTOR_C
 
 @helper
 def b98_g(gamma, cc, q):
-    return sum((cc[i]*(gamma*q/sqrt(1 + gamma**2*q**2))**(i-1)) for i in range(1, (3) + 1))
+    return sum((cc[i]*(gamma*q/sqrt(Integer(1) + gamma**Integer(2)*q**Integer(2)))**(i-Integer(1))) for i in range(Integer(1), (Integer(3)) + Integer(1)))
 
 @helper
 def b98_f(rs, z, xs0, xs1, us0, us1, ts0, ts1):
@@ -48,12 +48,12 @@ def b98_f(rs, z, xs0, xs1, us0, us1, ts0, ts1):
         * b98_g( b98_gamma_x, params_a_c_x, b98_q(xs0, us0, ts0))
         + lda_x_spin(rs, -z)
         * b98_g( b98_gamma_x, params_a_c_x, b98_q(xs1, us1, ts1))
-        + lda_stoll_par(f_pw, rs,  z,  1)
+        + lda_stoll_par(f_pw, rs,  z,  Integer(1))
         * b98_g(b98_gamma_ss, params_a_c_ss, b98_q(xs0, us0, ts0)) * Fermi_D(xs0, ts0)
-        + lda_stoll_par(f_pw, rs, -z, -1)
+        + lda_stoll_par(f_pw, rs, -z, -Integer(1))
         * b98_g(b98_gamma_ss, params_a_c_ss, b98_q(xs1, us1, ts1)) * Fermi_D(xs1, ts1)
         + lda_stoll_perp(f_pw, rs, z)
-        * b98_g(b98_gamma_ab, params_a_c_ab, (b98_q(xs0, us0, ts0) + b98_q(xs1, us1, ts1))/2)
+        * b98_g(b98_gamma_ab, params_a_c_ab, (b98_q(xs0, us0, ts0) + b98_q(xs1, us1, ts1))/Integer(2))
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

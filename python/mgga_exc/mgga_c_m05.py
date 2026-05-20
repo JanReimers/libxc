@@ -32,7 +32,7 @@ params_a_cab = param("cab")
 @helper
 def m05_comp(rs, z, spin, xs, t):
     return (
-        + lda_stoll_par(f_pw, rs,  z,  1)
+        + lda_stoll_par(f_pw, rs,  z,  Integer(1))
         * b97_g(params_a_gamma_ss, params_a_css, xs)
         * Fermi_D_corrected(xs, t)
     )
@@ -40,15 +40,15 @@ def m05_comp(rs, z, spin, xs, t):
 @helper
 def m05_fpar(rs, z, xs0, xs1, t0, t1):
     return (
-        + m05_comp(rs,  z,  1, xs0, t0)
-        + m05_comp(rs, -z, -1, xs1, t1)
+        + m05_comp(rs,  z,  Integer(1), xs0, t0)
+        + m05_comp(rs, -z, -Integer(1), xs1, t1)
     )
 
 @helper
 def m05_fperp(rs, z, xs0, xs1, t0, t1):
     return (
         + lda_stoll_perp(f_pw, rs,  z)
-        * b97_g(params_a_gamma_ab, params_a_cab, sqrt(xs0**2 + xs1**2))
+        * b97_g(params_a_gamma_ab, params_a_cab, sqrt(xs0**Integer(2) + xs1**Integer(2)))
     )
 
 @helper

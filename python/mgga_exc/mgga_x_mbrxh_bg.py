@@ -19,11 +19,11 @@ REPLACE = [
 
 params_a_at = param("at")
 
-mbrxh_a1 = 0.23432
+mbrxh_a1 = Float('0.23432')
 
-mbrxh_a2 = 0.089
+mbrxh_a2 = Float('0.089')
 
-mbrxh_a3 = 0.0053
+mbrxh_a3 = Float('0.0053')
 
 # params_a_at := 0
 
@@ -31,4 +31,4 @@ mbrxh_a3 = 0.0053
 
 @helper
 def br89_Q(x, u, t):
-    return mbrxh_a1*(2*t) - K_FACTOR_C + mbrxh_a2*x**2 + mbrxh_a3*x**4
+    return mbrxh_a1*(Integer(2)*t) - K_FACTOR_C + mbrxh_a2*x**Integer(2) + mbrxh_a3*x**Integer(4)

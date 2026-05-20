@@ -26,8 +26,8 @@ params_a_b = param("b")
 @helper
 def f_sloc(rs, z):
     return (
-        -params_a_a/(2*(params_a_b + 1)) * n_total(rs)**params_a_b *
-        (opz_pow_n(z,params_a_b + 1) + opz_pow_n(-z,params_a_b + 1))
+        -params_a_a/(Integer(2)*(params_a_b + Integer(1))) * n_total(rs)**params_a_b *
+        (opz_pow_n(z,params_a_b + Integer(1)) + opz_pow_n(-z,params_a_b + Integer(1)))
     )
 
 def f(rs, z):

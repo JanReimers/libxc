@@ -31,36 +31,36 @@ class int1(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return 1 * x1d_inter(g)
+            return Integer(1) * x1d_inter(g)
         return 0
 
 class int2(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return 1 * x1d_inter(g)*g
+            return Integer(1) * x1d_inter(g)*g
         return 0
 
 @helper
 def x1d_inter(x):
-    return xc_E1_scaled(x**2)
+    return xc_E1_scaled(x**Integer(2))
 
 @helper
 def x1d_R(rs):
-    return pi*params_a_beta/(2*rs)
+    return pi*params_a_beta/(Integer(2)*rs)
 
 @helper
 def x1d_fs(rs, z):
     return (
-        -((1 + z)*int1((1 + z)*x1d_R(rs)) - int2((1 + z)*x1d_R(rs))/x1d_R(rs))
-        / (4.0*pi*params_a_beta)
+        -((Integer(1) + z)*int1((Integer(1) + z)*x1d_R(rs)) - int2((Integer(1) + z)*x1d_R(rs))/x1d_R(rs))
+        / (Float('4.0')*pi*params_a_beta)
     )
 
 @helper
 def x1d_f(rs, z):
     return (
-        + my_piecewise3(screen_dens_zeta(rs,  z), 0, x1d_fs(rs, z_thr( z)))
-        + my_piecewise3(screen_dens_zeta(rs, -z), 0, x1d_fs(rs, z_thr(-z)))
+        + my_piecewise3(screen_dens_zeta(rs,  z), Integer(0), x1d_fs(rs, z_thr( z)))
+        + my_piecewise3(screen_dens_zeta(rs, -z), Integer(0), x1d_fs(rs, z_thr(-z)))
     )
 
 def f(rs, z):

@@ -26,13 +26,13 @@ st = Symbol("st")
 
 @helper
 def vt84f_f0_orig(s):
-    return 1 - params_a_mu*s**2*exp(-params_a_alpha*s**2)/(1+params_a_mu*s**2) + (1-exp(-params_a_alpha*s**4)) * (s**(-2) - 1) + 5*s**2/3
+    return Integer(1) - params_a_mu*s**Integer(2)*exp(-params_a_alpha*s**Integer(2))/(Integer(1)+params_a_mu*s**Integer(2)) + (Integer(1)-exp(-params_a_alpha*s**Integer(4))) * (s**(-Integer(2)) - Integer(1)) + Integer(5)*s**Integer(2)/Integer(3)
 
 # Since there's a term that looks hairy at small s, do a series expansion up to s^4. Since we want derivatives, we need to up the order of the Taylor series.
 
 @helper
 def vt84f_f0_series(s):
-    return maple_eval(convert(maple_taylor(vt84f_f0_orig(st), st, 0, 9), polynom), st, s)
+    return maple_eval(convert(maple_taylor(vt84f_f0_orig(st), st, Integer(0), Integer(9)), polynom), st, s)
 
 # Glue the functions together
 

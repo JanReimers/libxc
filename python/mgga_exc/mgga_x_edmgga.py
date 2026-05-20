@@ -15,21 +15,21 @@ from mgga_xc_b98 import *  # $include
 TYPE = "mgga_exc"
 
 # Fitted parameters, given below Eq. 50
-edmgga_mu = 0.21
+edmgga_mu = Float('0.21')
 
-edmgga_a = 0.704
+edmgga_a = Float('0.704')
 
 # Eq. 40: F_x'(0)
 
-edmgga_fp0 = 27*edmgga_mu/50
+edmgga_fp0 = Integer(27)*edmgga_mu/Integer(50)
 
 # Eq. 27: lim_(x -> -infinity) F_x(x)
 
-edmgga_fminf = 1/3 * (4*pi**2/3)**(1/3)
+edmgga_fminf = Integer(1)/Integer(3) * (Integer(4)*pi**Integer(2)/Integer(3))**(Integer(1)/Integer(3))
 
 # Eq. 44
 
-edmgga_b = 2*pi/9 * sqrt(6/5)
+edmgga_b = Integer(2)*pi/Integer(9) * sqrt(Integer(6)/Integer(5))
 
 # Eq. 47
 
@@ -37,11 +37,11 @@ edmgga_c1 = edmgga_fminf
 
 # Eq. 48
 
-edmgga_c2 = 1 - edmgga_c1
+edmgga_c2 = Integer(1) - edmgga_c1
 
 # Eq. 49
 
-edmgga_c3 = edmgga_c2*sqrt(2*edmgga_a)/(2*edmgga_b)
+edmgga_c3 = edmgga_c2*sqrt(Integer(2)*edmgga_a)/(Integer(2)*edmgga_b)
 
 # Eq. 50. There's some problem in the equation, since the first line,
 
@@ -59,7 +59,7 @@ edmgga_c3 = edmgga_c2*sqrt(2*edmgga_a)/(2*edmgga_b)
 
 # as he has passed away.
 
-edmgga_c4 = 1/edmgga_c3**3 * (edmgga_c3**2 - 0.09834*edmgga_mu)
+edmgga_c4 = Integer(1)/edmgga_c3**Integer(3) * (edmgga_c3**Integer(2) - Float('0.09834')*edmgga_mu)
 
 # Eq. 46
 
@@ -71,15 +71,15 @@ edmgga_c4 = 1/edmgga_c3**3 * (edmgga_c3**2 - 0.09834*edmgga_mu)
 
 @helper
 def edmgga_x_large(y):
-    return -1/(2*y) + 1/(8*y**3)
+    return -Integer(1)/(Integer(2)*y) + Integer(1)/(Integer(8)*y**Integer(3))
 
 @helper
 def edmgga_x(Qb):
     return (
         my_piecewise3(
-        Qb < -1e4/edmgga_a,
-        edmgga_x_large(m_min(edmgga_a*Qb, -1e-4/edmgga_a)),
-        edmgga_a*Qb + sqrt(1 + (edmgga_a*Qb)**2)
+        Qb < -Float('1e4')/edmgga_a,
+        edmgga_x_large(m_min(edmgga_a*Qb, -Float('1e-4')/edmgga_a)),
+        edmgga_a*Qb + sqrt(Integer(1) + (edmgga_a*Qb)**Integer(2))
         )
     )
 
@@ -87,7 +87,7 @@ def edmgga_x(Qb):
 
 @helper
 def edmgga_f_x(x):
-    return edmgga_c1 + edmgga_c2*x/(1 + edmgga_c3*sqrt(x)*asinh(edmgga_c4*(x - 1)))
+    return edmgga_c1 + edmgga_c2*x/(Integer(1) + edmgga_c3*sqrt(x)*asinh(edmgga_c4*(x - Integer(1))))
 
 # the evalf is absolutely necessary to avoid exceptions
 

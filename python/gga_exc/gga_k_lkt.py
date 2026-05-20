@@ -23,7 +23,7 @@ params_a_a = param("a")
 
 @helper
 def lkt_f0(s):
-    return 1/cosh(params_a_a * m_min(200, s)) + 5*s**2/3
+    return Integer(1)/cosh(params_a_a * m_min(Integer(200), s)) + Integer(5)*s**Integer(2)/Integer(3)
 
 @helper
 def lkt_f(x):

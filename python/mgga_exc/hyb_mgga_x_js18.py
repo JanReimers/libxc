@@ -18,7 +18,7 @@ TYPE = "mgga_exc"
 def js18_f_SR(rs, z, x, t):
     return (
         tm_w(x, t)*js18_DME_SR(rs, z, x, t)
-        + (1 - tm_w(x, t))*attenuation_erf(a_cnst*rs/opz_pow_n(z,1/3))*tm_fx_SC(x, t)
+        + (Integer(1) - tm_w(x, t))*attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))*tm_fx_SC(x, t)
     )
 
 @helper

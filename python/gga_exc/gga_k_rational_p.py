@@ -23,7 +23,7 @@ params_a_p = param("p")
 
 @helper
 def rational_p_f0(s):
-    return (1 + params_a_C2/params_a_p * s**2)**(-params_a_p)
+    return (Integer(1) + params_a_C2/params_a_p * s**Integer(2))**(-params_a_p)
 
 @helper
 def rational_p_f(x):

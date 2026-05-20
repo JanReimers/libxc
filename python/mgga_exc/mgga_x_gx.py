@@ -30,9 +30,9 @@ params_a_alphainf = param("alphainf")
 
 @helper
 def gx_alpha(x, t):
-    return (t - x**2/8)/K_FACTOR_C
+    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
 
-gx_cx0 = 4/3*(2/pi)**(1/3)
+gx_cx0 = Integer(4)/Integer(3)*(Integer(2)/pi)**(Integer(1)/Integer(3))
 
 gx_cx1 = X_FACTOR_C
 
@@ -40,18 +40,18 @@ gx_cx1 = X_FACTOR_C
 def gx_gx0(a):
     return (
         + gx_cx0/gx_cx1
-        + a*(params_a_c0 + params_a_c1*a)/(1.0 + (params_a_c0 + params_a_c1 - 1)*a) * (1 - gx_cx0/gx_cx1)
+        + a*(params_a_c0 + params_a_c1*a)/(Float('1.0') + (params_a_c0 + params_a_c1 - Integer(1))*a) * (Integer(1) - gx_cx0/gx_cx1)
     )
 
 @helper
 def gx_gx1(a):
-    return 1 + (1 - params_a_alphainf)*(1 - a)/(1 + a)
+    return Integer(1) + (Integer(1) - params_a_alphainf)*(Integer(1) - a)/(Integer(1) + a)
 
 @helper
 def gx_f_a(a):
     return (
-        + gx_gx0(a)*Heaviside(1 - a)
-        + gx_gx1(a)*Heaviside(a - 1)
+        + gx_gx0(a)*Heaviside(Integer(1) - a)
+        + gx_gx1(a)*Heaviside(a - Integer(1))
     )
 
 @helper

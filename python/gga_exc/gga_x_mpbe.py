@@ -25,15 +25,15 @@ params_a_c3 = param("c3")
 
 @helper
 def mpbe_f0(s):
-    return s**2/(1 + params_a_a*s**2)
+    return s**Integer(2)/(Integer(1) + params_a_a*s**Integer(2))
 
 @helper
 def mpbe_f(x):
     return (
-        1
+        Integer(1)
         + params_a_c1*mpbe_f0(X2S*x)
-        + params_a_c2*mpbe_f0(X2S*x)**2
-        + params_a_c3*mpbe_f0(X2S*x)**3
+        + params_a_c2*mpbe_f0(X2S*x)**Integer(2)
+        + params_a_c3*mpbe_f0(X2S*x)**Integer(3)
     )
 
 def f(rs, z, xt, xs0, xs1):

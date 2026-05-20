@@ -14,15 +14,15 @@ from mgga_c_scan import *  # $include
 TYPE = "mgga_exc"
 
 # interpolation function, defined in main text
-rregtm_gamma1 = 0.2
+rregtm_gamma1 = Float('0.2')
 
 @helper
 def rregtm_g(a):
-    return (1 + rregtm_gamma1)*a / (rregtm_gamma1 + a)
+    return (Integer(1) + rregtm_gamma1)*a / (rregtm_gamma1 + a)
 
 @helper
 def rregtm_f2g(g):
-    return 3*g**3 / (1 + g**3 + g**6)
+    return Integer(3)*g**Integer(3) / (Integer(1) + g**Integer(3) + g**Integer(6))
 
 @helper
 def rregtm_f2(a):

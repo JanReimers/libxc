@@ -26,9 +26,9 @@ params_a_alpha = param("alpha")
 @helper
 def lsrpbe_f0(s):
     return (
-        1 + params_a_kappa * (
-        1 - exp(-params_a_mu*s**2/params_a_kappa)
-        ) - (params_a_kappa+1)*(1 - exp(-params_a_alpha*s**2))
+        Integer(1) + params_a_kappa * (
+        Integer(1) - exp(-params_a_mu*s**Integer(2)/params_a_kappa)
+        ) - (params_a_kappa+Integer(1))*(Integer(1) - exp(-params_a_alpha*s**Integer(2)))
     )
 
 @helper

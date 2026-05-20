@@ -19,13 +19,13 @@ TYPE = "mgga_exc"
 # equation 2 in Lebeda 2022, tau_W / tau
 @helper
 def cc_z(z, xt, ts0, ts1):
-    return xt**2 / (8*t_total(z, ts0, ts1))
+    return xt**Integer(2) / (Integer(8)*t_total(z, ts0, ts1))
 
 # equation 9 in Schmidt 2014, equation 6 in Lebeda 2022
 
 @helper
 def f_cc(rs, z, xt, ts0, ts1):
-    return (1 - cc_z(z,xt,ts0,ts1)*z**2)*f_pw(rs, z)
+    return (Integer(1) - cc_z(z,xt,ts0,ts1)*z**Integer(2))*f_pw(rs, z)
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_cc(rs, z, xt, ts0, ts1)

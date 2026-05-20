@@ -27,7 +27,7 @@ params_a_c5 = param("c5")
 
 @helper
 def f_ccdf(rs, z, xt, xs0, xs1):
-    return params_a_c1 / (1 + params_a_c2*n_total(rs)**(-1/3)) * (1 - params_a_c3 / (1 + exp(-params_a_c4*(XT2S*xt - params_a_c5))))
+    return params_a_c1 / (Integer(1) + params_a_c2*n_total(rs)**(-Integer(1)/Integer(3))) * (Integer(1) - params_a_c3 / (Integer(1) + exp(-params_a_c4*(XT2S*xt - params_a_c5))))
 
 def f(rs, z, xt, xs0, xs1):
     return f_ccdf(rs, z, xt, xs0, xs1)

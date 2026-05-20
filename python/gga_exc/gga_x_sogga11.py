@@ -27,15 +27,15 @@ sogga11_alpha = params_a_mu*X2S*X2S/params_a_kappa
 
 @helper
 def sogga11_f0(x):
-    return 1 - 1/(1 + sogga11_alpha*x**2)
+    return Integer(1) - Integer(1)/(Integer(1) + sogga11_alpha*x**Integer(2))
 
 @helper
 def sogga11_f1(x):
-    return 1 - exp(-sogga11_alpha*x**2)
+    return Integer(1) - exp(-sogga11_alpha*x**Integer(2))
 
 @helper
 def sogga11_f(x):
-    return sum((params_a_a[i]*sogga11_f0(x)**(i-1)) for i in range(1, (6) + 1)) + sum((params_a_b[i]*sogga11_f1(x)**(i-1)) for i in range(1, (6) + 1))
+    return sum((params_a_a[i]*sogga11_f0(x)**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1))) + sum((params_a_b[i]*sogga11_f1(x)**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(sogga11_f, rs, zeta, xs0, xs1)

@@ -41,7 +41,7 @@ params_a_d = param_array("d")
 def ec_low(i, rs):
     return (
         params_a_gamma[i] / \
-        (1 + params_a_beta1[i]*sqrt(rs) + params_a_beta2[i]*rs)
+        (Integer(1) + params_a_beta1[i]*sqrt(rs) + params_a_beta2[i]*rs)
     )
 
 # Equation [1].C5
@@ -55,13 +55,13 @@ def ec_high(i, rs):
 
 @helper
 def ec(i, x):
-    return my_piecewise3(x >= 1, ec_low(i, x), ec_high(i, x))
+    return my_piecewise3(x >= Integer(1), ec_low(i, x), ec_high(i, x))
 
 @helper
 def f_pz(rs, zeta):
     return (
         \
-        ec(1, rs) + (ec(2, rs) - ec(1, rs))*f_zeta(zeta)
+        ec(Integer(1), rs) + (ec(Integer(2), rs) - ec(Integer(1), rs))*f_zeta(zeta)
     )
 
 def f(rs, zeta):

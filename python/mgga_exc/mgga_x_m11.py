@@ -25,7 +25,7 @@ params_a_b = param("b")
 
 @helper
 def m11_f(rs, z, x, u, t):
-    return attenuation_erf(a_cnst*rs/opz_pow_n(z,1/3)) * m08_f0(params_a_a, params_a_b, x, t)
+    return attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3))) * m08_f0(params_a_a, params_a_b, x, t)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange_nsp(m11_f, rs, z, xs0, xs1, u0, u1, t0, t1)

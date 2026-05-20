@@ -17,9 +17,9 @@ TYPE = "gga_exc"
 # $define gga_x_pbe_tca_params
 
 # $define gga_x_pw91_params
-bpccac_malpha = 1
+bpccac_malpha = Integer(1)
 
-bpccac_mbeta = 19
+bpccac_mbeta = Integer(19)
 
 # The non-spin-polarized x is used in Equation (3), while the spin-polarized
 
@@ -29,11 +29,11 @@ bpccac_mbeta = 19
 
 @helper
 def bpccac_fab(x):
-    return 1/(1 + exp(-bpccac_malpha*(x - bpccac_mbeta)))
+    return Integer(1)/(Integer(1) + exp(-bpccac_malpha*(x - bpccac_mbeta)))
 
 @helper
 def bpccac_f(x):
-    return (1 - bpccac_fab(x))*pbe_f(x) + bpccac_fab(x)*pw91_f(x)
+    return (Integer(1) - bpccac_fab(x))*pbe_f(x) + bpccac_fab(x)*pw91_f(x)
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(bpccac_f, rs, z, xs0, xs1)

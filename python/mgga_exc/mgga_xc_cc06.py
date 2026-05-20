@@ -17,19 +17,19 @@ TYPE = "mgga_exc"
 # $define lda_c_pw_params
 
 # $define lda_x_params
-cc06_cnst = (3/(4*pi))**(2/3)
+cc06_cnst = (Integer(3)/(Integer(4)*pi))**(Integer(2)/Integer(3))
 
-cc06_alpha = -0.0007
+cc06_alpha = -Float('0.0007')
 
-cc06_beta = 0.0080*cc06_cnst
+cc06_beta = Float('0.0080')*cc06_cnst
 
-cc06_gamma = 0.026 *cc06_cnst
+cc06_gamma = Float('0.026') *cc06_cnst
 
 @helper
 def cc06_f(rs, z, us0, us1):
     return (
-        (f_lda_x(rs, z) + f_pw(rs, z))*(1 +
-        (cc06_alpha + cc06_beta*u_total(z, us0, us1))/(1 + cc06_gamma*u_total(z, us0, us1))
+        (f_lda_x(rs, z) + f_pw(rs, z))*(Integer(1) +
+        (cc06_alpha + cc06_beta*u_total(z, us0, us1))/(Integer(1) + cc06_gamma*u_total(z, us0, us1))
         )
     )
 

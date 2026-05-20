@@ -28,8 +28,8 @@ params_a_cc = param("cc")
 def ol2_f(x):
     return (
         + params_a_aa
-        + params_a_bb*x**2/72.0
-        + params_a_cc*x/(2**(1/3) + 4*x)
+        + params_a_bb*x**Integer(2)/Float('72.0')
+        + params_a_cc*x/(Integer(2)**(Integer(1)/Integer(3)) + Integer(4)*x)
     )
 
 def f(rs, zeta, xt, xs0, xs1):

@@ -22,19 +22,19 @@ PARAMS_STRUCT = "mgga_x_jk_params"
 # equation 11
 @helper
 def y(x, u):
-    return x**2 - u
+    return x**Integer(2) - u
 
 # equation 5
 
 @helper
 def gBecke(x):
-    return b88_f(x)-1
+    return b88_f(x)-Integer(1)
 
 # equation 24
 
 @helper
 def jk_f(x, u, t):
-    return 1 + gBecke(x)/(1 + 2*y(x,u)/x**2)
+    return Integer(1) + gBecke(x)/(Integer(1) + Integer(2)*y(x,u)/x**Integer(2))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(jk_f, rs, z, xs0, xs1, u0, u1, t0, t1)

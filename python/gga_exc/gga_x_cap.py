@@ -24,7 +24,7 @@ params_a_c = param("c")
 
 @helper
 def cap_f0(s):
-    return 1 - params_a_alphaoAx*s*log(1 + s)/(1 + params_a_c*log(1 + s))
+    return Integer(1) - params_a_alphaoAx*s*log(Integer(1) + s)/(Integer(1) + params_a_c*log(Integer(1) + s))
 
 @helper
 def cap_f(x):

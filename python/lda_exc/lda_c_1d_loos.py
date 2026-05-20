@@ -13,27 +13,27 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "lda_exc"
 
 # $define xc_dimensions_1d
-eta0 = -log(sqrt(2*pi)) + 3/4
+eta0 = -log(sqrt(Integer(2)*pi)) + Integer(3)/Integer(4)
 
-eta1 = 0.359933
+eta1 = Float('0.359933')
 
-eps0 = -pi**2/360
+eps0 = -pi**Integer(2)/Integer(360)
 
-eps1 = 0.00845
+eps1 = Float('0.00845')
 
-kappa = 0.414254
+kappa = Float('0.414254')
 
 c0 = kappa*eta0
 
-c1 = 4*kappa*eta0 + kappa*sqrt(kappa)*eta1
+c1 = Integer(4)*kappa*eta0 + kappa*sqrt(kappa)*eta1
 
-c2 = 5*eps0 + eps1/kappa
+c2 = Integer(5)*eps0 + eps1/kappa
 
 c3 = eps1
 
 @helper
 def t(rs):
-    return (sqrt(1 + 4*kappa*rs) - 1)/(2*kappa*rs)
+    return (sqrt(Integer(1) + Integer(4)*kappa*rs) - Integer(1))/(Integer(2)*kappa*rs)
 
 def f(rs, z):
-    return t(rs)**2*(c0*(1 - t(rs))**3 + c1*t(rs)*(1 - t(rs))**2 + c2*t(rs)**2*(1 - t(rs)) + c3*t(rs)**3)
+    return t(rs)**Integer(2)*(c0*(Integer(1) - t(rs))**Integer(3) + c1*t(rs)*(Integer(1) - t(rs))**Integer(2) + c2*t(rs)**Integer(2)*(Integer(1) - t(rs)) + c3*t(rs)**Integer(3))

@@ -28,19 +28,19 @@ params_a_copp = param("copp")
 
 @helper
 def bc95_gpar(xs, ts):
-    return ts*Fermi_D(xs, ts)/(K_FACTOR_C*(1 + params_a_css*xs**2)**2)
+    return ts*Fermi_D(xs, ts)/(K_FACTOR_C*(Integer(1) + params_a_css*xs**Integer(2))**Integer(2))
 
 @helper
 def bc95_gperp(xs0, xs1):
-    return 1/(1 + params_a_copp*(xs0**2 + xs1**2))
+    return Integer(1)/(Integer(1) + params_a_copp*(xs0**Integer(2) + xs1**Integer(2)))
 
 # The parallel and perpendicular components of the energy
 
 @helper
 def bc95_fpar(rs, z, xs0, xs1, ts0, ts1):
     return (
-        + lda_stoll_par(f_pw, rs,  z,  1) * bc95_gpar(xs0, ts0)
-        + lda_stoll_par(f_pw, rs, -z, -1) * bc95_gpar(xs1, ts1)
+        + lda_stoll_par(f_pw, rs,  z,  Integer(1)) * bc95_gpar(xs0, ts0)
+        + lda_stoll_par(f_pw, rs, -z, -Integer(1)) * bc95_gpar(xs1, ts1)
     )
 
 @helper

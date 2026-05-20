@@ -26,6 +26,6 @@ params_a_c_ab = param("c_ab")
 
 def f(rs, z, xt, xs0, xs1):
     return (
-        b97_f(f_pw, 0.2, params_a_c_ss, 0.006, params_a_c_ab,
+        b97_f(f_pw, Float('0.2'), params_a_c_ss, Float('0.006'), params_a_c_ab,
         rs, z, xs0, xs1)
     )

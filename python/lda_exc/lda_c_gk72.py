@@ -16,7 +16,7 @@ TYPE = "lda_exc"
 # eq 21
 @helper
 def f_ls(rs, zeta):
-    return 0.0311*log(rs) - 0.048 + 0.009*rs*log(rs) - 0.01*rs
+    return Float('0.0311')*log(rs) - Float('0.048') + Float('0.009')*rs*log(rs) - Float('0.01')*rs
 
 # eq 22: note that the paper appears to have a wrong overall sign;
 
@@ -26,16 +26,16 @@ def f_ls(rs, zeta):
 
 @helper
 def f_ms(rs, zeta):
-    return -0.06156 + 0.01898*log(rs)
+    return -Float('0.06156') + Float('0.01898')*log(rs)
 
 # eq 20
 
 @helper
 def f_hs(rs, zeta):
-    return -0.438/rs + 1.325/rs**(3/2) - 1.47/rs**2 - 0.4/rs**(5/2)
+    return -Float('0.438')/rs + Float('1.325')/rs**(Integer(3)/Integer(2)) - Float('1.47')/rs**Integer(2) - Float('0.4')/rs**(Integer(5)/Integer(2))
 
 def f(rs, zeta):
     return (
         my_piecewise5(
-        rs < 0.7, f_ls(rs, zeta),  rs < 10,  f_ms(rs, zeta), f_hs(rs, zeta))
+        rs < Float('0.7'), f_ls(rs, zeta),  rs < Integer(10),  f_ms(rs, zeta), f_hs(rs, zeta))
     )

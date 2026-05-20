@@ -23,47 +23,47 @@ params_a_c = param("c")
 params_a_d = param("d")
 params_a_a = param("a")
 
-lyp_Cf = 3/10 * (3*pi**2)**(2/3)
+lyp_Cf = Integer(3)/Integer(10) * (Integer(3)*pi**Integer(2))**(Integer(2)/Integer(3))
 
 @helper
 def lyp_omega(rr):
-    return params_a_b*exp(-params_a_c*rr)/(1 + params_a_d*rr)
+    return params_a_b*exp(-params_a_c*rr)/(Integer(1) + params_a_d*rr)
 
 @helper
 def lyp_delta(rr):
-    return (params_a_c + params_a_d/(1 + params_a_d*rr))*rr
+    return (params_a_c + params_a_d/(Integer(1) + params_a_d*rr))*rr
 
-lyp_aux6 = 1/2**(8/3)
+lyp_aux6 = Integer(1)/Integer(2)**(Integer(8)/Integer(3))
 
-lyp_aux4 = lyp_aux6/4
+lyp_aux4 = lyp_aux6/Integer(4)
 
-lyp_aux5 = lyp_aux4/(9*2)
+lyp_aux5 = lyp_aux4/(Integer(9)*Integer(2))
 
 @helper
 def lyp_t1(rr, z):
-    return -(1 - z**2)/(1 + params_a_d*rr)
+    return -(Integer(1) - z**Integer(2))/(Integer(1) + params_a_d*rr)
 
 @helper
 def lyp_t2(rr, z, xt):
-    return -xt**2*((1 - z**2)*(47 - 7*lyp_delta(rr))/(4*18) - 2/3)
+    return -xt**Integer(2)*((Integer(1) - z**Integer(2))*(Integer(47) - Integer(7)*lyp_delta(rr))/(Integer(4)*Integer(18)) - Integer(2)/Integer(3))
 
 @helper
 def lyp_t3(z):
-    return -lyp_Cf/2*(1 - z**2)*(opz_pow_n(z,8/3) + opz_pow_n(-z,8/3))
+    return -lyp_Cf/Integer(2)*(Integer(1) - z**Integer(2))*(opz_pow_n(z,Integer(8)/Integer(3)) + opz_pow_n(-z,Integer(8)/Integer(3)))
 
 @helper
 def lyp_t4(rr, z, xs0, xs1):
-    return lyp_aux4*(1 - z**2)*(5/2 - lyp_delta(rr)/18)*(xs0**2*opz_pow_n(z,8/3) + xs1**2*opz_pow_n(-z,8/3))
+    return lyp_aux4*(Integer(1) - z**Integer(2))*(Integer(5)/Integer(2) - lyp_delta(rr)/Integer(18))*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3)))
 
 @helper
 def lyp_t5(rr, z, xs0, xs1):
-    return lyp_aux5*(1 - z**2)*(lyp_delta(rr) - 11)*(xs0**2*opz_pow_n(z,11/3) + xs1**2*opz_pow_n(-z,11/3))
+    return lyp_aux5*(Integer(1) - z**Integer(2))*(lyp_delta(rr) - Integer(11))*(xs0**Integer(2)*opz_pow_n(z,Integer(11)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(11)/Integer(3)))
 
 @helper
 def lyp_t6(z, xs0, xs1):
     return (
-        -lyp_aux6*(2/3*(xs0**2*opz_pow_n(z,8/3) + xs1**2*opz_pow_n(-z,8/3))
-        -opz_pow_n(z,2)*xs1**2*opz_pow_n(-z,8/3)/4 - opz_pow_n(-z,2)*xs0**2*opz_pow_n(z,8/3)/4)
+        -lyp_aux6*(Integer(2)/Integer(3)*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3)))
+        -opz_pow_n(z,Integer(2))*xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3))/Integer(4) - opz_pow_n(-z,Integer(2))*xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3))/Integer(4))
     )
 
 @helper

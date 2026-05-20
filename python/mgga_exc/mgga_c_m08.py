@@ -32,9 +32,9 @@ params_a_m08_b = param("m08_b")
 @helper
 def m08_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        + mgga_series_w(params_a_m08_a, 12, 2**(2/3)*t_total(z, ts0, ts1))
+        + mgga_series_w(params_a_m08_a, Integer(12), Integer(2)**(Integer(2)/Integer(3))*t_total(z, ts0, ts1))
         * f_pw(rs, z)
-        + mgga_series_w(params_a_m08_b, 12, 2**(2/3)*t_total(z, ts0, ts1))
+        + mgga_series_w(params_a_m08_b, Integer(12), Integer(2)**(Integer(2)/Integer(3))*t_total(z, ts0, ts1))
         * (f_pbe(rs, z, xt, xs0, xs1) - f_pw(rs, z))
     )
 

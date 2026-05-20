@@ -27,7 +27,7 @@ params_a_xb = param("xb")
 
 @helper
 def ktbm_p(x):
-    return X2S**2*x**2
+    return X2S**Integer(2)*x**Integer(2)
 
 @helper
 def ktbm_t(t):

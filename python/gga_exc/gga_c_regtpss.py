@@ -16,11 +16,11 @@ TYPE = "gga_exc"
 # $define gga_c_pbe_params
 
 # in the paper we have beta_a = 0.066725
-beta_a = 0.066724550603149220
+beta_a = Float('0.066724550603149220')
 
-beta_b = 0.1
+beta_b = Float('0.1')
 
-beta_c = 0.1778
+beta_c = Float('0.1778')
 
 # we redefine beta here
 
@@ -28,4 +28,4 @@ beta_c = 0.1778
 
 @helper
 def mbeta(rs, t):
-    return beta_a*(1 + beta_b*rs)/(1 + beta_c*rs)
+    return beta_a*(Integer(1) + beta_b*rs)/(Integer(1) + beta_c*rs)

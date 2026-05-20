@@ -12,22 +12,22 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-sg4_mu1 = 0.042
+sg4_mu1 = Float('0.042')
 
-sg4_mu2 = 0.26 - sg4_mu1
+sg4_mu2 = Float('0.26') - sg4_mu1
 
-sg4_nu_MGE4 = -0.195
+sg4_nu_MGE4 = -Float('0.195')
 
-sg4_k2 = -sg4_mu2**2/sg4_nu_MGE4
+sg4_k2 = -sg4_mu2**Integer(2)/sg4_nu_MGE4
 
-sg4_k1 = 0.804 - sg4_k2
+sg4_k1 = Float('0.804') - sg4_k2
 
 @helper
 def sg4_f0(s):
     return (
-        1 + sg4_k1 + sg4_k2
-        - sg4_k1*(1 - sg4_mu1*s**2/sg4_k1)/(1 - (sg4_mu1*s**2/sg4_k1)**5)
-        - sg4_k2/(1 + sg4_mu2*s**2/sg4_k2)
+        Integer(1) + sg4_k1 + sg4_k2
+        - sg4_k1*(Integer(1) - sg4_mu1*s**Integer(2)/sg4_k1)/(Integer(1) - (sg4_mu1*s**Integer(2)/sg4_k1)**Integer(5))
+        - sg4_k2/(Integer(1) + sg4_mu2*s**Integer(2)/sg4_k2)
     )
 
 @helper

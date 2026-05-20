@@ -12,15 +12,15 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-c09x_mu = 0.0617
+c09x_mu = Float('0.0617')
 
-c09x_kappa = 1.245
+c09x_kappa = Float('1.245')
 
-c09x_alpha = 0.0483
+c09x_alpha = Float('0.0483')
 
 @helper
 def c09x_f0(s):
-    return 1 + c09x_mu*s**2*exp(-c09x_alpha*s**2) + c09x_kappa*(1 - exp(-1/2*c09x_alpha*s**2))
+    return Integer(1) + c09x_mu*s**Integer(2)*exp(-c09x_alpha*s**Integer(2)) + c09x_kappa*(Integer(1) - exp(-Integer(1)/Integer(2)*c09x_alpha*s**Integer(2)))
 
 @helper
 def c09x_f(x):

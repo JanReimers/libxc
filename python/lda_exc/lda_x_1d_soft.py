@@ -31,4 +31,4 @@ REPLACE = [
 
 @helper
 def x1d_inter(x):
-    return 2.0*BesselK(0, x)
+    return Float('2.0')*BesselK(Integer(0), x)

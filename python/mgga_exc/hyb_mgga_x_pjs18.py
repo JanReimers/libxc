@@ -18,29 +18,29 @@ TYPE = "mgga_exc"
 # See text after eq 7
 @helper
 def js18_H(x):
-    return (2*tm_lambda - 1)**2 * tm_p(x)
+    return (Integer(2)*tm_lambda - Integer(1))**Integer(2) * tm_p(x)
 
 # See text after eq 7
 
 @helper
 def js18_G(x, t):
     return (
-        (3*(tm_lambda**2 - tm_lambda + 1/2)*(t - K_FACTOR_C - x**2/72) - (t - K_FACTOR_C)
-        + 7/18*(2*tm_lambda - 1)**2*x**2)/K_FACTOR_C
+        (Integer(3)*(tm_lambda**Integer(2) - tm_lambda + Integer(1)/Integer(2))*(t - K_FACTOR_C - x**Integer(2)/Integer(72)) - (t - K_FACTOR_C)
+        + Integer(7)/Integer(18)*(Integer(2)*tm_lambda - Integer(1))**Integer(2)*x**Integer(2))/K_FACTOR_C
     )
 
 # not to run into problems with erfs and exp
 
 @helper
 def js18_A(rs, z, x):
-    return m_max(1e-10, a_cnst*rs/(tm_f0(x)*opz_pow_n(z,1/3)))
+    return m_max(Float('1e-10'), a_cnst*rs/(tm_f0(x)*opz_pow_n(z,Integer(1)/Integer(3))))
 
 @helper
 def js18_DME_SR(rs, z, x, t):
     return (
-        + attenuation_erf   (js18_A(rs, z, x))/tm_f0(x)**2
-        + attenuation_erf_f2(js18_A(rs, z, x))*7*js18_G(x, t)/(9*tm_f0(x)**4)
-        + attenuation_erf_f3(js18_A(rs, z, x))*245*js18_H(x)/(54*tm_f0(x)**4)
+        + attenuation_erf   (js18_A(rs, z, x))/tm_f0(x)**Integer(2)
+        + attenuation_erf_f2(js18_A(rs, z, x))*Integer(7)*js18_G(x, t)/(Integer(9)*tm_f0(x)**Integer(4))
+        + attenuation_erf_f3(js18_A(rs, z, x))*Integer(245)*js18_H(x)/(Integer(54)*tm_f0(x)**Integer(4))
     )
 
 @helper

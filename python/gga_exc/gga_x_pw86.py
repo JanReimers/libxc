@@ -29,7 +29,7 @@ params_a_cc = param("cc")
 
 @helper
 def pw86_f0(s):
-    return (1 + params_a_aa*s**2 + params_a_bb*s**4 + params_a_cc*s**6)**(1/15)
+    return (Integer(1) + params_a_aa*s**Integer(2) + params_a_bb*s**Integer(4) + params_a_cc*s**Integer(6))**(Integer(1)/Integer(15))
 
 @helper
 def pw86_f(x):

@@ -24,12 +24,12 @@ params_a_tscale = param("tscale")
 params_a_beta = param("beta")
 params_a_alpha = param("alpha")
 
-sg4_b0 = 3*0.26/pi**2
+sg4_b0 = Integer(3)*Float('0.26')/pi**Integer(2)
 
-sg4_sigma = 0.07
+sg4_sigma = Float('0.07')
 
 # we redefine beta here
 
 @helper
 def mbeta(rs, t):
-    return sg4_b0 + sg4_sigma*t*(1 - exp(-rs**2))
+    return sg4_b0 + sg4_sigma*t*(Integer(1) - exp(-rs**Integer(2)))

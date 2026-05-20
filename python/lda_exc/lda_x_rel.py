@@ -18,11 +18,11 @@ params_a_alpha = param("alpha")
 
 @helper
 def beta(rs):
-    return (9*pi/4)**(1/3)/(rs*M_C)
+    return (Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3))/(rs*M_C)
 
 @helper
 def phi(rs):
-    return 1 - 1.5*(sqrt(1 + beta(rs)**2)/beta(rs) - asinh(beta(rs))/beta(rs)**2)**2
+    return Integer(1) - Float('1.5')*(sqrt(Integer(1) + beta(rs)**Integer(2))/beta(rs) - asinh(beta(rs))/beta(rs)**Integer(2))**Integer(2)
 
 def f(rs, z):
     return f_lda_x(rs, z)*phi(rs)

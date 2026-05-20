@@ -15,10 +15,12 @@ Usage:
     python3 scripts/sympy2c/mpl2py.py maple/gga_exc/gga_x_pbe.mpl
     python3 scripts/sympy2c/mpl2py.py --check maple/gga_exc/gga_x_pbe.mpl
 """
+import io
 import keyword
 import os
 import re
 import sys
+import tokenize
 from argparse import ArgumentParser
 
 
@@ -245,6 +247,47 @@ def _split_maple_statements(buf):
   return [p for p in parts if p.strip()]
 
 
+def _wrap_numbers(expr):
+  """Wrap numeric literals so the translated expression stays exact.
+
+  Maple arithmetic is exact: `1/3` is a rational. Python would evaluate
+  the same `1/3` in double precision, collapsing Maple's exact rational
+  exponents into floats -- so x^(1/3) ends up as pow(x, 0.33333...)
+  instead of a cube root. Making every literal a SymPy number keeps the
+  whole functional symbolic: Integer(1)/Integer(3) is Rational(1, 3),
+  and the C printer can emit M_CBRTPI / POW_1_3() chains. Float literals
+  are rebuilt from their source text (Float('0.8040')) so the value is
+  not pinned to double precision -- a prerequisite for quad-precision
+  code generation."""
+  try:
+    toks = list(tokenize.generate_tokens(io.StringIO(expr).readline))
+  except (tokenize.TokenError, IndentationError, SyntaxError):
+    return expr                          # not lexable: leave it untouched
+  lines = expr.split("\n")
+  edits = []
+  for i, tok in enumerate(toks):
+    if tok.type != tokenize.NUMBER or tok.start[0] != tok.end[0]:
+      continue
+    # skip a literal already inside Integer(...) (idempotency); Float(...)
+    # holds its digits in a string token, so it is never re-wrapped.
+    if (i >= 2 and toks[i - 1].string == "("
+        and toks[i - 2].string in ("Integer", "Float")):
+      continue
+    text = tok.string
+    if re.fullmatch(r'[0-9]+', text):
+      new = "Integer(" + text + ")"
+    elif (any(c in text for c in ".eE")
+          and re.fullmatch(r'[0-9]*\.?[0-9]*([eE][-+]?[0-9]+)?', text)):
+      new = "Float('" + text + "')"
+    else:
+      continue                           # hex / binary / complex: leave it
+    edits.append((tok.start[0], tok.start[1], tok.end[1], new))
+  for row, c0, c1, new in sorted(edits, reverse=True):
+    ln = lines[row - 1]
+    lines[row - 1] = ln[:c0] + new + ln[c1:]
+  return "\n".join(lines)
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
@@ -263,6 +306,7 @@ def _translate_expr(expr):
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   expr = _translate_iterators(expr)
+  expr = _wrap_numbers(expr)
   return expr
 
 

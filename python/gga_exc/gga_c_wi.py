@@ -26,11 +26,11 @@ params_a_d = param("d")
 
 @helper
 def f_num(xt):
-    return params_a_a + params_a_b*xt**2*exp(-params_a_k*xt**2)
+    return params_a_a + params_a_b*xt**Integer(2)*exp(-params_a_k*xt**Integer(2))
 
 @helper
 def f_den(rs, xt):
-    return params_a_c + rs*(1 + params_a_d*(4*pi/3)**(1/3)*xt**(7/2))
+    return params_a_c + rs*(Integer(1) + params_a_d*(Integer(4)*pi/Integer(3))**(Integer(1)/Integer(3))*xt**(Integer(7)/Integer(2)))
 
 def f(rs, zeta, xt, xs0, xs1):
     return f_num(xt)/f_den(rs, xt)

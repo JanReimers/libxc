@@ -20,7 +20,7 @@ params_a_ltafrac = param("ltafrac")
 
 @helper
 def nt_tau(t):
-    return (t/K_FACTOR_C)**(3*params_a_ltafrac/5)
+    return (t/K_FACTOR_C)**(Integer(3)*params_a_ltafrac/Integer(5))
 
 # effective density
 

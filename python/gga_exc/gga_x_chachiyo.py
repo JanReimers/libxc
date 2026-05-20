@@ -15,13 +15,13 @@ TYPE = "gga_exc"
 # x has a different definition in the Chachiyo paper
 @helper
 def chachiyo_x(x):
-    return 2/9 * (pi/3)**(1/3) * (2**(-1/3) * x)
+    return Integer(2)/Integer(9) * (pi/Integer(3))**(Integer(1)/Integer(3)) * (Integer(2)**(-Integer(1)/Integer(3)) * x)
 
 # equation 1
 
 @helper
 def chachiyo_f0(x):
-    return (3*x**2 + pi**2*log(x+1)) / ((3*x + pi**2)*log(x+1))
+    return (Integer(3)*x**Integer(2) + pi**Integer(2)*log(x+Integer(1))) / ((Integer(3)*x + pi**Integer(2))*log(x+Integer(1)))
 
 @helper
 def chachiyo_f(x):

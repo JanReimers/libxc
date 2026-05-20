@@ -23,29 +23,29 @@ params_a_CC_1_ = param_array("CC_1_")
 params_a_CC_2_ = param_array("CC_2_")
 params_a_CC_3_ = param_array("CC_3_")
 
-n12_omega_x = 2.5
+n12_omega_x = Float('2.5')
 
-n12_gamma_x = 0.004
+n12_gamma_x = Float('0.004')
 
 @helper
 def n12_rss(rs, z):
-    return rs * 2**(1/3) * opz_pow_n(z,-1/3)
+    return rs * Integer(2)**(Integer(1)/Integer(3)) * opz_pow_n(z,-Integer(1)/Integer(3))
 
 @helper
 def n12_vx(rs):
-    return 1/(1 + (1/(RS_FACTOR*n12_omega_x))*rs)
+    return Integer(1)/(Integer(1) + (Integer(1)/(RS_FACTOR*n12_omega_x))*rs)
 
 @helper
 def n12_ux(x):
-    return n12_gamma_x*x**2/(1 + n12_gamma_x*x**2)
+    return n12_gamma_x*x**Integer(2)/(Integer(1) + n12_gamma_x*x**Integer(2))
 
 @helper
 def n12_FN12(rs, z, x):
     return (
-        + sum((params_a_CC_0_[i+1]*n12_ux(x)**i) for i in range(0, (3) + 1))
-        + sum((params_a_CC_1_[i+1]*n12_ux(x)**i) for i in range(0, (3) + 1)) * n12_vx(n12_rss(rs, z))
-        + sum((params_a_CC_2_[i+1]*n12_ux(x)**i) for i in range(0, (3) + 1)) * n12_vx(n12_rss(rs, z))**2
-        + sum((params_a_CC_3_[i+1]*n12_ux(x)**i) for i in range(0, (3) + 1)) * n12_vx(n12_rss(rs, z))**3
+        + sum((params_a_CC_0_[i+Integer(1)]*n12_ux(x)**i) for i in range(Integer(0), (Integer(3)) + Integer(1)))
+        + sum((params_a_CC_1_[i+Integer(1)]*n12_ux(x)**i) for i in range(Integer(0), (Integer(3)) + Integer(1))) * n12_vx(n12_rss(rs, z))
+        + sum((params_a_CC_2_[i+Integer(1)]*n12_ux(x)**i) for i in range(Integer(0), (Integer(3)) + Integer(1))) * n12_vx(n12_rss(rs, z))**Integer(2)
+        + sum((params_a_CC_3_[i+Integer(1)]*n12_ux(x)**i) for i in range(Integer(0), (Integer(3)) + Integer(1))) * n12_vx(n12_rss(rs, z))**Integer(3)
     )
 
 def f(rs, z, xt, xs0, xs1):

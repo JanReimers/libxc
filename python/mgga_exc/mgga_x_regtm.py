@@ -13,27 +13,27 @@ from mgga_x_tm import *  # $include
 
 TYPE = "mgga_exc"
 
-reg_c = 3
+reg_c = Integer(3)
 
-reg_d = 1.475
+reg_d = Float('1.475')
 
 # text after equation 11
 
 @helper
 def regtm_f(a, p):
-    return (1 - a)**3/(1 + (reg_d*a)**2)**(3/2) * exp(-reg_c*p)
+    return (Integer(1) - a)**Integer(3)/(Integer(1) + (reg_d*a)**Integer(2))**(Integer(3)/Integer(2)) * exp(-reg_c*p)
 
 # equation 11
 
 @helper
 def regtm_zp(a, p):
-    return 1 / (1 + 3/5*(a/(p+regtm_f(a,p))))
+    return Integer(1) / (Integer(1) + Integer(3)/Integer(5)*(a/(p+regtm_f(a,p))))
 
 # equation 13
 
 @helper
 def regtm_w(zp):
-    return (zp**2 + 3*zp**3) / (1 + zp**3)**2
+    return (zp**Integer(2) + Integer(3)*zp**Integer(3)) / (Integer(1) + zp**Integer(3))**Integer(2)
 
 # Collect all the pieces together
 

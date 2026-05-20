@@ -22,7 +22,7 @@ params_a_ax = param("ax")
 
 @helper
 def f_zeta_k(z):
-    return 1/2*(opz_pow_n(z,5/3) + opz_pow_n(-z,5/3))
+    return Integer(1)/Integer(2)*(opz_pow_n(z,Integer(5)/Integer(3)) + opz_pow_n(-z,Integer(5)/Integer(3)))
 
 def f(rs, zeta):
-    return params_a_ax*f_zeta_k(zeta)/rs**2
+    return params_a_ax*f_zeta_k(zeta)/rs**Integer(2)

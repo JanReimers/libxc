@@ -25,19 +25,19 @@ params_a_c = param("c")
 
 @helper
 def ccalda_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**2/8) / K_FACTOR_C * 2**(2/3)
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8)) / K_FACTOR_C * Integer(2)**(Integer(2)/Integer(3))
 
 # equation 10
 
 @helper
 def ccalda_f_alpha(a):
-    return (1 + params_a_c) * a / (1 + params_a_c * a)
+    return (Integer(1) + params_a_c) * a / (Integer(1) + params_a_c * a)
 
 # functional is defined by equation 9, use short hand to avoid mistakes
 
 @helper
 def f_ccalda0(f_alpha, f_cc, f_pw):
-    return f_alpha*f_cc + (1-f_alpha)*f_pw
+    return f_alpha*f_cc + (Integer(1)-f_alpha)*f_pw
 
 # with real arguments
 

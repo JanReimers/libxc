@@ -13,13 +13,13 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "gga_exc"
 
 # $define xc_dimensions_2d
-_2d_pbe_kappa = 0.4604
+_2d_pbe_kappa = Float('0.4604')
 
-_2d_pbe_mu = 0.354546875
+_2d_pbe_mu = Float('0.354546875')
 
 @helper
 def _2d_pbe_f0(s):
-    return 1 + _2d_pbe_kappa*(1 - _2d_pbe_kappa/(_2d_pbe_kappa + _2d_pbe_mu*s**2))
+    return Integer(1) + _2d_pbe_kappa*(Integer(1) - _2d_pbe_kappa/(_2d_pbe_kappa + _2d_pbe_mu*s**Integer(2)))
 
 @helper
 def _2d_pbe_f(x):

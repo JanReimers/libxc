@@ -26,7 +26,7 @@ import sympy as sp
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
     asinh, acosh, atanh, erf, legendre, sech, csch, coth,
-    Eq, Ne,
+    Eq, Ne, Integer, Float, Rational,
 )
 
 # Pull in low-level codegen machinery from scripts/sympy2c.
@@ -1211,6 +1211,7 @@ __all__ = [
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
     "xc_E1_scaled", "xc_erfcx", "zeta", "evalf", "Eq", "Ne",
+    "Integer", "Float", "Rational",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",

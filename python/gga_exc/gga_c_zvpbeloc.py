@@ -23,9 +23,9 @@ params_a_omega = param("omega")
 
 @helper
 def zvpbeint_nu(rs, z, t):
-    return 2*(4/(3*pi**2))**(1/18) * rs**(1/3)
+    return Integer(2)*(Integer(4)/(Integer(3)*pi**Integer(2)))**(Integer(1)/Integer(18)) * rs**(Integer(1)/Integer(3))
 
 # Note that f_pbe here is, in fact, pbeloc
 
 def f(rs, z, xt, xs0, xs1):
-    return zvpbeint_ff(rs, z, 0) * f_pbe(rs, z, xt, xs0, xs1)
+    return zvpbeint_ff(rs, z, Integer(0)) * f_pbe(rs, z, xt, xs0, xs1)

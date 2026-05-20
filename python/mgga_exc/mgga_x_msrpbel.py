@@ -28,21 +28,21 @@ params_a_c = param("c")
 
 @helper
 def msrpbel_fa(a):
-    return (1 - a**2)**3 / (1 + a**3 + params_a_b*a**6)
+    return (Integer(1) - a**Integer(2))**Integer(3) / (Integer(1) + a**Integer(3) + params_a_b*a**Integer(6))
 
 @helper
 def msrpbel_f0(p, c):
-    return 1 + params_a_kappa*(1 - exp(-(MU_GE*p + c)/params_a_kappa))
+    return Integer(1) + params_a_kappa*(Integer(1) - exp(-(MU_GE*p + c)/params_a_kappa))
 
 @helper
 def msrpbel_alpha(t, x):
-    return (t - x**2/8)/(K_FACTOR_C + params_a_eta*x**2/8)
+    return (t - x**Integer(2)/Integer(8))/(K_FACTOR_C + params_a_eta*x**Integer(2)/Integer(8))
 
 @helper
 def msrpbel_f(x, u, t):
     return (
-        msrpbel_f0(X2S**2*x**2, 0) + \
-        msrpbel_fa(msrpbel_alpha(t,x))*(msrpbel_f0(X2S**2*x**2, params_a_c) - msrpbel_f0(X2S**2*x**2, 0))
+        msrpbel_f0(X2S**Integer(2)*x**Integer(2), Integer(0)) + \
+        msrpbel_fa(msrpbel_alpha(t,x))*(msrpbel_f0(X2S**Integer(2)*x**Integer(2), params_a_c) - msrpbel_f0(X2S**Integer(2)*x**Integer(2), Integer(0)))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

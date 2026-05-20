@@ -12,11 +12,11 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-g96_c1 = 1/137
+g96_c1 = Integer(1)/Integer(137)
 
 @helper
 def f_g96(x):
-    return 1 + g96_c1/X_FACTOR_C * x**(3/2)
+    return Integer(1) + g96_c1/X_FACTOR_C * x**(Integer(3)/Integer(2))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(f_g96, rs, z, xs0, xs1)

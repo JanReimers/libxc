@@ -21,17 +21,17 @@ PARAMS_STRUCT = "lda_c_ml1_params"
 params_a_fc = param("fc")
 params_a_q = param("q")
 
-ml1_C = 6.187335
+ml1_C = Float('6.187335')
 
-ml1_b = maple_list([2.763169, 1.757515, 1.741397, 0.568985, 1.572202, 1.885389])
+ml1_b = maple_list([Float('2.763169'), Float('1.757515'), Float('1.741397'), Float('0.568985'), Float('1.572202'), Float('1.885389')])
 
 @helper
 def ml1_alpha(z):
-    return params_a_fc*((1 + z)**params_a_q + (1 - z)**params_a_q)
+    return params_a_fc*((Integer(1) + z)**params_a_q + (Integer(1) - z)**params_a_q)
 
 @helper
 def ml1_beta(z):
-    return (1 - z**2)**(1/3)/((1 + z)**(1/3) + (1 - z)**(1/3))
+    return (Integer(1) - z**Integer(2))**(Integer(1)/Integer(3))/((Integer(1) + z)**(Integer(1)/Integer(3)) + (Integer(1) - z)**(Integer(1)/Integer(3)))
 
 # From the paper: "Note that the antiparailel-spin correlation length
 
@@ -41,17 +41,17 @@ def ml1_beta(z):
 
 @helper
 def ml1_k(rs, z):
-    return ml1_C*n_total(rs)**(1/3) * ml1_alpha(z)*ml1_beta(z)
+    return ml1_C*n_total(rs)**(Integer(1)/Integer(3)) * ml1_alpha(z)*ml1_beta(z)
 
 # Eq. 32
 
 @helper
 def ml1_Q(rs, z):
     return (
-        - ml1_b[1]/(1 + ml1_b[2]*ml1_k(rs, z))
-        + ml1_b[3]*log(1 + ml1_b[4]/ml1_k(rs, z))/ml1_k(rs, z)
-        + ml1_b[5]/ml1_k(rs, z)
-        - ml1_b[6]/ml1_k(rs, z)**2
+        - ml1_b[Integer(1)]/(Integer(1) + ml1_b[Integer(2)]*ml1_k(rs, z))
+        + ml1_b[Integer(3)]*log(Integer(1) + ml1_b[Integer(4)]/ml1_k(rs, z))/ml1_k(rs, z)
+        + ml1_b[Integer(5)]/ml1_k(rs, z)
+        - ml1_b[Integer(6)]/ml1_k(rs, z)**Integer(2)
     )
 
 # screen for small spin densities to avoid divergences in the
@@ -76,7 +76,7 @@ def ml1_Q(rs, z):
 def ml1_f(rs, z):
     return (
         n_total(rs) *
-        my_piecewise3(1 - abs(z) <= p_a_zeta_threshold, 0, (1 - z**2)/4 * ml1_Q(rs, z_thr(z)))
+        my_piecewise3(Integer(1) - abs(z) <= p_a_zeta_threshold, Integer(0), (Integer(1) - z**Integer(2))/Integer(4) * ml1_Q(rs, z_thr(z)))
     )
 
 def f(rs, z):

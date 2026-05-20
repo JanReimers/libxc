@@ -30,25 +30,25 @@ qt = Symbol("qt")
 
 @helper
 def ft98_f1(xi):
-    return (1 + params_a_a1*xi)**(1/2) / (1 + params_a_b1*xi)**(3/4)
+    return (Integer(1) + params_a_a1*xi)**(Integer(1)/Integer(2)) / (Integer(1) + params_a_b1*xi)**(Integer(3)/Integer(4))
 
 # eq. 24a
 
 @helper
 def ft98_f2(xi, chi):
-    return (1 + params_a_a2*ft98_q1(xi, chi)) * (1 + ft98_q2(xi, chi)) / (1 + (2**(1/3) - 1) * ft98_q2(xi, chi))**3
+    return (Integer(1) + params_a_a2*ft98_q1(xi, chi)) * (Integer(1) + ft98_q2(xi, chi)) / (Integer(1) + (Integer(2)**(Integer(1)/Integer(3)) - Integer(1)) * ft98_q2(xi, chi))**Integer(3)
 
 # eq. 24b
 
 @helper
 def ft98_q1(xi, chi):
-    return (xi-chi)**2 / (1 + xi)**2
+    return (xi-chi)**Integer(2) / (Integer(1) + xi)**Integer(2)
 
 # eq. 24c
 
 @helper
 def ft98_q2_orig(q3):
-    return 1/(q3 + (1 + q3**2)**(1/2))
+    return Integer(1)/(q3 + (Integer(1) + q3**Integer(2))**(Integer(1)/Integer(2)))
 
 # handle small-|q| and very negative q regions separately.
 
@@ -64,9 +64,9 @@ def ft98_q2_orig(q3):
 
 @helper
 def ft98_q2term_smallq(q3):
-    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, 0, 9), polynom), qt, q3)
+    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, Integer(0), Integer(9)), polynom), qt, q3)
 
-ft98_q2_cutoff_smallq = DBL_EPSILON**(1/4)
+ft98_q2_cutoff_smallq = DBL_EPSILON**(Integer(1)/Integer(4))
 
 # when q->-infty, there's danger for overflow.
 
@@ -84,9 +84,9 @@ ft98_q2_cutoff_smallq = DBL_EPSILON**(1/4)
 
 @helper
 def ft98_q2term_minfty(q3):
-    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, -infinity, 9), polynom), qt, q3)
+    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, -infinity, Integer(9)), polynom), qt, q3)
 
-ft98_q2_cutoff_minfty = -DBL_EPSILON**(-1/4)
+ft98_q2_cutoff_minfty = -DBL_EPSILON**(-Integer(1)/Integer(4))
 
 # assemble the result. Linting the argument for the original argument
 
@@ -114,19 +114,19 @@ def ft98_q20(q3):
 
 @helper
 def ft98_q2(xi, chi):
-    return ((params_a_b2**2+1)**(1/2) - params_a_b2)*ft98_q20(ft98_q3(xi, chi))
+    return ((params_a_b2**Integer(2)+Integer(1))**(Integer(1)/Integer(2)) - params_a_b2)*ft98_q20(ft98_q3(xi, chi))
 
 # eq. 24d
 
 @helper
 def ft98_q3(xi, chi):
-    return xi**2 - chi**2 - params_a_b2
+    return xi**Integer(2) - chi**Integer(2) - params_a_b2
 
 # eq. 12
 
 @helper
 def ft98_f0(xi, chi):
-    return sqrt((1 + params_a_a*ft98_f1(xi)*xi + params_a_b*ft98_f2(xi, chi)*(xi-chi)**2)/(1 + 36*LDA_X_FACTOR**2*params_a_b*xi))
+    return sqrt((Integer(1) + params_a_a*ft98_f1(xi)*xi + params_a_b*ft98_f2(xi, chi)*(xi-chi)**Integer(2))/(Integer(1) + Integer(36)*LDA_X_FACTOR**Integer(2)*params_a_b*xi))
 
 #
 
@@ -136,7 +136,7 @@ def ft98_f0(xi, chi):
 
 @helper
 def ft98_f(x, u, t):
-    return ft98_f0(x**2, u)
+    return ft98_f0(x**Integer(2), u)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(ft98_f, rs, z, xs0, xs1, u0, u1, t0, t1)

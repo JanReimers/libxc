@@ -27,9 +27,9 @@ params_a_ferro = param("ferro")
 @helper
 def f_aux(a, rs):
     return (
-        -(rs + a[5]*rs**2)*log(1+ a[8]*rs + a[9]*rs**a[10])
-        / (2*(a[1] + a[2]*rs + a[3]*rs**a[6] + a[4]*rs**a[7]))
+        -(rs + a[Integer(5)]*rs**Integer(2))*log(Integer(1)+ a[Integer(8)]*rs + a[Integer(9)]*rs**a[Integer(10)])
+        / (Integer(2)*(a[Integer(1)] + a[Integer(2)]*rs + a[Integer(3)]*rs**a[Integer(6)] + a[Integer(4)]*rs**a[Integer(7)]))
     )
 
 def f(rs, z):
-    return f_aux(params_a_para, rs) + (f_aux(params_a_ferro, rs) - f_aux(params_a_para, rs))*z**2
+    return f_aux(params_a_para, rs) + (f_aux(params_a_ferro, rs) - f_aux(params_a_para, rs))*z**Integer(2)

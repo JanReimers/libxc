@@ -25,7 +25,7 @@ params_a_beta = param("beta")
 
 @helper
 def ncap_f0(s):
-    return 1 + params_a_mu*tanh(s)*asinh(s)*( 1 + params_a_alpha*((1-params_a_zeta)*s*log(1+s) + params_a_zeta*s))/(1 + params_a_beta*tanh(s)*asinh(s))
+    return Integer(1) + params_a_mu*tanh(s)*asinh(s)*( Integer(1) + params_a_alpha*((Integer(1)-params_a_zeta)*s*log(Integer(1)+s) + params_a_zeta*s))/(Integer(1) + params_a_beta*tanh(s)*asinh(s))
 
 @helper
 def ncap_f(x):

@@ -14,8 +14,8 @@ from op import *  # $include
 TYPE = "gga_exc"
 
 # Xalpha
-op_qab = 2.5654
+op_qab = Float('2.5654')
 
 @helper
 def op_enhancement(xs):
-    return 1
+    return Integer(1)

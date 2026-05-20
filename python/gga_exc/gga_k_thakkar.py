@@ -14,11 +14,11 @@ TYPE = "gga_exc"
 
 @helper
 def thakkar_f0(x):
-    return 1 + 0.0055*x**2/(1 + 0.0253*x*asinh(x))
+    return Integer(1) + Float('0.0055')*x**Integer(2)/(Integer(1) + Float('0.0253')*x*asinh(x))
 
 @helper
 def thakkar_f1(x):
-    return -0.072*x/(1 + 2*4**(1/3)*x)
+    return -Float('0.072')*x/(Integer(1) + Integer(2)*Integer(4)**(Integer(1)/Integer(3))*x)
 
 @helper
 def thakkar_f(x):

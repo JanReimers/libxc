@@ -30,30 +30,30 @@ class fd_int0(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return 1 * fd_f_inter(0, g)
+            return Integer(1) * fd_f_inter(Integer(0), g)
         return 0
 
 class fd_int1(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return 1 * fd_f_inter(1, g)
+            return Integer(1) * fd_f_inter(Integer(1), g)
         return 0
 
 fd_beta = params_a_beta
 
-fd_csi = 2**(1/3)
+fd_csi = Integer(2)**(Integer(1)/Integer(3))
 
 @helper
 def fd_f_inter(n, t):
     return (
-        -3/4 * fd_beta*fd_csi*log(t)**n /
-        (1 + 3*fd_beta*fd_csi*t*log(fd_csi*t + sqrt((fd_csi*t)**2 + 1)))
+        -Integer(3)/Integer(4) * fd_beta*fd_csi*log(t)**n /
+        (Integer(1) + Integer(3)*fd_beta*fd_csi*t*log(fd_csi*t + sqrt((fd_csi*t)**Integer(2) + Integer(1))))
     )
 
 @helper
 def fd_f(x):
-    return 1 - x/X_FACTOR_C*(fd_int0(x/fd_csi)*log(x/fd_csi) - fd_int1(x/fd_csi))
+    return Integer(1) - x/X_FACTOR_C*(fd_int0(x/fd_csi)*log(x/fd_csi) - fd_int1(x/fd_csi))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(fd_f, rs, z, xs0, xs1)

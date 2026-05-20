@@ -35,29 +35,29 @@ def rda_s(x):
 
 @helper
 def rda_p(u):
-    return X2S**2*u
+    return X2S**Integer(2)*u
 
 # Equation (61)
 
 @helper
 def rda_k4(s, p, b):
-    return sqrt(s**4 + b*p**2)
+    return sqrt(s**Integer(4) + b*p**Integer(2))
 
 # Equation (63)
 
 @helper
 def rda_k2(s, p, b):
-    return s**2 + b*p
+    return s**Integer(2) + b*p
 
 # Equation (71); first term is von Weiszäcker according to equation (13)
 
 @helper
 def rda_f0(s, p):
     return (
-        5/3*s**2 + params_a_A0
-        + params_a_A1 * (rda_k4(s,p,params_a_a) / (1 + params_a_beta1*rda_k4(s,p,params_a_a)))**2
-        + params_a_A2 * (rda_k4(s,p,params_a_b) / (1 + params_a_beta2*rda_k4(s,p,params_a_b)))**4
-        + params_a_A3 * (rda_k2(s,p,params_a_c) / (1 + params_a_beta3*rda_k2(s,p,params_a_c)))
+        Integer(5)/Integer(3)*s**Integer(2) + params_a_A0
+        + params_a_A1 * (rda_k4(s,p,params_a_a) / (Integer(1) + params_a_beta1*rda_k4(s,p,params_a_a)))**Integer(2)
+        + params_a_A2 * (rda_k4(s,p,params_a_b) / (Integer(1) + params_a_beta2*rda_k4(s,p,params_a_b)))**Integer(4)
+        + params_a_A3 * (rda_k2(s,p,params_a_c) / (Integer(1) + params_a_beta3*rda_k2(s,p,params_a_c)))
     )
 
 # Complete functional

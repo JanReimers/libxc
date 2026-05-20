@@ -18,33 +18,33 @@ params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 params_a_d = param("d")
 
-scan_b1c = 0.0285764
+scan_b1c = Float('0.0285764')
 
-scan_b2c = 0.0889
+scan_b2c = Float('0.0889')
 
-scan_b3c = 0.125541
+scan_b3c = Float('0.125541')
 
 @helper
 def scan_eclda0(rs):
-    return -scan_b1c/(1 + scan_b2c*sqrt(rs) + scan_b3c*rs)
+    return -scan_b1c/(Integer(1) + scan_b2c*sqrt(rs) + scan_b3c*rs)
 
-scan_chi_infty = 0.12802585262625815
+scan_chi_infty = Float('0.12802585262625815')
 
 @helper
 def scan_g_infty(s):
-    return 1/(1 + 4*scan_chi_infty*s**2)**(1/4)
+    return Integer(1)/(Integer(1) + Integer(4)*scan_chi_infty*s**Integer(2))**(Integer(1)/Integer(4))
 
 # in the paper it is 2.3631
 
-scan_G_cnst = 2.363
+scan_G_cnst = Float('2.363')
 
 @helper
 def scan_Gc(z):
-    return (1 - scan_G_cnst*(2**(1/3) - 1)*f_zeta(z))*(1 - z**12)
+    return (Integer(1) - scan_G_cnst*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1))*f_zeta(z))*(Integer(1) - z**Integer(12))
 
 @helper
 def scan_H0(rs, s):
-    return scan_b1c*log(1 + (exp(-scan_eclda0(rs)/scan_b1c) - 1)*(1 - scan_g_infty(s)))
+    return scan_b1c*log(Integer(1) + (exp(-scan_eclda0(rs)/scan_b1c) - Integer(1))*(Integer(1) - scan_g_infty(s)))
 
 @helper
 def scan_e0(rs, z, s):
@@ -52,7 +52,7 @@ def scan_e0(rs, z, s):
 
 @helper
 def scan_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**2/8)/(K_FACTOR_C*t_total(z, 1, 1))
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C*t_total(z, Integer(1), Integer(1)))
 
 # set parameters of f_alpha
 

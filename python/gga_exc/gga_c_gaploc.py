@@ -15,13 +15,13 @@ TYPE = "gga_exc"
 
 # The two parameters were fixed by fitting to the exact correlation
 # energy per particle of the He atom
-gaploc_b = 14.709046
+gaploc_b = Float('14.709046')
 
-gaploc_a1 = 6.54613 + 2
+gaploc_a1 = Float('6.54613') + Integer(2)
 
 @helper
 def gaploc_alpha(t):
-    return (gaploc_a1 + 3*t**3)/(1 + t**3)
+    return (gaploc_a1 + Integer(3)*t**Integer(3))/(Integer(1) + t**Integer(3))
 
 @helper
 def gaploc_s(xt):
@@ -36,7 +36,7 @@ def gaploc_s(xt):
 @helper
 def gap_G(rs, z, xt, par):
     return (
-        (9*pi/4)**(2/3)/2.0
-        * gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt)))/rs**2
-        * (gaploc_b + gaploc_s(xt)**2)/(1 + gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt))))
+        (Integer(9)*pi/Integer(4))**(Integer(2)/Integer(3))/Float('2.0')
+        * gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt)))/rs**Integer(2)
+        * (gaploc_b + gaploc_s(xt)**Integer(2))/(Integer(1) + gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt))))
     )

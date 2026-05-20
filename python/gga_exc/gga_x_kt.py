@@ -23,7 +23,7 @@ params_a_delta = param("delta")
 
 @helper
 def kt_fx(rs, z, xs):
-    return 1 - params_a_gamma/X_FACTOR_C*n_spin(rs, z)**(4/3)*xs**2/(n_spin(rs, z)**(4/3) + params_a_delta)
+    return Integer(1) - params_a_gamma/X_FACTOR_C*n_spin(rs, z)**(Integer(4)/Integer(3))*xs**Integer(2)/(n_spin(rs, z)**(Integer(4)/Integer(3)) + params_a_delta)
 
 # we want energy per particle
 

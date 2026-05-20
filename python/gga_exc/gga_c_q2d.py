@@ -17,9 +17,9 @@ TYPE = "gga_exc"
 # $define gga_c_pbe_params
 
 # $undef xc_dimensions_2d
-rs2D_factor = 1.704
+rs2D_factor = Float('1.704')
 
-q2d_dd = 1e6
+q2d_dd = Float('1e6')
 
 @helper
 def q2d_rs2D(rs, xt):
@@ -27,11 +27,11 @@ def q2d_rs2D(rs, xt):
 
 @helper
 def q2d_fac(t):
-    return t**4*(1 + t**2)/(q2d_dd + t**6)
+    return t**Integer(4)*(Integer(1) + t**Integer(2))/(q2d_dd + t**Integer(6))
 
 @helper
 def q2d_f(rs, z, xt, xs0, xs1):
-    return (1 - q2d_fac(tt(rs, z, xt)))*f_pbe(rs, z, xt, xs0, xs1) + q2d_fac(tt(rs, z, xt))*f_amgb(q2d_rs2D(rs, xt), z)
+    return (Integer(1) - q2d_fac(tt(rs, z, xt)))*f_pbe(rs, z, xt, xs0, xs1) + q2d_fac(tt(rs, z, xt))*f_amgb(q2d_rs2D(rs, xt), z)
 
 def f(rs, z, xt, xs0, xs1):
     return q2d_f(rs, z, xt, xs0, xs1)

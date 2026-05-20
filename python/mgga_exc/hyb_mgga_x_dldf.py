@@ -18,13 +18,13 @@ TYPE = "mgga_exc"
 params_a_kappa = param("kappa")
 params_a_mu = param("mu")
 
-dldf_a = maple_list([1, -0.1637571, -0.1880028, -0.4490609, -0.0082359])
+dldf_a = maple_list([Integer(1), -Float('0.1637571'), -Float('0.1880028'), -Float('0.4490609'), -Float('0.0082359')])
 
-dldf_csi_HF = 1 - 0.6144129
+dldf_csi_HF = Integer(1) - Float('0.6144129')
 
 @helper
 def dldf_f(x, u, t):
-    return + dldf_csi_HF*pbe_f(x)*mgga_series_w(dldf_a, 5, t)
+    return + dldf_csi_HF*pbe_f(x)*mgga_series_w(dldf_a, Integer(5), t)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(dldf_f, rs, z, xs0, xs1, u0, u1, t0, t1)

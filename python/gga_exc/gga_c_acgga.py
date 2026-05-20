@@ -13,9 +13,9 @@ from gga_c_pbe import *  # $include
 
 TYPE = "gga_exc"
 
-cac = 1.467
+cac = Float('1.467')
 
-mtau = 4.5
+mtau = Float('4.5')
 
 @helper
 def bcgp_pt(t):

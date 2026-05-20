@@ -15,13 +15,13 @@ from attenuation import *  # $include
 TYPE = "lda_exc"
 
 # $define lda_x_params
-a_cnst = (4/(9*pi))**(1/3)*p_a_cam_omega/2
+a_cnst = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))*p_a_cam_omega/Integer(2)
 
-lda_x_ax = -RS_FACTOR*X_FACTOR_C/2**(4/3)
+lda_x_ax = -RS_FACTOR*X_FACTOR_C/Integer(2)**(Integer(4)/Integer(3))
 
 @helper
 def lda_x_erf_spin(rs, z):
-    return lda_x_ax*opz_pow_n(z,4/3)/rs * attenuation_erf(a_cnst*rs/opz_pow_n(z,1/3))
+    return lda_x_ax*opz_pow_n(z,Integer(4)/Integer(3))/rs * attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))
 
 @helper
 def f_lda_x_erf(rs, z):

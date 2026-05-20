@@ -24,11 +24,11 @@ params_a_pgslb_beta = param("pgslb_beta")
 
 @helper
 def pgslb_f0(s, q):
-    return 5/3*s**2 + exp(-params_a_pgslb_mu * s**2) + params_a_pgslb_beta*q**2
+    return Integer(5)/Integer(3)*s**Integer(2) + exp(-params_a_pgslb_mu * s**Integer(2)) + params_a_pgslb_beta*q**Integer(2)
 
 @helper
 def pgslb_f(x, u):
-    return pgslb_f0(X2S*x, X2S**2*u)
+    return pgslb_f0(X2S*x, X2S**Integer(2)*u)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(pgslb_f, rs, z, xs0, xs1, u0, u1)

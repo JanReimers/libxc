@@ -12,19 +12,19 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-exp4_a1 = 199.81
+exp4_a1 = Float('199.81')
 
-exp4_a2 = 4.3476
+exp4_a2 = Float('4.3476')
 
-exp4_c1 = 0.8524
+exp4_c1 = Float('0.8524')
 
-exp4_c2 = 1.2264
+exp4_c2 = Float('1.2264')
 
 # This is Eq. (40) of the paper.
 
 @helper
 def exp4_f0(s):
-    return exp4_c1*(1 - exp(-exp4_a1*s**2)) + exp4_c2*(1 - exp(-exp4_a2*s**4))
+    return exp4_c1*(Integer(1) - exp(-exp4_a1*s**Integer(2))) + exp4_c2*(Integer(1) - exp(-exp4_a2*s**Integer(4)))
 
 @helper
 def exp4_f(x):

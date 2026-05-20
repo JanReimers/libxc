@@ -15,68 +15,68 @@ TYPE = "lda_exc"
 # Data in table 1
 @helper
 def w20_a0(z):
-    return my_piecewise3(Eq(z, 0), (1-log(2))/pi**2, (1-log(2))/(2*pi**2))
+    return my_piecewise3(Eq(z, Integer(0)), (Integer(1)-log(Integer(2)))/pi**Integer(2), (Integer(1)-log(Integer(2)))/(Integer(2)*pi**Integer(2)))
 
 @helper
 def w20_a1(z):
-    return my_piecewise3(Eq(z, 0), (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 7*pi**2/6 - 12*log(2) - 1 ), 2**(-4/3) * (9*pi/4)**(-1/3) * 1/(4*pi**3) * ( 13*pi**2/12 - 12*log(2) + 1/2 ))
+    return my_piecewise3(Eq(z, Integer(0)), (Integer(9)*pi/Integer(4))**(-Integer(1)/Integer(3)) * Integer(1)/(Integer(4)*pi**Integer(3)) * ( Integer(7)*pi**Integer(2)/Integer(6) - Integer(12)*log(Integer(2)) - Integer(1) ), Integer(2)**(-Integer(4)/Integer(3)) * (Integer(9)*pi/Integer(4))**(-Integer(1)/Integer(3)) * Integer(1)/(Integer(4)*pi**Integer(3)) * ( Integer(13)*pi**Integer(2)/Integer(12) - Integer(12)*log(Integer(2)) + Integer(1)/Integer(2) ))
 
 @helper
 def w20_b0(z):
-    return my_piecewise3(Eq(z, 0), -0.071100 + log(2)/6 - 3/(4*pi**2)*evalf(zeta(3)), -0.049917 + log(2)/6 - 3/(4*pi**2)*evalf(zeta(3)))
+    return my_piecewise3(Eq(z, Integer(0)), -Float('0.071100') + log(Integer(2))/Integer(6) - Integer(3)/(Integer(4)*pi**Integer(2))*evalf(zeta(Integer(3))), -Float('0.049917') + log(Integer(2))/Integer(6) - Integer(3)/(Integer(4)*pi**Integer(2))*evalf(zeta(Integer(3))))
 
 @helper
 def w20_b1(z):
     # Compare eq 12 to eqs 15 and 16
-    return my_piecewise3(Eq(z, 0), -0.01, 0)
+    return my_piecewise3(Eq(z, Integer(0)), -Float('0.01'), Integer(0))
 
-w20_f0 = -0.9
+w20_f0 = -Float('0.9')
 
-w20_f1 = 1.5
+w20_f1 = Float('1.5')
 
-w20_f2 = 0
+w20_f2 = Integer(0)
 
 # eq 6
 
 @helper
 def w20_cs(z):
-    return 3/10*(9*pi/4)**(2/3) * 1/2*((1+z)**(5/3) + (1-z)**(5/3))
+    return Integer(3)/Integer(10)*(Integer(9)*pi/Integer(4))**(Integer(2)/Integer(3)) * Integer(1)/Integer(2)*((Integer(1)+z)**(Integer(5)/Integer(3)) + (Integer(1)-z)**(Integer(5)/Integer(3)))
 
 # eq 7
 
 @helper
 def w20_cx(z):
-    return -3/(4*pi)*(9*pi/4)**(1/3) * 1/2*((1+z)**(4/3) + (1-z)**(4/3))
+    return -Integer(3)/(Integer(4)*pi)*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3)) * Integer(1)/Integer(2)*((Integer(1)+z)**(Integer(4)/Integer(3)) + (Integer(1)-z)**(Integer(4)/Integer(3)))
 
 # eq 8
 
 @helper
 def w20_ec(rs, z):
-    return -w20_a0(z)/2 * log(1 + w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(3/2) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**2) + w20_G(rs,z)
+    return -w20_a0(z)/Integer(2) * log(Integer(1) + w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(Integer(3)/Integer(2)) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**Integer(2)) + w20_G(rs,z)
 
 # eqs 9 and 11 only differ by the f_i - c_j(z) term
 
 @helper
 def w20_DF(rs, z, cfterm):
-    return exp(-2*w20_b0(z)/w20_a0(z)) - 2 * (1 - exp(-(rs/100)**2))*( cfterm/w20_a0(z) + 1/2 * exp(-2*w20_b0(z)/w20_a0(z)) )
+    return exp(-Integer(2)*w20_b0(z)/w20_a0(z)) - Integer(2) * (Integer(1) - exp(-(rs/Integer(100))**Integer(2)))*( cfterm/w20_a0(z) + Integer(1)/Integer(2) * exp(-Integer(2)*w20_b0(z)/w20_a0(z)) )
 
 # eq 10
 
 @helper
 def w20_E(rs, z):
-    return - 2*(1 - exp(-(rs/100)**2))*w20_f1 / w20_a0(z)
+    return - Integer(2)*(Integer(1) - exp(-(rs/Integer(100))**Integer(2)))*w20_f1 / w20_a0(z)
 
 # eq 12, rewritten in terms of a decaying exponential to avoid overflow
 
 @helper
 def w20_G(rs, z):
-    return rs*exp(-(rs/100)**2) / (exp(-(rs/100)**2) + 10*rs**(5/4)) * ( -w20_a1(z)*log(1 + 1/rs) + w20_b1(z) )
+    return rs*exp(-(rs/Integer(100))**Integer(2)) / (exp(-(rs/Integer(100))**Integer(2)) + Integer(10)*rs**(Integer(5)/Integer(4))) * ( -w20_a1(z)*log(Integer(1) + Integer(1)/rs) + w20_b1(z) )
 
 # eq 17
 
 @helper
 def f_w20(rs, zeta):
-    return w20_ec(rs,0) + (w20_ec(rs,1) - w20_ec(rs,0))*f_zeta(zeta)
+    return w20_ec(rs,Integer(0)) + (w20_ec(rs,Integer(1)) - w20_ec(rs,Integer(0)))*f_zeta(zeta)
 
 def f(rs, zeta):
     return f_w20(rs, zeta)

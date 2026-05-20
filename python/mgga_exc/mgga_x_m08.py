@@ -35,8 +35,8 @@ params_a_b = param("b")
 @helper
 def m08_f0(a, b, x, t):
     return (
-        + pbe_f(x) *mgga_series_w(a, 12, t)
-        + rpbe_f(x)*mgga_series_w(b, 12, t)
+        + pbe_f(x) *mgga_series_w(a, Integer(12), t)
+        + rpbe_f(x)*mgga_series_w(b, Integer(12), t)
     )
 
 @helper

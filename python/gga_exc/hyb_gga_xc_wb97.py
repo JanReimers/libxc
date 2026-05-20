@@ -29,12 +29,12 @@ params_a_c_ab = param("c_ab")
 @helper
 def wb97_x(rs, z, xs0, xs1):
     return (
-        my_piecewise3(screen_dens_zeta(rs,  z), 0, (1+z)/2 * lda_x_erf_spin(rs*(2/(1 + z))**(1/3),  1) * b97_g(0.004, params_a_c_x, xs0))
-        + my_piecewise3(screen_dens_zeta(rs, -z), 0, (1-z)/2 * lda_x_erf_spin(rs*(2/(1 - z))**(1/3),  1) * b97_g(0.004, params_a_c_x, xs1))
+        my_piecewise3(screen_dens_zeta(rs,  z), Integer(0), (Integer(1)+z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1)) * b97_g(Float('0.004'), params_a_c_x, xs0))
+        + my_piecewise3(screen_dens_zeta(rs, -z), Integer(0), (Integer(1)-z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)),  Integer(1)) * b97_g(Float('0.004'), params_a_c_x, xs1))
     )
 
 def f(rs, z, xt, xs0, xs1):
     return (
         wb97_x(rs, z, xs0, xs1) +
-        b97_f(f_pw, 0.2, params_a_c_ss, 0.006, params_a_c_ab, rs, z, xs0, xs1)
+        b97_f(f_pw, Float('0.2'), params_a_c_ss, Float('0.006'), params_a_c_ab, rs, z, xs0, xs1)
     )

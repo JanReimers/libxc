@@ -14,14 +14,14 @@ TYPE = "lda_exc"
 
 @helper
 def f_zeta_k(z):
-    return 1/2*(opz_pow_n(z,5/3) + opz_pow_n(-z,5/3))
+    return Integer(1)/Integer(2)*(opz_pow_n(z,Integer(5)/Integer(3)) + opz_pow_n(-z,Integer(5)/Integer(3)))
 
-c1 = 3.2372*RS_FACTOR
+c1 = Float('3.2372')*RS_FACTOR
 
-c2 = 0.00196*RS_FACTOR
+c2 = Float('0.00196')*RS_FACTOR
 
 def f(rs, zeta):
     return (
-        c1*f_zeta_k(zeta)/rs**2
-        * (1 - c2/rs*log(1 + rs/c2))
+        c1*f_zeta_k(zeta)/rs**Integer(2)
+        * (Integer(1) - c2/rs*log(Integer(1) + rs/c2))
     )

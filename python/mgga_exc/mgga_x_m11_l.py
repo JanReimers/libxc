@@ -28,8 +28,8 @@ params_a_d = param("d")
 @helper
 def m11_l_f(rs, z, x, u, t):
     return (
-        + attenuation_erf(a_cnst*rs/opz_pow_n(z,1/3)) * m08_f0(params_a_a, params_a_b, x, t)
-        + (1 - attenuation_erf(a_cnst*rs/opz_pow_n(z,1/3))) * m08_f0(params_a_c, params_a_d, x, t)
+        + attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3))) * m08_f0(params_a_a, params_a_b, x, t)
+        + (Integer(1) - attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))) * m08_f0(params_a_c, params_a_d, x, t)
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

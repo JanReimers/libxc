@@ -22,4 +22,4 @@ params_a_a = param("a")
 params_a_b = param("b")
 
 def f(rs, z):
-    return (1 - z**2)*params_a_a/(params_a_b + rs)
+    return (Integer(1) - z**Integer(2))*params_a_a/(params_a_b + rs)

@@ -24,27 +24,27 @@ params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
 params_a_c_os = param_array("c_os")
 
-b97mv_par_n = 6
+b97mv_par_n = Integer(6)
 
-b97mv_gamma_x = 0.004
+b97mv_gamma_x = Float('0.004')
 
-b97mv_par_x = maple_list([ [  params_a_c_x[1], 0, 0], [  params_a_c_x[2], 0, 1], [  params_a_c_x[3], 1, 0], [  0,   0, 0], [  0,   0, 0], [  0,   0, 0] ])
+b97mv_par_x = maple_list([ [  params_a_c_x[Integer(1)], Integer(0), Integer(0)], [  params_a_c_x[Integer(2)], Integer(0), Integer(1)], [  params_a_c_x[Integer(3)], Integer(1), Integer(0)], [  Integer(0),   Integer(0), Integer(0)], [  Integer(0),   Integer(0), Integer(0)], [  Integer(0),   Integer(0), Integer(0)] ])
 
-b97mv_gamma_ss = 0.2
+b97mv_gamma_ss = Float('0.2')
 
-b97mv_par_ss = maple_list([ [  params_a_c_ss[1],  0, 0], [  params_a_c_ss[2],  0, 4], [  params_a_c_ss[3],  1, 0], [  params_a_c_ss[4],  2, 0], [  params_a_c_ss[5],  4, 3], [  0,    0, 0] ])
+b97mv_par_ss = maple_list([ [  params_a_c_ss[Integer(1)],  Integer(0), Integer(0)], [  params_a_c_ss[Integer(2)],  Integer(0), Integer(4)], [  params_a_c_ss[Integer(3)],  Integer(1), Integer(0)], [  params_a_c_ss[Integer(4)],  Integer(2), Integer(0)], [  params_a_c_ss[Integer(5)],  Integer(4), Integer(3)], [  Integer(0),    Integer(0), Integer(0)] ])
 
-b97mv_gamma_os = 0.006
+b97mv_gamma_os = Float('0.006')
 
-b97mv_par_os = maple_list([ [  params_a_c_os[1],  0, 0], [  params_a_c_os[2],  1, 0], [  params_a_c_os[3],  2, 0], [  params_a_c_os[4],  2, 1], [  params_a_c_os[5],  6, 0], [  params_a_c_os[6],  6, 1] ])
+b97mv_par_os = maple_list([ [  params_a_c_os[Integer(1)],  Integer(0), Integer(0)], [  params_a_c_os[Integer(2)],  Integer(1), Integer(0)], [  params_a_c_os[Integer(3)],  Integer(2), Integer(0)], [  params_a_c_os[Integer(4)],  Integer(2), Integer(1)], [  params_a_c_os[Integer(5)],  Integer(6), Integer(0)], [  params_a_c_os[Integer(6)],  Integer(6), Integer(1)] ])
 
 @helper
 def wb97mv_f(rs, z, xs0, xs1, ts0, ts1):
     return (
-        my_piecewise3(screen_dens_zeta(rs,  z), 0, (1 + z)/2 * lda_x_erf_spin(rs*(2/(1 + z))**(1/3),  1)
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs0, ts0, 0))
-        +  my_piecewise3(screen_dens_zeta(rs, -z), 0, (1 - z)/2 * lda_x_erf_spin(rs*(2/(1 - z))**(1/3),  1)
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs1, ts1, 0))
+        my_piecewise3(screen_dens_zeta(rs,  z), Integer(0), (Integer(1) + z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1))
+        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs0, ts0, Integer(0)))
+        +  my_piecewise3(screen_dens_zeta(rs, -z), Integer(0), (Integer(1) - z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)),  Integer(1))
+        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs1, ts1, Integer(0)))
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

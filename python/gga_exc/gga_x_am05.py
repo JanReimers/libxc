@@ -22,29 +22,29 @@ PARAMS_STRUCT = "gga_x_am05_params"
 params_a_c = param("c")
 params_a_alpha = param("alpha")
 
-am05_d = 28.23705740248932030511071641312341561894
+am05_d = Float('28.23705740248932030511071641312341561894')
 
 # POW(CBRT(4/3) * 2*M_PI/3, 4)
 
 @helper
 def am05_csi(s):
-    return (3/2 * LambertW(s**(3/2) / (2*sqrt(6))))**(2/3)
+    return (Integer(3)/Integer(2) * LambertW(s**(Integer(3)/Integer(2)) / (Integer(2)*sqrt(Integer(6)))))**(Integer(2)/Integer(3))
 
 @helper
 def am05_fb(s):
-    return pi/3 * s/(am05_csi(s) * (am05_d + am05_csi(s)**2)**(1/4))
+    return pi/Integer(3) * s/(am05_csi(s) * (am05_d + am05_csi(s)**Integer(2))**(Integer(1)/Integer(4)))
 
 @helper
 def am05_flaa(s):
-    return (1 + params_a_c*s**2)/(1 + params_a_c*s**2/am05_fb(s))
+    return (Integer(1) + params_a_c*s**Integer(2))/(Integer(1) + params_a_c*s**Integer(2)/am05_fb(s))
 
 @helper
 def am05_XX(s):
-    return 1 - params_a_alpha*s**2/(1 + params_a_alpha*s**2)
+    return Integer(1) - params_a_alpha*s**Integer(2)/(Integer(1) + params_a_alpha*s**Integer(2))
 
 @helper
 def am05_f(x):
-    return am05_XX(X2S*x) + (1 - am05_XX(X2S*x))*am05_flaa(X2S*x)
+    return am05_XX(X2S*x) + (Integer(1) - am05_XX(X2S*x))*am05_flaa(X2S*x)
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(am05_f, rs, zeta, xs0, xs1)

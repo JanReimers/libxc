@@ -33,12 +33,12 @@ def hl_xx(k, rs):
 def hl_f0(k, rs):
     return (
         -params_a_hl_c[k]*
-        ((1 + hl_xx(k, rs)**3)*log(1 + 1/hl_xx(k, rs)) - hl_xx(k, rs)**2 + 1/2*hl_xx(k, rs) - 1/3)
+        ((Integer(1) + hl_xx(k, rs)**Integer(3))*log(Integer(1) + Integer(1)/hl_xx(k, rs)) - hl_xx(k, rs)**Integer(2) + Integer(1)/Integer(2)*hl_xx(k, rs) - Integer(1)/Integer(3))
     )
 
 @helper
 def hl_f(rs, zeta):
-    return hl_f0(1, rs) + f_zeta(zeta)*(hl_f0(2, rs) - hl_f0(1, rs))
+    return hl_f0(Integer(1), rs) + f_zeta(zeta)*(hl_f0(Integer(2), rs) - hl_f0(Integer(1), rs))
 
 def f(rs, zeta):
     return hl_f(rs, zeta)

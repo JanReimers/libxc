@@ -16,8 +16,8 @@ TYPE = "gga_exc"
 # $define gga_c_pbe_params
 @helper
 def scan_e0_g(rs, z, t):
-    return (1 + 4*A(rs, z, t)*t**2)**(-1/4)
+    return (Integer(1) + Integer(4)*A(rs, z, t)*t**Integer(2))**(-Integer(1)/Integer(4))
 
 @helper
 def f2(rs, z, t):
-    return mbeta(rs, t)*(1 - scan_e0_g(rs, z, t))/(mgamma*A(rs, z, t))
+    return mbeta(rs, t)*(Integer(1) - scan_e0_g(rs, z, t))/(mgamma*A(rs, z, t))

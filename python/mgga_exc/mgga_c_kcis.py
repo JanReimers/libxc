@@ -14,7 +14,7 @@ from gga_c_gapc import *  # $include
 TYPE = "mgga_exc"
 
 # Equations are from the Appendix of Kurth1999_889
-gap_par0[10] = 0.06483*((9*pi)/4)**(2/3)
+gap_par0[10] = Float('0.06483')*((Integer(9)*pi)/Integer(4))**(Integer(2)/Integer(3))
 
 # this is approximately equal to 0.23878
 
@@ -22,27 +22,27 @@ gap_par0[10] = 0.06483*((9*pi)/4)**(2/3)
 
 @helper
 def kcis_G(rs, xt):
-    return xt**2*n_total(rs)**(2/3)/8
+    return xt**Integer(2)*n_total(rs)**(Integer(2)/Integer(3))/Integer(8)
 
 # Eq. (A9)
 
 @helper
 def kcis_t(rs, xt):
-    return 2**(2/3)*xt/(8*sqrt(rs))
+    return Integer(2)**(Integer(2)/Integer(3))*xt/(Integer(8)*sqrt(rs))
 
-kcis_beta = 0.066725
+kcis_beta = Float('0.066725')
 
 # Eq. (A7)
 
 @helper
 def kcis_gga0(rs, xt):
-    return f_pw(rs, 0)/(1 + kcis_beta*log(1 + kcis_t(rs, xt)**2/m_abs(f_pw(rs, 0))))
+    return f_pw(rs, Integer(0))/(Integer(1) + kcis_beta*log(Integer(1) + kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(0)))))
 
 # Eq. (A8)
 
 @helper
 def kcis_gga1(rs, xt):
-    return f_pw(rs, 1)/(1 + kcis_beta*log(1 + 2**(-1/3)*kcis_t(rs, xt)**2/m_abs(f_pw(rs, 1))))
+    return f_pw(rs, Integer(1))/(Integer(1) + kcis_beta*log(Integer(1) + Integer(2)**(-Integer(1)/Integer(3))*kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(1)))))
 
 # Eq. (A5)
 
@@ -53,8 +53,8 @@ def kcis_gga1(rs, xt):
 @helper
 def kcis_eps_0(rs, xt):
     return (
-        + (kcis_gga0(rs, xt) + gap_c1(rs, 0, gap_par0)*kcis_G(rs, xt))
-        / (1 + gap_c2(rs, 0, gap_par0)*kcis_G(rs, xt) + gap_c3(rs, 0, gap_par0)*kcis_G(rs, xt)**2)
+        + (kcis_gga0(rs, xt) + gap_c1(rs, Integer(0), gap_par0)*kcis_G(rs, xt))
+        / (Integer(1) + gap_c2(rs, Integer(0), gap_par0)*kcis_G(rs, xt) + gap_c3(rs, Integer(0), gap_par0)*kcis_G(rs, xt)**Integer(2))
     )
 
 # Eq. (A6)
@@ -62,8 +62,8 @@ def kcis_eps_0(rs, xt):
 @helper
 def kcis_eps_1(rs, xt):
     return (
-        + (kcis_gga1(rs, xt) + 0.7*gap_c1(rs, 0, gap_par0)*kcis_G(rs, xt))
-        / (1 + 1.5*gap_c2(rs, 0, gap_par0)*kcis_G(rs, xt) + 2.59*gap_c3(rs, 0, gap_par0)*kcis_G(rs, xt)**2)
+        + (kcis_gga1(rs, xt) + Float('0.7')*gap_c1(rs, Integer(0), gap_par0)*kcis_G(rs, xt))
+        / (Integer(1) + Float('1.5')*gap_c2(rs, Integer(0), gap_par0)*kcis_G(rs, xt) + Float('2.59')*gap_c3(rs, Integer(0), gap_par0)*kcis_G(rs, xt)**Integer(2))
     )
 
 # Eq. (A2)
@@ -81,8 +81,8 @@ def gap_f(rs, z, xt):
 def kcis_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
         + gap_f(rs, z, xt)
-        - xs0**2/(8*ts0) * opz_pow_n( z,1)/2 * gap_f(rs*(2/(1 + z))**(1/3),  1, xs0)
-        - xs1**2/(8*ts1) * opz_pow_n(-z,1)/2 * gap_f(rs*(2/(1 - z))**(1/3), -1, xs1)
+        - xs0**Integer(2)/(Integer(8)*ts0) * opz_pow_n( z,Integer(1))/Integer(2) * gap_f(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1), xs0)
+        - xs1**Integer(2)/(Integer(8)*ts1) * opz_pow_n(-z,Integer(1))/Integer(2) * gap_f(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)), -Integer(1), xs1)
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

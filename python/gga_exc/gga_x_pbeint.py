@@ -27,14 +27,14 @@ params_a_kappa = param("kappa")
 def pbeint_mu(s):
     return (
         params_a_muGE + (params_a_muPBE - params_a_muGE)* \
-        params_a_alpha*s**2/(1 + params_a_alpha * s**2)
+        params_a_alpha*s**Integer(2)/(Integer(1) + params_a_alpha * s**Integer(2))
     )
 
 # this is the gga_x_pbe expression
 
 @helper
 def pbeint_f0(s):
-    return 1 + params_a_kappa * (1 - params_a_kappa/(params_a_kappa + pbeint_mu(s)*s**2))
+    return Integer(1) + params_a_kappa * (Integer(1) - params_a_kappa/(params_a_kappa + pbeint_mu(s)*s**Integer(2)))
 
 @helper
 def pbeint_f(x):

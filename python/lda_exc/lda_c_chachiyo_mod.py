@@ -23,11 +23,11 @@ PARAMS_STRUCT = "lda_c_chachiyo_mod_params"
 # .. but with a different scaling function
 @helper
 def g(z):
-    return (opz_pow_n(z,2/3) + opz_pow_n(-z,2/3))/2
+    return (opz_pow_n(z,Integer(2)/Integer(3)) + opz_pow_n(-z,Integer(2)/Integer(3)))/Integer(2)
 
 @helper
 def g_zeta(zeta):
-    return 2*(1 - g(zeta)**3)
+    return Integer(2)*(Integer(1) - g(zeta)**Integer(3))
 
 @helper
 def f_chachiyo(rs, zeta):

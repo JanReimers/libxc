@@ -12,15 +12,15 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-rge2_kappa = 0.8040
+rge2_kappa = Float('0.8040')
 
 @helper
 def rge2_den(s):
-    return rge2_kappa + 1*MU_GE*s**2 + MU_GE**2*s**4/rge2_kappa
+    return rge2_kappa + Integer(1)*MU_GE*s**Integer(2) + MU_GE**Integer(2)*s**Integer(4)/rge2_kappa
 
 @helper
 def rge2_f0(s):
-    return 1 + rge2_kappa * (1 - rge2_kappa/rge2_den(s))
+    return Integer(1) + rge2_kappa * (Integer(1) - rge2_kappa/rge2_den(s))
 
 @helper
 def rge2_f(x):

@@ -32,27 +32,27 @@ class xbspline(Function):
     def fdiff(self, argindex=1):
         u, ider, params = self.args
         if argindex == 1:
-            return xbspline(u, ider+1, params) * 1
+            return xbspline(u, ider+Integer(1), params) * Integer(1)
         return 0
 
 class cbspline(Function):
     def fdiff(self, argindex=1):
         u, ider, params = self.args
         if argindex == 1:
-            return cbspline(u, ider+1, params) * 1
+            return cbspline(u, ider+Integer(1), params) * Integer(1)
         return 0
 
 # text after eq 3, B86-type descriptor for exchange
 
 @helper
 def case21_ux0(s):
-    return params_a_gammax*s**2/(1 + params_a_gammax*s**2)
+    return params_a_gammax*s**Integer(2)/(Integer(1) + params_a_gammax*s**Integer(2))
 
 # enhancement function, eq 6
 
 @helper
 def case21_fx(x):
-    return xbspline(case21_ux0(X2S*x), 0, params)
+    return xbspline(case21_ux0(X2S*x), Integer(0), params)
 
 # exchange energy, eq 3
 
@@ -64,25 +64,25 @@ def case21_Ex(rs, z, xs0, xs1):
 
 @helper
 def case21_t(rs, z, xs0, xs1):
-    return (pi/3)**(1/6) * (xs0*n_spin(rs, z)**(4/3) + xs1*n_spin(rs, -z)**(4/3))/( 4 * n_total(rs)**(7/6) * mphi(z))
+    return (pi/Integer(3))**(Integer(1)/Integer(6)) * (xs0*n_spin(rs, z)**(Integer(4)/Integer(3)) + xs1*n_spin(rs, -z)**(Integer(4)/Integer(3)))/( Integer(4) * n_total(rs)**(Integer(7)/Integer(6)) * mphi(z))
 
 # text before eq 5
 
 @helper
 def case21_uc(rs, z, xs0, xs1):
-    return (-mphi(z)**3 * case21_t(rs, z, xs0, xs1)**2) / (-mphi(z)**3 * case21_t(rs, z, xs0, xs1)**2 + params_a_gammac*f_pw(rs, z))
+    return (-mphi(z)**Integer(3) * case21_t(rs, z, xs0, xs1)**Integer(2)) / (-mphi(z)**Integer(3) * case21_t(rs, z, xs0, xs1)**Integer(2) + params_a_gammac*f_pw(rs, z))
 
 # correlation energy, eqs 4 and 6
 
 @helper
 def case21_Ec(rs, z, xs0, xs1):
-    return cbspline(case21_uc(rs, z, xs0, xs1), 0, params)*f_pw(rs, z)
+    return cbspline(case21_uc(rs, z, xs0, xs1), Integer(0), params)*f_pw(rs, z)
 
 # whole functional
 
 @helper
 def f_case21(rs, z, xt, xs0, xs1):
-    return (1-params_a_ax)*case21_Ex(rs, z, xs0, xs1) + case21_Ec(rs, z, xs0, xs1)
+    return (Integer(1)-params_a_ax)*case21_Ex(rs, z, xs0, xs1) + case21_Ec(rs, z, xs0, xs1)
 
 def f(rs, z, xt, xs0, xs1):
     return f_case21(rs, z, xt, xs0, xs1)

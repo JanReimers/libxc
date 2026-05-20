@@ -29,19 +29,19 @@ params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
 params_a_c_os = param_array("c_os")
 
-b97mv_par_n = 5
+b97mv_par_n = Integer(5)
 
 # More accurate value from the ipynb notebook
 
-b97mv_gamma_x = 0.003840616724010807
+b97mv_gamma_x = Float('0.003840616724010807')
 
-b97mv_par_x = maple_list([ [ params_a_c_x[1], 0, 0], [ params_a_c_x[2], 0, 1], [ params_a_c_x[3], 1, 0], [ 0, 0, 0], [ 0, 0, 0] ])
+b97mv_par_x = maple_list([ [ params_a_c_x[Integer(1)], Integer(0), Integer(0)], [ params_a_c_x[Integer(2)], Integer(0), Integer(1)], [ params_a_c_x[Integer(3)], Integer(1), Integer(0)], [ Integer(0), Integer(0), Integer(0)], [ Integer(0), Integer(0), Integer(0)] ])
 
 # More accurate value from the ipynb notebook
 
-b97mv_gamma_ss = 0.46914023462026644
+b97mv_gamma_ss = Float('0.46914023462026644')
 
-b97mv_par_ss = maple_list([ [ params_a_c_ss[1], 0, 1], [ params_a_c_ss[2], 1, 0], [ params_a_c_ss[3], 2, 0], [ params_a_c_ss[4], 0, 6], [ params_a_c_ss[5], 4, 6] ])
+b97mv_par_ss = maple_list([ [ params_a_c_ss[Integer(1)], Integer(0), Integer(1)], [ params_a_c_ss[Integer(2)], Integer(1), Integer(0)], [ params_a_c_ss[Integer(3)], Integer(2), Integer(0)], [ params_a_c_ss[Integer(4)], Integer(0), Integer(6)], [ params_a_c_ss[Integer(5)], Integer(4), Integer(6)] ])
 
 # the peculiarity of GAS22 is that it uses a slightly different expansion for
 
@@ -51,4 +51,4 @@ b97mv_par_ss = maple_list([ [ params_a_c_ss[1], 0, 1], [ params_a_c_ss[2], 1, 0]
 def b97mv_ux_os(mgamma, x):
     return x
 
-b97mv_par_os = maple_list([ [ params_a_c_os[1], 0, 0], [ params_a_c_os[2], 2, 0], [ params_a_c_os[3], 6, 0], [ params_a_c_os[4], 6, 2/3], [ params_a_c_os[5], 2, 2/3] ])
+b97mv_par_os = maple_list([ [ params_a_c_os[Integer(1)], Integer(0), Integer(0)], [ params_a_c_os[Integer(2)], Integer(2), Integer(0)], [ params_a_c_os[Integer(3)], Integer(6), Integer(0)], [ params_a_c_os[Integer(4)], Integer(6), Integer(2)/Integer(3)], [ params_a_c_os[Integer(5)], Integer(2), Integer(2)/Integer(3)] ])

@@ -22,11 +22,11 @@ params_a_a1 = param("a1")
 params_a_alpha = param("alpha")
 params_a_b1 = param("b1")
 
-dk87_betag = 7/(432*pi*(6*pi**2)**(1/3))/X_FACTOR_C
+dk87_betag = Integer(7)/(Integer(432)*pi*(Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3)))/X_FACTOR_C
 
 @helper
 def dk87_f(x):
-    return 1 + dk87_betag*x**2*(1 + params_a_a1*x**params_a_alpha)/(1 + params_a_b1*x**2)
+    return Integer(1) + dk87_betag*x**Integer(2)*(Integer(1) + params_a_a1*x**params_a_alpha)/(Integer(1) + params_a_b1*x**Integer(2))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(dk87_f, rs, z, xs0, xs1)

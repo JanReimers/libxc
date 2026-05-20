@@ -22,24 +22,24 @@ params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
 
-vt84_gamma = 0.000023
+vt84_gamma = Float('0.000023')
 
 @helper
 def tpss_ff(z):
-    return 3
+    return Integer(3)
 
 @helper
 def tpss_kappa(x, t):
-    return 1/(vt84_gamma/params_a_mu**2 + vt84_gamma/params_a_mu + 1)
+    return Integer(1)/(vt84_gamma/params_a_mu**Integer(2) + vt84_gamma/params_a_mu + Integer(1))
 
 # Equation (8)
 
 @helper
 def vt84_f(x, u, t):
     return (
-        1
-        + tpss_fx(x, t)*exp(-vt84_gamma*tpss_fx(x, t)/params_a_mu)/(1 + tpss_fx(x, t))
-        + (1 - exp(-vt84_gamma*tpss_fx(x, t)**2/params_a_mu**2))*(params_a_mu/tpss_fx(x, t) - 1)
+        Integer(1)
+        + tpss_fx(x, t)*exp(-vt84_gamma*tpss_fx(x, t)/params_a_mu)/(Integer(1) + tpss_fx(x, t))
+        + (Integer(1) - exp(-vt84_gamma*tpss_fx(x, t)**Integer(2)/params_a_mu**Integer(2)))*(params_a_mu/tpss_fx(x, t) - Integer(1))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

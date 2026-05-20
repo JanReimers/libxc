@@ -28,31 +28,31 @@ params_a_at = param("at")
 
 @helper
 def br89_aux_dfdx(x):
-    return -2/3 * exp(-2*x/3) * (x**2 - 2*x + 3) / (x - 2)**2
+    return -Integer(2)/Integer(3) * exp(-Integer(2)*x/Integer(3)) * (x**Integer(2) - Integer(2)*x + Integer(3)) / (x - Integer(2))**Integer(2)
 
 class br89_x(Function):
     def fdiff(self, argindex=1):
         Q, = self.args
         if argindex == 1:
-            return -2/3 * pi**(2/3) * 1/(Q**2 * br89_aux_dfdx(br89_x(Q)))
+            return -Integer(2)/Integer(3) * pi**(Integer(2)/Integer(3)) * Integer(1)/(Q**Integer(2) * br89_aux_dfdx(br89_x(Q)))
         return 0
 
 @helper
 def br89_Q(x, u, t):
-    return (u - 4*params_a_gamma*t + params_a_gamma*x**2/2)/6
+    return (u - Integer(4)*params_a_gamma*t + params_a_gamma*x**Integer(2)/Integer(2))/Integer(6)
 
-br89_min_Q = 5.0e-13
+br89_min_Q = Float('5.0e-13')
 
 @helper
 def br89_cQ(Q):
     return (
         my_piecewise3(abs(Q) < br89_min_Q,
-        my_piecewise3(Q > 0, br89_min_Q, -br89_min_Q), Q)
+        my_piecewise3(Q > Integer(0), br89_min_Q, -br89_min_Q), Q)
     )
 
 @helper
 def br89_v(x):
-    return -2*pi**(1/3)/X_FACTOR_C * exp(x/3)*(1 - exp(-x)*(1 + x/2))/x
+    return -Integer(2)*pi**(Integer(1)/Integer(3))/X_FACTOR_C * exp(x/Integer(3))*(Integer(1) - exp(-x)*(Integer(1) + x/Integer(2)))/x
 
 @helper
 def br89_mx(Q):
@@ -61,8 +61,8 @@ def br89_mx(Q):
 @helper
 def br89_f(x, u, t):
     return (
-        - br89_v(br89_mx(br89_cQ(br89_Q(x, u, t))))/2 *
-        (1 + params_a_at*mgga_series_w([0, 1, 0, -2, 0, 1], 6, t))
+        - br89_v(br89_mx(br89_cQ(br89_Q(x, u, t))))/Integer(2) *
+        (Integer(1) + params_a_at*mgga_series_w([Integer(0), Integer(1), Integer(0), -Integer(2), Integer(0), Integer(1)], Integer(6), t))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

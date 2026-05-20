@@ -14,4 +14,4 @@ TYPE = "lda_exc"
 
 # Carr & Maradudin 1964, eq 27, dividing by two to convert from Rydberg to Hartree
 def f(rs, zeta):
-    return ((0.0622*log(rs) - 0.096) + rs*(0.018*log(rs) - 0.036))/2
+    return ((Float('0.0622')*log(rs) - Float('0.096')) + rs*(Float('0.018')*log(rs) - Float('0.036')))/Integer(2)

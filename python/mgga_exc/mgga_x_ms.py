@@ -25,21 +25,21 @@ params_a_c = param("c")
 
 @helper
 def ms_fa(a):
-    return (1 - a**2)**3 / (1 + a**3 + params_a_b*a**6)
+    return (Integer(1) - a**Integer(2))**Integer(3) / (Integer(1) + a**Integer(3) + params_a_b*a**Integer(6))
 
 @helper
 def ms_f0(p, c):
-    return 1 + params_a_kappa*(1 - params_a_kappa/(params_a_kappa + MU_GE*p + c))
+    return Integer(1) + params_a_kappa*(Integer(1) - params_a_kappa/(params_a_kappa + MU_GE*p + c))
 
 @helper
 def ms_alpha(t, x):
-    return (t - x**2/8)/K_FACTOR_C
+    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
 
 @helper
 def ms_f(x, u, t):
     return (
-        ms_f0(X2S**2*x**2, 0) + \
-        ms_fa(ms_alpha(t,x))*(ms_f0(X2S**2*x**2, params_a_c) - ms_f0(X2S**2*x**2, 0))
+        ms_f0(X2S**Integer(2)*x**Integer(2), Integer(0)) + \
+        ms_fa(ms_alpha(t,x))*(ms_f0(X2S**Integer(2)*x**Integer(2), params_a_c) - ms_f0(X2S**Integer(2)*x**Integer(2), Integer(0)))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

@@ -48,14 +48,14 @@ params_a_beta4 = param_array("beta4")
 def g_aux(k, rs):
     return (
         params_a_beta1[k]*sqrt(rs) + params_a_beta2[k]*rs
-        + params_a_beta3[k]*rs**1.5 + params_a_beta4[k]*rs**(params_a_pp[k] + 1)
+        + params_a_beta3[k]*rs**Float('1.5') + params_a_beta4[k]*rs**(params_a_pp[k] + Integer(1))
     )
 
 @helper
 def g(k, rs):
     return (
-        -2*params_a_a[k]*(1 + params_a_alpha1[k]*rs)
-        * log(1 +  1/(2*params_a_a[k]*g_aux(k, rs)))
+        -Integer(2)*params_a_a[k]*(Integer(1) + params_a_alpha1[k]*rs)
+        * log(Integer(1) +  Integer(1)/(Integer(2)*params_a_a[k]*g_aux(k, rs)))
     )
 
 # Equation (8)
@@ -65,8 +65,8 @@ def g(k, rs):
 @helper
 def f_pw(rs, zeta):
     return (
-        g(1, rs) + zeta**4*f_zeta(zeta)*(g(2, rs) - g(1, rs) + g(3, rs)/params_a_fz20)
-        - f_zeta(zeta)*g(3, rs)/params_a_fz20
+        g(Integer(1), rs) + zeta**Integer(4)*f_zeta(zeta)*(g(Integer(2), rs) - g(Integer(1), rs) + g(Integer(3), rs)/params_a_fz20)
+        - f_zeta(zeta)*g(Integer(3), rs)/params_a_fz20
     )
 
 def f(rs, zeta):

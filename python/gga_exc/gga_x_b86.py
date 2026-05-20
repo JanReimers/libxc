@@ -29,7 +29,7 @@ params_a_omega = param("omega")
 
 @helper
 def b86_f(x):
-    return 1 + params_a_beta*x**2/(1 + params_a_gamma*x**2)**params_a_omega
+    return Integer(1) + params_a_beta*x**Integer(2)/(Integer(1) + params_a_gamma*x**Integer(2))**params_a_omega
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(b86_f, rs, zeta, xs0, xs1)

@@ -23,7 +23,7 @@ params_a_lambda = param("lambda")
 
 @helper
 def tflw_f(x):
-    return params_a_gamma + (params_a_lambda/8)*x**2/K_FACTOR_C
+    return params_a_gamma + (params_a_lambda/Integer(8))*x**Integer(2)/K_FACTOR_C
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(tflw_f, rs, zeta, xs0, xs1)

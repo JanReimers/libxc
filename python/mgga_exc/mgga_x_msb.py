@@ -32,13 +32,13 @@ def msb_beta(t, x):
 
 @helper
 def msb_fa(b):
-    return (1 - (2*b)**2)**3 / (1 + (2*b)**3 + params_a_b*(2*b)**6)
+    return (Integer(1) - (Integer(2)*b)**Integer(2))**Integer(3) / (Integer(1) + (Integer(2)*b)**Integer(3) + params_a_b*(Integer(2)*b)**Integer(6))
 
 @helper
 def msb_f(x, u, t):
     return (
-        ms_f0(X2S**2*x**2, 0) + \
-        msb_fa(msb_beta(t,x))*(ms_f0(X2S**2*x**2, params_a_c) - ms_f0(X2S**2*x**2, 0))
+        ms_f0(X2S**Integer(2)*x**Integer(2), Integer(0)) + \
+        msb_fa(msb_beta(t,x))*(ms_f0(X2S**Integer(2)*x**Integer(2), params_a_c) - ms_f0(X2S**Integer(2)*x**Integer(2), Integer(0)))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

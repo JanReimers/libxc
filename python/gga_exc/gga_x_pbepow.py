@@ -15,13 +15,13 @@ TYPE = "gga_exc"
 
 pbepow_kappa = KAPPA_PBE
 
-pbepow_mu = 0.2195149727645171
+pbepow_mu = Float('0.2195149727645171')
 
 # pbepow_m has to be written in float format otherwise the code is converted to C
 
 # in a numerically unstable way
 
-pbepow_m = 100.0
+pbepow_m = Float('100.0')
 
 # The geometrical series 1 + pbepow_kappa/pbepow_m * add(pbepow_yy(X2S*s)^i, i=1..pbepow_m)
 
@@ -29,7 +29,7 @@ pbepow_m = 100.0
 
 @helper
 def pbepow_f0(s):
-    return 1 - pbepow_mu*s**2 * ( ((pbepow_m * pbepow_mu * s**2) / (pbepow_m * pbepow_mu * s**2 + pbepow_kappa))**pbepow_m - 1)
+    return Integer(1) - pbepow_mu*s**Integer(2) * ( ((pbepow_m * pbepow_mu * s**Integer(2)) / (pbepow_m * pbepow_mu * s**Integer(2) + pbepow_kappa))**pbepow_m - Integer(1))
 
 @helper
 def pbepow_f(x):

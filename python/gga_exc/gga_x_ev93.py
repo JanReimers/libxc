@@ -28,7 +28,7 @@ params_a_b3 = param("b3")
 
 @helper
 def ev93_f0(s):
-    return (1 + params_a_a1*s**2 + params_a_a2*s**4 + params_a_a3*s**6)/(1 + params_a_b1*s**2 + params_a_b2*s**4 + params_a_b3*s**6)
+    return (Integer(1) + params_a_a1*s**Integer(2) + params_a_a2*s**Integer(4) + params_a_a3*s**Integer(6))/(Integer(1) + params_a_b1*s**Integer(2) + params_a_b2*s**Integer(4) + params_a_b3*s**Integer(6))
 
 @helper
 def ev93_f(x):

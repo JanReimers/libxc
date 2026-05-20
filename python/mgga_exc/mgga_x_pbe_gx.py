@@ -14,11 +14,11 @@ from mgga_x_gx import *  # $include
 TYPE = "mgga_exc"
 
 # $define mgga_x_gx_params
-pbe_gx_mu = 0.001015549
+pbe_gx_mu = Float('0.001015549')
 
 @helper
 def pbe_gx(x):
-    return 1/(1 + pbe_gx_mu*x**2)
+    return Integer(1)/(Integer(1) + pbe_gx_mu*x**Integer(2))
 
 @helper
 def pbe_gx_f(x, u, t):

@@ -33,4 +33,4 @@ params_a_c = param_array("c")
 params_a_d = param_array("d")
 
 def f(rs, z):
-    return f_th(rs, z, 0, 0, 0)
+    return f_th(rs, z, Integer(0), Integer(0), Integer(0))

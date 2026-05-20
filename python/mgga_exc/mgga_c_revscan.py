@@ -23,8 +23,8 @@ params_a_d = param("d")
 @helper
 def scan_e0_g(rs, z, t):
     return (
-        1/(2*(1 + 8*A(rs, z, t)*t**2)**(1/4))
-        + 1/(2*(1 + 80*A(rs, z, t)**2*t**4)**(1/8))
+        Integer(1)/(Integer(2)*(Integer(1) + Integer(8)*A(rs, z, t)*t**Integer(2))**(Integer(1)/Integer(4)))
+        + Integer(1)/(Integer(2)*(Integer(1) + Integer(80)*A(rs, z, t)**Integer(2)*t**Integer(4))**(Integer(1)/Integer(8)))
     )
 
 # eq (2)
@@ -32,17 +32,17 @@ def scan_e0_g(rs, z, t):
 @helper
 def scan_g_infty(s):
     return (
-        1/(2*(1 + 8*scan_chi_infty*s**2)**(1/4))
-        + 1/(2*(1 + 80*scan_chi_infty**2*s**4)**(1/8))
+        Integer(1)/(Integer(2)*(Integer(1) + Integer(8)*scan_chi_infty*s**Integer(2))**(Integer(1)/Integer(4)))
+        + Integer(1)/(Integer(2)*(Integer(1) + Integer(80)*scan_chi_infty**Integer(2)*s**Integer(4))**(Integer(1)/Integer(8)))
     )
 
 # the new correlation parameters
 
-scan_b1c = 0.030197
+scan_b1c = Float('0.030197')
 
-scan_b2c = 0.06623
+scan_b2c = Float('0.06623')
 
-scan_b3c = 0.16672
+scan_b3c = Float('0.16672')
 
 # and the parameters of f_alpha
 

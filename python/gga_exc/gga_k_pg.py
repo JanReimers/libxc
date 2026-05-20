@@ -22,7 +22,7 @@ params_a_pg_mu = param("pg_mu")
 
 @helper
 def pg_f0(s):
-    return 5/3*s**2 + exp(-params_a_pg_mu * s**2)
+    return Integer(5)/Integer(3)*s**Integer(2) + exp(-params_a_pg_mu * s**Integer(2))
 
 @helper
 def pg_f(x):

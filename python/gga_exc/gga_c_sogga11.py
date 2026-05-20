@@ -24,31 +24,31 @@ PARAMS_STRUCT = "gga_c_sogga11_params"
 params_a_sogga11_a = param_array("sogga11_a")
 params_a_sogga11_b = param_array("sogga11_b")
 
-mbeta = 15.75592*0.004235
+mbeta = Float('15.75592')*Float('0.004235')
 
 # the usual value of 0.066726
 
-malpha = mbeta/(16*2**(2/3))
+malpha = mbeta/(Integer(16)*Integer(2)**(Integer(2)/Integer(3)))
 
 @helper
 def sogga11_yy(rs, z, xt):
-    return -malpha*mphi(z)*xt**2/(rs*f_pw(rs, z))
+    return -malpha*mphi(z)*xt**Integer(2)/(rs*f_pw(rs, z))
 
 @helper
 def sogga11_f0(rs, z, xt):
-    return 1 - 1/(1 + sogga11_yy(rs, z, xt))
+    return Integer(1) - Integer(1)/(Integer(1) + sogga11_yy(rs, z, xt))
 
 @helper
 def sogga11_f1(rs, z, xt):
-    return 1 - exp(-sogga11_yy(rs, z, xt))
+    return Integer(1) - exp(-sogga11_yy(rs, z, xt))
 
 @helper
 def sogga11_t0(rs, z, xt):
-    return sum((params_a_sogga11_a[i]*sogga11_f0(rs, z, xt)**(i-1)) for i in range(1, (6) + 1))
+    return sum((params_a_sogga11_a[i]*sogga11_f0(rs, z, xt)**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))
 
 @helper
 def sogga11_t1(rs, z, xt):
-    return sum((params_a_sogga11_b[i]*sogga11_f1(rs, z, xt)**(i-1)) for i in range(1, (6) + 1))
+    return sum((params_a_sogga11_b[i]*sogga11_f1(rs, z, xt)**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))
 
 @helper
 def sogga11_f(rs, z, xt, xs0, xs1):

@@ -14,17 +14,17 @@ from gga_x_pbe import *  # $include
 TYPE = "gga_exc"
 
 # $define gga_x_pbe_sol_params
-q2d_cc = 100
+q2d_cc = Integer(100)
 
-q2d_c1 = 0.5217
+q2d_c1 = Float('0.5217')
 
 @helper
 def q2d_f1(s):
-    return pbe_f0(s)*(q2d_cc - s**4) + q2d_c1*s**3.5*(1 + s**2)
+    return pbe_f0(s)*(q2d_cc - s**Integer(4)) + q2d_c1*s**Float('3.5')*(Integer(1) + s**Integer(2))
 
 @helper
 def q2d_f2(s):
-    return q2d_cc + s**6
+    return q2d_cc + s**Integer(6)
 
 @helper
 def q2d_f(x):

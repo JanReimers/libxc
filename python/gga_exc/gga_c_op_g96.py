@@ -15,7 +15,7 @@ from op import *  # $include
 TYPE = "gga_exc"
 
 # Not that the files have to be included in this specific order
-op_qab = 2.3638
+op_qab = Float('2.3638')
 
 @helper
 def op_enhancement(xs):

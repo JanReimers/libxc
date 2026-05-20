@@ -22,23 +22,23 @@ params_a_csk_a = param("csk_a")
 
 @helper
 def csk_p(x):
-    return X2S**2*x**2
+    return X2S**Integer(2)*x**Integer(2)
 
 @helper
 def csk_q(u):
-    return X2S**2*u
+    return X2S**Integer(2)*u
 
 # Equation (21)
 
 @helper
 def csk_z(p, q):
-    return 20/9*q - 40/27*p
+    return Integer(20)/Integer(9)*q - Integer(40)/Integer(27)*p
 
 # Equation (22)
 
 @helper
 def csk_f0(p, q, z):
-    return 1 + 5*p/3 + z*csk_I(z)
+    return Integer(1) + Integer(5)*p/Integer(3) + z*csk_I(z)
 
 #
 
@@ -52,18 +52,18 @@ def csk_f0(p, q, z):
 
 @helper
 def csk_I_negz(z):
-    return (1 - exp(-1/abs(z)**params_a_csk_a))**(1/params_a_csk_a)
+    return (Integer(1) - exp(-Integer(1)/abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
 
-csk_I_cutoff_small = (-log(DBL_EPSILON))**(-1/params_a_csk_a)
+csk_I_cutoff_small = (-log(DBL_EPSILON))**(-Integer(1)/params_a_csk_a)
 
-csk_I_cutoff_large = (-log(1 - DBL_EPSILON))**(-1/params_a_csk_a)
+csk_I_cutoff_large = (-log(Integer(1) - DBL_EPSILON))**(-Integer(1)/params_a_csk_a)
 
 @helper
 def csk_I(z):
     return (
         my_piecewise5(
-        z < -csk_I_cutoff_large, 0,
-        z > -csk_I_cutoff_small, 1,
+        z < -csk_I_cutoff_large, Integer(0),
+        z > -csk_I_cutoff_small, Integer(1),
         csk_I_negz(m_max(m_min(z, -csk_I_cutoff_small), -csk_I_cutoff_large))
         )
     )

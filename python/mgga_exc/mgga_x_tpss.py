@@ -52,7 +52,7 @@ def tpss_a1(x, t):
 
 @helper
 def tpss_f(x, u, t):
-    return 1 + tpss_kappa(x, t)*(1 - tpss_a1(x, t))
+    return Integer(1) + tpss_kappa(x, t)*(Integer(1) - tpss_a1(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(tpss_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -26,7 +26,7 @@ params_a_beta = param("beta")
 
 @helper
 def bkl_f0(s):
-    return 1 + params_a_gamma*params_a_kappa*(exp(-params_a_alpha*params_a_mu1*s**2) - exp(-params_a_beta*params_a_mu1*s**2))
+    return Integer(1) + params_a_gamma*params_a_kappa*(exp(-params_a_alpha*params_a_mu1*s**Integer(2)) - exp(-params_a_beta*params_a_mu1*s**Integer(2)))
 
 @helper
 def bkl_f(x):

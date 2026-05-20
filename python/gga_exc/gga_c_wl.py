@@ -12,17 +12,17 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-a = -0.74860
+a = -Float('0.74860')
 
-b = 0.06001
+b = Float('0.06001')
 
-c = 3.60073
+c = Float('3.60073')
 
-d = 0.90000
+d = Float('0.90000')
 
 @helper
 def f_num(z, xt):
-    return sqrt(1 - z**2)*(a + b*xt)
+    return sqrt(Integer(1) - z**Integer(2))*(a + b*xt)
 
 @helper
 def f_den(rs, xs0, xs1):

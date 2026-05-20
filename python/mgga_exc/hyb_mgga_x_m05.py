@@ -25,7 +25,7 @@ params_a_a = param("a")
 
 @helper
 def m05_f(x, u, t):
-    return + params_a_csi_HF*pbe_f(x)*mgga_series_w(params_a_a, 12, t)
+    return + params_a_csi_HF*pbe_f(x)*mgga_series_w(params_a_a, Integer(12), t)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(m05_f, rs, z, xs0, xs1, u0, u1, t0, t1)

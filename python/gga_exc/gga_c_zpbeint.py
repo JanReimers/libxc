@@ -27,7 +27,7 @@ params_a_alpha = param("alpha")
 
 @helper
 def ff(z, t):
-    return mphi(z)**(params_a_alpha*t**3)
+    return mphi(z)**(params_a_alpha*t**Integer(3))
 
 def f(rs, z, xt, xs0, xs1):
     return f_pw(rs, z) + ff(z, tp(rs, z, xt))*fH(rs, z, tp(rs, z, xt))

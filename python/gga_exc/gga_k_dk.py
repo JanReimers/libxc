@@ -24,8 +24,8 @@ params_a_bb = param_array("bb")
 @helper
 def dk_f(x):
     return (
-        sum((params_a_aa[i]*x**(2*(i-1))) for i in range(1, (5) + 1)) /
-        sum((params_a_bb[i]*x**(2*(i-1))) for i in range(1, (5) + 1))
+        sum((params_a_aa[i]*x**(Integer(2)*(i-Integer(1)))) for i in range(Integer(1), (Integer(5)) + Integer(1))) /
+        sum((params_a_bb[i]*x**(Integer(2)*(i-Integer(1)))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
     )
 
 def f(rs, zeta, xt, xs0, xs1):

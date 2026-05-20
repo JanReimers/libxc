@@ -12,21 +12,21 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "lda_exc"
 
-AA = -0.655868
+AA = -Float('0.655868')
 
-BB = 4.888270
+BB = Float('4.888270')
 
-CC = 3.177037
+CC = Float('3.177037')
 
-DD = 0.897889
+DD = Float('0.897889')
 
 @helper
 def phi(z):
-    return 1/2*(opz_pow_n(z,2/3) + opz_pow_n(-z,2/3))
+    return Integer(1)/Integer(2)*(opz_pow_n(z,Integer(2)/Integer(3)) + opz_pow_n(-z,Integer(2)/Integer(3)))
 
 @helper
 def f_rc04(rs, zeta):
-    return phi(zeta)**3 * (AA*atan(BB + CC*rs) + DD)/rs
+    return phi(zeta)**Integer(3) * (AA*atan(BB + CC*rs) + DD)/rs
 
 def f(rs, zeta):
     return f_rc04(rs, zeta)

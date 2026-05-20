@@ -25,4 +25,4 @@ params_a_csk_cq = param("csk_cq")
 
 @helper
 def csk_z(p, q):
-    return 1 + params_a_csk_cp*p + params_a_csk_cq*q - (1 + 5*p/3)
+    return Integer(1) + params_a_csk_cp*p + params_a_csk_cq*q - (Integer(1) + Integer(5)*p/Integer(3))

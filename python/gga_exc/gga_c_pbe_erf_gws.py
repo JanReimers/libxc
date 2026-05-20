@@ -42,7 +42,7 @@ pbe_c_erf_gws_a_c = params_a_a_c
 
 @helper
 def pbe_c_erf_gws_kS(rs):
-    return (3/(4*pi*n_total(rs)))**(1/3)
+    return (Integer(3)/(Integer(4)*pi*n_total(rs)))**(Integer(1)/Integer(3))
 
 # eq. (6)
 
@@ -54,13 +54,13 @@ def pbe_c_erf_gws_beta(rs, z):
 
 @helper
 def pbe_c_erf_gws_A(rs, z):
-    return pbe_c_erf_gws_beta(rs, z)/(pbe_c_erf_gws_gamma*(exp(-lda_c_pw_erf_f(rs,z)/((mphi(z)**3)*pbe_c_erf_gws_gamma))-1))
+    return pbe_c_erf_gws_beta(rs, z)/(pbe_c_erf_gws_gamma*(exp(-lda_c_pw_erf_f(rs,z)/((mphi(z)**Integer(3))*pbe_c_erf_gws_gamma))-Integer(1)))
 
 # second eq. of eq. (6)
 
 @helper
 def pbe_c_erf_gws_H(rs, z, t):
-    return pbe_c_erf_gws_gamma*(mphi(z)**3)*ln(1 + pbe_c_erf_gws_beta(rs,z)*t**2/pbe_c_erf_gws_gamma*((1+pbe_c_erf_gws_A(rs,z)*t**2)/(1+pbe_c_erf_gws_A(rs,z)*t**2+pbe_c_erf_gws_A(rs,z)**2*t**4)))
+    return pbe_c_erf_gws_gamma*(mphi(z)**Integer(3))*ln(Integer(1) + pbe_c_erf_gws_beta(rs,z)*t**Integer(2)/pbe_c_erf_gws_gamma*((Integer(1)+pbe_c_erf_gws_A(rs,z)*t**Integer(2))/(Integer(1)+pbe_c_erf_gws_A(rs,z)*t**Integer(2)+pbe_c_erf_gws_A(rs,z)**Integer(2)*t**Integer(4))))
 
 # first eq. of eq. (6)
 

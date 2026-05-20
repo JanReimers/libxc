@@ -24,7 +24,7 @@ params_a_gamma = param("gamma")
 
 @helper
 def optx_f(x):
-    return params_a_a + params_a_b*(params_a_gamma*x**2/(1 + params_a_gamma*x**2))**2
+    return params_a_a + params_a_b*(params_a_gamma*x**Integer(2)/(Integer(1) + params_a_gamma*x**Integer(2)))**Integer(2)
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(optx_f, rs, z, xs0, xs1)

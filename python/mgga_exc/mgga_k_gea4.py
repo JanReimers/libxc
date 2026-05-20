@@ -18,11 +18,11 @@ def gea4_s(x):
 
 @helper
 def gea4_q(u):
-    return X2S**2*u
+    return X2S**Integer(2)*u
 
 @helper
 def gea4_f0(s, q):
-    return 1 + 5/27*s**2 + 20/9*q + 8/81*q**2 - 1/9*s**2*q + 8/243*s**4
+    return Integer(1) + Integer(5)/Integer(27)*s**Integer(2) + Integer(20)/Integer(9)*q + Integer(8)/Integer(81)*q**Integer(2) - Integer(1)/Integer(9)*s**Integer(2)*q + Integer(8)/Integer(243)*s**Integer(4)
 
 @helper
 def gea4_f(x, u):

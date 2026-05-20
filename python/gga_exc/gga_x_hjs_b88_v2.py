@@ -19,11 +19,11 @@ from gga_x_hjs import *  # $include
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_x_hjs_params"
 
-hjs2_xi = 1/(exp(20) - 1)
+hjs2_xi = Integer(1)/(exp(Integer(20)) - Integer(1))
 
 @helper
 def hjs2_fs(s):
-    return -log((exp(-s) + hjs2_xi)/(1 + hjs2_xi))
+    return -log((exp(-s) + hjs2_xi)/(Integer(1) + hjs2_xi))
 
 @helper
 def hjs_fx(rs, z, x):

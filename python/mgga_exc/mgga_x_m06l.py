@@ -24,7 +24,7 @@ PARAMS_STRUCT = "mgga_x_m06l_params"
 params_a_d = param("d")
 params_a_a = param("a")
 
-m06_alpha = 0.00186726
+m06_alpha = Float('0.00186726')
 
 m06_coeff_d = params_a_d
 
@@ -35,8 +35,8 @@ m06_coeff_d = params_a_d
 @helper
 def m06_f(x, u, t):
     return (
-        + pbe_f(x)*mgga_series_w(params_a_a, 12, t)
-        + gtv4(m06_alpha, m06_coeff_d, x, 2*(t - K_FACTOR_C))
+        + pbe_f(x)*mgga_series_w(params_a_a, Integer(12), t)
+        + gtv4(m06_alpha, m06_coeff_d, x, Integer(2)*(t - K_FACTOR_C))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

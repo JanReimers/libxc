@@ -16,7 +16,7 @@ TYPE = "gga_exc"
 
 # Note that the files have to be included in this specific order
 # $define gga_x_pbe_params
-op_qab = 2.3789
+op_qab = Float('2.3789')
 
 @helper
 def op_enhancement(xs):

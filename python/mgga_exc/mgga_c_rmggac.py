@@ -16,35 +16,35 @@ TYPE = "mgga_exc"
 # Override definition of beta
 @helper
 def mbeta(rs, t):
-    return 0.066725
+    return Float('0.066725')
 
-rmggac_gamma1 = 0.08
+rmggac_gamma1 = Float('0.08')
 
-rmggac_gamma2 = 0.3
+rmggac_gamma2 = Float('0.3')
 
 @helper
 def rmggac_g(alpha, s):
-    return (1 + rmggac_gamma1)*alpha/(rmggac_gamma1 + alpha + rmggac_gamma2*s**2)
+    return (Integer(1) + rmggac_gamma1)*alpha/(rmggac_gamma1 + alpha + rmggac_gamma2*s**Integer(2))
 
 @helper
 def rmggac_f2(alpha, s):
-    return 3*rmggac_g(alpha, s)**3/(1 + rmggac_g(alpha, s)**3 + rmggac_g(alpha, s)**6)
+    return Integer(3)*rmggac_g(alpha, s)**Integer(3)/(Integer(1) + rmggac_g(alpha, s)**Integer(3) + rmggac_g(alpha, s)**Integer(6))
 
 @helper
 def rmggac_f1(alpha, s):
-    return 1 - rmggac_f2(alpha, s)
+    return Integer(1) - rmggac_f2(alpha, s)
 
-rmggac_gamma = 0.031091
+rmggac_gamma = Float('0.031091')
 
 # from mmga_c_r2scan
 
 @helper
 def rmggac_w1(rs, z):
-    return exp(-f_pw(rs, z)/(rmggac_gamma*mphi(z)**3)) - 1
+    return exp(-f_pw(rs, z)/(rmggac_gamma*mphi(z)**Integer(3))) - Integer(1)
 
 @helper
 def rmggac_H1(rs, z, t):
-    return rmggac_gamma*mphi(z)**3*log(1 + rmggac_w1(rs, z) * (1 - scan_e0_g(rs, z, t)))
+    return rmggac_gamma*mphi(z)**Integer(3)*log(Integer(1) + rmggac_w1(rs, z) * (Integer(1) - scan_e0_g(rs, z, t)))
 
 @helper
 def rmggac_eps1(rs, z, t):
@@ -52,7 +52,7 @@ def rmggac_eps1(rs, z, t):
 
 @helper
 def rmggac_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**2/4)/(2**(1/3)*K_FACTOR_C)
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(4))/(Integer(2)**(Integer(1)/Integer(3))*K_FACTOR_C)
 
 @helper
 def rmggac_f(rs, z, xt, xs0, xs1, ts0, ts1):
@@ -66,4 +66,4 @@ def rmggac_f(rs, z, xt, xs0, xs1, ts0, ts1):
 # the functional is written for the other convention for tau
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
-    return rmggac_f(rs, z, xt, xs0, xs1, 2*ts0, 2*ts1)
+    return rmggac_f(rs, z, xt, xs0, xs1, Integer(2)*ts0, Integer(2)*ts1)

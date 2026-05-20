@@ -13,13 +13,13 @@ from lda_c_rc04 import *  # $include
 
 TYPE = "gga_exc"
 
-msigma = 1.43
+msigma = Float('1.43')
 
-malpha = 2.30
+malpha = Float('2.30')
 
 @helper
 def Bs(s):
-    return 1/(1 + msigma*s**malpha)
+    return Integer(1)/(Integer(1) + msigma*s**malpha)
 
 @helper
 def f_tcs(rs, z, xt):

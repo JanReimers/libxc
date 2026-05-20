@@ -33,7 +33,7 @@ params_a_a10 = param("a10")
 
 @helper
 def airy_f0(s):
-    return params_a_a1 * s**params_a_a2/(1 + params_a_a3 * s**params_a_a2)**params_a_a4 + (1 - params_a_a5*s**params_a_a6 + params_a_a7*s**params_a_a8)/(1 + params_a_a9*s**params_a_a10)
+    return params_a_a1 * s**params_a_a2/(Integer(1) + params_a_a3 * s**params_a_a2)**params_a_a4 + (Integer(1) - params_a_a5*s**params_a_a6 + params_a_a7*s**params_a_a8)/(Integer(1) + params_a_a9*s**params_a_a10)
 
 @helper
 def airy_f(x):

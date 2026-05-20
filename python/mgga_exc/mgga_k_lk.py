@@ -22,35 +22,35 @@ params_a_kappa = param("kappa")
 
 @helper
 def lk_p(x):
-    return X2S**2*x**2
+    return X2S**Integer(2)*x**Integer(2)
 
 @helper
 def lk_q(u):
-    return X2S**2*u
+    return X2S**Integer(2)*u
 
 # Equation (10)
 
 @helper
 def lk_delta(p, q):
-    return 8/81*q**2 - 1/9*p*q + 8/243*p**2
+    return Integer(8)/Integer(81)*q**Integer(2) - Integer(1)/Integer(9)*p*q + Integer(8)/Integer(243)*p**Integer(2)
 
 # Equation (15)
 
 @helper
 def lk_f0(x1, x2):
-    return 1 + params_a_kappa*(2 - 1/(1+x1/params_a_kappa) - 1/(1+x2/params_a_kappa))
+    return Integer(1) + params_a_kappa*(Integer(2) - Integer(1)/(Integer(1)+x1/params_a_kappa) - Integer(1)/(Integer(1)+x2/params_a_kappa))
 
 # Equation (16)
 
 @helper
 def lk_x1(p, q):
-    return 5/27*p + lk_delta(p,q) + (5/27*p)**2/params_a_kappa
+    return Integer(5)/Integer(27)*p + lk_delta(p,q) + (Integer(5)/Integer(27)*p)**Integer(2)/params_a_kappa
 
 # Equation (17)
 
 @helper
 def lk_x2(p, q):
-    return 2*(5/27*p)*lk_delta(p,q)/params_a_kappa + (5/27*p)**3/params_a_kappa**2
+    return Integer(2)*(Integer(5)/Integer(27)*p)*lk_delta(p,q)/params_a_kappa + (Integer(5)/Integer(27)*p)**Integer(3)/params_a_kappa**Integer(2)
 
 # Full functional
 

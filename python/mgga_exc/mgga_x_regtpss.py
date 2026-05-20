@@ -14,19 +14,19 @@ from mgga_x_tpss import *  # $include
 TYPE = "mgga_exc"
 
 # $define mgga_x_revtpss_params
-reg_c = 3
+reg_c = Integer(3)
 
-reg_d = 1.475
+reg_d = Float('1.475')
 
 @helper
 def reg_f_a(a):
-    return (1 - a)**3/(1 + (reg_d*a)**2)**(3/2)
+    return (Integer(1) - a)**Integer(3)/(Integer(1) + (reg_d*a)**Integer(2))**(Integer(3)/Integer(2))
 
 # Eq. (12). Note that alpha = 0 => t = x^2/8
 
 @helper
 def reg_f(x, u, t):
-    return tpss_f(x, u, t) + reg_f_a(tpss_alpha(x, t))*exp(-reg_c*X2S**2*x**2)*(tpss_f(x, u, x**2/8) - tpss_f(x, u, t))
+    return tpss_f(x, u, t) + reg_f_a(tpss_alpha(x, t))*exp(-reg_c*X2S**Integer(2)*x**Integer(2))*(tpss_f(x, u, x**Integer(2)/Integer(8)) - tpss_f(x, u, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(reg_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -28,21 +28,21 @@ params_a_c = param("c")
 
 @helper
 def msb86bl_fa(a):
-    return (1 - a**2)**3 / (1 + a**3 + params_a_b*a**6)
+    return (Integer(1) - a**Integer(2))**Integer(3) / (Integer(1) + a**Integer(3) + params_a_b*a**Integer(6))
 
 @helper
 def msb86bl_f0(p, c):
-    return 1 + (MU_GE*p + c)/(1 + (MU_GE*p + c)/params_a_kappa)**(4/5)
+    return Integer(1) + (MU_GE*p + c)/(Integer(1) + (MU_GE*p + c)/params_a_kappa)**(Integer(4)/Integer(5))
 
 @helper
 def msb86bl_alpha(t, x):
-    return (t - x**2/8)/(K_FACTOR_C + params_a_eta*x**2/8)
+    return (t - x**Integer(2)/Integer(8))/(K_FACTOR_C + params_a_eta*x**Integer(2)/Integer(8))
 
 @helper
 def msb86bl_f(x, u, t):
     return (
-        msb86bl_f0(X2S**2*x**2, 0) + \
-        msb86bl_fa(msb86bl_alpha(t,x))*(msb86bl_f0(X2S**2*x**2, params_a_c) - msb86bl_f0(X2S**2*x**2, 0))
+        msb86bl_f0(X2S**Integer(2)*x**Integer(2), Integer(0)) + \
+        msb86bl_fa(msb86bl_alpha(t,x))*(msb86bl_f0(X2S**Integer(2)*x**Integer(2), params_a_c) - msb86bl_f0(X2S**Integer(2)*x**Integer(2), Integer(0)))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

@@ -14,7 +14,7 @@ TYPE = "gga_exc"
 
 @helper
 def pearson_f0(s):
-    return 1 + 5/27*s**2/(1 + s**6)
+    return Integer(1) + Integer(5)/Integer(27)*s**Integer(2)/(Integer(1) + s**Integer(6))
 
 @helper
 def pearson_f(x):

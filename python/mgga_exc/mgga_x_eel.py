@@ -26,13 +26,13 @@ params_a_a0 = param("a0")
 
 @helper
 def eel_G(x):
-    return scan_h0x*(1 - my_piecewise3(x>params_a_x0, exp(-params_a_c*(m_max(x-params_a_x0,0))**(-1/4)), 0))
+    return scan_h0x*(Integer(1) - my_piecewise3(x>params_a_x0, exp(-params_a_c*(m_max(x-params_a_x0,Integer(0)))**(-Integer(1)/Integer(4))), Integer(0)))
 
 # Equation 22
 
 @helper
 def eel_k(a0):
-    return (1-scan_h0x)/( eel_G(3*a0*tanh(1/a0)/5) - scan_h0x)
+    return (Integer(1)-scan_h0x)/( eel_G(Integer(3)*a0*tanh(Integer(1)/a0)/Integer(5)) - scan_h0x)
 
 # Equation 19
 
@@ -44,7 +44,7 @@ def eel_atilde(a):
 
 @helper
 def eel_Fx(s, a):
-    return eel_k(params_a_a0)*(eel_G(s**2 + 3*eel_atilde(a)/5) - eel_G(s**2)) + eel_G(s**2)
+    return eel_k(params_a_a0)*(eel_G(s**Integer(2) + Integer(3)*eel_atilde(a)/Integer(5)) - eel_G(s**Integer(2))) + eel_G(s**Integer(2))
 
 # Conversion to libxc parameters
 

@@ -27,17 +27,17 @@ params_a_m1 = param("m1")
 @helper
 def lypr_eta(rr):
     return (
-        -2/(3*sqrt(pi))*params_a_m2*params_a_omega
-        * exp(-params_a_m2**2*params_a_omega**2*rr**2)
+        -Integer(2)/(Integer(3)*sqrt(pi))*params_a_m2*params_a_omega
+        * exp(-params_a_m2**Integer(2)*params_a_omega**Integer(2)*rr**Integer(2))
     )
 
 @helper
 def lypr_t7(rr, z, xt, xs0, xs1):
     return (
-        -rr * (1 - z**2)/4 * (
-        + 7/6*(xt**2 - lyp_aux6*(xs0**2*opz_pow_n(z,8/3) + xs1**2*opz_pow_n(-z,8/3)))
-        + (1 + (1 + z)/6)*xs0**2*lyp_aux6*opz_pow_n( z, 8/3)
-        + (1 + (1 - z)/6)*xs1**2*lyp_aux6*opz_pow_n(-z, 8/3)
+        -rr * (Integer(1) - z**Integer(2))/Integer(4) * (
+        + Integer(7)/Integer(6)*(xt**Integer(2) - lyp_aux6*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3))))
+        + (Integer(1) + (Integer(1) + z)/Integer(6))*xs0**Integer(2)*lyp_aux6*opz_pow_n( z, Integer(8)/Integer(3))
+        + (Integer(1) + (Integer(1) - z)/Integer(6))*xs1**Integer(2)*lyp_aux6*opz_pow_n(-z, Integer(8)/Integer(3))
         )
     )
 

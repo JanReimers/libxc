@@ -13,18 +13,18 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "lda_exc"
 
 # eq 26
-a1 = -0.0357
+a1 = -Float('0.0357')
 
-a2 = 0.0562
+a2 = Float('0.0562')
 
-b1 = -0.0311
+b1 = -Float('0.0311')
 
-b2 = 2.39
+b2 = Float('2.39')
 
 # eq 25
 
 def f(rs, zeta):
     return (
-        a1/(1 + a2*rs/RS_FACTOR)
+        a1/(Integer(1) + a2*rs/RS_FACTOR)
         + b1*log((rs/RS_FACTOR + b2)/(rs/RS_FACTOR))
     )

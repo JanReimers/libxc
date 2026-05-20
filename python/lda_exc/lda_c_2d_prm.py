@@ -23,7 +23,7 @@ PARAMS_STRUCT = "lda_c_2d_prm_params"
 # $define xc_dimensions_2d
 params_a_c = param("c")
 
-prm_q = 3.9274
+prm_q = Float('3.9274')
 
 # 2.258
 
@@ -35,19 +35,19 @@ def beta(rs):
 
 @helper
 def phi(rs):
-    return beta(rs)/(beta(rs) + sqrt(pi)/2)
+    return beta(rs)/(beta(rs) + sqrt(pi)/Integer(2))
 
 # original version has (phi-1)^2
 
 @helper
 def f0(rs):
     return (
-        + sqrt(pi)*beta(rs)*(phi(rs) - 1)/(2*sqrt(2 + params_a_c))
-        + phi(rs)*(phi(rs) - 1)/(2 + params_a_c)
-        + sqrt(pi)*phi(rs)*phi(rs)/(4*beta(rs)*(2 + params_a_c)**1.5)
-        + sqrt(pi)*beta(rs)*(phi(rs) - 1)/sqrt(1 + params_a_c)
-        + phi(rs)/(1 + params_a_c)
+        + sqrt(pi)*beta(rs)*(phi(rs) - Integer(1))/(Integer(2)*sqrt(Integer(2) + params_a_c))
+        + phi(rs)*(phi(rs) - Integer(1))/(Integer(2) + params_a_c)
+        + sqrt(pi)*phi(rs)*phi(rs)/(Integer(4)*beta(rs)*(Integer(2) + params_a_c)**Float('1.5'))
+        + sqrt(pi)*beta(rs)*(phi(rs) - Integer(1))/sqrt(Integer(1) + params_a_c)
+        + phi(rs)/(Integer(1) + params_a_c)
     )
 
 def f(rs, z):
-    return f0(rs)*pi/(2*prm_q*prm_q)
+    return f0(rs)*pi/(Integer(2)*prm_q*prm_q)

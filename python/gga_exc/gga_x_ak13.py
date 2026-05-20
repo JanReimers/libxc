@@ -23,7 +23,7 @@ params_a_B2 = param("B2")
 
 @helper
 def ak13_f0(s):
-    return 1 + params_a_B1*s*log(1 + s) + params_a_B2*s*log(1 + log(1 + s))
+    return Integer(1) + params_a_B1*s*log(Integer(1) + s) + params_a_B2*s*log(Integer(1) + log(Integer(1) + s))
 
 @helper
 def ak13_f(x):

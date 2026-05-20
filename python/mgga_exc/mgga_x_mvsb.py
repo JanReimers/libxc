@@ -29,8 +29,8 @@ def mvsb_beta(t, x):
 @helper
 def mvsb_f(x, u, t):
     return (
-        (1 + params_a_k0*mvs_fa(mvsb_beta(t,x)))
-        / (1 + params_a_b*(X2S*x)**4)**(1/8)
+        (Integer(1) + params_a_k0*mvs_fa(mvsb_beta(t,x)))
+        / (Integer(1) + params_a_b*(X2S*x)**Integer(4))**(Integer(1)/Integer(8))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

@@ -23,7 +23,7 @@ params_a_ltafrac = param("ltafrac")
 
 @helper
 def lta_f(x, u, t):
-    return (t/K_FACTOR_C)**(4*params_a_ltafrac/5)
+    return (t/K_FACTOR_C)**(Integer(4)*params_a_ltafrac/Integer(5))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(lta_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -33,7 +33,7 @@ params_a_ftilde = param("ftilde")
 
 @helper
 def p86_DD(z):
-    return sqrt(opz_pow_n(z,5/3) + opz_pow_n(-z,5/3))/sqrt(2)
+    return sqrt(opz_pow_n(z,Integer(5)/Integer(3)) + opz_pow_n(-z,Integer(5)/Integer(3)))/sqrt(Integer(2))
 
 # Equation (6)
 
@@ -41,7 +41,7 @@ def p86_DD(z):
 def p86_CC(rs):
     return (
         + params_a_aa
-        + (params_a_bb + params_a_malpha*rs + params_a_mbeta*rs**2)/(1 + params_a_mgamma*rs + params_a_mdelta*rs**2 + 1.0e4*params_a_mbeta*rs**3)
+        + (params_a_bb + params_a_malpha*rs + params_a_mbeta*rs**Integer(2))/(Integer(1) + params_a_mgamma*rs + params_a_mdelta*rs**Integer(2) + Float('1.0e4')*params_a_mbeta*rs**Integer(3))
     )
 
 p86_CCinf = params_a_aa + params_a_bb
@@ -60,7 +60,7 @@ def p86_mPhi(rs, xt):
 
 @helper
 def p86_H(rs, z, xt):
-    return p86_x1(rs, xt)**2*exp(-p86_mPhi(rs, xt))*p86_CC(rs)/p86_DD(z)
+    return p86_x1(rs, xt)**Integer(2)*exp(-p86_mPhi(rs, xt))*p86_CC(rs)/p86_DD(z)
 
 @helper
 def f_p86(rs, z, xt, xs0, xs1):

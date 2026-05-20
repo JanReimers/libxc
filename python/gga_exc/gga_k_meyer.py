@@ -15,19 +15,19 @@ TYPE = "gga_exc"
 # eqn (5)
 @helper
 def meyer_feta(y):
-    return 1/2*(1 + (1 - y**2)*log((1 + y)/abs(1 - y))/(2*y))
+    return Integer(1)/Integer(2)*(Integer(1) + (Integer(1) - y**Integer(2))*log((Integer(1) + y)/abs(Integer(1) - y))/(Integer(2)*y))
 
 # eqn (7)
 
 @helper
 def meyer_lambda(y):
-    return (1 - meyer_feta(y)) / (3 * y**2 * meyer_feta(y))
+    return (Integer(1) - meyer_feta(y)) / (Integer(3) * y**Integer(2) * meyer_feta(y))
 
 # enhancement factor from eqn (1)
 
 @helper
 def meyer_f(x):
-    return 1 + meyer_lambda(X2S*x/6)*x**2/(8*K_FACTOR_C)
+    return Integer(1) + meyer_lambda(X2S*x/Integer(6))*x**Integer(2)/(Integer(8)*K_FACTOR_C)
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(meyer_f, rs, zeta, xs0, xs1)

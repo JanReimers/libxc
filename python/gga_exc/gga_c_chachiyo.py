@@ -26,13 +26,13 @@ params_a_h = param("h")
 
 @helper
 def cha_t(rs, xt):
-    return (pi/3)**(1/6) / 4 * n_total(rs)**(1/6) * xt
+    return (pi/Integer(3))**(Integer(1)/Integer(6)) / Integer(4) * n_total(rs)**(Integer(1)/Integer(6)) * xt
 
 # The full functional that agrees with the given reference values is
 
 @helper
 def f_chachiyo_gga(rs, z, xt, xs0, xs1):
-    return f_chachiyo(rs, z) * (1 + cha_t(rs, xt)**2)**(params_a_h / f_chachiyo(rs, z))
+    return f_chachiyo(rs, z) * (Integer(1) + cha_t(rs, xt)**Integer(2))**(params_a_h / f_chachiyo(rs, z))
 
 def f(rs, z, xt, xs0, xs1):
     return f_chachiyo_gga(rs, z, xt, xs0, xs1)

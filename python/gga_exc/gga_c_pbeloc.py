@@ -14,12 +14,12 @@ from gga_c_pbe import *  # $include
 TYPE = "gga_exc"
 
 # $define gga_c_pbe_params
-pbeloc_b0 = 0.0375
+pbeloc_b0 = Float('0.0375')
 
-pbeloc_a = 0.08
+pbeloc_a = Float('0.08')
 
 # we redefine beta here
 
 @helper
 def mbeta(rs, t):
-    return pbeloc_b0 + pbeloc_a*t**2*(1 - exp(-rs**2))
+    return pbeloc_b0 + pbeloc_a*t**Integer(2)*(Integer(1) - exp(-rs**Integer(2)))

@@ -25,11 +25,11 @@ def ityh_attenuation(a):
 
 @helper
 def ityh_k_GGA(rs, z, xs):
-    return sqrt(9*pi/(2*X_FACTOR_C*ityh_enhancement(xs))) * n_spin(rs, z)**(1/3)
+    return sqrt(Integer(9)*pi/(Integer(2)*X_FACTOR_C*ityh_enhancement(xs))) * n_spin(rs, z)**(Integer(1)/Integer(3))
 
 @helper
 def ityh_aa(rs, z, xs):
-    return p_a_cam_omega/(2*ityh_k_GGA(rs, z, xs))
+    return p_a_cam_omega/(Integer(2)*ityh_k_GGA(rs, z, xs))
 
 @helper
 def ityh_f_aa(rs, z, xs):

@@ -30,7 +30,7 @@ beta = Symbol("beta")
 
 @helper
 def hcth_b88x(beta, x):
-    return beta*x**2/(1+params_a_gamma*beta*x*asinh(x))
+    return beta*x**Integer(2)/(Integer(1)+params_a_gamma*beta*x*asinh(x))
 
 # eq 30
 

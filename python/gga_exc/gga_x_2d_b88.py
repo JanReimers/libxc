@@ -13,15 +13,15 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "gga_exc"
 
 # $define xc_dimensions_2d
-_2d_b88_beta = 0.007
+_2d_b88_beta = Float('0.007')
 
-_2d_b88_csi = 8
+_2d_b88_csi = Integer(8)
 
 # for harmonic potentials
 
 @helper
 def _2d_b88_f(x):
-    return 1 + _2d_b88_beta/X_FACTOR_2D_C*x**2/(1 + _2d_b88_csi*_2d_b88_beta*x*asinh(x))
+    return Integer(1) + _2d_b88_beta/X_FACTOR_2D_C*x**Integer(2)/(Integer(1) + _2d_b88_csi*_2d_b88_beta*x*asinh(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(_2d_b88_f, rs, zeta, xs0, xs1)

@@ -12,13 +12,13 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-a = -1
+a = -Integer(1)
 
-b = 11.8
+b = Float('11.8')
 
-c = 0.150670
+c = Float('0.150670')
 
-d = 11.02e-3/RS_FACTOR
+d = Float('11.02e-3')/RS_FACTOR
 
 # I added an abs() to this equation, as otherwise the f_num is
 
@@ -30,11 +30,11 @@ d = 11.02e-3/RS_FACTOR
 
 @helper
 def f_num(z):
-    return a*sqrt(1 -  m_max(m_abs(z), 1e-10)**(5/3))
+    return a*sqrt(Integer(1) -  m_max(m_abs(z), Float('1e-10'))**(Integer(5)/Integer(3)))
 
 @helper
 def f_den(rs, xt):
-    return b + c*xt**(51/16) + d*xt**2*rs + rs
+    return b + c*xt**(Integer(51)/Integer(16)) + d*xt**Integer(2)*rs + rs
 
 # Equation (25)
 

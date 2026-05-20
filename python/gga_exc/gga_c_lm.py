@@ -28,13 +28,13 @@ PARAMS_STRUCT = "gga_c_lm_params"
 # from Rydberg to Hartree
 params_a_lm_f = param("lm_f")
 
-lm_J = pi/(16*(3*pi**2)**(4/3))
+lm_J = pi/(Integer(16)*(Integer(3)*pi**Integer(2))**(Integer(4)/Integer(3)))
 
 # Equation (2.23) in Hu-Langreth
 
 @helper
 def lm_d(z):
-    return sqrt(opz_pow_n(z, 5/3) + opz_pow_n(-z, 5/3))/sqrt(2)
+    return sqrt(opz_pow_n(z, Integer(5)/Integer(3)) + opz_pow_n(-z, Integer(5)/Integer(3)))/sqrt(Integer(2))
 
 # F parameter, see after eqn (2.25) in Hu-Langreth; this yields
 
@@ -44,22 +44,22 @@ def lm_d(z):
 
 # but that f = 0.17 is preferable
 
-lm_F = 2*sqrt(3)*params_a_lm_f / (2*(3/pi)**(1/6))
+lm_F = Integer(2)*sqrt(Integer(3))*params_a_lm_f / (Integer(2)*(Integer(3)/pi)**(Integer(1)/Integer(6)))
 
 # First term in eqn (2.25) in Hu-Langreth
 
 @helper
 def lm_t1(z, xs0, xs1):
-    return -7/(9*2**(5/3)) * (xs0**2*opz_pow_n(z, 4/3) + xs1**2*opz_pow_n(-z, 4/3))
+    return -Integer(7)/(Integer(9)*Integer(2)**(Integer(5)/Integer(3))) * (xs0**Integer(2)*opz_pow_n(z, Integer(4)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z, Integer(4)/Integer(3)))
 
 # Second term in eqn (2.25) in Hu-Langreth
 
 @helper
 def lm_t2(rs, z, xt):
-    return 2/lm_d(z) * exp(-lm_F*xt*n_total(rs)**(1/6)) * xt**2
+    return Integer(2)/lm_d(z) * exp(-lm_F*xt*n_total(rs)**(Integer(1)/Integer(6))) * xt**Integer(2)
 
 def f(rs, z, xt, xs0, xs1):
     return (
         + hl_f(rs, z)
-        + lm_J*(lm_t1(z, xs0, xs1) + lm_t2(rs, z, xt))*n_total(rs)**(1/3)
+        + lm_J*(lm_t1(z, xs0, xs1) + lm_t2(rs, z, xt))*n_total(rs)**(Integer(1)/Integer(3))
     )

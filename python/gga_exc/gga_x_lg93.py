@@ -12,32 +12,32 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-lg93_ad = 1e-8
+lg93_ad = Float('1e-8')
 
-lg93_b = 0.024974
+lg93_b = Float('0.024974')
 
-lg93_a2 = (lg93_ad + 0.1234)/lg93_b
+lg93_a2 = (lg93_ad + Float('0.1234'))/lg93_b
 
-lg93_a4 = 29.790
+lg93_a4 = Float('29.790')
 
-lg93_a6 = 22.417
+lg93_a6 = Float('22.417')
 
-lg93_a8 = 12.119
+lg93_a8 = Float('12.119')
 
-lg93_a10 = 1570.1
+lg93_a10 = Float('1570.1')
 
-lg93_a12 = 55.944
+lg93_a12 = Float('55.944')
 
 @helper
 def lg93_f0(s):
     return (
-        1 + lg93_a2*s**2 + lg93_a4*s**4
-        + lg93_a6*s**6 + lg93_a8*s**8 + lg93_a10*s**10 + lg93_a12*s**12
+        Integer(1) + lg93_a2*s**Integer(2) + lg93_a4*s**Integer(4)
+        + lg93_a6*s**Integer(6) + lg93_a8*s**Integer(8) + lg93_a10*s**Integer(10) + lg93_a12*s**Integer(12)
     )
 
 @helper
 def lg93_f1(s):
-    return lg93_f0(s)**lg93_b/(1 + lg93_ad*s**2)
+    return lg93_f0(s)**lg93_b/(Integer(1) + lg93_ad*s**Integer(2))
 
 @helper
 def lg93_f(x):

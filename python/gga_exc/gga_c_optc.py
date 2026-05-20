@@ -26,8 +26,8 @@ params_a_c2 = param("c2")
 @helper
 def optc_f2(rs, z, xt, xs0, xs1):
     return (
-        + f_pw91(rs*(2/(1 + z))**(1/3),  1, xs0, xs0, 0)*opz_pow_n( z,1)/2
-        + f_pw91(rs*(2/(1 - z))**(1/3), -1, xs1, 0, xs1)*opz_pow_n(-z,1)/2
+        + f_pw91(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1), xs0, xs0, Integer(0))*opz_pow_n( z,Integer(1))/Integer(2)
+        + f_pw91(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)), -Integer(1), xs1, Integer(0), xs1)*opz_pow_n(-z,Integer(1))/Integer(2)
     )
 
 def f(rs, z, xt, xs0, xs1):

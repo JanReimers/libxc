@@ -12,29 +12,29 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "gga_exc"
 
-cs1_gamma = 0.006
+cs1_gamma = Float('0.006')
 
 # as in B88
 
-cs1_d = 0.349
+cs1_d = Float('0.349')
 
 # as in CS
 
-cs1_C1 = -0.018897
+cs1_C1 = -Float('0.018897')
 
-cs1_C2 = 0.155240
+cs1_C2 = Float('0.155240')
 
-cs1_C3 = -0.159068
+cs1_C3 = -Float('0.159068')
 
-cs1_C4 = 0.007953
+cs1_C4 = Float('0.007953')
 
 # Equation (24) corrected in Equation (8) in Proynov2006_436
 
 @helper
 def cs1_ess(rs, z, xs):
     return (
-        + opz_pow_n(z,1)/2 * n_spin(rs, z)**(1/3)/(n_spin(rs, z)**(1/3) + cs1_d)
-        * (cs1_C1 + cs1_C2*cs1_gamma**2*xs**4/(1 + cs1_gamma*xs**2)**2)
+        + opz_pow_n(z,Integer(1))/Integer(2) * n_spin(rs, z)**(Integer(1)/Integer(3))/(n_spin(rs, z)**(Integer(1)/Integer(3)) + cs1_d)
+        * (cs1_C1 + cs1_C2*cs1_gamma**Integer(2)*xs**Integer(4)/(Integer(1) + cs1_gamma*xs**Integer(2))**Integer(2))
     )
 
 # Equation (25) corrected in Equation (6) in Proynov2006_436
@@ -42,8 +42,8 @@ def cs1_ess(rs, z, xs):
 @helper
 def cs1_eab(rs, z, xt):
     return (
-        + (1 - z**2)/4 * 1/(1 + cs1_d*n_total(rs)**(-1/3))
-        * (cs1_C3 + cs1_C4*cs1_gamma**2*xt**4/(1 + cs1_gamma*xt**2)**2)
+        + (Integer(1) - z**Integer(2))/Integer(4) * Integer(1)/(Integer(1) + cs1_d*n_total(rs)**(-Integer(1)/Integer(3)))
+        * (cs1_C3 + cs1_C4*cs1_gamma**Integer(2)*xt**Integer(4)/(Integer(1) + cs1_gamma*xt**Integer(2))**Integer(2))
     )
 
 @helper

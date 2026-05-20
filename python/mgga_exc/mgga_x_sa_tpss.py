@@ -18,9 +18,9 @@ params_a_c = param("c")
 params_a_e = param("e")
 params_a_mu = param("mu")
 
-sa_a = 2.413
+sa_a = Float('2.413')
 
-sa_b = 0.348
+sa_b = Float('0.348')
 
 # params_a_b := 0.40
 
@@ -32,19 +32,19 @@ sa_b = 0.348
 
 @helper
 def sa_alpha(x, t):
-    return (t - x**2/8)/K_FACTOR_C
+    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
 
 # Equation (8)
 
 @helper
 def tpss_ff(z):
-    return 2
+    return Integer(2)
 
 @helper
 def tpss_kappa(x, t):
     return (
-        2*pi/(3*sqrt(5)) * \
-        sqrt(sa_alpha(x, t) + 1)/sqrt(sa_a + log(sa_alpha(x, t) + sa_b))
+        Integer(2)*pi/(Integer(3)*sqrt(Integer(5))) * \
+        sqrt(sa_alpha(x, t) + Integer(1))/sqrt(sa_a + log(sa_alpha(x, t) + sa_b))
     )
 
 @helper
@@ -53,7 +53,7 @@ def sa_a1(x, t):
 
 @helper
 def sa_f(x, u, t):
-    return 1 + tpss_kappa(x, t)*(1 - sa_a1(x, t))
+    return Integer(1) + tpss_kappa(x, t)*(Integer(1) - sa_a1(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(sa_f, rs, z, xs0, xs1, u0, u1, t0, t1)

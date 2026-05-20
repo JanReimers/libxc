@@ -28,7 +28,7 @@ params_a_omega = param("omega")
 
 @helper
 def zvpbeint_nu(rs, z, t):
-    return t*mphi(z)*(3/rs)**(1/6)
+    return t*mphi(z)*(Integer(3)/rs)**(Integer(1)/Integer(6))
 
 # we write (z^2)^(omega/2) instead of z^omega in order to
 
@@ -38,7 +38,7 @@ def zvpbeint_nu(rs, z, t):
 
 @helper
 def zvpbeint_ff(rs, z, t):
-    return exp(-params_a_alpha*zvpbeint_nu(rs, z, t)**3*m_max(z**2, 1e-20)**(params_a_omega/2))
+    return exp(-params_a_alpha*zvpbeint_nu(rs, z, t)**Integer(3)*m_max(z**Integer(2), Float('1e-20'))**(params_a_omega/Integer(2)))
 
 def f(rs, z, xt, xs0, xs1):
     return f_pw(rs, z) + zvpbeint_ff(rs, z, tp(rs, z, xt))*fH(rs, z, tp(rs, z, xt))

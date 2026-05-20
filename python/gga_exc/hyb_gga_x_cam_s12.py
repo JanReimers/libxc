@@ -31,7 +31,7 @@ def ityh_enhancement(xs):
 def cam_s12_f(rs, z, xs):
     return (
         ityh_enhancement(xs) *
-        (1 - p_a_cam_alpha - p_a_cam_beta*ityh_f_aa(rs, z, xs))
+        (Integer(1) - p_a_cam_alpha - p_a_cam_beta*ityh_f_aa(rs, z, xs))
     )
 
 def f(rs, z, xt, xs0, xs1):

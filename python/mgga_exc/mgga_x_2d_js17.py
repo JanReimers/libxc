@@ -13,9 +13,9 @@ from libxc_codegen import *  # noqa: F401, F403
 TYPE = "mgga_exc"
 
 # $define xc_dimensions_2d
-js17_lambda = 0.74
+js17_lambda = Float('0.74')
 
-js17_beta = 30.0
+js17_beta = Float('30.0')
 
 #
 
@@ -29,22 +29,22 @@ js17_beta = 30.0
 
 @helper
 def js17_ff(s):
-    return (1 + 90*(2*js17_lambda - 1)**2*s**2 + js17_beta*(2*js17_lambda - 1)**4*s**4)**(1/15)
+    return (Integer(1) + Integer(90)*(Integer(2)*js17_lambda - Integer(1))**Integer(2)*s**Integer(2) + js17_beta*(Integer(2)*js17_lambda - Integer(1))**Integer(4)*s**Integer(4))**(Integer(1)/Integer(15))
 
 # Eq. (23)
 
 @helper
 def js17_R(s, t):
     return (
-        1 + 128/21*(2*js17_lambda - 1)**2*s**2 +
-        (3*(js17_lambda**2 - js17_lambda + 1/2)*(t - 4*pi) - t)/(4*pi)
+        Integer(1) + Integer(128)/Integer(21)*(Integer(2)*js17_lambda - Integer(1))**Integer(2)*s**Integer(2) +
+        (Integer(3)*(js17_lambda**Integer(2) - js17_lambda + Integer(1)/Integer(2))*(t - Integer(4)*pi) - t)/(Integer(4)*pi)
     )
 
 @helper
 def js17_f(x, u, t):
     return (
-        1/js17_ff(X2S_2D*x)
-        + 2/5 * js17_R(X2S_2D*x, t)/js17_ff(X2S_2D*x)**3
+        Integer(1)/js17_ff(X2S_2D*x)
+        + Integer(2)/Integer(5) * js17_R(X2S_2D*x, t)/js17_ff(X2S_2D*x)**Integer(3)
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

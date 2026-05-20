@@ -12,17 +12,17 @@ from libxc_codegen import *  # noqa: F401, F403
 
 TYPE = "mgga_exc"
 
-zlp_c = 0.828432   *RS_FACTOR
+zlp_c = Float('0.828432')   *RS_FACTOR
 
-zlp_d = 2.15509e-2 *RS_FACTOR
+zlp_d = Float('2.15509e-2') *RS_FACTOR
 
-zlp_k = 2.047107e-3*RS_FACTOR
+zlp_k = Float('2.047107e-3')*RS_FACTOR
 
 @helper
 def zlp_f(rs, z, xt, us0, us1):
     return (
         - (zlp_c + zlp_d*t_vw(z, xt, us0, us1))
-        * (1 - zlp_k*log(1 + rs/zlp_k)/rs)/rs
+        * (Integer(1) - zlp_k*log(Integer(1) + rs/zlp_k)/rs)/rs
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

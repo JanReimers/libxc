@@ -14,17 +14,17 @@ from gga_x_pw86 import *  # $include
 TYPE = "gga_exc"
 
 # $define gga_x_rpw86_params
-lv_alpha = 0.02178
+lv_alpha = Float('0.02178')
 
-lv_beta = 1.15
+lv_beta = Float('1.15')
 
-lv_muLV = 0.8491/9
+lv_muLV = Float('0.8491')/Integer(9)
 
 @helper
 def lv_f0(s):
     return (
-        + (1 + lv_muLV*s**2)/(1 + lv_alpha*s**6)
-        + lv_alpha*s**6*pw86_f0(s)/(lv_beta + lv_alpha*s**6)
+        + (Integer(1) + lv_muLV*s**Integer(2))/(Integer(1) + lv_alpha*s**Integer(6))
+        + lv_alpha*s**Integer(6)*pw86_f0(s)/(lv_beta + lv_alpha*s**Integer(6))
     )
 
 @helper
