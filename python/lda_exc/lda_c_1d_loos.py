@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_1d
+define('xc_dimensions_1d')
+
 eta0 = -log(sqrt(Integer(2)*pi)) + Integer(3)/Integer(4)
 
 eta1 = Float('0.359933')

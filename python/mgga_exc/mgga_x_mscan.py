@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_scan')  # $include
+include('mgga_x_scan')
 
 # compute sigma1 from xs0, xs1 and xt
+
 @helper
 def mscan_sigma1(rs, z, xt, xs0, xs1):
     # xs0 = sqrt(sigma0)/na^(4/3)

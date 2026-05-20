@@ -10,14 +10,17 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# params_a_mu := MU_GE
-# params_a_b := 0.4
-# params_a_c := 2.14951
-# params_a_e := 1.987
+include('tpss_x')
+
 params_a_mu = param("mu")
 params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
+
+# params_a_mu := MU_GE
+# params_a_b := 0.4
+# params_a_c := 2.14951
+# params_a_e := 1.987
 
 vt84_gamma = Float('0.000023')
 
@@ -28,8 +31,6 @@ def tpss_ff(z):
 @helper
 def tpss_kappa(x, t):
     return Integer(1)/(vt84_gamma/params_a_mu**Integer(2) + vt84_gamma/params_a_mu + Integer(1))
-
-include('tpss_x')  # $include
 
 # Equation (8)
 

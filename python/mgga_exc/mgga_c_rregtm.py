@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_scan')  # $include
+include('mgga_c_scan')
 
 # interpolation function, defined in main text
+
 rregtm_gamma1 = Float('0.2')
 
 @helper

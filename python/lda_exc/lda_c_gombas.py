@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # eq 26
+
 a1 = -Float('0.0357')
 
 a2 = Float('0.0562')

@@ -17,7 +17,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 params_a_c = param("c")
 
 prm_q = Float('3.9274')

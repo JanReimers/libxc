@@ -16,9 +16,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# https://onlinelibrary.wiley.com/doi/full/10.1002/qua.25312
 params_a_a = param("a")
 params_a_b = param("b")
+
+# https://onlinelibrary.wiley.com/doi/full/10.1002/qua.25312
 
 @helper
 def f_sloc(rs, z):

@@ -435,6 +435,47 @@ def _translate_diff_rule(buf):
   return chunk, []
 
 
+def _indent(lines):
+  """Indent every (possibly multi-line) entry by two spaces."""
+  out = []
+  for ln in lines:
+    for sub in ln.split("\n"):
+      out.append("  " + sub if sub.strip() else "")
+  return out
+
+
+def _translate_block_body(blk_lines):
+  """Translate the body of a $ifdef block -- a run of Maple statements,
+  almost always `params_a_X := value` parameter assignments. Returns
+  (python_lines, warnings)."""
+  out, warnings = [], []
+  for st in _split_maple_statements("\n".join(blk_lines)):
+    for cmt in re.findall(r'\(\*(.*?)\*\)', st, re.S):
+      t = " ".join(cmt.split())
+      out.append("# " + t if t else "#")
+    s = " ".join(re.sub(r'\(\*.*?\*\)', ' ', st, flags=re.S).split())
+    s = s.strip().rstrip(":").strip()
+    if not s:
+      continue
+    if s.startswith("#"):
+      out.append(s)
+      continue
+    md = re.match(r'\$define\s+(\w+)', s)
+    if md:
+      out.append("define({!r})".format(md.group(1)))
+      continue
+    if re.match(r'\w+\s*:?=', s):
+      chunk, warn = _translate_def(s)
+      out.append(chunk)
+      warnings.extend(warn)
+    else:
+      warnings.append("unhandled in $ifdef block: " + s)
+      out.append("# TODO(mpl2py): " + s)
+  if not any(ln.strip() and not ln.lstrip().startswith("#") for ln in out):
+    out.append("pass")          # a Python `if:` needs a real statement
+  return out, warnings
+
+
 def translate(mpl_text):
   """Translate Maple functional source to a SymPy .py module.
 
@@ -451,6 +492,7 @@ def translate(mpl_text):
   param_names = []       # ordered unique scalar params_a_* names
   array_param_names = [] # ordered unique array-valued params_a_* names
   preamble = []          # comments / $ifdef blocks before the first def
+  directives = []        # $define / $include, emitted ahead of params
   defs = []              # def chunks and any comments between them
   seen_def = False
 
@@ -538,13 +580,60 @@ def translate(mpl_text):
       if not inc.startswith("<"):
         if inc.endswith(".mpl"):
           inc = inc[:-len(".mpl")]
-        (defs if seen_def else preamble).append(
-            "include({!r})  # $include".format(inc))
+        directives.append("include({!r})".format(inc))
       i += 1
       continue
 
-    # ---- $define / $ifdef / $elif / $else / $endif --------------------
-    if re.match(r'\$(define|undef|ifdef|elif|else|endif)\b', stripped):
+    # ---- $ifdef / $ifndef ... [$else] ... $endif -----------------------
+    # Maple's preprocessor conditionals. Translated to a runtime
+    # `if defined(...)` so an includer that $define's the macro can
+    # activate a parameter-default block (see libxc_codegen.define).
+    m = re.match(r'\$(ifdef|ifndef)\s+(\w+)', stripped)
+    if m:
+      negate = m.group(1) == "ifndef"
+      macro = m.group(2)
+      blk, depth = [], 1
+      while i + 1 < n and depth > 0:
+        i += 1
+        ln = lines[i].strip()
+        if re.match(r'\$ifn?def\b', ln):
+          depth += 1
+        elif re.match(r'\$endif\b', ln):
+          depth -= 1
+          if depth == 0:
+            break
+        blk.append(lines[i])
+      i += 1
+      branches, cur = [[]], 0
+      for ln in blk:
+        if cur == 0 and re.match(r'\s*\$else\b', ln):
+          branches.append([])
+          cur = 1
+        else:
+          branches[cur].append(ln)
+      cond = ("not defined({!r})" if negate
+              else "defined({!r})").format(macro)
+      block = ["if {}:".format(cond)]
+      body, warn = _translate_block_body(branches[0])
+      block += _indent(body)
+      warnings.extend(warn)
+      if len(branches) > 1:
+        block.append("else:")
+        body, warn = _translate_block_body(branches[1])
+        block += _indent(body)
+        warnings.extend(warn)
+      (defs if seen_def else preamble).append("\n".join(block))
+      continue
+
+    # ---- $define X -----------------------------------------------------
+    m = re.match(r'\$define\s+(\w+)', stripped)
+    if m:
+      directives.append("define({!r})".format(m.group(1)))
+      i += 1
+      continue
+
+    # ---- other preprocessor directives ($undef, stray $elif/$else) -----
+    if re.match(r'\$(define|undef|ifdef|ifndef|elif|else|endif)\b', stripped):
       (defs if seen_def else preamble).append("# " + stripped)
       i += 1
       continue
@@ -700,10 +789,14 @@ def translate(mpl_text):
   out += header_comments
   out += ["", "from libxc_codegen import *  # noqa: F401, F403", ""]
 
-  while preamble and preamble[-1] == "":
-    preamble.pop()
-  out += preamble
+  # $define / $include run first: a $define must precede the $include
+  # whose $ifdef blocks it activates.
+  if directives:
+    out += directives + [""]
 
+  # default parameter declarations. A $ifdef block in the preamble below
+  # may reassign one to a concrete value when its macro has been
+  # $define'd (by this file or an includer), so these must come first.
   for pname in param_names:
     out.append('{} = param("{}")'.format(pname, pname[len("params_a_"):]))
   for pname in array_param_names:
@@ -716,6 +809,12 @@ def translate(mpl_text):
   for dummy in sorted(_SERIES_DUMMIES):
     out.append('{} = Symbol("{}")'.format(dummy, dummy))
   if _SERIES_DUMMIES:
+    out.append("")
+
+  while preamble and preamble[-1] == "":
+    preamble.pop()
+  out += preamble
+  if preamble:
     out.append("")
 
   for chunk in defs:

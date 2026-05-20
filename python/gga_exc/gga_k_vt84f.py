@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (5)
 params_a_mu = param("mu")
 params_a_alpha = param("alpha")
 
 st = Symbol("st")
+
+# Equation (5)
 
 @helper
 def vt84f_f0_orig(s):

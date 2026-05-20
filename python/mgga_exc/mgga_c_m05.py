@@ -15,17 +15,17 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+include('b97')
 
-include('b97')  # $include
-
-# The parallel and perpendicular components of the energy
 params_a_gamma_ss = param("gamma_ss")
 params_a_css = param("css")
 params_a_gamma_ab = param("gamma_ab")
 params_a_cab = param("cab")
+
+# The parallel and perpendicular components of the energy
 
 @helper
 def m05_comp(rs, z, spin, xs, t):

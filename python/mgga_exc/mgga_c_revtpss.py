@@ -15,8 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_regtpss')  # $include
-include('tpss_c')  # $include
+include('gga_c_regtpss')
+include('tpss_c')
+
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return + tpss_f(f_pbe, rs, z, xt, xs0, xs1, ts0, ts1)
 

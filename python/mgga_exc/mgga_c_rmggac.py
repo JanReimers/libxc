@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_scan')  # $include
+include('mgga_c_scan')
 
 # Override definition of beta
+
 @helper
 def mbeta(rs, t):
     return Float('0.066725')

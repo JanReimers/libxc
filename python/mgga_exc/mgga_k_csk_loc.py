@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_k_csk')  # $include
+include('mgga_k_csk')
 
-# Equation (21)
 params_a_csk_cp = param("csk_cp")
 params_a_csk_cq = param("csk_cq")
+
+# Equation (21)
 
 @helper
 def csk_z(p, q):

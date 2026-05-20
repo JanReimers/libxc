@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_c_rc04')  # $include
+include('lda_c_rc04')
+
 msigma = Float('1.43')
 
 malpha = Float('2.30')

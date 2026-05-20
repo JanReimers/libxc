@@ -10,10 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_c_pbe_params
-include('gga_c_pbe')  # $include
+define('gga_c_pbe_params')
+include('gga_c_pbe')
 
 # in the paper we have beta_a = 0.066725
+
 beta_a = Float('0.066724550603149220')
 
 beta_b = Float('0.1')

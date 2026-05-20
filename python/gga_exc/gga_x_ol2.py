@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_k_ol2')  # $include
+include('gga_k_ol2')
+
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(ol2_f, rs, zeta, xs0, xs1)
 

@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_c_pbe_params
-include('gga_c_pbe')  # $include
+define('gga_c_pbe_params')
+include('gga_c_pbe')
+
 pkzb_c = Float('0.53')
 
 @helper

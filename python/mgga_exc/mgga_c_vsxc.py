@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+include('gvt4')
 
-include('gvt4')  # $include
 params_a_alpha_ss = param("alpha_ss")
 params_a_dss = param("dss")
 params_a_alpha_ab = param("alpha_ab")

@@ -12,6 +12,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 # The third terms in Equations (14) and (15) are wrong.
 # The expression below reproduces the OL1 results in Table I.
+
 @helper
 def ol1_f(x):
     return Integer(1) + (x**Integer(2)/Integer(72) + Float('0.00677')*Integer(2)**(Integer(1)/Integer(3))*x)/K_FACTOR_C

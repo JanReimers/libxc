@@ -15,8 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_pbe')  # $include
-include('gga_x_ityh')  # $include
+include('gga_x_pbe')
+include('gga_x_ityh')
+
 @helper
 def ityh_enhancement(xs):
     return pbe_f(xs)

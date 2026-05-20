@@ -15,19 +15,21 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# params_a_rpbe_kappa := 0.552
-# params_a_rpbe_mu := MU_GE
-include('gga_x_rpbe')  # $include
+include('gga_x_rpbe')
+include('gga_x_pbe')
 
-# params_a_kappa := KAPPA_PBE
-# params_a_mu := 0.21951
-include('gga_x_pbe')  # $include
 params_a_rpbe_kappa = param("rpbe_kappa")
 params_a_rpbe_mu = param("rpbe_mu")
 params_a_kappa = param("kappa")
 params_a_mu = param("mu")
 params_a_a = param("a")
 params_a_b = param("b")
+
+# params_a_rpbe_kappa := 0.552
+# params_a_rpbe_mu := MU_GE
+
+# params_a_kappa := KAPPA_PBE
+# params_a_mu := 0.21951
 
 @helper
 def m08_f0(a, b, x, t):

@@ -16,14 +16,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef mgga_x_gx_params
-# params_a_c0 := 0.827411
-# params_a_c1 := -0.643560
-# params_a_alphainf := 0.852
-# $endif
 params_a_c0 = param("c0")
 params_a_c1 = param("c1")
 params_a_alphainf = param("alphainf")
+
+if defined('mgga_x_gx_params'):
+  params_a_c0 = Float('0.827411')
+  params_a_c1 = -Float('0.643560')
+  params_a_alphainf = Float('0.852')
 
 @helper
 def gx_alpha(x, t):

@@ -15,14 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef gga_x_rpw86_params
-# params_a_aa := 15*0.1234
-# params_a_bb := 17.33
-# params_a_cc := 0.163
-# $endif
 params_a_aa = param("aa")
 params_a_bb = param("bb")
 params_a_cc = param("cc")
+
+if defined('gga_x_rpw86_params'):
+  params_a_aa = Integer(15)*Float('0.1234')
+  params_a_bb = Float('17.33')
+  params_a_cc = Float('0.163')
 
 @helper
 def pw86_f0(s):

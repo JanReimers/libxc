@@ -15,17 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef lda_c_pz_params
-# params_a_gamma := [-0.1423, -0.0843]
-# params_a_beta1 := [ 1.0529, 1.3981]
-# params_a_beta2 := [ 0.3334, 0.2611]
-# params_a_a := [ 0.0311, 0.01555]
-# params_a_b := [-0.048, -0.0269]
-# params_a_c := [ 0.0020, 0.0007]
-# params_a_d := [-0.0116, -0.0048]
-# $endif
-
-# Equation C3
 params_a_gamma = param_array("gamma")
 params_a_beta1 = param_array("beta1")
 params_a_beta2 = param_array("beta2")
@@ -33,6 +22,17 @@ params_a_a = param_array("a")
 params_a_b = param_array("b")
 params_a_c = param_array("c")
 params_a_d = param_array("d")
+
+if defined('lda_c_pz_params'):
+  params_a_gamma = maple_list([-Float('0.1423'), -Float('0.0843')])
+  params_a_beta1 = maple_list([ Float('1.0529'), Float('1.3981')])
+  params_a_beta2 = maple_list([ Float('0.3334'), Float('0.2611')])
+  params_a_a = maple_list([ Float('0.0311'), Float('0.01555')])
+  params_a_b = maple_list([-Float('0.048'), -Float('0.0269')])
+  params_a_c = maple_list([ Float('0.0020'), Float('0.0007')])
+  params_a_d = maple_list([-Float('0.0116'), -Float('0.0048')])
+
+# Equation C3
 
 @helper
 def ec_low(i, rs):

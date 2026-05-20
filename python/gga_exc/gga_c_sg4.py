@@ -10,17 +10,19 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('gga_c_zpbeint')
+
+params_a_tscale = param("tscale")
+params_a_beta = param("beta")
+params_a_alpha = param("alpha")
+
 # params_a_tscale := 1
 # params_a_beta := 0
 # params_a_alpha := 0.8
-include('gga_c_zpbeint')  # $include
 
 # parameters for beta of SG4, b0 = 3 mu^MGE2/pi^2, mu^MGE2 = 0.26
 # The first author (L. Constantin) suggested to use mu^MGE2 = 0.260
 # in both exchange and correlation
-params_a_tscale = param("tscale")
-params_a_beta = param("beta")
-params_a_alpha = param("alpha")
 
 sg4_b0 = Integer(3)*Float('0.26')/pi**Integer(2)
 

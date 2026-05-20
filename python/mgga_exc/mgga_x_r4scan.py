@@ -15,15 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_r2scan')  # $include
+include('mgga_x_r2scan')
 
-# r4SCAN is obtained from r2SCAN by replacing the enhancement factor
-
-# df2 ~= -0.9353000875519996
 params_a_eta = param("eta")
 params_a_k1 = param("k1")
 params_a_da4 = param("da4")
 params_a_dp4 = param("dp4")
+
+# r4SCAN is obtained from r2SCAN by replacing the enhancement factor
+
+# df2 ~= -0.9353000875519996
 
 @helper
 def df2(ff):

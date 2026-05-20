@@ -10,11 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw')
+define('lda_x_params')
+include('lda_x')
 
-# $define lda_x_params
-include('lda_x')  # $include
 params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
 params_a_c_ab = param_array("c_ab")

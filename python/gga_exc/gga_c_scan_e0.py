@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_c_pbe_params
-include('gga_c_regtpss')  # $include
+define('gga_c_pbe_params')
+include('gga_c_regtpss')
+
 @helper
 def scan_e0_g(rs, z, t):
     return (Integer(1) + Integer(4)*A(rs, z, t)*t**Integer(2))**(-Integer(1)/Integer(4))

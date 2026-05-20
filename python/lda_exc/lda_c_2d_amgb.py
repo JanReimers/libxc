@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 amgb_aa = maple_list([ -Float('0.1925'),     Float('0.117331'),    Float('0.0234188') ])
 
 amgb_bb = maple_list([  Float('0.0863136'), -Float('3.394e-2'),   -Float('0.037093')  ])

@@ -11,9 +11,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_tm')  # $include
+include('mgga_x_tm')
 
 # revtm uses the tpss definition of qtilde
+
 tm_b = Float('0.4')
 
 @helper

@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef lda_c_vbh_params
-# params_a_hl_r := [30, 75.0]
-# params_a_hl_c := [0.0252, 0.0127]
-# $endif
 params_a_hl_r = param_array("hl_r")
 params_a_hl_c = param_array("hl_c")
+
+if defined('lda_c_vbh_params'):
+  params_a_hl_r = maple_list([Integer(30), Float('75.0')])
+  params_a_hl_c = maple_list([Float('0.0252'), Float('0.0127')])
 
 @helper
 def hl_xx(k, rs):

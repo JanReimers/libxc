@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (20)
 params_a_kappa = param("kappa")
 params_a_mu = param_array("mu")
+
+# Equation (20)
 
 @helper
 def lgap_f0(s):

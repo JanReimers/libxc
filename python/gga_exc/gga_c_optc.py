@@ -16,7 +16,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_pw91')  # $include
+include('gga_c_pw91')
+
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 

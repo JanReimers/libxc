@@ -11,6 +11,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 # These numbers are taken from the original reference, but divided by
 # two to convert from Rydbergs to Hartrees
+
 A_vwn = maple_list([ Float('0.0310907'), Float('0.01554535'), -Integer(1)/(Integer(6)*pi**Integer(2))])
 
 b_vwn = maple_list([ Float('3.72744'),   Float('7.06042'),    Float('1.13107')  ])

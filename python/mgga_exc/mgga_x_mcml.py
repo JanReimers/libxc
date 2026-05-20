@@ -11,9 +11,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mbeef')  # $include
+include('mbeef')
 
 # MS2 f(alpha) transformation
+
 @helper
 def mbeef_xj0(a):
     return (Integer(1) - a**Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + Integer(4)*a**Integer(3)))

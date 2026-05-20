@@ -15,23 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef lda_c_pw_params
-# params_a_pp := [1, 1, 1]
-# params_a_a := [0.031091, 0.015545, 0.016887]
-# params_a_alpha1 := [0.21370, 0.20548, 0.11125]
-# params_a_beta1 := [7.5957, 14.1189, 10.357]
-# params_a_beta2 := [3.5876, 6.1977, 3.6231]
-# params_a_beta3 := [1.6382, 3.3662, 0.88026]
-# params_a_beta4 := [0.49294, 0.62517, 0.49671]
-# params_a_fz20 := 1.709921
-# $endif
-
-# $ifdef lda_c_pw_modified_params
-# params_a_a := [0.0310907, 0.01554535, 0.0168869]
-# params_a_fz20 := 1.709920934161365617563962776245
-# $endif
-
-# Equation (10)
 params_a_fz20 = param("fz20")
 params_a_pp = param_array("pp")
 params_a_a = param_array("a")
@@ -40,6 +23,22 @@ params_a_beta1 = param_array("beta1")
 params_a_beta2 = param_array("beta2")
 params_a_beta3 = param_array("beta3")
 params_a_beta4 = param_array("beta4")
+
+if defined('lda_c_pw_params'):
+  params_a_pp = maple_list([Integer(1), Integer(1), Integer(1)])
+  params_a_a = maple_list([Float('0.031091'), Float('0.015545'), Float('0.016887')])
+  params_a_alpha1 = maple_list([Float('0.21370'), Float('0.20548'), Float('0.11125')])
+  params_a_beta1 = maple_list([Float('7.5957'), Float('14.1189'), Float('10.357')])
+  params_a_beta2 = maple_list([Float('3.5876'), Float('6.1977'), Float('3.6231')])
+  params_a_beta3 = maple_list([Float('1.6382'), Float('3.3662'), Float('0.88026')])
+  params_a_beta4 = maple_list([Float('0.49294'), Float('0.62517'), Float('0.49671')])
+  params_a_fz20 = Float('1.709921')
+
+if defined('lda_c_pw_modified_params'):
+  params_a_a = maple_list([Float('0.0310907'), Float('0.01554535'), Float('0.0168869')])
+  params_a_fz20 = Float('1.709920934161365617563962776245')
+
+# Equation (10)
 
 @helper
 def g_aux(k, rs):

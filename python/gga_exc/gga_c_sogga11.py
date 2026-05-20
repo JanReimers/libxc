@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+
 params_a_sogga11_a = param_array("sogga11_a")
 params_a_sogga11_b = param_array("sogga11_b")
 

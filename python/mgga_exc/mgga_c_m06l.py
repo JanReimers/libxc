@@ -15,8 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_vsxc')  # $include
-include('mgga_c_m05')  # $include
+include('mgga_c_vsxc')
+include('mgga_c_m05')
+
 @helper
 def m06l_f(rs, z, xs0, xs1, ts0, ts1):
     return (

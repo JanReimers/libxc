@@ -15,13 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
 
-# The B97 function g
 params_a_css = param("css")
 params_a_copp = param("copp")
+
+# The B97 function g
 
 @helper
 def bc95_gpar(xs, ts):

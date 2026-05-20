@@ -10,11 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw')
+
+params_a_ltafrac = param("ltafrac")
 
 # kinetic energy density to electron density
-params_a_ltafrac = param("ltafrac")
 
 @helper
 def nt_tau(t):

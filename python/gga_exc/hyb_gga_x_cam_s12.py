@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_s12')  # $include
-include('gga_x_ityh')  # $include
+include('gga_x_s12')
+include('gga_x_ityh')
+
+params_a_bx = param("bx")
 
 # we remove the params_a_bx parameter from the definition of s12g_f
-params_a_bx = param("bx")
 
 @helper
 def ityh_enhancement(xs):

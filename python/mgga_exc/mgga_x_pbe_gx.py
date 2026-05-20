@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define mgga_x_gx_params
-include('mgga_x_gx')  # $include
+define('mgga_x_gx_params')
+include('mgga_x_gx')
+
 pbe_gx_mu = Float('0.001015549')
 
 @helper

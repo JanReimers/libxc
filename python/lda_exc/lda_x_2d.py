@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 ax = -Integer(4)/Integer(3)*sqrt(Integer(2))/pi
 
 def f(rs, z):

@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 _2d_pbe_kappa = Float('0.4604')
 
 _2d_pbe_mu = Float('0.354546875')

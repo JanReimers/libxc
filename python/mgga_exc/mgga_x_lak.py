@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# parameters from page 3
 b = Symbol("b")
+
+# parameters from page 3
 
 lak_h0x = Float('1.174')
 

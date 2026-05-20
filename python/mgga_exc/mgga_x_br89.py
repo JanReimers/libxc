@@ -16,9 +16,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# This is the derivative of f = x*exp(-2.0/3.0*x)/(x - 2) = y = 2*Pi^(2/3)/(3*Q)
 params_a_gamma = param("gamma")
 params_a_at = param("at")
+
+# This is the derivative of f = x*exp(-2.0/3.0*x)/(x - 2) = y = 2*Pi^(2/3)/(3*Q)
 
 @helper
 def br89_aux_dfdx(x):

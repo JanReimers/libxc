@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_kcis')  # $include
+include('mgga_c_kcis')
+
 kcisk_p = Float('0.193')
 
 kcisk_gcnst = Integer(20)/(Integer(3)*pi*(Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3)))

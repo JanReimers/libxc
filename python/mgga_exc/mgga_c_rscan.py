@@ -10,13 +10,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_scan')  # $include
+include('mgga_c_scan')
 
-# Coefficients of the rSCAN switching function from SI, in reversed(!) order: 7, 6, ..., 0
 params_a_alphar = param("alphar")
 params_a_taur = param("taur")
 params_a_d = param("d")
 params_a_c2 = param("c2")
+
+# Coefficients of the rSCAN switching function from SI, in reversed(!) order: 7, 6, ..., 0
 
 rscan_fc = maple_list([-Float('0.051848879792'), Float('0.516884468372'), -Float('1.915710236206'), Float('3.061560252175'), -Float('1.535685604549'), -Float('0.4352'), -Float('0.64'), Integer(1)])
 

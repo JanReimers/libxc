@@ -15,15 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef mgga_x_revtpss_params
-# params_a_b := 0.40
-# params_a_c := 2.35203946
-# params_a_e := 2.16769874
-# params_a_kappa := 0.804
-# params_a_mu := 0.14
-# params_a_BLOC_a := 3.0
-# params_a_BLOC_b := 0.0
-# $endif
+include('tpss_x')
+
 params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
@@ -32,6 +25,15 @@ params_a_mu = param("mu")
 params_a_BLOC_a = param("BLOC_a")
 params_a_BLOC_b = param("BLOC_b")
 
+if defined('mgga_x_revtpss_params'):
+  params_a_b = Float('0.40')
+  params_a_c = Float('2.35203946')
+  params_a_e = Float('2.16769874')
+  params_a_kappa = Float('0.804')
+  params_a_mu = Float('0.14')
+  params_a_BLOC_a = Float('3.0')
+  params_a_BLOC_b = Float('0.0')
+
 @helper
 def tpss_ff(z):
     return params_a_BLOC_a + params_a_BLOC_b*z
@@ -39,8 +41,6 @@ def tpss_ff(z):
 @helper
 def tpss_kappa(x, t):
     return params_a_kappa
-
-include('tpss_x')  # $include
 
 # Equation (5)
 

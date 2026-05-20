@@ -16,14 +16,15 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_vbh_params
-include('lda_c_hl')  # $include
+define('lda_c_vbh_params')
+include('lda_c_hl')
+
+params_a_lm_f = param("lm_f")
 
 # Constant after equation (2.25) in Hu-Langreth. It is equal to the
 # numerical constant in equation (12) of the Langreth-Mehl paper,
 # 4.28e-3, once one accounts for the factor 2 from the conversion
 # from Rydberg to Hartree
-params_a_lm_f = param("lm_f")
 
 lm_J = pi/(Integer(16)*(Integer(3)*pi**Integer(2))**(Integer(4)/Integer(3)))
 

@@ -10,6 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('tpss_x')
+
 params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
@@ -43,8 +45,6 @@ def tpss_kappa(x, t):
         Integer(2)*pi/(Integer(3)*sqrt(Integer(5))) * \
         sqrt(sa_alpha(x, t) + Integer(1))/sqrt(sa_a + log(sa_alpha(x, t) + sa_b))
     )
-
-include('tpss_x')  # $include
 
 @helper
 def sa_a1(x, t):

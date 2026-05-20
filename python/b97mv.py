@@ -9,12 +9,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+
 # One should be able to simplify this by evaluating explicitly the Stoll
 # decomposition of the exchange functional
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
 @helper
 def b97mv_ux(mgamma, x):
     return mgamma*x**Integer(2)/(Integer(1) + mgamma*x**Integer(2))

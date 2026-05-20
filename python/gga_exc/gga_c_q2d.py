@@ -10,11 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_c_pbe_params
-include('gga_c_pbe')  # $include
+define('gga_c_pbe_params')
+include('gga_c_pbe')
+include('lda_c_2d_amgb')
 
-include('lda_c_2d_amgb')  # $include
 # $undef xc_dimensions_2d
+
 rs2D_factor = Float('1.704')
 
 q2d_dd = Float('1e6')

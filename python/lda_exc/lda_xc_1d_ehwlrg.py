@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_1d
+define('xc_dimensions_1d')
+
 params_a_a1 = param("a1")
 params_a_a2 = param("a2")
 params_a_a3 = param("a3")

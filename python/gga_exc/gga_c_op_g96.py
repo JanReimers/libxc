@@ -10,10 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Not that the files have to be included in this specific order
-include('gga_x_g96')  # $include
+include('gga_x_g96')
+include('op')
 
-include('op')  # $include
+# Not that the files have to be included in this specific order
+
 op_qab = Float('2.3638')
 
 @helper

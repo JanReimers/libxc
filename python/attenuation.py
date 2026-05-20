@@ -18,6 +18,7 @@ from libxc_codegen import *  # noqa: F401, F403
 # Tawada et al, J. Chem. Phys. 120, 8425 (2004); doi:10.1063/1.1688752
 #
 # The implementation follows Tawada et al.
+
 @helper
 def att_erf_aux1(a):
     return sqrt(pi)*erf(Integer(1)/(Integer(2)*a))

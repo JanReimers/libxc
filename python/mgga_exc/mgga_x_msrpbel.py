@@ -17,11 +17,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator
 params_a_b = param("b")
 params_a_kappa = param("kappa")
 params_a_eta = param("eta")
 params_a_c = param("c")
+
+# Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator
 
 @helper
 def msrpbel_fa(a):

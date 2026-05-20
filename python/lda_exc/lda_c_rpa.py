@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # Carr & Maradudin 1964, eq 27, dividing by two to convert from Rydberg to Hartree
+
 def f(rs, zeta):
     return ((Float('0.0622')*log(rs) - Float('0.096')) + rs*(Float('0.018')*log(rs) - Float('0.036')))/Integer(2)
 

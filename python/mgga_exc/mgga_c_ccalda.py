@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_cc')  # $include
+include('mgga_c_cc')
+
+params_a_c = param("c")
 
 # equation 7; note that CCaLDA uses non-spin-polarized quantities
 # unlike many other meta-GGAs
-params_a_c = param("c")
 
 @helper
 def ccalda_alpha(z, xt, ts0, ts1):

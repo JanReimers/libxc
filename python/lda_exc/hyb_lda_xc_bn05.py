@@ -11,10 +11,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_x_yukawa')  # $include
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+include('lda_x_yukawa')
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+
 bn05_A = Float('3.4602')
 
 bn05_C0 = Float('3.2')

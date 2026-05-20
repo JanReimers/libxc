@@ -15,6 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('th')
+
+params_a_n = param("n")
+params_a_a = param_array("a")
+params_a_b = param_array("b")
+params_a_c = param_array("c")
+params_a_d = param_array("d")
+
 # params_a_n := 19
 
 # params_a_a := [ 7/6, 8/6, 9/6, 10/6, 17/12, 9/6, 10/6, 11/6, 10/6, 11/6, 12/6, 10/6, 11/6, 12/6, 7/6, 8/6, 9/6, 10/6, 13/12.0 ]
@@ -22,13 +30,6 @@ from libxc_codegen import *  # noqa: F401, F403
 # params_a_b := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0]
 # params_a_c := [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0]
 # params_a_d := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0]
-
-include('th')  # $include
-params_a_n = param("n")
-params_a_a = param_array("a")
-params_a_b = param_array("b")
-params_a_c = param_array("c")
-params_a_d = param_array("d")
 
 def f(rs, z, xt, xs0, xs1):
     return f_th(rs, z, xt, xs0, xs1)

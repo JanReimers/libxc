@@ -15,24 +15,22 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# standard PBE
-# $ifdef gga_x_pbe_params
-# params_a_kappa := 0.8040
-# params_a_mu := 0.2195149727645171
-# $endif
-
-# PBE_SOL
-# $ifdef gga_x_pbe_sol_params
-# params_a_kappa := 0.8040
-# params_a_mu := MU_GE
-# $endif
-
-# $ifdef gga_x_pbe_tca_params
-# params_a_kappa := 1.227
-# params_a_mu := 0.2195149727645171
-# $endif
 params_a_kappa = param("kappa")
 params_a_mu = param("mu")
+
+# standard PBE
+if defined('gga_x_pbe_params'):
+  params_a_kappa = Float('0.8040')
+  params_a_mu = Float('0.2195149727645171')
+
+# PBE_SOL
+if defined('gga_x_pbe_sol_params'):
+  params_a_kappa = Float('0.8040')
+  params_a_mu = MU_GE
+
+if defined('gga_x_pbe_tca_params'):
+  params_a_kappa = Float('1.227')
+  params_a_mu = Float('0.2195149727645171')
 
 @helper
 def pbe_f0(s):

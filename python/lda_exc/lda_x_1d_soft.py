@@ -19,7 +19,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_x_1d_exponential')  # $include
+include('lda_x_1d_exponential')
+
 @helper
 def x1d_inter(x):
     return Float('2.0')*BesselK(Integer(0), x)

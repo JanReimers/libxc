@@ -19,19 +19,23 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw_erf')  # $include
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw_erf')
+include('lda_c_pw')
 
-# default parameters
-# $ifdef gga_c_pbe_erf_gws_params
-# params_a_beta := 0.06672455060314922
-# params_a_gamma := 0.031090690869654895034
-# params
-# params_a_a_c := 2.78 $endif pbe_c_erf_gws_gamma := params_a_gamma
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 params_a_a_c = param("a_c")
+
+# default parameters
+if defined('gga_c_pbe_erf_gws_params'):
+  params_a_beta = Float('0.06672455060314922')
+  params_a_gamma = Float('0.031090690869654895034')
+  params_a_a_c = Float('2.78')
+
+# params
+
+pbe_c_erf_gws_gamma = params_a_gamma
 
 pbe_c_erf_gws_beta_orig = params_a_beta
 

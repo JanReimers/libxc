@@ -15,6 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+define('lda_x_params')
+include('lda_x')
+include('b97mv')
+
 params_a_c_x = param_array("c_x")
 params_a_c_ss = param_array("c_ss")
 params_a_c_os = param_array("c_os")
@@ -32,12 +36,6 @@ b97mv_par_ss = maple_list([ [params_a_c_ss[Integer(1)], Integer(0), Integer(0)],
 b97mv_gamma_os = Float('0.006')
 
 b97mv_par_os = maple_list([ [params_a_c_os[Integer(1)], Integer(0), Integer(0)], [params_a_c_os[Integer(2)], Integer(0), Integer(1)], [params_a_c_os[Integer(3)], Integer(0), Integer(3)], [params_a_c_os[Integer(4)], Integer(1), Integer(0)], [params_a_c_os[Integer(5)], Integer(3), Integer(2)] ])
-
-# $define lda_x_params
-
-include('lda_x')  # $include
-
-include('b97mv')  # $include
 
 # This is the exchange term that also has to be added to the functional
 

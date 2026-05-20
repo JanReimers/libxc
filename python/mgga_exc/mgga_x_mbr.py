@@ -17,17 +17,18 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_br89')  # $include
+include('mgga_x_br89')
+
+params_a_at = param("at")
+params_a_lambda = param("lambda")
+params_a_beta = param("beta")
+params_a_gamma = param("gamma")
 
 # params_a_at := 0
 
 # Equation 15. The three equations below are from mgga_x_tm.mpl; note
 # that the numerical factors in the denominator in eqn 15 just
 # correspond to going from 'x' to 's'.
-params_a_at = param("at")
-params_a_lambda = param("lambda")
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
 
 @helper
 def tm_p(x):

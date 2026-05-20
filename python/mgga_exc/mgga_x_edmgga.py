@@ -11,9 +11,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_xc_b98')  # $include
+include('mgga_xc_b98')
 
 # Fitted parameters, given below Eq. 50
+
 edmgga_mu = Float('0.21')
 
 edmgga_a = Float('0.704')

@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_lyp')  # $include
+include('gga_c_lyp')
+
 params_a_m2 = param("m2")
 params_a_omega = param("omega")
 params_a_a = param("a")

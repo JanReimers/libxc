@@ -10,10 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_gapc')  # $include
+include('gga_c_gapc')
 
 # The two parameters were fixed by fitting to the exact correlation
 # energy per particle of the He atom
+
 gaploc_b = Float('14.709046')
 
 gaploc_a1 = Float('6.54613') + Integer(2)

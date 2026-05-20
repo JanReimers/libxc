@@ -10,11 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw')
+define('lda_x_params')
+include('lda_x')
 
-# $define lda_x_params
-include('lda_x')  # $include
 cc06_cnst = (Integer(3)/(Integer(4)*pi))**(Integer(2)/Integer(3))
 
 cc06_alpha = -Float('0.0007')

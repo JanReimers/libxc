@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_b88')  # $include
+include('gga_x_b88')
 
 # equation 11
+
 @helper
 def y(x, u):
     return x**Integer(2) - u

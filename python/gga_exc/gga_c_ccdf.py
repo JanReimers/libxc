@@ -15,12 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (26)
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 params_a_c3 = param("c3")
 params_a_c4 = param("c4")
 params_a_c5 = param("c5")
+
+# Equation (26)
 
 @helper
 def f_ccdf(rs, z, xt, xs0, xs1):

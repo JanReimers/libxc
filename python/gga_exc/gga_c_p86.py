@@ -16,10 +16,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pz_params
-include('lda_c_pz')  # $include
+define('lda_c_pz_params')
+include('lda_c_pz')
 
-# Equation (4)
 params_a_aa = param("aa")
 params_a_bb = param("bb")
 params_a_malpha = param("malpha")
@@ -27,6 +26,8 @@ params_a_mbeta = param("mbeta")
 params_a_mgamma = param("mgamma")
 params_a_mdelta = param("mdelta")
 params_a_ftilde = param("ftilde")
+
+# Equation (4)
 
 @helper
 def p86_DD(z):

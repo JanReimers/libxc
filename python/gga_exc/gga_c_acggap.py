@@ -10,6 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+define('gga_c_pbe_params')
+include('gga_c_pbe')
+
 params_a_beta = param("beta")
 
 cac = Float('1.467')
@@ -29,10 +32,6 @@ drg = Float('0.29633')
 @helper
 def fbeta_modRasoltGeldart(rs):
     return (Float('1.0') + arg*rs*(Integer(1)+crg*rs)) / (Float('1.0') + arg*rs*(Integer(1)+drg*rs))
-
-# $define gga_c_pbe_params
-
-include('gga_c_pbe')  # $include
 
 # override definition of tp
 

@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef lda_x_params
-# params_a_alpha := 1
-# $endif
 params_a_alpha = param("alpha")
+
+if defined('lda_x_params'):
+  params_a_alpha = Integer(1)
 
 @helper
 def f_lda_x(rs, z):

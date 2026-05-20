@@ -16,8 +16,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_p86')  # $include
-include('lda_c_vwn')  # $include
+include('gga_c_p86')
+include('lda_c_vwn')
+
 @helper
 def f_p86(rs, z, xt, xs0, xs1):
     return f_vwn(rs, z) + p86_H(rs, z, xt)

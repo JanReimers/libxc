@@ -11,10 +11,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_tca')  # $include
+include('gga_c_tca')
+
+y = Symbol("y")
 
 # 4th order Taylor expansion of sinc(x) at x=0
-y = Symbol("y")
 
 @helper
 def sinc(x):

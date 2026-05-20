@@ -15,11 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('lda_c_chachiyo_mod')
+
+params_a_h = param("h")
+
 # Functional is based on Chachiyo correlation with modified spin scaling
-include('lda_c_chachiyo_mod')  # $include
 
 # Reduced gradient parameter
-params_a_h = param("h")
 
 @helper
 def cha_t(rs, xt):

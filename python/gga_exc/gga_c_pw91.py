@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw')
+
 pw91_C_c0 = Float('4.235e-3')
 
 pw91_alpha = Float('0.09')

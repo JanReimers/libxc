@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef gga_x_b88_params
-# params_a_beta := 0.0042
-# params_a_gamma := 6.0
-# $endif
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
+
+if defined('gga_x_b88_params'):
+  params_a_beta = Float('0.0042')
+  params_a_gamma = Float('6.0')
 
 @helper
 def b88_f(x):

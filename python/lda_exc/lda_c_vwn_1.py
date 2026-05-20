@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('vwn')  # $include
+include('vwn')
+
 @helper
 def f_vwn(rs, z):
     return (

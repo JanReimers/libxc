@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_mscan')  # $include
-include('mgga_c_scan')  # $include
+include('mgga_x_mscan')
+include('mgga_c_scan')
+
 @helper
 def mscan_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (

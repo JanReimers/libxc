@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_mvs')  # $include
+include('mgga_x_mvs')
+
 params_a_k0 = param("k0")
 params_a_b = param("b")
 

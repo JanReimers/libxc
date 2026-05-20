@@ -15,10 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (60)
 params_a_c0 = param("c0")
 params_a_d0 = param("d0")
 params_a_k = param("k")
+
+# Equation (60)
 
 @helper
 def lp90_f(rs, z, xt, us0, us1):

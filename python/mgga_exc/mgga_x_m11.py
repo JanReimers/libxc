@@ -15,8 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_m08')  # $include
-include('lda_x_erf')  # $include
+include('mgga_x_m08')
+include('lda_x_erf')
+
 params_a_a = param("a")
 params_a_b = param("b")
 

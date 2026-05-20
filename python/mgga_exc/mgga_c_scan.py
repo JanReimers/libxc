@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_scan_e0')  # $include
-include('mgga_x_scan')  # $include
+include('gga_c_scan_e0')
+include('mgga_x_scan')
+
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 params_a_d = param("d")

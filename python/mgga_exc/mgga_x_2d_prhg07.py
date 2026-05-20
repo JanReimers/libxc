@@ -12,7 +12,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 @helper
 def prhg07_C(x, u, t):
     return (u - Integer(4)*t + x**Integer(2)/Integer(2))/Integer(4)

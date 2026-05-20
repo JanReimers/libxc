@@ -15,14 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef gga_x_b86_mgc_params
-# params_a_beta := 0.00375/X_FACTOR_C
-# params_a_gamma := 0.007
-# params_a_omega := 4/5
-# $endif
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 params_a_omega = param("omega")
+
+if defined('gga_x_b86_mgc_params'):
+  params_a_beta = Float('0.00375')/X_FACTOR_C
+  params_a_gamma = Float('0.007')
+  params_a_omega = Integer(4)/Integer(5)
 
 @helper
 def b86_f(x):

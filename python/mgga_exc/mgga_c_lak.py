@@ -10,13 +10,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
-include('mgga_x_lak')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+include('mgga_x_lak')
+
+y = Symbol("y")
 
 # parameters from page 4 of SI
-y = Symbol("y")
 
 lak_mu_a = -lak_mu_ax/Integer(2)
 

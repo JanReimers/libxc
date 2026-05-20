@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('hyb_mgga_x_pjs18')  # $include
+include('hyb_mgga_x_pjs18')
 
 # This expression (10) has \tilde A, and not A
+
 @helper
 def js18_f_SR(rs, z, x, t):
     return (

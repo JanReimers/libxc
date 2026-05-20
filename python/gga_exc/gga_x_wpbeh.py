@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('scaling')  # $include
+include('scaling')
 
 # parameters
+
 wpbeh_A = Float('1.0161144')
 
 wpbeh_B = -Float('0.37170836')

@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_pw91')  # $include
+include('gga_x_pw91')
+
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(pw91_f, rs, z, xs0, xs1)
 

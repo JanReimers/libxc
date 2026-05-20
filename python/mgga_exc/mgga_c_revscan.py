@@ -11,13 +11,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_scan')  # $include
+include('mgga_c_scan')
 
-# we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan
-# eq 1
 params_a_c1 = param("c1")
 params_a_c2 = param("c2")
 params_a_d = param("d")
+
+# we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan
+# eq 1
 
 @helper
 def scan_e0_g(rs, z, t):

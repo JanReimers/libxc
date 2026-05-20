@@ -11,7 +11,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_mbrxc_bg')  # $include
+include('mgga_x_mbrxc_bg')
+
 @helper
 def task_alpha(x, t):
     return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))

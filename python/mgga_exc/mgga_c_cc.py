@@ -10,11 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
 
 # equation 2 in Lebeda 2022, tau_W / tau
+
 @helper
 def cc_z(z, xt, ts0, ts1):
     return xt**Integer(2) / (Integer(8)*t_total(z, ts0, ts1))

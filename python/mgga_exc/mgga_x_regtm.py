@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_tm')  # $include
+include('mgga_x_tm')
+
 reg_c = Integer(3)
 
 reg_d = Float('1.475')

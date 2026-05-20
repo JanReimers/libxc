@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_scan')  # $include
-include('mgga_x_r2scan')  # $include
-include('mgga_x_rscan')  # $include
+include('mgga_x_scan')
+include('mgga_x_r2scan')
+include('mgga_x_rscan')
 
 # r++SCAN is obtained from rSCAN by replacing the definition of alpha
+
 @helper
 def rscan_alpha(rs, z, x, t):
     return r2scan_alpha(x, t)

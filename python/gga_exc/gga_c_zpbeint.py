@@ -15,12 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# params_a_gamma := (1 - log(2))/Pi^2
-# params_a_BB := 1
-include('gga_c_pbe')  # $include
+include('gga_c_pbe')
+
 params_a_gamma = param("gamma")
 params_a_BB = param("BB")
 params_a_alpha = param("alpha")
+
+# params_a_gamma := (1 - log(2))/Pi^2
+# params_a_BB := 1
 
 @helper
 def ff(z, t):

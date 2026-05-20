@@ -15,10 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (13)
 params_a_a = param("a")
 params_a_b = param("b")
 params_a_c = param("c")
+
+# Equation (13)
 
 @helper
 def epc17_E(rho_ep):

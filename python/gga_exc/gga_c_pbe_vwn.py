@@ -16,15 +16,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_c_vwn')  # $include
-# $ifdef gga_c_pbe_params
-# params_a_beta := 0.06672455060314922
-# params_a_gamma := (1 - log(2))/Pi^2
-# params_a_BB := 1
-# $endif
+include('lda_c_vwn')
+
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 params_a_BB = param("BB")
+
+if defined('gga_c_pbe_params'):
+  params_a_beta = Float('0.06672455060314922')
+  params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)
+  params_a_BB = Integer(1)
 
 mgamma = params_a_gamma
 

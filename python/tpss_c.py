@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation 28 squared with Equation 25 built in
 params_a_C0_c = param("C0_c")
 params_a_d = param("d")
+
+# Equation 28 squared with Equation 25 built in
 
 @helper
 def tpss_xi2(z, xt, xs0, xs1):

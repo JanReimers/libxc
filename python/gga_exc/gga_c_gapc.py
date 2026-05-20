@@ -11,15 +11,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+include('lda_c_pw')
+
+params_a_a = param("a")
 
 # Parameters from Table 6
 # a1, a2, a3
 # b3, b4, b5, b6, b7
 # params_a_a of lda_c_pw
 # pre-factor of C = 0.06483*((9*Pi)/4)^(2/3)
-params_a_a = param("a")
 
 gap_par0 = maple_list([ Float('0.04953'), Float('1.07924'), Float('0.07928'), -Float('2.504e-2'), Float('7.026e-3'), -Float('1.268e-3'), Float('1.136e-4'), -Float('3.841e-6'), Float('0.031091'), Float('0.23878') ])
 

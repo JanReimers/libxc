@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_x_b88_params
-include('gga_x_b88')  # $include
-include('lda_x_erf')  # $include
+define('gga_x_b88_params')
+include('gga_x_b88')
+include('lda_x_erf')
+
 @helper
 def ityh_enhancement(xs):
     return b88_f(xs)

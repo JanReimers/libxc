@@ -15,10 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_r2scan')  # $include
-include('lda_x_erf')  # $include
+include('mgga_x_r2scan')
+include('lda_x_erf')
 
 # Lukas Wittmann confirmed that the factor 1-ax is missing in the supporting information; the fraction of short-range exact exchange is alpha*HF + beta*srHF so we include 1-alpha-beta here
+
 @helper
 def wr2scan_f(rs, z, x, u, t):
     return (Float('1.0')-p_a_cam_alpha-p_a_cam_beta)*attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3))) * r2scan_f(x, u, t)

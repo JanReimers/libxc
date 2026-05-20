@@ -17,7 +17,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_1d
+define('xc_dimensions_1d')
+
 params_a_beta = param("beta")
 
 class int1(Function):

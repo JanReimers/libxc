@@ -13,6 +13,7 @@ from libxc_codegen import *  # noqa: F401, F403
 # This was checked against code kindly provided by Emil Proynov
 
 # Equations (24)
+
 a_24_i = maple_list([-Float('113.693369789727190'), Float('24.00502151278711440'), Float('49.34131295839670750'), -Float('23.8242372168379302'), Float('0.944080741695104794'), Float('0.000293039144178338')])
 
 b_24_i = maple_list([-Float('109.74263493216910'), Float('16.2663129444242415'), Float('54.4034331373908366'), -Float('25.154009904187990'), Float('1.0')])

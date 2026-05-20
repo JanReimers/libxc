@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef gga_x_rpbe_params
-# params_a_rpbe_kappa := KAPPA_PBE
-# params_a_rpbe_mu := MU_PBE
-# $endif
 params_a_rpbe_kappa = param("rpbe_kappa")
 params_a_rpbe_mu = param("rpbe_mu")
+
+if defined('gga_x_rpbe_params'):
+  params_a_rpbe_kappa = KAPPA_PBE
+  params_a_rpbe_mu = MU_PBE
 
 @helper
 def rpbe_f0(s):

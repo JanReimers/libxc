@@ -12,10 +12,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
-include('mgga_x_2d_prhg07')  # $include
+define('xc_dimensions_2d')
+include('mgga_x_2d_prhg07')
 
 # we add here a threshold of 1e-10 for either tau or the Fermi curvature
+
 @helper
 def prp10_f(rs, z, x, u, t):
     return (

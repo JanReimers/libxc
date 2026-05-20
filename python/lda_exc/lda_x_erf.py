@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_x_params
-include('lda_x')  # $include
-include('attenuation')  # $include
+define('lda_x_params')
+include('lda_x')
+include('attenuation')
+
 a_cnst = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))*p_a_cam_omega/Integer(2)
 
 lda_x_ax = -RS_FACTOR*X_FACTOR_C/Integer(2)**(Integer(4)/Integer(3))

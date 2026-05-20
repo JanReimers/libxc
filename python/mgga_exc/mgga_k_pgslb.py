@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (4) and (8)
 params_a_pgslb_mu = param("pgslb_mu")
 params_a_pgslb_beta = param("pgslb_beta")
+
+# Equation (4) and (8)
 
 @helper
 def pgslb_f0(s, q):

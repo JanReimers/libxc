@@ -9,11 +9,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# Equation (7) from the paper
 params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
 params_a_mu = param("mu")
+
+# Equation (7) from the paper
 
 @helper
 def tpss_p(x):

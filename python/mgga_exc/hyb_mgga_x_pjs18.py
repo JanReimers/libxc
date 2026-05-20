@@ -11,10 +11,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_tm')  # $include
-include('lda_x_erf')  # $include
+include('mgga_x_tm')
+include('lda_x_erf')
 
 # See text after eq 7
+
 @helper
 def js18_H(x):
     return (Integer(2)*tm_lambda - Integer(1))**Integer(2) * tm_p(x)

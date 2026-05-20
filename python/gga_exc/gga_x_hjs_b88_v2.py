@@ -15,7 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_hjs')  # $include
+include('gga_x_hjs')
+
 hjs2_xi = Integer(1)/(exp(Integer(20)) - Integer(1))
 
 @helper

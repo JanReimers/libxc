@@ -10,6 +10,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # The B97 function g
+
 @helper
 def b97_g(gamma, cc, x):
     return sum((cc[i]*(gamma*x**Integer(2)/(Integer(1) + gamma*x**Integer(2)))**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))

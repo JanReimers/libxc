@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_x_pbe_params
-include('gga_x_pbe')  # $include
-include('gga_x_sfat')  # $include
+define('gga_x_pbe_params')
+include('gga_x_pbe')
+include('gga_x_sfat')
+
 @helper
 def ityh_enhancement(xs):
     return pbe_f(xs)

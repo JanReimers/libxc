@@ -16,7 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# eq 18
 params_a_a1 = param("a1")
 params_a_a2 = param("a2")
 params_a_a3 = param("a3")
@@ -27,6 +26,8 @@ params_a_a7 = param("a7")
 params_a_a8 = param("a8")
 params_a_a9 = param("a9")
 params_a_a10 = param("a10")
+
+# eq 18
 
 @helper
 def airy_f0(s):

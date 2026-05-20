@@ -15,20 +15,20 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
 
-# $ifdef gga_c_pbe_params
-# params_a_beta := 0.06672455060314922
-# params_a_gamma := (1 - log(2))/Pi^2
-# params_a_BB := 1
-# params_a_tscale := 1
-# $endif
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 params_a_BB = param("BB")
 params_a_tscale = param("tscale")
+
+if defined('gga_c_pbe_params'):
+  params_a_beta = Float('0.06672455060314922')
+  params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)
+  params_a_BB = Integer(1)
+  params_a_tscale = Integer(1)
 
 mgamma = params_a_gamma
 

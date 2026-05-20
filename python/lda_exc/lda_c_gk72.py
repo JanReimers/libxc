@@ -12,6 +12,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # eq 21
+
 @helper
 def f_ls(rs, zeta):
     return Float('0.0311')*log(rs) - Float('0.048') + Float('0.009')*rs*log(rs) - Float('0.01')*rs

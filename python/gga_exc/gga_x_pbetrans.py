@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # constants from text in section 2
+
 pbetrans_kappa_pbe = Float('0.814')
 
 # This is probably a misprint in the manuscript as KAPPA_PBE is 0.8040

@@ -15,15 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $ifdef gga_x_pw91_params
-# params_a_a := 0.19645
-# params_a_b := 7.7956
-# params_a_c := 0.2743
-# params_a_d := -0.1508
-# params_a_f := 0.004
-# params_a_alpha := 100
-# params_a_expo := 4
-# $endif
 params_a_a = param("a")
 params_a_b = param("b")
 params_a_c = param("c")
@@ -31,6 +22,15 @@ params_a_d = param("d")
 params_a_f = param("f")
 params_a_alpha = param("alpha")
 params_a_expo = param("expo")
+
+if defined('gga_x_pw91_params'):
+  params_a_a = Float('0.19645')
+  params_a_b = Float('7.7956')
+  params_a_c = Float('0.2743')
+  params_a_d = -Float('0.1508')
+  params_a_f = Float('0.004')
+  params_a_alpha = Integer(100)
+  params_a_expo = Integer(4)
 
 @helper
 def pw91_num(s):

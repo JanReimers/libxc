@@ -15,13 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_rscan')  # $include
-include('mgga_x_scan')  # $include
+include('mgga_x_rscan')
+include('mgga_x_scan')
 
-# eqn S6
 params_a_eta = param("eta")
 params_a_c1 = param("c1")
 params_a_dp2 = param("dp2")
+
+# eqn S6
 
 @helper
 def r2scan_alpha(x, t):

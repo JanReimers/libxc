@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_x_b86_mgc_params
-include('gga_x_b86')  # $include
+define('gga_x_b86_mgc_params')
+include('gga_x_b86')
+
 cab = Float('0.63')
 
 css = Float('0.96')

@@ -10,15 +10,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_zvpbeint')  # $include
-include('gga_c_pbeloc')  # $include
+include('gga_c_zvpbeint')
+include('gga_c_pbeloc')
+
+params_a_alpha = param("alpha")
+params_a_omega = param("omega")
 
 # params_a_alpha := 0.5
 # params_a_omega := 2
 
 # redefine nu of zbpbeint
-params_a_alpha = param("alpha")
-params_a_omega = param("omega")
 
 @helper
 def zvpbeint_nu(rs, z, t):

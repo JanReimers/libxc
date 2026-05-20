@@ -15,13 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_rscan')  # $include
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
+include('mgga_c_rscan')
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
 
-# These come from pbe correlation
-# params_a_gamma := (1 - log(2))/Pi^2
 params_a_gamma = param("gamma")
 params_a_dp2 = param("dp2")
 params_a_eta = param("eta")
@@ -29,6 +27,9 @@ params_a_c1 = param("c1")
 
 x1 = Symbol("x1")
 x2 = Symbol("x2")
+
+# These come from pbe correlation
+# params_a_gamma := (1 - log(2))/Pi^2
 
 mgamma = params_a_gamma
 

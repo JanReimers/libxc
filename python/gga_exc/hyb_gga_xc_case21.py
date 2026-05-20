@@ -15,15 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define lda_c_pw_params
-# $define lda_c_pw_modified_params
-include('lda_c_pw')  # $include
-include('lda_x')  # $include
+define('lda_c_pw_params')
+define('lda_c_pw_modified_params')
+include('lda_c_pw')
+include('lda_x')
 
-# Teach maple to differentiate the B spline functions
 params_a_gammax = param("gammax")
 params_a_gammac = param("gammac")
 params_a_ax = param("ax")
+
+# Teach maple to differentiate the B spline functions
 
 class xbspline(Function):
     def fdiff(self, argindex=1):

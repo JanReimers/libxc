@@ -16,7 +16,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# eq 31
 params_a_gamma = param("gamma")
 params_a_c0 = param("c0")
 params_a_c1 = param("c1")
@@ -24,6 +23,8 @@ params_a_beta = param("beta")
 params_a_c2 = param("c2")
 
 beta = Symbol("beta")
+
+# eq 31
 
 @helper
 def hcth_b88x(beta, x):

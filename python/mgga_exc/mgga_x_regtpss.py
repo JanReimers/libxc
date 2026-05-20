@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define mgga_x_revtpss_params
-include('mgga_x_tpss')  # $include
+define('mgga_x_revtpss_params')
+include('mgga_x_tpss')
+
 reg_c = Integer(3)
 
 reg_d = Float('1.475')

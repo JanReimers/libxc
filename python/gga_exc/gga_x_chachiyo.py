@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # x has a different definition in the Chachiyo paper
+
 @helper
 def chachiyo_x(x):
     return Integer(2)/Integer(9) * (pi/Integer(3))**(Integer(1)/Integer(3)) * (Integer(2)**(-Integer(1)/Integer(3)) * x)

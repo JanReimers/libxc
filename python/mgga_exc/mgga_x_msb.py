@@ -16,11 +16,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_ms')  # $include
+include('mgga_x_ms')
 
-# eq (5) in the paper
 params_a_b = param("b")
 params_a_c = param("c")
+
+# eq (5) in the paper
 
 @helper
 def msb_beta(t, x):

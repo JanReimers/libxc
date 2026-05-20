@@ -15,9 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_x_pbe_params
-include('gga_x_pbe')  # $include
-include('gvt4')  # $include
+define('gga_x_pbe_params')
+include('gga_x_pbe')
+include('gvt4')
+
 params_a_d = param("d")
 params_a_a = param("a")
 

@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # This is the definition in the paper
+
 @helper
 def th_f0(x, u, t):
     return -Integer(27)*pi/(Integer(10)*t) * (Integer(1) + Integer(7)*x**Integer(2)/(Integer(108)*t))

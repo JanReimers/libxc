@@ -11,6 +11,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # Data in table 1
+
 @helper
 def w20_a0(z):
     return my_piecewise3(Eq(z, Integer(0)), (Integer(1)-log(Integer(2)))/pi**Integer(2), (Integer(1)-log(Integer(2)))/(Integer(2)*pi**Integer(2)))

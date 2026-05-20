@@ -16,12 +16,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_br89')  # $include
+include('mgga_x_br89')
 
-# params_a_gamma := 0.8
 params_a_gamma = param("gamma")
 params_a_c = param("c")
 params_a_alpha = param("alpha")
+
+# params_a_gamma := 0.8
 
 tb09_c_HEG = (Integer(3)*params_a_c - Integer(2))*sqrt(Integer(5)/Integer(12))/(pi)
 

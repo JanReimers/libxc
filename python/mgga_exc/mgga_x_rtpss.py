@@ -16,8 +16,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# These are used within the tpss_x routine
+include('tpss_x')
+
 params_a_kappa = param("kappa")
+
+# These are used within the tpss_x routine
 
 @helper
 def tpss_ff(z):
@@ -26,8 +29,6 @@ def tpss_ff(z):
 @helper
 def tpss_kappa(x, t):
     return params_a_kappa
-
-include('tpss_x')  # $include
 
 # Equation (6)
 

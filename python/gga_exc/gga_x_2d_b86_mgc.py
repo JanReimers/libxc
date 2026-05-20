@@ -10,7 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define xc_dimensions_2d
+define('xc_dimensions_2d')
+
 _2d_b86_mgc_beta = Float('0.003317')
 
 _2d_b86_mgc_gamma = Float('0.008323')

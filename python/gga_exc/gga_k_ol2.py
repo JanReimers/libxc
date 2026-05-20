@@ -15,11 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# The third terms in Equations (14) and (15) are wrong.
-# The expression below reproduces the OL2 results in Table I.
 params_a_aa = param("aa")
 params_a_bb = param("bb")
 params_a_cc = param("cc")
+
+# The third terms in Equations (14) and (15) are wrong.
+# The expression below reproduces the OL2 results in Table I.
 
 @helper
 def ol2_f(x):

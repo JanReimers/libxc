@@ -10,6 +10,7 @@
 from libxc_codegen import *  # noqa: F401, F403
 
 # no scaling
+
 @helper
 def s_scaling_0(s):
     return s

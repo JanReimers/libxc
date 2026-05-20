@@ -20,16 +20,19 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('lda_x_erf')
+include('lda_x_erf')
+
+params_a_kappa = param("kappa")
+params_a_b_PBE = param("b_PBE")
+params_a_ax = param("ax")
+
 # short-range LDA is the basis of short-range PBE
-include('lda_x_erf')  # $include
 
 #
 # in short-range PBE, the constant b is now mu-dependent.
 
 # coefficients given in the text below eq. (4)
-params_a_kappa = param("kappa")
-params_a_b_PBE = param("b_PBE")
-params_a_ax = param("ax")
 
 @helper
 def pbe_x_erf_gws_c1_b(x):
@@ -67,15 +70,10 @@ pbe_x_erf_gws_b_piece0 = Integer(7)/Integer(81)
 
 # default parameters
 
-# $ifdef gga_x_pbe_erf_gws_params
-
-# params_a_kappa := 0.8040
-
-# params_a_b_PBE := 0.2195149727645171
-
-# params_a_ax := 19.0
-
-# $endif
+if defined('gga_x_pbe_erf_gws_params'):
+  params_a_kappa = Float('0.8040')
+  params_a_b_PBE = Float('0.2195149727645171')
+  params_a_ax = Float('19.0')
 
 @helper
 def pbe_x_erf_gws_kappa_fx(rs, z):
@@ -104,8 +102,6 @@ def nu_2(rs, z):
 @helper
 def pbe_x_erf_gws_Fx(rs, z, s):
     return Integer(1) + pbe_x_erf_gws_kappa_fx(rs,z)*(Integer(1) - pbe_x_erf_gws_kappa_fx(rs,z)/(pbe_x_erf_gws_kappa_fx(rs,z) + pbe_x_erf_gws_b_mod(nu_2(rs,z))*s**Integer(2)))
-
-include('lda_x_erf')  # $include
 
 # first part of eq. (3)
 

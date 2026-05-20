@@ -585,6 +585,19 @@ def _find_include(name):
     raise FileNotFoundError(f"include: no python/**/{name}.py found")
 
 
+def define(name):
+    """Mirror Maple's `$define`: mark a preprocessor macro as set in the
+    caller's namespace (tested by defined())."""
+    sys._getframe(1).f_globals["_macro_" + name] = True
+
+
+def defined(name):
+    """Mirror Maple's `$ifdef` test -- True if `name` was $define'd in
+    the current functional (e.g. by an includer activating a
+    parameter-default block)."""
+    return sys._getframe(1).f_globals.get("_macro_" + name, False)
+
+
 def include(name):
     """Mirror Maple's textual `$include`: run the named math fragment in
     the *caller's* namespace, so the fragment and its includer share one
@@ -1367,6 +1380,6 @@ __all__ = [
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf", "legendre",
     "sech", "csch", "coth",
-    "helper", "param", "include",
+    "helper", "param", "include", "define", "defined",
     "compile_module",
 ]

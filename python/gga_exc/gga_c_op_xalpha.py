@@ -10,9 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('op')  # $include
+include('op')
 
 # Xalpha
+
 op_qab = Float('2.5654')
 
 @helper

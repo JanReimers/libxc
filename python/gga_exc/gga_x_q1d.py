@@ -10,8 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# $define gga_x_pbe_sol_params
-include('gga_x_pbe')  # $include
+define('gga_x_pbe_sol_params')
+include('gga_x_pbe')
+
 q1d_a = Float('0.06525')
 
 @helper

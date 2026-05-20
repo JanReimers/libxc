@@ -15,12 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_scan')  # $include
+include('mgga_x_scan')
 
-# Equation 14
 params_a_x0 = param("x0")
 params_a_c = param("c")
 params_a_a0 = param("a0")
+
+# Equation 14
 
 @helper
 def eel_G(x):

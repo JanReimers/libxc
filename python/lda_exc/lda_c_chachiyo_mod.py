@@ -15,9 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+include('lda_c_chachiyo')
+
 # Functional is based on Chachiyo correlation
-include('lda_c_chachiyo')  # $include
 # .. but with a different scaling function
+
 @helper
 def g(z):
     return (opz_pow_n(z,Integer(2)/Integer(3)) + opz_pow_n(-z,Integer(2)/Integer(3)))/Integer(2)

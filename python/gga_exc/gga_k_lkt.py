@@ -15,8 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# The m_min avoids divisions by zero
 params_a_a = param("a")
+
+# The m_min avoids divisions by zero
 
 @helper
 def lkt_f0(s):

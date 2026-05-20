@@ -15,7 +15,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# eq. 23
 params_a_a1 = param("a1")
 params_a_b1 = param("b1")
 params_a_a2 = param("a2")
@@ -24,6 +23,8 @@ params_a_a = param("a")
 params_a_b = param("b")
 
 qt = Symbol("qt")
+
+# eq. 23
 
 @helper
 def ft98_f1(xi):
