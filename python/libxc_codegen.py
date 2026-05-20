@@ -700,25 +700,197 @@ def _make_deriv_fields(varnames, max_order):
 MGGA_FIELDS = _make_deriv_fields(("rho", "sigma", "lapl", "tau"), 4)
 
 
-def _emit_helper_c(h, printer):
-    """Emit a Helper to C source, injecting params decl when needed."""
+def _deriv_name(diff_vars, value_name="zk", base="F"):
+    """Name a derivative output by the variables it differentiates.
+
+    []           -> value_name        (e.g. 'zk' / 'f')
+    ['na']       -> 'd<base>_dna'      (e.g. 'dF_dna')
+    ['na','na']  -> 'd2<base>_dna2'
+    ['na','gab'] -> 'd2<base>_dna_dgab'"""
+    if not diff_vars:
+        return value_name
+    order = len(diff_vars)
+    prefix = "d" + base if order == 1 else f"d{order}{base}"
+    seen = []
+    for v in diff_vars:
+        if v not in seen:
+            seen.append(v)
+    parts = []
+    for v in seen:
+        c = diff_vars.count(v)
+        parts.append("_d" + v + (str(c) if c > 1 else ""))
+    return prefix + "".join(parts)
+
+
+def _helper_slots(helper, max_order):
+    """Ordered multi-indices a helper exposes when generating to
+    `max_order`: value first, then every partial of total order <=
+    max_order. Both the helper emission and the call sites index `out`
+    through this list, so they agree on slot numbers."""
+    return [mi for mi in sorted(helper._derivs) if sum(mi) <= max_order]
+
+
+def _consolidate_helpers(exprs, max_order):
+    """Replace every helper-function application in `exprs` with an
+    array-slot symbol, so each (helper, arguments) pair is evaluated by a
+    single call that returns the value and all derivatives at once.
+
+    Returns (calls, new_exprs):
+      calls     -- [(arrname, helper, argtuple), ...] in dependency order
+                   (a call's args reference only earlier calls' slots)
+      new_exprs -- exprs with each application replaced by a Symbol
+                   '<arrname>_<slot>'."""
+    calls = []
+    groups = {}                       # (id(helper), argtuple) -> arrname
+    counter = [0]
+    cache = {}
+
+    def rw(e):
+        cached = cache.get(e)
+        if cached is not None:
+            return cached
+        if isinstance(e, sp.Function) and hasattr(type(e), "helper"):
+            cls = type(e)
+            helper = cls.helper
+            if helper._derivs[cls.multiindex] == 0:
+                # structurally-zero derivative: fold it away, so dead
+                # chain-rule terms -- and the inputs that feed only them
+                # -- drop out of the kernel entirely.
+                res = sp.S.Zero
+            else:
+                # arguments the helper does not actually depend on are
+                # passed as zero, so an unused input is never even read
+                # (e.g. mgga_x_lta ignores the laplacian).
+                live = [a in helper.expr.free_symbols for a in helper.args]
+                args = tuple(rw(a) if live[j] else sp.S.Zero
+                             for j, a in enumerate(e.args))
+                key = (id(helper), args)
+                arr = groups.get(key)
+                if arr is None:
+                    arr = f"_hc{counter[0]}"
+                    counter[0] += 1
+                    groups[key] = arr
+                    calls.append((arr, helper, args))
+                slot = _helper_slots(helper, max_order).index(cls.multiindex)
+                res = sp.Symbol(f"{arr}_{slot}")
+        elif e.args:
+            res = e.func(*[rw(a) for a in e.args])
+        else:
+            res = e
+        cache[e] = res
+        return res
+
+    return calls, [rw(e) for e in exprs]
+
+
+def _emit_with_helpers(exprs, printer, max_order):
+    """CSE `exprs` (which may contain helper applications) and return
+    (lines, strs): C body lines declaring the CSE temporaries and the
+    consolidated helper calls -- scheduled in dependency order so each
+    call's arguments are ready -- and the printed C for each input
+    expression."""
+    calls, exprs2 = _consolidate_helpers(exprs, max_order)
+    flat_args = [a for (_, _, args) in calls for a in args]
+    repl, reduced = sp.cse(flat_args + list(exprs2),
+                           symbols=sp.numbered_symbols("t", start=1),
+                           optimizations="basic")
+    n = len(flat_args)
+    red_args, red_body = reduced[:n], reduced[n:]
+
+    specs, k = [], 0
+    for (arr, helper, args) in calls:
+        specs.append((arr, helper, red_args[k:k + len(args)]))
+        k += len(args)
+
+    temp_names = {s for s, _ in repl}
+
+    def deps(e):
+        return {s for s in e.free_symbols
+                if s in temp_names or s.name.startswith("_hc")}
+
     lines = []
-    for mi, expr in sorted(h._derivs.items()):
-        suffix = "".join(str(k) for k in mi)
-        cname = h.name if all(k == 0 for k in mi) else f"{h.name}_d{suffix}"
-        arg_list = ", ".join(
-            ["const xc_func_type *p"] + [f"double {a.name}" for a in h.args]
-        )
-        lines.append(f"static inline double {cname}({arg_list}) {{")
-        if getattr(h, "params_struct", None):
-            lines.append(
-                f"  {h.params_struct} *params = "
-                f"({h.params_struct} *)(p->params);"
-            )
-        lines.append(f"  return {printer.doprint(expr)};")
-        lines.append("}")
-        lines.append("")
-    return "\n".join(lines)
+    done = set()
+    repl_left = list(repl)
+    calls_left = list(specs)              # already dependency-ordered
+    while repl_left or calls_left:
+        progressed = False
+        while calls_left:
+            arr, helper, rargs = calls_left[0]
+            need = set().union(*(deps(a) for a in rargs)) if rargs else set()
+            if not need <= done:
+                break
+            size = len(_helper_slots(helper, max_order))
+            argc = ", ".join(["p"] + [printer.doprint(a) for a in rargs])
+            lines.append(f"  double {arr}[{size}];")
+            lines.append(f"  {helper.name}({argc}, {arr});")
+            for s in range(size):
+                done.add(sp.Symbol(f"{arr}_{s}"))
+            calls_left.pop(0)
+            progressed = True
+        still = []
+        for sym, sub in repl_left:
+            if deps(sub) <= done:
+                lines.append(
+                    f"  const double {sym.name} = {printer.doprint(sub)};")
+                done.add(sym)
+                progressed = True
+            else:
+                still.append((sym, sub))
+        repl_left = still
+        if not progressed:
+            raise RuntimeError("helper-call scheduling deadlock")
+    return lines, [printer.doprint(e) for e in red_body]
+
+
+def _emit_helper_c(h, printer, max_order):
+    """Emit a helper as one inline C routine that computes its value and
+    every derivative up to `max_order` into the `out` array."""
+    argnames = [a.name for a in h.args]
+    vname = "f" if "f" not in argnames else "fval"
+    slots = _helper_slots(h, max_order)
+    names = []
+    for mi in slots:
+        dv = [argnames[j] for j, c in enumerate(mi) for _ in range(c)]
+        names.append(_deriv_name(dv, value_name=vname, base=vname))
+    decl, strs = _emit_with_helpers([h._derivs[mi] for mi in slots],
+                                    printer, max_order)
+    arg_list = ", ".join(
+        ["const xc_func_type *p"]
+        + [f"double {a}" for a in argnames]
+        + ["double *out"])
+    out = [f"static inline void {h.name}({arg_list}) {{"]
+    if getattr(h, "params_struct", None):
+        out.append(f"  {h.params_struct} *params = "
+                   f"({h.params_struct} *)(p->params);")
+    out += decl
+    out.append("")
+    for nm, s in zip(names, strs):
+        out.append(f"  const double {nm} = {s};")
+    out.append("")
+    for i, nm in enumerate(names):
+        out.append(f"  out[{i}] = {nm};")
+    out.append("}")
+    out.append("")
+    return "\n".join(out)
+
+
+def _emit_outputs(outputs, printer, max_order):
+    """Common kernel tail: emit the CSE temporaries and helper calls, the
+    named derivative locals, and the guarded writes into the out struct.
+    `outputs` is a list of (name, field, k, order, expr)."""
+    decl, strs = _emit_with_helpers([e for _, _, _, _, e in outputs],
+                                    printer, max_order)
+    lines = list(decl)
+    lines.append("")
+    for (name, _, _, _, _), s in zip(outputs, strs):
+        lines.append(f"  const double {name} = {s};")
+    lines.append("")
+    for name, field, k, o, _ in outputs:
+        lines.append(
+            f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))")
+        lines.append(
+            f"    out->{field}[ip*p->dim.{field} + {k}] += {name};")
+    return lines
 
 
 def _comb_with_repl(nvars, order):
@@ -737,14 +909,14 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            rho_syms = [rho_a]
-            n_total_expr = rho_a
+            na = sp.Symbol("na", positive=True)
+            rho_syms = [na]
+            n_total_expr = na
         else:
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            rho_b = sp.Symbol("rho_1_", positive=True)
-            rho_syms = [rho_a, rho_b]
-            n_total_expr = rho_a + rho_b
+            na = sp.Symbol("na", positive=True)
+            nb = sp.Symbol("nb", positive=True)
+            rho_syms = [na, nb]
+            n_total_expr = na + nb
 
         if spin_scaled:
             # Spin-density path: exchange / kinetic functionals obey
@@ -756,15 +928,15 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
             def f_chan(n_s):
                 return n_s * f_func(r_ws(n_s), sp.S.One)
             if spinmode == "unpol":
-                nf = 2 * f_chan(rho_a / 2)
+                nf = 2 * f_chan(na / 2)
             else:
-                nf = f_chan(rho_a) + f_chan(rho_b)
+                nf = f_chan(na) + f_chan(nb)
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
             rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
             z_expr = (sp.S.Zero if spinmode == "unpol"
-                      else (rho_a - rho_b) / n_total_expr)
+                      else (na - nb) / n_total_expr)
             f_expr = simplify_conditions(f_func(rs_expr, z_expr))
             nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
@@ -780,12 +952,8 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
                     expr = nf if o > 0 else f_expr
                     for i in idx:
                         expr = sp.diff(expr, rho_syms[i])
-                    outputs.append((f"o_{field}_{k}", field, k, o, expr))
-
-            syms = sp.numbered_symbols(prefix="t", start=1)
-            repl, reduced = sp.cse([e for _, _, _, _, e in outputs],
-                                    symbols=syms, optimizations="basic")
-            out_red = {lbl: r for (lbl, *_), r in zip(outputs, reduced)}
+                    dv = [rho_syms[i].name for i in idx]
+                    outputs.append((_deriv_name(dv), field, k, o, expr))
 
             lines = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
@@ -805,21 +973,7 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(rho_syms):
                 lines.append(f"  const double {s.name} = rho[{i}];")
             lines.append("")
-            for sym, sub in repl:
-                lines.append(f"  const double {sym.name} = {printer.doprint(sub)};")
-            lines.append("")
-            for lbl, _, _, _, _ in outputs:
-                lines.append(
-                    f"  const double {lbl} = {printer.doprint(out_red[lbl])};"
-                )
-            lines.append("")
-            for lbl, field, k, o, _ in outputs:
-                lines.append(
-                    f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))"
-                )
-                lines.append(
-                    f"    out->{field}[ip*p->dim.{field} + {k}] += {lbl};"
-                )
+            lines += _emit_outputs(outputs, printer, max_order)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -831,20 +985,20 @@ def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            sigma_aa = sp.Symbol("sigma_0_", positive=True)
-            rho_syms = [rho_a]
-            sigma_syms = [sigma_aa]
-            n_total_expr = rho_a
+            na = sp.Symbol("na", positive=True)
+            gaa = sp.Symbol("gaa", positive=True)
+            rho_syms = [na]
+            sigma_syms = [gaa]
+            n_total_expr = na
         else:
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            rho_b = sp.Symbol("rho_1_", positive=True)
-            sigma_aa = sp.Symbol("sigma_0_", positive=True)
-            sigma_ab = sp.Symbol("sigma_1_")
-            sigma_bb = sp.Symbol("sigma_2_", positive=True)
-            rho_syms = [rho_a, rho_b]
-            sigma_syms = [sigma_aa, sigma_ab, sigma_bb]
-            n_total_expr = rho_a + rho_b
+            na = sp.Symbol("na", positive=True)
+            nb = sp.Symbol("nb", positive=True)
+            gaa = sp.Symbol("gaa", positive=True)
+            gab = sp.Symbol("gab")
+            gbb = sp.Symbol("gbb", positive=True)
+            rho_syms = [na, nb]
+            sigma_syms = [gaa, gab, gbb]
+            n_total_expr = na + nb
 
         if spin_scaled:
             # Spin-density path for exchange / kinetic functionals (see
@@ -857,26 +1011,25 @@ def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
                 xc = sp.sqrt(sigma_ss) / n_s ** sp.Rational(4, 3)
                 return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero, xc, xc)
             if spinmode == "unpol":
-                nf = 2 * f_chan(rho_a / 2, sigma_aa / 4)
+                nf = 2 * f_chan(na / 2, gaa / 4)
             else:
-                nf = f_chan(rho_a, sigma_aa) + f_chan(rho_b, sigma_bb)
+                nf = f_chan(na, gaa) + f_chan(nb, gbb)
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
             rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
             if spinmode == "unpol":
                 z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-                xs0_expr = (sp.sqrt(sigma_aa / 4)
-                            / (rho_a / 2) ** sp.Rational(4, 3))
+                xt_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
                 xs1_expr = xs0_expr
             else:
-                z_expr = (rho_a - rho_b) / n_total_expr
-                sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
+                z_expr = (na - nb) / n_total_expr
+                sigma_total = gaa + 2 * gab + gbb
                 xt_expr = (sp.sqrt(sigma_total)
                            / n_total_expr ** sp.Rational(4, 3))
-                xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-                xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
+                xs0_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs1_expr = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
             f_expr = simplify_conditions(
                 f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr))
             nf = simplify_conditions(n_total_expr * f_expr)
@@ -897,12 +1050,9 @@ def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
                             expr = sp.diff(expr, rho_syms[i])
                         for i in sidx:
                             expr = sp.diff(expr, sigma_syms[i])
-                        outputs.append((f"o_{field}_{k}", field, k, o, expr))
-
-            syms = sp.numbered_symbols(prefix="t", start=1)
-            repl, reduced = sp.cse([e for _, _, _, _, e in outputs],
-                                    symbols=syms, optimizations="basic")
-            out_red = {lbl: r for (lbl, *_), r in zip(outputs, reduced)}
+                        dv = ([rho_syms[i].name for i in ridx]
+                              + [sigma_syms[i].name for i in sidx])
+                        outputs.append((_deriv_name(dv), field, k, o, expr))
 
             lines = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
@@ -924,21 +1074,7 @@ def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(sigma_syms):
                 lines.append(f"  const double {s.name} = sigma[{i}];")
             lines.append("")
-            for sym, sub in repl:
-                lines.append(f"  const double {sym.name} = {printer.doprint(sub)};")
-            lines.append("")
-            for lbl, _, _, _, _ in outputs:
-                lines.append(
-                    f"  const double {lbl} = {printer.doprint(out_red[lbl])};"
-                )
-            lines.append("")
-            for lbl, field, k, o, _ in outputs:
-                lines.append(
-                    f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))"
-                )
-                lines.append(
-                    f"    out->{field}[ip*p->dim.{field} + {k}] += {lbl};"
-                )
+            lines += _emit_outputs(outputs, printer, max_order)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -964,30 +1100,30 @@ def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            sigma_aa = sp.Symbol("sigma_0_", positive=True)
-            lapl_a = sp.Symbol("lapl_0_")
-            tau_a = sp.Symbol("tau_0_", positive=True)
-            rho_syms = [rho_a]
-            sigma_syms = [sigma_aa]
-            lapl_syms = [lapl_a]
-            tau_syms = [tau_a]
-            n_total_expr = rho_a
+            na = sp.Symbol("na", positive=True)
+            gaa = sp.Symbol("gaa", positive=True)
+            la = sp.Symbol("la")
+            ta = sp.Symbol("ta", positive=True)
+            rho_syms = [na]
+            sigma_syms = [gaa]
+            lapl_syms = [la]
+            tau_syms = [ta]
+            n_total_expr = na
         else:
-            rho_a = sp.Symbol("rho_0_", positive=True)
-            rho_b = sp.Symbol("rho_1_", positive=True)
-            sigma_aa = sp.Symbol("sigma_0_", positive=True)
-            sigma_ab = sp.Symbol("sigma_1_")
-            sigma_bb = sp.Symbol("sigma_2_", positive=True)
-            lapl_a = sp.Symbol("lapl_0_")
-            lapl_b = sp.Symbol("lapl_1_")
-            tau_a = sp.Symbol("tau_0_", positive=True)
-            tau_b = sp.Symbol("tau_1_", positive=True)
-            rho_syms = [rho_a, rho_b]
-            sigma_syms = [sigma_aa, sigma_ab, sigma_bb]
-            lapl_syms = [lapl_a, lapl_b]
-            tau_syms = [tau_a, tau_b]
-            n_total_expr = rho_a + rho_b
+            na = sp.Symbol("na", positive=True)
+            nb = sp.Symbol("nb", positive=True)
+            gaa = sp.Symbol("gaa", positive=True)
+            gab = sp.Symbol("gab")
+            gbb = sp.Symbol("gbb", positive=True)
+            la = sp.Symbol("la")
+            lb = sp.Symbol("lb")
+            ta = sp.Symbol("ta", positive=True)
+            tb = sp.Symbol("tb", positive=True)
+            rho_syms = [na, nb]
+            sigma_syms = [gaa, gab, gbb]
+            lapl_syms = [la, lb]
+            tau_syms = [ta, tb]
+            n_total_expr = na + nb
 
         if spin_scaled:
             # Spin-density path for meta-GGA exchange / kinetic
@@ -1003,36 +1139,34 @@ def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
                 return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero,
                                     xc, xc, uc, uc, tc, tc)
             if spinmode == "unpol":
-                nf = 2 * f_chan(rho_a / 2, sigma_aa / 4,
-                                lapl_a / 2, tau_a / 2)
+                nf = 2 * f_chan(na / 2, gaa / 4, la / 2, ta / 2)
             else:
-                nf = (f_chan(rho_a, sigma_aa, lapl_a, tau_a)
-                      + f_chan(rho_b, sigma_bb, lapl_b, tau_b))
+                nf = (f_chan(na, gaa, la, ta)
+                      + f_chan(nb, gbb, lb, tb))
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
             rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
             if spinmode == "unpol":
                 z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-                xs0_expr = (sp.sqrt(sigma_aa / 4)
-                            / (rho_a / 2) ** sp.Rational(4, 3))
+                xt_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
                 xs1_expr = xs0_expr
-                u0_expr = (lapl_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+                u0_expr = (la / 2) / (na / 2) ** sp.Rational(5, 3)
                 u1_expr = u0_expr
-                t0_expr = (tau_a / 2) / (rho_a / 2) ** sp.Rational(5, 3)
+                t0_expr = (ta / 2) / (na / 2) ** sp.Rational(5, 3)
                 t1_expr = t0_expr
             else:
-                z_expr = (rho_a - rho_b) / n_total_expr
-                sigma_total = sigma_aa + 2 * sigma_ab + sigma_bb
+                z_expr = (na - nb) / n_total_expr
+                sigma_total = gaa + 2 * gab + gbb
                 xt_expr = (sp.sqrt(sigma_total)
                            / n_total_expr ** sp.Rational(4, 3))
-                xs0_expr = sp.sqrt(sigma_aa) / rho_a ** sp.Rational(4, 3)
-                xs1_expr = sp.sqrt(sigma_bb) / rho_b ** sp.Rational(4, 3)
-                u0_expr = lapl_a / rho_a ** sp.Rational(5, 3)
-                u1_expr = lapl_b / rho_b ** sp.Rational(5, 3)
-                t0_expr = tau_a / rho_a ** sp.Rational(5, 3)
-                t1_expr = tau_b / rho_b ** sp.Rational(5, 3)
+                xs0_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs1_expr = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
+                u0_expr = la / na ** sp.Rational(5, 3)
+                u1_expr = lb / nb ** sp.Rational(5, 3)
+                t0_expr = ta / na ** sp.Rational(5, 3)
+                t1_expr = tb / nb ** sp.Rational(5, 3)
             f_expr = simplify_conditions(
                 f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
                        u0_expr, u1_expr, t0_expr, t1_expr))
@@ -1050,15 +1184,12 @@ def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
                     for k, idxs in enumerate(
                             _mgga_partials((oR, oS, oL, oT), nvars)):
                         expr = nf if o > 0 else f_expr
+                        dv = []
                         for grp, gidx in zip(groups, idxs):
                             for i in gidx:
                                 expr = sp.diff(expr, grp[i])
-                        outputs.append((f"o_{field}_{k}", field, k, o, expr))
-
-            syms = sp.numbered_symbols(prefix="t", start=1)
-            repl, reduced = sp.cse([e for _, _, _, _, e in outputs],
-                                    symbols=syms, optimizations="basic")
-            out_red = {lbl: r for (lbl, *_), r in zip(outputs, reduced)}
+                                dv.append(grp[i].name)
+                        outputs.append((_deriv_name(dv), field, k, o, expr))
 
             lines = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
@@ -1086,21 +1217,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(tau_syms):
                 lines.append(f"  const double {s.name} = tau[{i}];")
             lines.append("")
-            for sym, sub in repl:
-                lines.append(f"  const double {sym.name} = {printer.doprint(sub)};")
-            lines.append("")
-            for lbl, _, _, _, _ in outputs:
-                lines.append(
-                    f"  const double {lbl} = {printer.doprint(out_red[lbl])};"
-                )
-            lines.append("")
-            for lbl, field, k, o, _ in outputs:
-                lines.append(
-                    f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))"
-                )
-                lines.append(
-                    f"    out->{field}[ip*p->dim.{field} + {k}] += {lbl};"
-                )
+            lines += _emit_outputs(outputs, printer, max_order)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -1148,6 +1265,10 @@ class _ParamPrefixPrinter(HelperCPrinter):
             return self.symbol_map[expr.name]
         if expr.name.startswith("params_a_"):
             return "params->" + expr.name[len("params_a_"):]
+        # consolidated helper-call slot: _hc<call>_<slot> -> _hc<call>[<slot>]
+        m = re.match(r"_hc(\d+)_(\d+)$", expr.name)
+        if m:
+            return f"_hc{m.group(1)}[{m.group(2)}]"
         return expr.name
 
 
@@ -1197,9 +1318,9 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     out.append("/* ---- helpers ---- */")
     out.append("")
     for h in _LIBRARY_HELPERS:
-        out.append(_emit_helper_c(h, printer))
+        out.append(_emit_helper_c(h, printer, max_order))
     for h in per_functional_helpers:
-        out.append(_emit_helper_c(h, printer))
+        out.append(_emit_helper_c(h, printer, max_order))
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
     out.extend(bodies)
