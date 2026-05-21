@@ -47,6 +47,7 @@ extern xc_func_info_type xc_func_info_lda_c_epc17_2;
 extern xc_func_info_type xc_func_info_lda_c_epc18_1;
 extern xc_func_info_type xc_func_info_lda_c_epc18_2;
 extern xc_func_info_type xc_func_info_lda_x_t_sloc;
+extern xc_func_info_type xc_func_info_lda_c_bj89;
 extern xc_func_info_type xc_func_info_lda_x_rel;
 extern xc_func_info_type xc_func_info_lda_xc_1d_ehwlrg_1;
 extern xc_func_info_type xc_func_info_lda_xc_1d_ehwlrg_2;
@@ -123,6 +124,7 @@ const xc_func_info_type *xc_lda_known_funct[] = {
   &xc_func_info_lda_c_epc18_1,
   &xc_func_info_lda_c_epc18_2,
   &xc_func_info_lda_x_t_sloc,
+  &xc_func_info_lda_c_bj89,
   &xc_func_info_lda_x_rel,
   &xc_func_info_lda_xc_1d_ehwlrg_1,
   &xc_func_info_lda_xc_1d_ehwlrg_2,

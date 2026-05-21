@@ -355,6 +355,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"mgga_c_lak", 345},
   {"gga_x_df3_opt1", 346},
   {"gga_x_df3_opt2", 347},
+  {"lda_c_bj89", 349},
   {"gga_x_llp", 350},
   {"hyb_gga_xc_cqtp25", 385},
   {"hyb_gga_xc_opb3lyp", 386},
