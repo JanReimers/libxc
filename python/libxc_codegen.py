@@ -35,6 +35,8 @@ sys.path.insert(0, os.path.join(_HERE, "..", "scripts", "sympy2c"))
 from sympy2c import (  # noqa: E402
     LibxcCPrinter,
     cam_omega,
+    cam_alpha,
+    cam_beta,
     dens_threshold,
     my_piecewise3,
     my_piecewise5,
@@ -52,6 +54,8 @@ from helper import Helper, HelperCPrinter  # noqa: E402
 p_a_zeta_threshold = zeta_threshold
 p_a_dens_threshold = dens_threshold
 p_a_cam_omega = cam_omega          # range-separation parameter omega
+p_a_cam_alpha = cam_alpha          # CAM short-range mixing
+p_a_cam_beta = cam_beta            # CAM long-range mixing
 
 DIMENSIONS = 3
 RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
@@ -1384,6 +1388,7 @@ __all__ = [
     "b88_R_F", "b88_zss", "b88_zab",
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
+    "p_a_cam_alpha", "p_a_cam_beta",
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
     "xc_E1_scaled", "xc_erfcx", "zeta", "evalf",

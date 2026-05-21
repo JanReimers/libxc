@@ -61,6 +61,8 @@ class my_piecewise5(sp.Function):
 dens_threshold = sp.Symbol("dens_threshold", positive=True)
 zeta_threshold = sp.Symbol("zeta_threshold", positive=True)
 cam_omega = sp.Symbol("cam_omega", positive=True)
+cam_alpha = sp.Symbol("cam_alpha", real=True)
+cam_beta = sp.Symbol("cam_beta", real=True)
 params_alpha = sp.Symbol("params_alpha", positive=True)
 
 
@@ -153,6 +155,8 @@ class LibxcCPrinter(C99CodePrinter):
         "dens_threshold": "p->dens_threshold",
         "zeta_threshold": "p->zeta_threshold",
         "cam_omega": "p->cam_omega",
+        "cam_alpha": "p->cam_alpha",
+        "cam_beta": "p->cam_beta",
         "rho0": "rho[0]",
         "rho1": "rho[1]",
         "sigma0": "sigma[0]",
