@@ -23,13 +23,13 @@ params_a_b = param_array("b")
 params_a_c = param_array("c")
 params_a_d = param_array("d")
 
-# params_a_n := 19
+params_a_n = Integer(19)
 
-# params_a_a := [ 7/6, 8/6, 9/6, 10/6, 17/12, 9/6, 10/6, 11/6, 10/6, 11/6, 12/6, 10/6, 11/6, 12/6, 7/6, 8/6, 9/6, 10/6, 13/12.0 ]
+params_a_a = maple_list([ Integer(7)/Integer(6),  Integer(8)/Integer(6),  Integer(9)/Integer(6), Integer(10)/Integer(6), Integer(17)/Integer(12), Integer(9)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(12)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(12)/Integer(6),  Integer(7)/Integer(6),  Integer(8)/Integer(6), Integer(9)/Integer(6), Integer(10)/Integer(6), Integer(13)/Float('12.0') ])
 
-# params_a_b := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0]
-# params_a_c := [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0]
-# params_a_d := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0]
+params_a_b = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1), Integer(0)])
+params_a_c = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1), Integer(2), Integer(2), Integer(2), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)])
+params_a_d = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)])
 
 def f(rs, z, xt, xs0, xs1):
     return f_th(rs, z, xt, xs0, xs1)

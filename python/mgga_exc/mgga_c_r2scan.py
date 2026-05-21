@@ -29,13 +29,13 @@ x1 = Symbol("x1")
 x2 = Symbol("x2")
 
 # These come from pbe correlation
-# params_a_gamma := (1 - log(2))/Pi^2
+params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)
 
 mgamma = params_a_gamma
 
 # r2scan values
 
-# params_a_dp2 := 0.361
+params_a_dp2 = Float('0.361')
 
 # Equation (S6)
 

@@ -14,7 +14,7 @@ include('lda_x')
 
 params_a_alpha = param("alpha")
 
-# params_a_alpha := 1
+params_a_alpha = Integer(1)
 
 @helper
 def beta(rs):

@@ -21,7 +21,7 @@ mbrxh_a2 = Float('0.089')
 
 mbrxh_a3 = Float('0.0053')
 
-# params_a_at := 0
+params_a_at = Integer(0)
 
 # new definition of Q. The rest of the functional remains the same
 

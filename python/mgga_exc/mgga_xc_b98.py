@@ -25,11 +25,11 @@ b98_gamma_ss = Float('1.6')
 
 b98_gamma_ab = Float('0.14')
 
-# params_a_c_x := [0.8085, 0.6682, 0.1420]
+params_a_c_x = maple_list([Float('0.8085'),  Float('0.6682'), Float('0.1420')])
 
-# params_a_c_ss := [0.2606, -0.9608, 0.9023]
+params_a_c_ss = maple_list([Float('0.2606'), -Float('0.9608'), Float('0.9023')])
 
-# params_a_c_ab := [1.2033, -2.2717, 0.9596]
+params_a_c_ab = maple_list([Float('1.2033'), -Float('2.2717'), Float('0.9596')])
 
 @helper
 def b98_q(x, u, t):

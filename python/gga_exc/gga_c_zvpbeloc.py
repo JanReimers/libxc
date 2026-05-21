@@ -16,8 +16,8 @@ include('gga_c_pbeloc')
 params_a_alpha = param("alpha")
 params_a_omega = param("omega")
 
-# params_a_alpha := 0.5
-# params_a_omega := 2
+params_a_alpha = Float('0.5')
+params_a_omega = Integer(2)
 
 # redefine nu of zbpbeint
 

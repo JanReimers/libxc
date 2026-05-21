@@ -17,10 +17,10 @@ params_a_b = param("b")
 params_a_c = param("c")
 params_a_e = param("e")
 
-# params_a_mu := MU_GE
-# params_a_b := 0.4
-# params_a_c := 2.14951
-# params_a_e := 1.987
+params_a_mu = MU_GE
+params_a_b = Float('0.4')
+params_a_c = Float('2.14951')
+params_a_e = Float('1.987')
 
 vt84_gamma = Float('0.000023')
 

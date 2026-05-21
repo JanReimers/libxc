@@ -23,13 +23,13 @@ params_a_b = param_array("b")
 params_a_c = param_array("c")
 params_a_d = param_array("d")
 
-# params_a_n := 4
+params_a_n = Integer(4)
 
-# params_a_a := [ 7/6, 8/6, 9/6, 10/6 ]
+params_a_a = maple_list([ Integer(7)/Integer(6),  Integer(8)/Integer(6),  Integer(9)/Integer(6), Integer(10)/Integer(6) ])
 
-# params_a_b := [0, 0, 0, 0]
-# params_a_c := [0, 0, 0, 0]
-# params_a_d := [0, 0, 0, 0]
+params_a_b = maple_list([Integer(0), Integer(0), Integer(0), Integer(0)])
+params_a_c = maple_list([Integer(0), Integer(0), Integer(0), Integer(0)])
+params_a_d = maple_list([Integer(0), Integer(0), Integer(0), Integer(0)])
 
 def f(rs, z):
     return f_th(rs, z, Integer(0), Integer(0), Integer(0))

@@ -16,9 +16,9 @@ params_a_tscale = param("tscale")
 params_a_beta = param("beta")
 params_a_alpha = param("alpha")
 
-# params_a_tscale := 1
-# params_a_beta := 0
-# params_a_alpha := 0.8
+params_a_tscale = Integer(1)
+params_a_beta = Integer(0)
+params_a_alpha = Float('0.8')
 
 # parameters for beta of SG4, b0 = 3 mu^MGE2/pi^2, mu^MGE2 = 0.26
 # The first author (L. Constantin) suggested to use mu^MGE2 = 0.260

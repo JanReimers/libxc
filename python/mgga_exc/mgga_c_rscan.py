@@ -53,9 +53,9 @@ def rscan_f_alpha(a, ff):
 
 # set parameters of f_alpha
 
-# params_a_alphar := 1e-3
+params_a_alphar = Float('1e-3')
 
-# params_a_taur := 1e-4
+params_a_taur = Float('1e-4')
 
 @helper
 def rscan_f(rs, z, xt, xs0, xs1, ts0, ts1):

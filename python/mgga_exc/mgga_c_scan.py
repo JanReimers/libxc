@@ -55,11 +55,11 @@ def scan_alpha(z, xt, ts0, ts1):
 
 # set parameters of f_alpha
 
-# params_a_c1 := 0.64
+params_a_c1 = Float('0.64')
 
-# params_a_c2 := 1.5
+params_a_c2 = Float('1.5')
 
-# params_a_d := 0.7
+params_a_d = Float('0.7')
 
 @helper
 def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):

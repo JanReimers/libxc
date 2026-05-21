@@ -46,10 +46,10 @@ scan_b3c = Float('0.16672')
 
 # and the parameters of f_alpha
 
-# params_a_c1 := 1.131
+params_a_c1 = Float('1.131')
 
-# params_a_c2 := 1.7
+params_a_c2 = Float('1.7')
 
-# params_a_d := 1.37
+params_a_d = Float('1.37')
 
 TYPE = "mgga_exc"

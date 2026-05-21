@@ -20,7 +20,7 @@ include('mgga_x_br89')
 params_a_at = param("at")
 
 # This is only used in B00
-# params_a_at := 0
+params_a_at = Integer(0)
 
 @helper
 def br89_y(Q):

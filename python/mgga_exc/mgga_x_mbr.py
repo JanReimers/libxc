@@ -24,7 +24,7 @@ params_a_lambda = param("lambda")
 params_a_beta = param("beta")
 params_a_gamma = param("gamma")
 
-# params_a_at := 0
+params_a_at = Integer(0)
 
 # Equation 15. The three equations below are from mgga_x_tm.mpl; note
 # that the numerical factors in the denominator in eqn 15 just

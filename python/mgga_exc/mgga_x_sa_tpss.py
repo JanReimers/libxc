@@ -21,13 +21,13 @@ sa_a = Float('2.413')
 
 sa_b = Float('0.348')
 
-# params_a_b := 0.40
+params_a_b = Float('0.40')
 
-# params_a_c := 1.59096
+params_a_c = Float('1.59096')
 
-# params_a_e := 1.537
+params_a_e = Float('1.537')
 
-# params_a_mu := 0.21951
+params_a_mu = Float('0.21951')
 
 @helper
 def sa_alpha(x, t):

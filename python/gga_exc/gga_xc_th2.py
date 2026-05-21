@@ -19,15 +19,15 @@ params_a_c = param_array("c")
 params_a_d = param_array("d")
 params_a_omega = param_array("omega")
 
-# params_a_n := 19
+params_a_n = Integer(19)
 
-# params_a_a := [ 13/12, 7/6, 8/6, 9/6, 10/6, 17/12, 9/6, 10/6, 11/6, 10/6, 11/6, 12/6, 10/6, 11/6, 12/6, 7/6, 8/6, 9/6, 10/6.0 ]
+params_a_a = maple_list([ Integer(13)/Integer(12), Integer(7)/Integer(6),  Integer(8)/Integer(6),  Integer(9)/Integer(6), Integer(10)/Integer(6), Integer(17)/Integer(12), Integer(9)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(12)/Integer(6), Integer(10)/Integer(6), Integer(11)/Integer(6), Integer(12)/Integer(6),  Integer(7)/Integer(6), Integer(8)/Integer(6),  Integer(9)/Integer(6), Integer(10)/Float('6.0') ])
 
-# params_a_b := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
-# params_a_c := [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0]
-# params_a_d := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0]
+params_a_b = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1)])
+params_a_c = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1), Integer(2), Integer(2), Integer(2), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)])
+params_a_d = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(0), Integer(0), Integer(0), Integer(0)])
 
-# params_a_omega := [ +0.678831e+00, -0.175821e+01, +0.127676e+01, -0.160789e+01, +0.365610e+00, -0.181327e+00, +0.146973e+00, +0.147141e+00, -0.716917e-01, -0.407167e-01, +0.214625e-01, -0.768156e-03, +0.310377e-01, -0.720326e-01, +0.446562e-01, -0.266802e+00, +0.150822e+01, -0.194515e+01, +0.679078e+00 ]
+params_a_omega = maple_list([ +Float('0.678831e+00'), -Float('0.175821e+01'), +Float('0.127676e+01'), -Float('0.160789e+01'), +Float('0.365610e+00'), -Float('0.181327e+00'), +Float('0.146973e+00'), +Float('0.147141e+00'), -Float('0.716917e-01'), -Float('0.407167e-01'), +Float('0.214625e-01'), -Float('0.768156e-03'), +Float('0.310377e-01'), -Float('0.720326e-01'), +Float('0.446562e-01'), -Float('0.266802e+00'), +Float('0.150822e+01'), -Float('0.194515e+01'), +Float('0.679078e+00') ])
 
 def f(rs, z, xt, xs0, xs1):
     return f_th(rs, z, xt, xs0, xs1)

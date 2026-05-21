@@ -880,17 +880,22 @@ def translate(mpl_text):
         code = re.sub(r'\(\*.*?\*\)', ' ', stmt, flags=re.S).strip()
         if not code:
           continue
-        # array-valued / scalar parameter assignment
+        # array-valued / scalar parameter assignment. A top-level
+        # params_a_* := value is a concrete value Maple assigns
+        # unconditionally (e.g. gga_xc_th1's params_a_n := 21, which
+        # sets the term count); emit it as a real assignment that
+        # overrides the param() default.
         pm = re.match(r'(params_a_\w+)\s*:?=(?!=)', code)
         if pm and "->" not in code:
           pname = pm.group(1)
-          (defs if seen_def else preamble).append(
-              "# " + re.sub(r'\s+', ' ', code).rstrip(":").rstrip())
           if "[" in code:
             if pname not in array_param_names:
               array_param_names.append(pname)
           elif pname not in param_names:
             param_names.append(pname)
+          chunk, warn = _translate_def(code)
+          (defs if seen_def else preamble).append(chunk)
+          warnings.extend(warn)
           continue
         # ordinary definition / constant
         chunk, warn = _translate_def(code)

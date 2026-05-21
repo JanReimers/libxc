@@ -24,7 +24,7 @@ params_a_css = param("css")
 params_a_cab = param("cab")
 
 # This is a fake parameter in libxc
-# params_a_at := 0
+params_a_at = Integer(0)
 
 # Equation 9, same-spin correlation
 
