@@ -774,10 +774,15 @@ def translate(mpl_text):
 
   # Any params_a_* symbol referenced but never assigned in the .mpl
   # (its default lives only in the C source) still needs a declaration.
+  # A parameter is array-valued if it is indexed (params_a_X[...]) or
+  # assigned a list literal (params_a_X := [...]) -- the latter catches
+  # tabulated coefficients indexed only inside an $include'd helper
+  # (e.g. mgga_c_m05 passes params_a_css to b97.mpl's b97_g).
   for pname in re.findall(r'\bparams_a_\w+', rest):
     if pname in param_names or pname in array_param_names:
       continue
-    if re.search(re.escape(pname) + r'\s*\[', rest):
+    p = re.escape(pname)
+    if re.search(p + r'\s*\[', rest) or re.search(p + r'\s*:?=\s*\[', rest):
       array_param_names.append(pname)
     else:
       param_names.append(pname)

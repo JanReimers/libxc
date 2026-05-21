@@ -322,7 +322,10 @@ def mgga_kinetic(func, rs, z, xs0, xs1, u0, u1):
 
 
 # --- Stoll decomposition ---
-def lda_stoll_par(lda_func, rs, z):
+def lda_stoll_par(lda_func, rs, z, *_ignored):
+    # Maple `->` procedures silently ignore surplus arguments; some
+    # callers (mgga_c_bc95, ...) pass a 4th `spin` argument that
+    # util.mpl's 3-parameter lda_stoll_par never uses.
     return my_piecewise3(
         screen_dens_zeta(rs, z), 0,
         opz_pow_n(z, 1) / 2
