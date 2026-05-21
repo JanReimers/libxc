@@ -7,6 +7,11 @@
 *)
 
 (* type: mgga_exc *)
+
+(* mscan depends on the total reduced gradient xt, so it does not obey
+   exact spin scaling; keep it off the spin-density evaluation path. *)
+(* spin_scaled: false *)
+
 (* prefix:
   mgga_x_mscan_params *params;
 

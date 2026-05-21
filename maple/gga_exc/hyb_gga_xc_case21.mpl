@@ -7,6 +7,12 @@
 *)
 
 (* type: gga_exc *)
+
+(* exchange-correlation functional: the correlation part does not obey
+   exact spin scaling, so keep the whole functional off the
+   spin-density evaluation path. *)
+(* spin_scaled: false *)
+
 (* prefix:
   hyb_gga_xc_case21_params *params;
 

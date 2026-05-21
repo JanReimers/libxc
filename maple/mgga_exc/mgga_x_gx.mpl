@@ -33,9 +33,9 @@ gx_gx0 := a ->
 gx_gx1 := a ->
   1 + (1 - params_a_alphainf)*(1 - a)/(1 + a):
 
+(* gx_gx0 and gx_gx1 both equal 1 at a = 1, so this switch is C0 *)
 gx_f_a := a->
-  + gx_gx0(a)*Heaviside(1 - a)
-  + gx_gx1(a)*Heaviside(a - 1):
+  my_piecewise3(a < 1, gx_gx0(a), gx_gx1(a)):
 
 gx_f := (x, u, t) ->
   gx_f_a(gx_alpha(x, t)):
