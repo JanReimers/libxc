@@ -1,7 +1,8 @@
 """
- type: mgga_exc
+ libxc functional
 """
 
+# type: mgga_exc
 # prefix:
 #   mgga_c_ltapw_params *params;
 #
@@ -44,4 +45,5 @@ def eff_z(rs, z, ts0, ts1):
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_pw(eff_rs(rs, z, ts0, ts1), eff_z(rs, z, ts0, ts1))
 
+TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_c_ltapw_params"

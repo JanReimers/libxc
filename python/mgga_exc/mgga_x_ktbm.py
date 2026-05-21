@@ -1,7 +1,8 @@
 """
- type: mgga_exc
+ libxc functional
 """
 
+# type: mgga_exc
 # prefix:
 #   mgga_x_ktbm_params *params;
 #
@@ -46,4 +47,5 @@ def ktbm_f(x, u, t):
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(ktbm_f, rs, z, xs0, xs1, u0, u1, t0, t1)
 
+TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_x_ktbm_params"

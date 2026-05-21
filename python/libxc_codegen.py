@@ -129,14 +129,16 @@ _opz_pow_n_4_3_helper = _build_library_helper(
 
 
 def opz_pow_n(z, n):
-    """Mirrors maple opz_pow_n. Currently only n=4/3 is wrapped as a helper;
-    other exponents are inlined."""
-    if sp.Rational(n) == sp.Rational(4, 3):
+    """Mirrors maple opz_pow_n. n = 4/3 is wrapped as a helper; any other
+    exponent -- including a non-constant one (lda_c_pk09, lda_xc_ksdt and
+    lda_x_sloc raise the exponent to a runtime expression) -- is inlined."""
+    n = sp.sympify(n)
+    if n == sp.Rational(4, 3):
         return _opz_pow_n_4_3_helper.call(z)
     return my_piecewise3(
         sp.Le(1 + z, p_a_zeta_threshold),
-        p_a_zeta_threshold ** sp.Rational(n),
-        (1 + z) ** sp.Rational(n),
+        p_a_zeta_threshold ** n,
+        (1 + z) ** n,
     )
 
 

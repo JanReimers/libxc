@@ -30,11 +30,17 @@ def _safe_ident(name):
 
 
 def _strip_block_comment(text):
-  """Return (copyright_lines, rest) splitting off a leading (* ... *)."""
+  """Return (copyright_lines, rest) splitting off a leading (* ... *).
+
+  A functional that has no copyright header starts straight with a
+  (* type: ... *) / (* prefix: ... *) directive (e.g. mgga_x_ktbm); that
+  must not be consumed as the copyright, or the directive is lost."""
   m = re.match(r'\s*\(\*(.*?)\*\)', text, re.S)
   if not m:
     return [], text
   body = m.group(1).strip("\n")
+  if re.match(r'\s*(type|prefix|replace)\s*:', body):
+    return [], text
   return [ln.rstrip() for ln in body.splitlines()], text[m.end():]
 
 
