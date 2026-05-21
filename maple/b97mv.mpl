@@ -29,8 +29,8 @@ b97mv_g := (mgamma, wx, ux, cc, n, xs, ts0, ts1) ->
 
 (* parallel contribution to correlation *)
 b97mv_fpar  := (rs, z, xs0, xs1, ts0, ts1) ->
-  + lda_stoll_par(f_pw, rs,  z,  1) * b97mv_g(b97mv_gamma_ss, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_ss, b97mv_par_n, xs0, ts0, 0)
-  + lda_stoll_par(f_pw, rs, -z, -1) * b97mv_g(b97mv_gamma_ss, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_ss, b97mv_par_n, xs1, ts1, 0):
+  + lda_stoll_par(f_pw, rs,  z) * b97mv_g(b97mv_gamma_ss, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_ss, b97mv_par_n, xs0, ts0, 0)
+  + lda_stoll_par(f_pw, rs, -z) * b97mv_g(b97mv_gamma_ss, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_ss, b97mv_par_n, xs1, ts1, 0):
 
 (* anti-parallel contribution *)
 b97mv_fos := (rs, z, xs0, xs1, ts0, ts1) ->

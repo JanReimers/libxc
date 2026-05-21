@@ -6,7 +6,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-  Maple version     : Maple 2022 (X86 64 LINUX)
+  Maple version     : Maple 2023 (X86 64 LINUX)
   Maple source      : ./maple/mgga_exc/mgga_x_gvt4.mpl
   Type of functional: mgga_exc
 */
@@ -19,34 +19,39 @@
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t3, t4, t6, t7, t9, t10, t12, t14;
-  double t16, t17, t18, t19, t20, t21, t22, t23;
-  double t24, t26, t27, t29, t31, t32, t34, t35;
-  double t36, t37, t38, t39, t41, t47, t48, t49;
-  double t51, t52, t53, t54, t56, t61, t65, t67;
-  double t68, t69, t73, t74, t76, t77, t80, tzk0;
+  double t2, t3, t5, t6, t7, t8, t9, t10;
+  double t11, t12, t13, t15, t16, t17, t19, t20;
+  double t21, t22, t23, t24, t26, t27, t29, t31;
+  double t32, t34, t35, t36, t37, t38, t39, t41;
+  double t47, t48, t49, t51, t52, t53, t54, t56;
+  double t61, t65, t67, t68, t69, t71, t74, t76;
+  double t77, t78, t81, t82, t83, t84, t86, t88;
+  double t89, t92, tzk0;
 
 
-  t3 = rho[0] / 0.2e1 <= p->dens_threshold;
-  t4 = M_CBRTPI;
-  t6 = 0.1e1 <= p->zeta_threshold;
-  t7 = p->zeta_threshold - 0.1e1;
-  t9 = my_piecewise5(t6, t7, t6, -t7, 0);
-  t10 = 0.1e1 + t9;
-  t12 = POW_1_3(p->zeta_threshold);
-  t14 = POW_1_3(t10);
-  t16 = my_piecewise3(t10 <= p->zeta_threshold, t12 * p->zeta_threshold, t14 * t10);
-  t17 = 0.1e1 / t4 * t16;
-  t18 = POW_1_3(rho[0]);
-  t19 = t17 * t18;
-  t20 = M_CBRT2;
-  t21 = t20 * t20;
-  t22 = sigma[0] * t21;
+  t2 = rho[0] / 0.2e1 <= p->dens_threshold;
+  t3 = M_CBRTPI;
+  t5 = M_CBRT2;
+  t6 = t5 * t5;
+  t7 = 0.1e1 / t3 * t6;
+  t8 = 0.2e1 <= p->zeta_threshold;
+  t9 = p->zeta_threshold - 0.1e1;
+  t10 = 0.e0 <= p->zeta_threshold;
+  t11 = -t9;
+  t12 = my_piecewise5(t8, t9, t10, t11, 1);
+  t13 = 0.1e1 + t12;
+  t15 = POW_1_3(p->zeta_threshold);
+  t16 = t15 * p->zeta_threshold;
+  t17 = POW_1_3(t13);
+  t19 = my_piecewise3(t13 <= p->zeta_threshold, t16, t17 * t13);
+  t20 = t7 * t19;
+  t21 = POW_1_3(rho[0]);
+  t22 = sigma[0] * t6;
   t23 = rho[0] * rho[0];
-  t24 = t18 * t18;
+  t24 = t21 * t21;
   t26 = 0.1e1 / t24 / t23;
   t27 = t22 * t26;
-  t29 = tau[0] * t21;
+  t29 = tau[0] * t6;
   t31 = 0.1e1 / t24 / rho[0];
   t32 = t29 * t31;
   t34 = M_CBRT6;
@@ -60,21 +65,29 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t48 = t41 * t41;
   t49 = 0.1e1 / t48;
   t51 = sigma[0] * sigma[0];
-  t52 = t51 * t20;
+  t52 = t51 * t5;
   t53 = t23 * t23;
   t54 = t53 * rho[0];
-  t56 = 0.1e1 / t18 / t54;
+  t56 = 0.1e1 / t21 / t54;
   t61 = 0.2e1 * t32 - 0.3e1 / 0.5e1 * t39;
   t65 = t61 * t61;
   t67 = -0.4709036e-4 * t52 * t56 - 0.1282732e-3 * t22 * t26 * t61 + 0.3574822e-3 * t65;
   t68 = t48 * t41;
   t69 = 0.1e1 / t68;
-  t73 = POW_1_3(0.1e1 / M_PI);
-  t74 = 0.1e1 / t73;
+  t71 = -0.9800683e0 / t41 + t47 * t49 + t67 * t69;
+  t74 = POW_1_3(0.1e1 / M_PI);
   t76 = M_CBRT4;
-  t77 = (-0.9800683e0 / t41 + t47 * t49 + t67 * t69) * t74 * t76;
-  t80 = my_piecewise3(t3, 0, t19 * t77 / 0.4e1);
-  tzk0 = 0.2e1 * t80;
+  t77 = 0.1e1 / t74 * t76;
+  t78 = t21 * t71 * t77;
+  t81 = my_piecewise3(t2, 0, t20 * t78 / 0.8e1);
+  t82 = 0.e0 <= p->dens_threshold;
+  t83 = my_piecewise5(t10, t9, t8, t11, -1);
+  t84 = 0.1e1 + t83;
+  t86 = POW_1_3(t84);
+  t88 = my_piecewise3(t84 <= p->zeta_threshold, t16, t86 * t84);
+  t89 = t7 * t88;
+  t92 = my_piecewise3(t82, 0, t89 * t78 / 0.8e1);
+  tzk0 = t81 + t92;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
@@ -88,40 +101,46 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t3, t4, t6, t7, t9, t10, t12, t14;
-  double t16, t17, t18, t19, t20, t21, t22, t23;
-  double t24, t26, t27, t29, t31, t32, t34, t35;
-  double t36, t37, t38, t39, t41, t47, t48, t49;
-  double t51, t52, t53, t54, t56, t61, t65, t67;
-  double t68, t69, t73, t74, t76, t77, t80, tzk0;
+  double t2, t3, t5, t6, t7, t8, t9, t10;
+  double t11, t12, t13, t15, t16, t17, t19, t20;
+  double t21, t22, t23, t24, t26, t27, t29, t31;
+  double t32, t34, t35, t36, t37, t38, t39, t41;
+  double t47, t48, t49, t51, t52, t53, t54, t56;
+  double t61, t65, t67, t68, t69, t71, t74, t76;
+  double t77, t78, t81, t82, t83, t84, t86, t88;
+  double t89, t92, tzk0;
 
-  double t82, t85, t87, t88, t90, t92, t97, t99;
-  double t102, t104, t110, t114, t115, t118, t120, t121;
-  double t122, t127, t131, tvrho0, t134, t135, t137, t139;
-  double t141, t143, t145, t149, t152, tvsigma0, tvlapl0, t156;
-  double t160, t166, t172, t175, tvtau0;
+  double t93, t95, t98, t100, t101, t103, t105, t110;
+  double t112, t115, t117, t123, t127, t128, t131, t133;
+  double t134, t135, t138, t140, t144, t150, tvrho0, t153;
+  double t154, t156, t158, t160, t162, t164, t166, t168;
+  double t171, t174, tvsigma0, tvlapl0, t178, t182, t188, t192;
+  double t194, t197, t200, tvtau0;
 
 
-  t3 = rho[0] / 0.2e1 <= p->dens_threshold;
-  t4 = M_CBRTPI;
-  t6 = 0.1e1 <= p->zeta_threshold;
-  t7 = p->zeta_threshold - 0.1e1;
-  t9 = my_piecewise5(t6, t7, t6, -t7, 0);
-  t10 = 0.1e1 + t9;
-  t12 = POW_1_3(p->zeta_threshold);
-  t14 = POW_1_3(t10);
-  t16 = my_piecewise3(t10 <= p->zeta_threshold, t12 * p->zeta_threshold, t14 * t10);
-  t17 = 0.1e1 / t4 * t16;
-  t18 = POW_1_3(rho[0]);
-  t19 = t17 * t18;
-  t20 = M_CBRT2;
-  t21 = t20 * t20;
-  t22 = sigma[0] * t21;
+  t2 = rho[0] / 0.2e1 <= p->dens_threshold;
+  t3 = M_CBRTPI;
+  t5 = M_CBRT2;
+  t6 = t5 * t5;
+  t7 = 0.1e1 / t3 * t6;
+  t8 = 0.2e1 <= p->zeta_threshold;
+  t9 = p->zeta_threshold - 0.1e1;
+  t10 = 0.e0 <= p->zeta_threshold;
+  t11 = -t9;
+  t12 = my_piecewise5(t8, t9, t10, t11, 1);
+  t13 = 0.1e1 + t12;
+  t15 = POW_1_3(p->zeta_threshold);
+  t16 = t15 * p->zeta_threshold;
+  t17 = POW_1_3(t13);
+  t19 = my_piecewise3(t13 <= p->zeta_threshold, t16, t17 * t13);
+  t20 = t7 * t19;
+  t21 = POW_1_3(rho[0]);
+  t22 = sigma[0] * t6;
   t23 = rho[0] * rho[0];
-  t24 = t18 * t18;
+  t24 = t21 * t21;
   t26 = 0.1e1 / t24 / t23;
   t27 = t22 * t26;
-  t29 = tau[0] * t21;
+  t29 = tau[0] * t6;
   t31 = 0.1e1 / t24 / rho[0];
   t32 = t29 * t31;
   t34 = M_CBRT6;
@@ -135,59 +154,72 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t48 = t41 * t41;
   t49 = 0.1e1 / t48;
   t51 = sigma[0] * sigma[0];
-  t52 = t51 * t20;
+  t52 = t51 * t5;
   t53 = t23 * t23;
   t54 = t53 * rho[0];
-  t56 = 0.1e1 / t18 / t54;
+  t56 = 0.1e1 / t21 / t54;
   t61 = 0.2e1 * t32 - 0.3e1 / 0.5e1 * t39;
   t65 = t61 * t61;
   t67 = -0.4709036e-4 * t52 * t56 - 0.1282732e-3 * t22 * t26 * t61 + 0.3574822e-3 * t65;
   t68 = t48 * t41;
   t69 = 0.1e1 / t68;
-  t73 = POW_1_3(0.1e1 / M_PI);
-  t74 = 0.1e1 / t73;
+  t71 = -0.9800683e0 / t41 + t47 * t49 + t67 * t69;
+  t74 = POW_1_3(0.1e1 / M_PI);
   t76 = M_CBRT4;
-  t77 = (-0.9800683e0 / t41 + t47 * t49 + t67 * t69) * t74 * t76;
-  t80 = my_piecewise3(t3, 0, t19 * t77 / 0.4e1);
-  tzk0 = 0.2e1 * t80;
+  t77 = 0.1e1 / t74 * t76;
+  t78 = t21 * t71 * t77;
+  t81 = my_piecewise3(t2, 0, t20 * t78 / 0.8e1);
+  t82 = 0.e0 <= p->dens_threshold;
+  t83 = my_piecewise5(t10, t9, t8, t11, -1);
+  t84 = 0.1e1 + t83;
+  t86 = POW_1_3(t84);
+  t88 = my_piecewise3(t84 <= p->zeta_threshold, t16, t86 * t84);
+  t89 = t7 * t88;
+  t92 = my_piecewise3(t82, 0, t89 * t78 / 0.8e1);
+  tzk0 = t81 + t92;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t82 = t17 / t24;
-  t85 = t23 * rho[0];
-  t87 = 0.1e1 / t24 / t85;
-  t88 = t22 * t87;
-  t90 = t29 * t26;
-  t92 = -0.497936e-2 * t88 - 0.62242e-2 * t90;
-  t97 = 0.9484768e-2 * t88 - 0.2083442e-1 * t90;
-  t99 = t47 * t69;
-  t102 = t53 * t23;
-  t104 = 0.1e1 / t18 / t102;
-  t110 = sigma[0] * t20;
-  t114 = t61 * tau[0];
-  t115 = t21 * t26;
-  t118 = 0.25114858666666666667e-3 * t52 * t104 + 0.34206186666666666667e-3 * t22 * t87 * t61 + 0.85515466666666666667e-3 * t110 * t56 * tau[0] - 0.23832146666666666667e-2 * t114 * t115;
-  t120 = t48 * t48;
-  t121 = 0.1e1 / t120;
-  t122 = t67 * t121;
-  t127 = (0.9800683e0 * t49 * t92 + t97 * t49 - 0.2e1 * t99 * t92 + t118 * t69 - 0.3e1 * t122 * t92) * t74 * t76;
-  t131 = my_piecewise3(t3, 0, t82 * t77 / 0.12e2 + t19 * t127 / 0.4e1);
-  tvrho0 = 0.2e1 * rho[0] * t131 + 0.2e1 * t80;
+  t93 = 0.1e1 / t24;
+  t95 = t93 * t71 * t77;
+  t98 = t23 * rho[0];
+  t100 = 0.1e1 / t24 / t98;
+  t101 = t22 * t100;
+  t103 = t29 * t26;
+  t105 = -0.497936e-2 * t101 - 0.62242e-2 * t103;
+  t110 = 0.9484768e-2 * t101 - 0.2083442e-1 * t103;
+  t112 = t47 * t69;
+  t115 = t53 * t23;
+  t117 = 0.1e1 / t21 / t115;
+  t123 = sigma[0] * t5;
+  t127 = t61 * tau[0];
+  t128 = t6 * t26;
+  t131 = 0.25114858666666666667e-3 * t52 * t117 + 0.34206186666666666667e-3 * t22 * t100 * t61 + 0.85515466666666666667e-3 * t123 * t56 * tau[0] - 0.23832146666666666667e-2 * t127 * t128;
+  t133 = t48 * t48;
+  t134 = 0.1e1 / t133;
+  t135 = t67 * t134;
+  t138 = 0.9800683e0 * t49 * t105 + t110 * t49 - 0.2e1 * t112 * t105 + t131 * t69 - 0.3e1 * t135 * t105;
+  t140 = t21 * t138 * t77;
+  t144 = my_piecewise3(t2, 0, t20 * t95 / 0.24e2 + t20 * t140 / 0.8e1);
+  t150 = my_piecewise3(t82, 0, t89 * t95 / 0.24e2 + t89 * t140 / 0.8e1);
+  tvrho0 = t81 + t92 + rho[0] * (t144 + t150);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t134 = t49 * t21;
-  t135 = t134 * t26;
-  t137 = t99 * t115;
-  t139 = t110 * t56;
-  t141 = t115 * t61;
-  t143 = -0.9418072e-4 * t139 - 0.1282732e-3 * t141;
-  t145 = t122 * t115;
-  t149 = (-0.1726745666142e-2 * t135 - 0.373452e-2 * t137 + t143 * t69 - 0.560178e-2 * t145) * t74 * t76;
-  t152 = my_piecewise3(t3, 0, t19 * t149 / 0.4e1);
-  tvsigma0 = 0.2e1 * rho[0] * t152;
+  t153 = t49 * t6;
+  t154 = t153 * t26;
+  t156 = t112 * t128;
+  t158 = t123 * t56;
+  t160 = t128 * t61;
+  t162 = -0.9418072e-4 * t158 - 0.1282732e-3 * t160;
+  t164 = t135 * t128;
+  t166 = -0.1726745666142e-2 * t154 - 0.373452e-2 * t156 + t162 * t69 - 0.560178e-2 * t164;
+  t168 = t21 * t166 * t77;
+  t171 = my_piecewise3(t2, 0, t20 * t168 / 0.8e1);
+  t174 = my_piecewise3(t82, 0, t89 * t168 / 0.8e1);
+  tvsigma0 = rho[0] * (t171 + t174);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -197,12 +229,14 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 0] += tvlapl0;
 
-  t156 = t21 * t31;
-  t160 = 0.1e1 / t18 / t53;
-  t166 = -0.5130928e-3 * t110 * t160 + 0.14299288e-2 * t61 * t21 * t31;
-  t172 = (0.16160736667716e-1 * t134 * t31 - 0.746904e-2 * t99 * t156 + t166 * t69 - 0.1120356e-1 * t122 * t156) * t74 * t76;
-  t175 = my_piecewise3(t3, 0, t19 * t172 / 0.4e1);
-  tvtau0 = 0.2e1 * rho[0] * t175;
+  t178 = t6 * t31;
+  t182 = 0.1e1 / t21 / t53;
+  t188 = -0.5130928e-3 * t123 * t182 + 0.14299288e-2 * t61 * t6 * t31;
+  t192 = 0.16160736667716e-1 * t153 * t31 - 0.746904e-2 * t112 * t178 + t188 * t69 - 0.1120356e-1 * t135 * t178;
+  t194 = t21 * t192 * t77;
+  t197 = my_piecewise3(t2, 0, t20 * t194 / 0.8e1);
+  t200 = my_piecewise3(t82, 0, t89 * t194 / 0.8e1);
+  tvtau0 = rho[0] * (t197 + t200);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
@@ -216,51 +250,58 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t3, t4, t6, t7, t9, t10, t12, t14;
-  double t16, t17, t18, t19, t20, t21, t22, t23;
-  double t24, t26, t27, t29, t31, t32, t34, t35;
-  double t36, t37, t38, t39, t41, t47, t48, t49;
-  double t51, t52, t53, t54, t56, t61, t65, t67;
-  double t68, t69, t73, t74, t76, t77, t80, tzk0;
+  double t2, t3, t5, t6, t7, t8, t9, t10;
+  double t11, t12, t13, t15, t16, t17, t19, t20;
+  double t21, t22, t23, t24, t26, t27, t29, t31;
+  double t32, t34, t35, t36, t37, t38, t39, t41;
+  double t47, t48, t49, t51, t52, t53, t54, t56;
+  double t61, t65, t67, t68, t69, t71, t74, t76;
+  double t77, t78, t81, t82, t83, t84, t86, t88;
+  double t89, t92, tzk0;
 
-  double t82, t85, t87, t88, t90, t92, t97, t99;
-  double t102, t104, t110, t114, t115, t118, t120, t121;
-  double t122, t127, t131, tvrho0, t134, t135, t137, t139;
-  double t141, t143, t145, t149, t152, tvsigma0, tvlapl0, t156;
-  double t160, t166, t172, t175, tvtau0;
+  double t93, t95, t98, t100, t101, t103, t105, t110;
+  double t112, t115, t117, t123, t127, t128, t131, t133;
+  double t134, t135, t138, t140, t144, t150, tvrho0, t153;
+  double t154, t156, t158, t160, t162, t164, t166, t168;
+  double t171, t174, tvsigma0, tvlapl0, t178, t182, t188, t192;
+  double t194, t197, t200, tvtau0;
 
-  double t178, t183, t187, t188, t190, t192, t197, t199;
-  double t202, t207, t209, t218, t219, t222, t225, t227;
-  double t231, t232, t239, t243, tv2rho20, t248, t249, t250;
-  double t252, t254, t256, t257, t259, t261, t263, t265;
-  double t266, t268, t270, t273, t275, t277, t281, t285;
-  double tv2rhosigma0, tv2rholapl0, t290, t296, t305, t307, t317, t321;
-  double tv2rhotau0, t324, t325, t327, t329, t331, t335, t338;
-  double tv2sigma20, tv2sigmalapl0, t340, t342, t343, t345, t349, t353;
-  double t356, tv2sigmatau0, tv2lapl20, tv2lapltau0, t359, t362, t371, t374;
-  double tv2tau20;
+  double t205, t209, t212, t216, t217, t219, t221, t226;
+  double t228, t231, t236, t238, t247, t248, t251, t254;
+  double t256, t260, t261, t266, t268, t272, t280, tv2rho20;
+  double t284, t287, t289, t291, t293, t295, t296, t298;
+  double t300, t302, t304, t305, t307, t309, t312, t314;
+  double t316, t318, t320, t324, t330, tv2rhosigma0, tv2rholapl0, t334;
+  double t343, t352, t354, t362, t364, t368, t374, tv2rhotau0;
+  double t377, t378, t380, t382, t384, t386, t388, t391;
+  double t394, tv2sigma20, tv2sigmalapl0, t396, t398, t399, t401, t405;
+  double t407, t409, t412, t415, tv2sigmatau0, tv2lapl20, tv2lapltau0, t418;
+  double t421, t428, t430, t433, t436, tv2tau20;
 
 
-  t3 = rho[0] / 0.2e1 <= p->dens_threshold;
-  t4 = M_CBRTPI;
-  t6 = 0.1e1 <= p->zeta_threshold;
-  t7 = p->zeta_threshold - 0.1e1;
-  t9 = my_piecewise5(t6, t7, t6, -t7, 0);
-  t10 = 0.1e1 + t9;
-  t12 = POW_1_3(p->zeta_threshold);
-  t14 = POW_1_3(t10);
-  t16 = my_piecewise3(t10 <= p->zeta_threshold, t12 * p->zeta_threshold, t14 * t10);
-  t17 = 0.1e1 / t4 * t16;
-  t18 = POW_1_3(rho[0]);
-  t19 = t17 * t18;
-  t20 = M_CBRT2;
-  t21 = t20 * t20;
-  t22 = sigma[0] * t21;
+  t2 = rho[0] / 0.2e1 <= p->dens_threshold;
+  t3 = M_CBRTPI;
+  t5 = M_CBRT2;
+  t6 = t5 * t5;
+  t7 = 0.1e1 / t3 * t6;
+  t8 = 0.2e1 <= p->zeta_threshold;
+  t9 = p->zeta_threshold - 0.1e1;
+  t10 = 0.e0 <= p->zeta_threshold;
+  t11 = -t9;
+  t12 = my_piecewise5(t8, t9, t10, t11, 1);
+  t13 = 0.1e1 + t12;
+  t15 = POW_1_3(p->zeta_threshold);
+  t16 = t15 * p->zeta_threshold;
+  t17 = POW_1_3(t13);
+  t19 = my_piecewise3(t13 <= p->zeta_threshold, t16, t17 * t13);
+  t20 = t7 * t19;
+  t21 = POW_1_3(rho[0]);
+  t22 = sigma[0] * t6;
   t23 = rho[0] * rho[0];
-  t24 = t18 * t18;
+  t24 = t21 * t21;
   t26 = 0.1e1 / t24 / t23;
   t27 = t22 * t26;
-  t29 = tau[0] * t21;
+  t29 = tau[0] * t6;
   t31 = 0.1e1 / t24 / rho[0];
   t32 = t29 * t31;
   t34 = M_CBRT6;
@@ -274,59 +315,72 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t48 = t41 * t41;
   t49 = 0.1e1 / t48;
   t51 = sigma[0] * sigma[0];
-  t52 = t51 * t20;
+  t52 = t51 * t5;
   t53 = t23 * t23;
   t54 = t53 * rho[0];
-  t56 = 0.1e1 / t18 / t54;
+  t56 = 0.1e1 / t21 / t54;
   t61 = 0.2e1 * t32 - 0.3e1 / 0.5e1 * t39;
   t65 = t61 * t61;
   t67 = -0.4709036e-4 * t52 * t56 - 0.1282732e-3 * t22 * t26 * t61 + 0.3574822e-3 * t65;
   t68 = t48 * t41;
   t69 = 0.1e1 / t68;
-  t73 = POW_1_3(0.1e1 / M_PI);
-  t74 = 0.1e1 / t73;
+  t71 = -0.9800683e0 / t41 + t47 * t49 + t67 * t69;
+  t74 = POW_1_3(0.1e1 / M_PI);
   t76 = M_CBRT4;
-  t77 = (-0.9800683e0 / t41 + t47 * t49 + t67 * t69) * t74 * t76;
-  t80 = my_piecewise3(t3, 0, t19 * t77 / 0.4e1);
-  tzk0 = 0.2e1 * t80;
+  t77 = 0.1e1 / t74 * t76;
+  t78 = t21 * t71 * t77;
+  t81 = my_piecewise3(t2, 0, t20 * t78 / 0.8e1);
+  t82 = 0.e0 <= p->dens_threshold;
+  t83 = my_piecewise5(t10, t9, t8, t11, -1);
+  t84 = 0.1e1 + t83;
+  t86 = POW_1_3(t84);
+  t88 = my_piecewise3(t84 <= p->zeta_threshold, t16, t86 * t84);
+  t89 = t7 * t88;
+  t92 = my_piecewise3(t82, 0, t89 * t78 / 0.8e1);
+  tzk0 = t81 + t92;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t82 = t17 / t24;
-  t85 = t23 * rho[0];
-  t87 = 0.1e1 / t24 / t85;
-  t88 = t22 * t87;
-  t90 = t29 * t26;
-  t92 = -0.497936e-2 * t88 - 0.62242e-2 * t90;
-  t97 = 0.9484768e-2 * t88 - 0.2083442e-1 * t90;
-  t99 = t47 * t69;
-  t102 = t53 * t23;
-  t104 = 0.1e1 / t18 / t102;
-  t110 = sigma[0] * t20;
-  t114 = t61 * tau[0];
-  t115 = t21 * t26;
-  t118 = 0.25114858666666666667e-3 * t52 * t104 + 0.34206186666666666667e-3 * t22 * t87 * t61 + 0.85515466666666666667e-3 * t110 * t56 * tau[0] - 0.23832146666666666667e-2 * t114 * t115;
-  t120 = t48 * t48;
-  t121 = 0.1e1 / t120;
-  t122 = t67 * t121;
-  t127 = (0.9800683e0 * t49 * t92 + t97 * t49 - 0.2e1 * t99 * t92 + t118 * t69 - 0.3e1 * t122 * t92) * t74 * t76;
-  t131 = my_piecewise3(t3, 0, t82 * t77 / 0.12e2 + t19 * t127 / 0.4e1);
-  tvrho0 = 0.2e1 * rho[0] * t131 + 0.2e1 * t80;
+  t93 = 0.1e1 / t24;
+  t95 = t93 * t71 * t77;
+  t98 = t23 * rho[0];
+  t100 = 0.1e1 / t24 / t98;
+  t101 = t22 * t100;
+  t103 = t29 * t26;
+  t105 = -0.497936e-2 * t101 - 0.62242e-2 * t103;
+  t110 = 0.9484768e-2 * t101 - 0.2083442e-1 * t103;
+  t112 = t47 * t69;
+  t115 = t53 * t23;
+  t117 = 0.1e1 / t21 / t115;
+  t123 = sigma[0] * t5;
+  t127 = t61 * tau[0];
+  t128 = t6 * t26;
+  t131 = 0.25114858666666666667e-3 * t52 * t117 + 0.34206186666666666667e-3 * t22 * t100 * t61 + 0.85515466666666666667e-3 * t123 * t56 * tau[0] - 0.23832146666666666667e-2 * t127 * t128;
+  t133 = t48 * t48;
+  t134 = 0.1e1 / t133;
+  t135 = t67 * t134;
+  t138 = 0.9800683e0 * t49 * t105 + t110 * t49 - 0.2e1 * t112 * t105 + t131 * t69 - 0.3e1 * t135 * t105;
+  t140 = t21 * t138 * t77;
+  t144 = my_piecewise3(t2, 0, t20 * t95 / 0.24e2 + t20 * t140 / 0.8e1);
+  t150 = my_piecewise3(t82, 0, t89 * t95 / 0.24e2 + t89 * t140 / 0.8e1);
+  tvrho0 = t81 + t92 + rho[0] * (t144 + t150);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t134 = t49 * t21;
-  t135 = t134 * t26;
-  t137 = t99 * t115;
-  t139 = t110 * t56;
-  t141 = t115 * t61;
-  t143 = -0.9418072e-4 * t139 - 0.1282732e-3 * t141;
-  t145 = t122 * t115;
-  t149 = (-0.1726745666142e-2 * t135 - 0.373452e-2 * t137 + t143 * t69 - 0.560178e-2 * t145) * t74 * t76;
-  t152 = my_piecewise3(t3, 0, t19 * t149 / 0.4e1);
-  tvsigma0 = 0.2e1 * rho[0] * t152;
+  t153 = t49 * t6;
+  t154 = t153 * t26;
+  t156 = t112 * t128;
+  t158 = t123 * t56;
+  t160 = t128 * t61;
+  t162 = -0.9418072e-4 * t158 - 0.1282732e-3 * t160;
+  t164 = t135 * t128;
+  t166 = -0.1726745666142e-2 * t154 - 0.373452e-2 * t156 + t162 * t69 - 0.560178e-2 * t164;
+  t168 = t21 * t166 * t77;
+  t171 = my_piecewise3(t2, 0, t20 * t168 / 0.8e1);
+  t174 = my_piecewise3(t82, 0, t89 * t168 / 0.8e1);
+  tvsigma0 = rho[0] * (t171 + t174);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -336,61 +390,68 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 0] += tvlapl0;
 
-  t156 = t21 * t31;
-  t160 = 0.1e1 / t18 / t53;
-  t166 = -0.5130928e-3 * t110 * t160 + 0.14299288e-2 * t61 * t21 * t31;
-  t172 = (0.16160736667716e-1 * t134 * t31 - 0.746904e-2 * t99 * t156 + t166 * t69 - 0.1120356e-1 * t122 * t156) * t74 * t76;
-  t175 = my_piecewise3(t3, 0, t19 * t172 / 0.4e1);
-  tvtau0 = 0.2e1 * rho[0] * t175;
+  t178 = t6 * t31;
+  t182 = 0.1e1 / t21 / t53;
+  t188 = -0.5130928e-3 * t123 * t182 + 0.14299288e-2 * t61 * t6 * t31;
+  t192 = 0.16160736667716e-1 * t153 * t31 - 0.746904e-2 * t112 * t178 + t188 * t69 - 0.1120356e-1 * t135 * t178;
+  t194 = t21 * t192 * t77;
+  t197 = my_piecewise3(t2, 0, t20 * t194 / 0.8e1);
+  t200 = my_piecewise3(t82, 0, t89 * t194 / 0.8e1);
+  tvtau0 = rho[0] * (t197 + t200);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t178 = t17 * t31;
-  t183 = t92 * t92;
-  t187 = 0.1e1 / t24 / t53;
-  t188 = t22 * t187;
-  t190 = t29 * t87;
-  t192 = 0.18257653333333333333e-1 * t188 + 0.16597866666666666667e-1 * t190;
-  t197 = -0.34777482666666666667e-1 * t188 + 0.55558453333333333333e-1 * t190;
-  t199 = t97 * t69;
-  t202 = t47 * t121;
-  t207 = t53 * t85;
-  t209 = 0.1e1 / t18 / t207;
-  t218 = tau[0] * tau[0];
-  t219 = t218 * t20;
-  t222 = t21 * t87;
-  t225 = -0.15906077155555555556e-2 * t52 * t209 - 0.12542268444444444445e-2 * t22 * t187 * t61 - 0.68412373333333333334e-2 * t110 * t104 * tau[0] + 0.15888097777777777778e-1 * t219 * t56 + 0.63552391111111111112e-2 * t114 * t222;
-  t227 = t118 * t121;
-  t231 = 0.1e1 / t120 / t41;
-  t232 = t67 * t231;
-  t239 = (-0.19601366e1 * t69 * t183 + 0.9800683e0 * t49 * t192 + t197 * t49 - 0.4e1 * t199 * t92 + 0.6e1 * t202 * t183 - 0.2e1 * t99 * t192 + t225 * t69 - 0.6e1 * t227 * t92 + 0.12e2 * t232 * t183 - 0.3e1 * t122 * t192) * t74 * t76;
-  t243 = my_piecewise3(t3, 0, -t178 * t77 / 0.18e2 + t82 * t127 / 0.6e1 + t19 * t239 / 0.4e1);
-  tv2rho20 = 0.2e1 * rho[0] * t243 + 0.4e1 * t131;
+  t205 = t31 * t71 * t77;
+  t209 = t93 * t138 * t77;
+  t212 = t105 * t105;
+  t216 = 0.1e1 / t24 / t53;
+  t217 = t22 * t216;
+  t219 = t29 * t100;
+  t221 = 0.18257653333333333333e-1 * t217 + 0.16597866666666666667e-1 * t219;
+  t226 = -0.34777482666666666667e-1 * t217 + 0.55558453333333333333e-1 * t219;
+  t228 = t110 * t69;
+  t231 = t47 * t134;
+  t236 = t53 * t98;
+  t238 = 0.1e1 / t21 / t236;
+  t247 = tau[0] * tau[0];
+  t248 = t247 * t5;
+  t251 = t6 * t100;
+  t254 = -0.15906077155555555556e-2 * t52 * t238 - 0.12542268444444444445e-2 * t22 * t216 * t61 - 0.68412373333333333334e-2 * t123 * t117 * tau[0] + 0.15888097777777777778e-1 * t248 * t56 + 0.63552391111111111112e-2 * t127 * t251;
+  t256 = t131 * t134;
+  t260 = 0.1e1 / t133 / t41;
+  t261 = t67 * t260;
+  t266 = -0.19601366e1 * t69 * t212 + 0.9800683e0 * t49 * t221 + t226 * t49 - 0.4e1 * t228 * t105 + 0.6e1 * t231 * t212 - 0.2e1 * t112 * t221 + t254 * t69 - 0.6e1 * t256 * t105 + 0.12e2 * t261 * t212 - 0.3e1 * t135 * t221;
+  t268 = t21 * t266 * t77;
+  t272 = my_piecewise3(t2, 0, -t20 * t205 / 0.36e2 + t20 * t209 / 0.12e2 + t20 * t268 / 0.8e1);
+  t280 = my_piecewise3(t82, 0, -t89 * t205 / 0.36e2 + t89 * t209 / 0.12e2 + t89 * t268 / 0.8e1);
+  tv2rho20 = 0.2e1 * t144 + 0.2e1 * t150 + rho[0] * (t272 + t280);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t248 = t69 * t21;
-  t249 = t26 * t92;
-  t250 = t248 * t249;
-  t252 = t134 * t87;
-  t254 = t199 * t115;
-  t256 = t115 * t92;
-  t257 = t202 * t256;
-  t259 = t99 * t222;
-  t261 = t110 * t104;
-  t263 = t222 * t61;
-  t265 = t20 * t56;
-  t266 = t265 * tau[0];
-  t268 = 0.50229717333333333333e-3 * t261 + 0.34206186666666666667e-3 * t263 + 0.85515466666666666667e-3 * t266;
-  t270 = t143 * t121;
-  t273 = t227 * t115;
-  t275 = t232 * t256;
-  t277 = t122 * t222;
-  t281 = (0.3453491332284e-2 * t250 + 0.4604655109712e-2 * t252 - 0.373452e-2 * t254 + 0.1120356e-1 * t257 + 0.995872e-2 * t259 + t268 * t69 - 0.3e1 * t270 * t92 - 0.560178e-2 * t273 + 0.2240712e-1 * t275 + 0.1493808e-1 * t277) * t74 * t76;
-  t285 = my_piecewise3(t3, 0, t82 * t149 / 0.12e2 + t19 * t281 / 0.4e1);
-  tv2rhosigma0 = 0.2e1 * rho[0] * t285 + 0.2e1 * t152;
+  t284 = t93 * t166 * t77;
+  t287 = t69 * t6;
+  t289 = t287 * t26 * t105;
+  t291 = t153 * t100;
+  t293 = t228 * t128;
+  t295 = t128 * t105;
+  t296 = t231 * t295;
+  t298 = t112 * t251;
+  t300 = t123 * t117;
+  t302 = t251 * t61;
+  t304 = t5 * t56;
+  t305 = t304 * tau[0];
+  t307 = 0.50229717333333333333e-3 * t300 + 0.34206186666666666667e-3 * t302 + 0.85515466666666666667e-3 * t305;
+  t309 = t162 * t134;
+  t312 = t256 * t128;
+  t314 = t261 * t295;
+  t316 = t135 * t251;
+  t318 = 0.3453491332284e-2 * t289 + 0.4604655109712e-2 * t291 - 0.373452e-2 * t293 + 0.1120356e-1 * t296 + 0.995872e-2 * t298 + t307 * t69 - 0.3e1 * t309 * t105 - 0.560178e-2 * t312 + 0.2240712e-1 * t314 + 0.1493808e-1 * t316;
+  t320 = t21 * t318 * t77;
+  t324 = my_piecewise3(t2, 0, t20 * t284 / 0.24e2 + t20 * t320 / 0.8e1);
+  t330 = my_piecewise3(t82, 0, t89 * t284 / 0.24e2 + t89 * t320 / 0.8e1);
+  tv2rhosigma0 = t171 + t174 + rho[0] * (t324 + t330);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -400,25 +461,29 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 0] += tv2rholapl0;
 
-  t290 = t31 * t92;
-  t296 = t156 * t92;
-  t305 = 0.22234021333333333333e-2 * t139 - 0.95328586666666666667e-2 * tau[0] * t20 * t160 - 0.23832146666666666667e-2 * t141;
-  t307 = t166 * t121;
-  t317 = (-0.32321473335432e-1 * t248 * t290 - 0.2693456111286e-1 * t135 - 0.746904e-2 * t199 * t156 + 0.2240712e-1 * t202 * t296 + 0.124484e-1 * t137 + t305 * t69 - 0.3e1 * t307 * t92 - 0.1120356e-1 * t227 * t156 + 0.4481424e-1 * t232 * t296 + 0.186726e-1 * t145) * t74 * t76;
-  t321 = my_piecewise3(t3, 0, t82 * t172 / 0.12e2 + t19 * t317 / 0.4e1);
-  tv2rhotau0 = 0.2e1 * rho[0] * t321 + 0.2e1 * t175;
+  t334 = t93 * t192 * t77;
+  t343 = t178 * t105;
+  t352 = 0.22234021333333333333e-2 * t158 - 0.95328586666666666667e-2 * tau[0] * t5 * t182 - 0.23832146666666666667e-2 * t160;
+  t354 = t188 * t134;
+  t362 = -0.32321473335432e-1 * t287 * t31 * t105 - 0.2693456111286e-1 * t154 - 0.746904e-2 * t228 * t178 + 0.2240712e-1 * t231 * t343 + 0.124484e-1 * t156 + t352 * t69 - 0.3e1 * t354 * t105 - 0.1120356e-1 * t256 * t178 + 0.4481424e-1 * t261 * t343 + 0.186726e-1 * t164;
+  t364 = t21 * t362 * t77;
+  t368 = my_piecewise3(t2, 0, t20 * t334 / 0.24e2 + t20 * t364 / 0.8e1);
+  t374 = my_piecewise3(t82, 0, t89 * t334 / 0.24e2 + t89 * t364 / 0.8e1);
+  tv2rhotau0 = t197 + t200 + rho[0] * (t368 + t374);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t324 = t69 * t20;
-  t325 = t324 * t56;
-  t327 = t202 * t265;
-  t329 = t270 * t115;
-  t331 = t232 * t265;
-  t335 = (-0.5471779570623875632e-4 * t325 + 0.418399188912e-4 * t327 - 0.1120356e-1 * t329 + 0.836798377824e-4 * t331) * t74 * t76;
-  t338 = my_piecewise3(t3, 0, t19 * t335 / 0.4e1);
-  tv2sigma20 = 0.2e1 * rho[0] * t338;
+  t377 = t69 * t5;
+  t378 = t377 * t56;
+  t380 = t231 * t304;
+  t382 = t309 * t128;
+  t384 = t261 * t304;
+  t386 = -0.5471779570623875632e-4 * t378 + 0.418399188912e-4 * t380 - 0.1120356e-1 * t382 + 0.836798377824e-4 * t384;
+  t388 = t21 * t386 * t77;
+  t391 = my_piecewise3(t2, 0, t20 * t388 / 0.8e1);
+  t394 = my_piecewise3(t82, 0, t89 * t388 / 0.8e1);
+  tv2sigma20 = rho[0] * (t391 + t394);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -428,14 +493,16 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 0] += tv2sigmalapl0;
 
-  t340 = t324 * t160;
-  t342 = t20 * t160;
-  t343 = t202 * t342;
-  t345 = t307 * t115;
-  t349 = t232 * t342;
-  t353 = (-0.58066640491359751264e-3 * t340 + 0.836798377824e-4 * t343 - 0.560178e-2 * t345 - 0.1120356e-1 * t270 * t156 + 0.1673596755648e-3 * t349) * t74 * t76;
-  t356 = my_piecewise3(t3, 0, t19 * t353 / 0.4e1);
-  tv2sigmatau0 = 0.2e1 * rho[0] * t356;
+  t396 = t377 * t182;
+  t398 = t5 * t182;
+  t399 = t231 * t398;
+  t401 = t354 * t128;
+  t405 = t261 * t398;
+  t407 = -0.58066640491359751264e-3 * t396 + 0.836798377824e-4 * t399 - 0.560178e-2 * t401 - 0.1120356e-1 * t309 * t178 + 0.1673596755648e-3 * t405;
+  t409 = t21 * t407 * t77;
+  t412 = my_piecewise3(t2, 0, t20 * t409 / 0.8e1);
+  t415 = my_piecewise3(t82, 0, t89 * t409 / 0.8e1);
+  tv2sigmatau0 = rho[0] * (t412 + t415);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -450,11 +517,13 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 0] += tv2lapltau0;
 
-  t359 = 0.1e1 / t18 / t85;
-  t362 = t20 * t359;
-  t371 = (0.52915690831705649747e-2 * t324 * t359 + 0.1673596755648e-3 * t202 * t362 - 0.2240712e-1 * t307 * t156 + 0.3347193511296e-3 * t232 * t362) * t74 * t76;
-  t374 = my_piecewise3(t3, 0, t19 * t371 / 0.4e1);
-  tv2tau20 = 0.2e1 * rho[0] * t374;
+  t418 = 0.1e1 / t21 / t98;
+  t421 = t5 * t418;
+  t428 = 0.52915690831705649747e-2 * t377 * t418 + 0.1673596755648e-3 * t231 * t421 - 0.2240712e-1 * t354 * t178 + 0.3347193511296e-3 * t261 * t421;
+  t430 = t21 * t428 * t77;
+  t433 = my_piecewise3(t2, 0, t20 * t430 / 0.8e1);
+  t436 = my_piecewise3(t82, 0, t89 * t430 / 0.8e1);
+  tv2tau20 = rho[0] * (t433 + t436);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
@@ -468,70 +537,80 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t3, t4, t6, t7, t9, t10, t12, t14;
-  double t16, t17, t18, t19, t20, t21, t22, t23;
-  double t24, t26, t27, t29, t31, t32, t34, t35;
-  double t36, t37, t38, t39, t41, t47, t48, t49;
-  double t51, t52, t53, t54, t56, t61, t65, t67;
-  double t68, t69, t73, t74, t76, t77, t80, tzk0;
+  double t2, t3, t5, t6, t7, t8, t9, t10;
+  double t11, t12, t13, t15, t16, t17, t19, t20;
+  double t21, t22, t23, t24, t26, t27, t29, t31;
+  double t32, t34, t35, t36, t37, t38, t39, t41;
+  double t47, t48, t49, t51, t52, t53, t54, t56;
+  double t61, t65, t67, t68, t69, t71, t74, t76;
+  double t77, t78, t81, t82, t83, t84, t86, t88;
+  double t89, t92, tzk0;
 
-  double t82, t85, t87, t88, t90, t92, t97, t99;
-  double t102, t104, t110, t114, t115, t118, t120, t121;
-  double t122, t127, t131, tvrho0, t134, t135, t137, t139;
-  double t141, t143, t145, t149, t152, tvsigma0, tvlapl0, t156;
-  double t160, t166, t172, t175, tvtau0;
+  double t93, t95, t98, t100, t101, t103, t105, t110;
+  double t112, t115, t117, t123, t127, t128, t131, t133;
+  double t134, t135, t138, t140, t144, t150, tvrho0, t153;
+  double t154, t156, t158, t160, t162, t164, t166, t168;
+  double t171, t174, tvsigma0, tvlapl0, t178, t182, t188, t192;
+  double t194, t197, t200, tvtau0;
 
-  double t178, t183, t187, t188, t190, t192, t197, t199;
-  double t202, t207, t209, t218, t219, t222, t225, t227;
-  double t231, t232, t239, t243, tv2rho20, t248, t249, t250;
-  double t252, t254, t256, t257, t259, t261, t263, t265;
-  double t266, t268, t270, t273, t275, t277, t281, t285;
-  double tv2rhosigma0, tv2rholapl0, t290, t296, t305, t307, t317, t321;
-  double tv2rhotau0, t324, t325, t327, t329, t331, t335, t338;
-  double tv2sigma20, tv2sigmalapl0, t340, t342, t343, t345, t349, t353;
-  double t356, tv2sigmatau0, tv2lapl20, tv2lapltau0, t359, t362, t371, t374;
-  double tv2tau20;
+  double t205, t209, t212, t216, t217, t219, t221, t226;
+  double t228, t231, t236, t238, t247, t248, t251, t254;
+  double t256, t260, t261, t266, t268, t272, t280, tv2rho20;
+  double t284, t287, t289, t291, t293, t295, t296, t298;
+  double t300, t302, t304, t305, t307, t309, t312, t314;
+  double t316, t318, t320, t324, t330, tv2rhosigma0, tv2rholapl0, t334;
+  double t343, t352, t354, t362, t364, t368, t374, tv2rhotau0;
+  double t377, t378, t380, t382, t384, t386, t388, t391;
+  double t394, tv2sigma20, tv2sigmalapl0, t396, t398, t399, t401, t405;
+  double t407, t409, t412, t415, tv2sigmatau0, tv2lapl20, tv2lapltau0, t418;
+  double t421, t428, t430, t433, t436, tv2tau20;
 
-  double t377, t384, t390, t391, t393, t395, t398, t401;
-  double t404, t411, t413, t424, t427, t433, t435, t439;
-  double t440, t443, t446, t449, t454, t456, t460, tv3rho30;
-  double t468, t470, t472, t473, t475, t477, t483, t485;
-  double t487, t489, t492, t494, t495, t497, t498, t500;
-  double t502, t503, t505, t506, t508, t510, t512, t514;
-  double t516, t518, t520, t523, t525, t527, t529, t532;
-  double t536, tv3rho2sigma0, tv3rho2lapl0, t549, t557, t559, t564, t571;
-  double t574, t590, t593, t597, tv3rho2tau0, t602, t604, t606;
-  double t608, t610, t611, t613, t615, t617, t619, t621;
-  double t623, t625, t627, t629, t633, tv3rhosigma20, tv3rhosigmalapl0, t639;
-  double t642, t644, t645, t648, t650, t652, t659, t661;
-  double t664, t666, t670, tv3rhosigmatau0, tv3rholapl20, tv3rholapltau0, t681, t695;
-  double t697, t701, tv3rhotau20, t704, t705, t707, t709, t711;
-  double t715, t718, tv3sigma30, tv3sigma2lapl0, t720, t721, t723, t725;
-  double t727, t729, t733, t736, tv3sigma2tau0, tv3sigmalapl20, tv3sigmalapltau0, t738;
-  double t739, t741, t743, t747, t751, t754, tv3sigmatau20, tv3lapl30;
-  double tv3lapl2tau0, tv3lapltau20, t756, t767, t770, tv3tau30;
+  double t441, t445, t449, t453, t454, t456, t458, t461;
+  double t468, t470, t481, t484, t490, t492, t498, t503;
+  double t507, t508, t511, t514, t517, t522, t524, t528;
+  double t538, tv3rho30, t544, t548, t551, t553, t555, t556;
+  double t558, t560, t561, t563, t565, t567, t570, t572;
+  double t577, t579, t581, t582, t584, t585, t587, t589;
+  double t592, t594, t596, t598, t600, t602, t603, t605;
+  double t606, t608, t610, t612, t613, t615, t619, t627;
+  double tv3rho2sigma0, tv3rho2lapl0, t633, t637, t640, t648, t650, t655;
+  double t662, t665, t670, t686, t687, t689, t693, t701;
+  double tv3rho2tau0, t705, t708, t710, t712, t714, t716, t717;
+  double t719, t721, t723, t725, t727, t729, t731, t733;
+  double t735, t739, t745, tv3rhosigma20, tv3rhosigmalapl0, t749, t753, t756;
+  double t758, t759, t762, t764, t766, t773, t775, t778;
+  double t780, t784, t790, tv3rhosigmatau0, tv3rholapl20, tv3rholapltau0, t794, t803;
+  double t817, t819, t823, t829, tv3rhotau20, t832, t833, t835;
+  double t837, t839, t841, t843, t846, t849, tv3sigma30, tv3sigma2lapl0;
+  double t851, t852, t854, t856, t858, t860, t862, t864;
+  double t867, t870, tv3sigma2tau0, tv3sigmalapl20, tv3sigmalapltau0, t872, t873, t875;
+  double t877, t881, t883, t885, t888, t891, tv3sigmatau20, tv3lapl30;
+  double tv3lapl2tau0, tv3lapltau20, t893, t902, t904, t907, t910, tv3tau30;
 
 
-  t3 = rho[0] / 0.2e1 <= p->dens_threshold;
-  t4 = M_CBRTPI;
-  t6 = 0.1e1 <= p->zeta_threshold;
-  t7 = p->zeta_threshold - 0.1e1;
-  t9 = my_piecewise5(t6, t7, t6, -t7, 0);
-  t10 = 0.1e1 + t9;
-  t12 = POW_1_3(p->zeta_threshold);
-  t14 = POW_1_3(t10);
-  t16 = my_piecewise3(t10 <= p->zeta_threshold, t12 * p->zeta_threshold, t14 * t10);
-  t17 = 0.1e1 / t4 * t16;
-  t18 = POW_1_3(rho[0]);
-  t19 = t17 * t18;
-  t20 = M_CBRT2;
-  t21 = t20 * t20;
-  t22 = sigma[0] * t21;
+  t2 = rho[0] / 0.2e1 <= p->dens_threshold;
+  t3 = M_CBRTPI;
+  t5 = M_CBRT2;
+  t6 = t5 * t5;
+  t7 = 0.1e1 / t3 * t6;
+  t8 = 0.2e1 <= p->zeta_threshold;
+  t9 = p->zeta_threshold - 0.1e1;
+  t10 = 0.e0 <= p->zeta_threshold;
+  t11 = -t9;
+  t12 = my_piecewise5(t8, t9, t10, t11, 1);
+  t13 = 0.1e1 + t12;
+  t15 = POW_1_3(p->zeta_threshold);
+  t16 = t15 * p->zeta_threshold;
+  t17 = POW_1_3(t13);
+  t19 = my_piecewise3(t13 <= p->zeta_threshold, t16, t17 * t13);
+  t20 = t7 * t19;
+  t21 = POW_1_3(rho[0]);
+  t22 = sigma[0] * t6;
   t23 = rho[0] * rho[0];
-  t24 = t18 * t18;
+  t24 = t21 * t21;
   t26 = 0.1e1 / t24 / t23;
   t27 = t22 * t26;
-  t29 = tau[0] * t21;
+  t29 = tau[0] * t6;
   t31 = 0.1e1 / t24 / rho[0];
   t32 = t29 * t31;
   t34 = M_CBRT6;
@@ -545,59 +624,72 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t48 = t41 * t41;
   t49 = 0.1e1 / t48;
   t51 = sigma[0] * sigma[0];
-  t52 = t51 * t20;
+  t52 = t51 * t5;
   t53 = t23 * t23;
   t54 = t53 * rho[0];
-  t56 = 0.1e1 / t18 / t54;
+  t56 = 0.1e1 / t21 / t54;
   t61 = 0.2e1 * t32 - 0.3e1 / 0.5e1 * t39;
   t65 = t61 * t61;
   t67 = -0.4709036e-4 * t52 * t56 - 0.1282732e-3 * t22 * t26 * t61 + 0.3574822e-3 * t65;
   t68 = t48 * t41;
   t69 = 0.1e1 / t68;
-  t73 = POW_1_3(0.1e1 / M_PI);
-  t74 = 0.1e1 / t73;
+  t71 = -0.9800683e0 / t41 + t47 * t49 + t67 * t69;
+  t74 = POW_1_3(0.1e1 / M_PI);
   t76 = M_CBRT4;
-  t77 = (-0.9800683e0 / t41 + t47 * t49 + t67 * t69) * t74 * t76;
-  t80 = my_piecewise3(t3, 0, t19 * t77 / 0.4e1);
-  tzk0 = 0.2e1 * t80;
+  t77 = 0.1e1 / t74 * t76;
+  t78 = t21 * t71 * t77;
+  t81 = my_piecewise3(t2, 0, t20 * t78 / 0.8e1);
+  t82 = 0.e0 <= p->dens_threshold;
+  t83 = my_piecewise5(t10, t9, t8, t11, -1);
+  t84 = 0.1e1 + t83;
+  t86 = POW_1_3(t84);
+  t88 = my_piecewise3(t84 <= p->zeta_threshold, t16, t86 * t84);
+  t89 = t7 * t88;
+  t92 = my_piecewise3(t82, 0, t89 * t78 / 0.8e1);
+  tzk0 = t81 + t92;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t82 = t17 / t24;
-  t85 = t23 * rho[0];
-  t87 = 0.1e1 / t24 / t85;
-  t88 = t22 * t87;
-  t90 = t29 * t26;
-  t92 = -0.497936e-2 * t88 - 0.62242e-2 * t90;
-  t97 = 0.9484768e-2 * t88 - 0.2083442e-1 * t90;
-  t99 = t47 * t69;
-  t102 = t53 * t23;
-  t104 = 0.1e1 / t18 / t102;
-  t110 = sigma[0] * t20;
-  t114 = t61 * tau[0];
-  t115 = t21 * t26;
-  t118 = 0.25114858666666666667e-3 * t52 * t104 + 0.34206186666666666667e-3 * t22 * t87 * t61 + 0.85515466666666666667e-3 * t110 * t56 * tau[0] - 0.23832146666666666667e-2 * t114 * t115;
-  t120 = t48 * t48;
-  t121 = 0.1e1 / t120;
-  t122 = t67 * t121;
-  t127 = (0.9800683e0 * t49 * t92 + t97 * t49 - 0.2e1 * t99 * t92 + t118 * t69 - 0.3e1 * t122 * t92) * t74 * t76;
-  t131 = my_piecewise3(t3, 0, t82 * t77 / 0.12e2 + t19 * t127 / 0.4e1);
-  tvrho0 = 0.2e1 * rho[0] * t131 + 0.2e1 * t80;
+  t93 = 0.1e1 / t24;
+  t95 = t93 * t71 * t77;
+  t98 = t23 * rho[0];
+  t100 = 0.1e1 / t24 / t98;
+  t101 = t22 * t100;
+  t103 = t29 * t26;
+  t105 = -0.497936e-2 * t101 - 0.62242e-2 * t103;
+  t110 = 0.9484768e-2 * t101 - 0.2083442e-1 * t103;
+  t112 = t47 * t69;
+  t115 = t53 * t23;
+  t117 = 0.1e1 / t21 / t115;
+  t123 = sigma[0] * t5;
+  t127 = t61 * tau[0];
+  t128 = t6 * t26;
+  t131 = 0.25114858666666666667e-3 * t52 * t117 + 0.34206186666666666667e-3 * t22 * t100 * t61 + 0.85515466666666666667e-3 * t123 * t56 * tau[0] - 0.23832146666666666667e-2 * t127 * t128;
+  t133 = t48 * t48;
+  t134 = 0.1e1 / t133;
+  t135 = t67 * t134;
+  t138 = 0.9800683e0 * t49 * t105 + t110 * t49 - 0.2e1 * t112 * t105 + t131 * t69 - 0.3e1 * t135 * t105;
+  t140 = t21 * t138 * t77;
+  t144 = my_piecewise3(t2, 0, t20 * t95 / 0.24e2 + t20 * t140 / 0.8e1);
+  t150 = my_piecewise3(t82, 0, t89 * t95 / 0.24e2 + t89 * t140 / 0.8e1);
+  tvrho0 = t81 + t92 + rho[0] * (t144 + t150);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t134 = t49 * t21;
-  t135 = t134 * t26;
-  t137 = t99 * t115;
-  t139 = t110 * t56;
-  t141 = t115 * t61;
-  t143 = -0.9418072e-4 * t139 - 0.1282732e-3 * t141;
-  t145 = t122 * t115;
-  t149 = (-0.1726745666142e-2 * t135 - 0.373452e-2 * t137 + t143 * t69 - 0.560178e-2 * t145) * t74 * t76;
-  t152 = my_piecewise3(t3, 0, t19 * t149 / 0.4e1);
-  tvsigma0 = 0.2e1 * rho[0] * t152;
+  t153 = t49 * t6;
+  t154 = t153 * t26;
+  t156 = t112 * t128;
+  t158 = t123 * t56;
+  t160 = t128 * t61;
+  t162 = -0.9418072e-4 * t158 - 0.1282732e-3 * t160;
+  t164 = t135 * t128;
+  t166 = -0.1726745666142e-2 * t154 - 0.373452e-2 * t156 + t162 * t69 - 0.560178e-2 * t164;
+  t168 = t21 * t166 * t77;
+  t171 = my_piecewise3(t2, 0, t20 * t168 / 0.8e1);
+  t174 = my_piecewise3(t82, 0, t89 * t168 / 0.8e1);
+  tvsigma0 = rho[0] * (t171 + t174);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -607,61 +699,68 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 0] += tvlapl0;
 
-  t156 = t21 * t31;
-  t160 = 0.1e1 / t18 / t53;
-  t166 = -0.5130928e-3 * t110 * t160 + 0.14299288e-2 * t61 * t21 * t31;
-  t172 = (0.16160736667716e-1 * t134 * t31 - 0.746904e-2 * t99 * t156 + t166 * t69 - 0.1120356e-1 * t122 * t156) * t74 * t76;
-  t175 = my_piecewise3(t3, 0, t19 * t172 / 0.4e1);
-  tvtau0 = 0.2e1 * rho[0] * t175;
+  t178 = t6 * t31;
+  t182 = 0.1e1 / t21 / t53;
+  t188 = -0.5130928e-3 * t123 * t182 + 0.14299288e-2 * t61 * t6 * t31;
+  t192 = 0.16160736667716e-1 * t153 * t31 - 0.746904e-2 * t112 * t178 + t188 * t69 - 0.1120356e-1 * t135 * t178;
+  t194 = t21 * t192 * t77;
+  t197 = my_piecewise3(t2, 0, t20 * t194 / 0.8e1);
+  t200 = my_piecewise3(t82, 0, t89 * t194 / 0.8e1);
+  tvtau0 = rho[0] * (t197 + t200);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t178 = t17 * t31;
-  t183 = t92 * t92;
-  t187 = 0.1e1 / t24 / t53;
-  t188 = t22 * t187;
-  t190 = t29 * t87;
-  t192 = 0.18257653333333333333e-1 * t188 + 0.16597866666666666667e-1 * t190;
-  t197 = -0.34777482666666666667e-1 * t188 + 0.55558453333333333333e-1 * t190;
-  t199 = t97 * t69;
-  t202 = t47 * t121;
-  t207 = t53 * t85;
-  t209 = 0.1e1 / t18 / t207;
-  t218 = tau[0] * tau[0];
-  t219 = t218 * t20;
-  t222 = t21 * t87;
-  t225 = -0.15906077155555555556e-2 * t52 * t209 - 0.12542268444444444445e-2 * t22 * t187 * t61 - 0.68412373333333333334e-2 * t110 * t104 * tau[0] + 0.15888097777777777778e-1 * t219 * t56 + 0.63552391111111111112e-2 * t114 * t222;
-  t227 = t118 * t121;
-  t231 = 0.1e1 / t120 / t41;
-  t232 = t67 * t231;
-  t239 = (-0.19601366e1 * t69 * t183 + 0.9800683e0 * t49 * t192 + t197 * t49 - 0.4e1 * t199 * t92 + 0.6e1 * t202 * t183 - 0.2e1 * t99 * t192 + t225 * t69 - 0.6e1 * t227 * t92 + 0.12e2 * t232 * t183 - 0.3e1 * t122 * t192) * t74 * t76;
-  t243 = my_piecewise3(t3, 0, -t178 * t77 / 0.18e2 + t82 * t127 / 0.6e1 + t19 * t239 / 0.4e1);
-  tv2rho20 = 0.2e1 * rho[0] * t243 + 0.4e1 * t131;
+  t205 = t31 * t71 * t77;
+  t209 = t93 * t138 * t77;
+  t212 = t105 * t105;
+  t216 = 0.1e1 / t24 / t53;
+  t217 = t22 * t216;
+  t219 = t29 * t100;
+  t221 = 0.18257653333333333333e-1 * t217 + 0.16597866666666666667e-1 * t219;
+  t226 = -0.34777482666666666667e-1 * t217 + 0.55558453333333333333e-1 * t219;
+  t228 = t110 * t69;
+  t231 = t47 * t134;
+  t236 = t53 * t98;
+  t238 = 0.1e1 / t21 / t236;
+  t247 = tau[0] * tau[0];
+  t248 = t247 * t5;
+  t251 = t6 * t100;
+  t254 = -0.15906077155555555556e-2 * t52 * t238 - 0.12542268444444444445e-2 * t22 * t216 * t61 - 0.68412373333333333334e-2 * t123 * t117 * tau[0] + 0.15888097777777777778e-1 * t248 * t56 + 0.63552391111111111112e-2 * t127 * t251;
+  t256 = t131 * t134;
+  t260 = 0.1e1 / t133 / t41;
+  t261 = t67 * t260;
+  t266 = -0.19601366e1 * t69 * t212 + 0.9800683e0 * t49 * t221 + t226 * t49 - 0.4e1 * t228 * t105 + 0.6e1 * t231 * t212 - 0.2e1 * t112 * t221 + t254 * t69 - 0.6e1 * t256 * t105 + 0.12e2 * t261 * t212 - 0.3e1 * t135 * t221;
+  t268 = t21 * t266 * t77;
+  t272 = my_piecewise3(t2, 0, -t20 * t205 / 0.36e2 + t20 * t209 / 0.12e2 + t20 * t268 / 0.8e1);
+  t280 = my_piecewise3(t82, 0, -t89 * t205 / 0.36e2 + t89 * t209 / 0.12e2 + t89 * t268 / 0.8e1);
+  tv2rho20 = 0.2e1 * t144 + 0.2e1 * t150 + rho[0] * (t272 + t280);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t248 = t69 * t21;
-  t249 = t26 * t92;
-  t250 = t248 * t249;
-  t252 = t134 * t87;
-  t254 = t199 * t115;
-  t256 = t115 * t92;
-  t257 = t202 * t256;
-  t259 = t99 * t222;
-  t261 = t110 * t104;
-  t263 = t222 * t61;
-  t265 = t20 * t56;
-  t266 = t265 * tau[0];
-  t268 = 0.50229717333333333333e-3 * t261 + 0.34206186666666666667e-3 * t263 + 0.85515466666666666667e-3 * t266;
-  t270 = t143 * t121;
-  t273 = t227 * t115;
-  t275 = t232 * t256;
-  t277 = t122 * t222;
-  t281 = (0.3453491332284e-2 * t250 + 0.4604655109712e-2 * t252 - 0.373452e-2 * t254 + 0.1120356e-1 * t257 + 0.995872e-2 * t259 + t268 * t69 - 0.3e1 * t270 * t92 - 0.560178e-2 * t273 + 0.2240712e-1 * t275 + 0.1493808e-1 * t277) * t74 * t76;
-  t285 = my_piecewise3(t3, 0, t82 * t149 / 0.12e2 + t19 * t281 / 0.4e1);
-  tv2rhosigma0 = 0.2e1 * rho[0] * t285 + 0.2e1 * t152;
+  t284 = t93 * t166 * t77;
+  t287 = t69 * t6;
+  t289 = t287 * t26 * t105;
+  t291 = t153 * t100;
+  t293 = t228 * t128;
+  t295 = t128 * t105;
+  t296 = t231 * t295;
+  t298 = t112 * t251;
+  t300 = t123 * t117;
+  t302 = t251 * t61;
+  t304 = t5 * t56;
+  t305 = t304 * tau[0];
+  t307 = 0.50229717333333333333e-3 * t300 + 0.34206186666666666667e-3 * t302 + 0.85515466666666666667e-3 * t305;
+  t309 = t162 * t134;
+  t312 = t256 * t128;
+  t314 = t261 * t295;
+  t316 = t135 * t251;
+  t318 = 0.3453491332284e-2 * t289 + 0.4604655109712e-2 * t291 - 0.373452e-2 * t293 + 0.1120356e-1 * t296 + 0.995872e-2 * t298 + t307 * t69 - 0.3e1 * t309 * t105 - 0.560178e-2 * t312 + 0.2240712e-1 * t314 + 0.1493808e-1 * t316;
+  t320 = t21 * t318 * t77;
+  t324 = my_piecewise3(t2, 0, t20 * t284 / 0.24e2 + t20 * t320 / 0.8e1);
+  t330 = my_piecewise3(t82, 0, t89 * t284 / 0.24e2 + t89 * t320 / 0.8e1);
+  tv2rhosigma0 = t171 + t174 + rho[0] * (t324 + t330);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -671,25 +770,29 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 0] += tv2rholapl0;
 
-  t290 = t31 * t92;
-  t296 = t156 * t92;
-  t305 = 0.22234021333333333333e-2 * t139 - 0.95328586666666666667e-2 * tau[0] * t20 * t160 - 0.23832146666666666667e-2 * t141;
-  t307 = t166 * t121;
-  t317 = (-0.32321473335432e-1 * t248 * t290 - 0.2693456111286e-1 * t135 - 0.746904e-2 * t199 * t156 + 0.2240712e-1 * t202 * t296 + 0.124484e-1 * t137 + t305 * t69 - 0.3e1 * t307 * t92 - 0.1120356e-1 * t227 * t156 + 0.4481424e-1 * t232 * t296 + 0.186726e-1 * t145) * t74 * t76;
-  t321 = my_piecewise3(t3, 0, t82 * t172 / 0.12e2 + t19 * t317 / 0.4e1);
-  tv2rhotau0 = 0.2e1 * rho[0] * t321 + 0.2e1 * t175;
+  t334 = t93 * t192 * t77;
+  t343 = t178 * t105;
+  t352 = 0.22234021333333333333e-2 * t158 - 0.95328586666666666667e-2 * tau[0] * t5 * t182 - 0.23832146666666666667e-2 * t160;
+  t354 = t188 * t134;
+  t362 = -0.32321473335432e-1 * t287 * t31 * t105 - 0.2693456111286e-1 * t154 - 0.746904e-2 * t228 * t178 + 0.2240712e-1 * t231 * t343 + 0.124484e-1 * t156 + t352 * t69 - 0.3e1 * t354 * t105 - 0.1120356e-1 * t256 * t178 + 0.4481424e-1 * t261 * t343 + 0.186726e-1 * t164;
+  t364 = t21 * t362 * t77;
+  t368 = my_piecewise3(t2, 0, t20 * t334 / 0.24e2 + t20 * t364 / 0.8e1);
+  t374 = my_piecewise3(t82, 0, t89 * t334 / 0.24e2 + t89 * t364 / 0.8e1);
+  tv2rhotau0 = t197 + t200 + rho[0] * (t368 + t374);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t324 = t69 * t20;
-  t325 = t324 * t56;
-  t327 = t202 * t265;
-  t329 = t270 * t115;
-  t331 = t232 * t265;
-  t335 = (-0.5471779570623875632e-4 * t325 + 0.418399188912e-4 * t327 - 0.1120356e-1 * t329 + 0.836798377824e-4 * t331) * t74 * t76;
-  t338 = my_piecewise3(t3, 0, t19 * t335 / 0.4e1);
-  tv2sigma20 = 0.2e1 * rho[0] * t338;
+  t377 = t69 * t5;
+  t378 = t377 * t56;
+  t380 = t231 * t304;
+  t382 = t309 * t128;
+  t384 = t261 * t304;
+  t386 = -0.5471779570623875632e-4 * t378 + 0.418399188912e-4 * t380 - 0.1120356e-1 * t382 + 0.836798377824e-4 * t384;
+  t388 = t21 * t386 * t77;
+  t391 = my_piecewise3(t2, 0, t20 * t388 / 0.8e1);
+  t394 = my_piecewise3(t82, 0, t89 * t388 / 0.8e1);
+  tv2sigma20 = rho[0] * (t391 + t394);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -699,14 +802,16 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 0] += tv2sigmalapl0;
 
-  t340 = t324 * t160;
-  t342 = t20 * t160;
-  t343 = t202 * t342;
-  t345 = t307 * t115;
-  t349 = t232 * t342;
-  t353 = (-0.58066640491359751264e-3 * t340 + 0.836798377824e-4 * t343 - 0.560178e-2 * t345 - 0.1120356e-1 * t270 * t156 + 0.1673596755648e-3 * t349) * t74 * t76;
-  t356 = my_piecewise3(t3, 0, t19 * t353 / 0.4e1);
-  tv2sigmatau0 = 0.2e1 * rho[0] * t356;
+  t396 = t377 * t182;
+  t398 = t5 * t182;
+  t399 = t231 * t398;
+  t401 = t354 * t128;
+  t405 = t261 * t398;
+  t407 = -0.58066640491359751264e-3 * t396 + 0.836798377824e-4 * t399 - 0.560178e-2 * t401 - 0.1120356e-1 * t309 * t178 + 0.1673596755648e-3 * t405;
+  t409 = t21 * t407 * t77;
+  t412 = my_piecewise3(t2, 0, t20 * t409 / 0.8e1);
+  t415 = my_piecewise3(t82, 0, t89 * t409 / 0.8e1);
+  tv2sigmatau0 = rho[0] * (t412 + t415);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -721,77 +826,86 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 0] += tv2lapltau0;
 
-  t359 = 0.1e1 / t18 / t85;
-  t362 = t20 * t359;
-  t371 = (0.52915690831705649747e-2 * t324 * t359 + 0.1673596755648e-3 * t202 * t362 - 0.2240712e-1 * t307 * t156 + 0.3347193511296e-3 * t232 * t362) * t74 * t76;
-  t374 = my_piecewise3(t3, 0, t19 * t371 / 0.4e1);
-  tv2tau20 = 0.2e1 * rho[0] * t374;
+  t418 = 0.1e1 / t21 / t98;
+  t421 = t5 * t418;
+  t428 = 0.52915690831705649747e-2 * t377 * t418 + 0.1673596755648e-3 * t231 * t421 - 0.2240712e-1 * t354 * t178 + 0.3347193511296e-3 * t261 * t421;
+  t430 = t21 * t428 * t77;
+  t433 = my_piecewise3(t2, 0, t20 * t430 / 0.8e1);
+  t436 = my_piecewise3(t82, 0, t89 * t430 / 0.8e1);
+  tv2tau20 = rho[0] * (t433 + t436);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
 
-  t377 = t17 * t26;
-  t384 = t225 * t121;
-  t390 = 0.1e1 / t24 / t54;
-  t391 = t22 * t390;
-  t393 = t29 * t187;
-  t395 = -0.85202382222222222221e-1 * t391 - 0.60858844444444444446e-1 * t393;
-  t398 = t183 * t92;
-  t401 = t69 * t92;
-  t404 = t197 * t69;
-  t411 = t53 * t53;
-  t413 = 0.1e1 / t18 / t411;
-  t424 = t21 * t187;
-  t427 = 0.11664456580740740741e-1 * t52 * t413 + 0.58530586074074074077e-2 * t22 * t390 * t61 + 0.51689348740740740742e-1 * t110 * t209 * tau[0] - 0.12710478222222222222e0 * t219 * t104 - 0.23302543407407407408e-1 * t114 * t424;
-  t433 = 0.16229491911111111111e0 * t391 - 0.20371432888888888889e0 * t393;
-  t435 = t118 * t231;
-  t439 = 0.1e1 / t120 / t48;
-  t440 = t67 * t439;
-  t443 = t92 * t192;
-  t446 = t97 * t121;
-  t449 = t47 * t231;
-  t454 = -0.9e1 * t384 * t92 - 0.9e1 * t227 * t192 - 0.3e1 * t122 * t395 + 0.58804098e1 * t121 * t398 - 0.58804098e1 * t401 * t192 - 0.6e1 * t404 * t92 - 0.6e1 * t199 * t192 - 0.2e1 * t99 * t395 + t427 * t69 + 0.9800683e0 * t49 * t395 + t433 * t49 + 0.36e2 * t435 * t183 - 0.6e2 * t440 * t398 + 0.36e2 * t232 * t443 + 0.18e2 * t446 * t183 - 0.24e2 * t449 * t398 + 0.18e2 * t202 * t443;
-  t456 = t454 * t74 * t76;
-  t460 = my_piecewise3(t3, 0, 0.5e1 / 0.54e2 * t377 * t77 - t178 * t127 / 0.6e1 + t82 * t239 / 0.4e1 + t19 * t456 / 0.4e1);
-  tv3rho30 = 0.2e1 * rho[0] * t460 + 0.6e1 * t243;
+  t441 = t26 * t71 * t77;
+  t445 = t31 * t138 * t77;
+  t449 = t93 * t266 * t77;
+  t453 = 0.1e1 / t24 / t54;
+  t454 = t22 * t453;
+  t456 = t29 * t216;
+  t458 = -0.85202382222222222221e-1 * t454 - 0.60858844444444444446e-1 * t456;
+  t461 = t254 * t134;
+  t468 = t53 * t53;
+  t470 = 0.1e1 / t21 / t468;
+  t481 = t6 * t216;
+  t484 = 0.11664456580740740741e-1 * t52 * t470 + 0.58530586074074074077e-2 * t22 * t453 * t61 + 0.51689348740740740742e-1 * t123 * t238 * tau[0] - 0.12710478222222222222e0 * t248 * t117 - 0.23302543407407407408e-1 * t127 * t481;
+  t490 = 0.16229491911111111111e0 * t454 - 0.20371432888888888889e0 * t456;
+  t492 = t212 * t105;
+  t498 = t226 * t69;
+  t503 = t131 * t260;
+  t507 = 0.1e1 / t133 / t48;
+  t508 = t67 * t507;
+  t511 = t105 * t221;
+  t514 = t110 * t134;
+  t517 = t47 * t260;
+  t522 = -0.2e1 * t112 * t458 - 0.9e1 * t461 * t105 - 0.9e1 * t256 * t221 - 0.3e1 * t135 * t458 + t484 * t69 + 0.9800683e0 * t49 * t458 + t490 * t49 + 0.58804098e1 * t134 * t492 - 0.58804098e1 * t69 * t105 * t221 - 0.6e1 * t498 * t105 - 0.6e1 * t228 * t221 + 0.36e2 * t503 * t212 - 0.6e2 * t508 * t492 + 0.36e2 * t261 * t511 + 0.18e2 * t514 * t212 - 0.24e2 * t517 * t492 + 0.18e2 * t231 * t511;
+  t524 = t21 * t522 * t77;
+  t528 = my_piecewise3(t2, 0, 0.5e1 / 0.108e3 * t20 * t441 - t20 * t445 / 0.12e2 + t20 * t449 / 0.8e1 + t20 * t524 / 0.8e1);
+  t538 = my_piecewise3(t82, 0, 0.5e1 / 0.108e3 * t89 * t441 - t89 * t445 / 0.12e2 + t89 * t449 / 0.8e1 + t89 * t524 / 0.8e1);
+  tv3rho30 = 0.3e1 * t272 + 0.3e1 * t280 + rho[0] * (t528 + t538);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 0] += tv3rho30;
 
-  t468 = t110 * t209;
-  t470 = t424 * t61;
-  t472 = t20 * t104;
-  t473 = t472 * tau[0];
-  t475 = -0.31812154311111111111e-2 * t468 - 0.12542268444444444445e-2 * t470 - 0.68412373333333333334e-2 * t473;
-  t477 = t268 * t121;
-  t483 = t248 * t26 * t192;
-  t485 = t134 * t187;
-  t487 = t404 * t115;
-  t489 = t143 * t231;
-  t492 = t384 * t115;
-  t494 = t115 * t183;
-  t495 = t449 * t494;
-  t497 = t222 * t92;
-  t498 = t202 * t497;
-  t500 = t440 * t494;
-  t502 = t475 * t69 - 0.6e1 * t477 * t92 - 0.3e1 * t270 * t192 + 0.3453491332284e-2 * t483 - 0.16883735402277333333e-1 * t485 - 0.373452e-2 * t487 + 0.12e2 * t489 * t183 - 0.560178e-2 * t492 - 0.4481424e-1 * t495 - 0.5975232e-1 * t498 - 0.1120356e0 * t500;
-  t503 = t232 * t497;
-  t505 = t115 * t192;
-  t506 = t202 * t505;
-  t508 = t99 * t424;
-  t510 = t435 * t256;
-  t512 = t227 * t222;
-  t514 = t232 * t505;
-  t516 = t122 * t424;
-  t518 = t121 * t21;
-  t520 = t518 * t26 * t183;
-  t523 = t248 * t87 * t92;
-  t525 = t446 * t256;
-  t527 = t199 * t222;
-  t529 = -0.11950464e0 * t503 + 0.1120356e-1 * t506 - 0.36515306666666666667e-1 * t508 + 0.4481424e-1 * t510 + 0.2987616e-1 * t512 + 0.2240712e-1 * t514 - 0.5477296e-1 * t516 - 0.10360473996852e-1 * t520 - 0.18418620438848e-1 * t523 + 0.2240712e-1 * t525 + 0.1991744e-1 * t527;
-  t532 = (t502 + t529) * t74 * t76;
-  t536 = my_piecewise3(t3, 0, -t178 * t149 / 0.18e2 + t82 * t281 / 0.6e1 + t19 * t532 / 0.4e1);
-  tv3rho2sigma0 = 0.2e1 * rho[0] * t536 + 0.4e1 * t285;
+  t544 = t31 * t166 * t77;
+  t548 = t93 * t318 * t77;
+  t551 = t123 * t238;
+  t553 = t481 * t61;
+  t555 = t5 * t117;
+  t556 = t555 * tau[0];
+  t558 = -0.31812154311111111111e-2 * t551 - 0.12542268444444444445e-2 * t553 - 0.68412373333333333334e-2 * t556;
+  t560 = t26 * t221;
+  t561 = t287 * t560;
+  t563 = t153 * t216;
+  t565 = t498 * t128;
+  t567 = t162 * t260;
+  t570 = t461 * t128;
+  t572 = t307 * t134;
+  t577 = t503 * t295;
+  t579 = t256 * t251;
+  t581 = t128 * t221;
+  t582 = t261 * t581;
+  t584 = t558 * t69 + 0.3453491332284e-2 * t561 - 0.16883735402277333333e-1 * t563 - 0.373452e-2 * t565 + 0.12e2 * t567 * t212 - 0.560178e-2 * t570 - 0.6e1 * t572 * t105 - 0.3e1 * t309 * t221 + 0.4481424e-1 * t577 + 0.2987616e-1 * t579 + 0.2240712e-1 * t582;
+  t585 = t135 * t481;
+  t587 = t134 * t6;
+  t589 = t587 * t26 * t212;
+  t592 = t287 * t100 * t105;
+  t594 = t514 * t295;
+  t596 = t228 * t251;
+  t598 = t231 * t581;
+  t600 = t112 * t481;
+  t602 = t128 * t212;
+  t603 = t517 * t602;
+  t605 = t251 * t105;
+  t606 = t231 * t605;
+  t608 = t508 * t602;
+  t610 = t261 * t605;
+  t612 = -0.5477296e-1 * t585 - 0.10360473996852e-1 * t589 - 0.18418620438848e-1 * t592 + 0.2240712e-1 * t594 + 0.1991744e-1 * t596 + 0.1120356e-1 * t598 - 0.36515306666666666667e-1 * t600 - 0.4481424e-1 * t603 - 0.5975232e-1 * t606 - 0.1120356e0 * t608 - 0.11950464e0 * t610;
+  t613 = t584 + t612;
+  t615 = t21 * t613 * t77;
+  t619 = my_piecewise3(t2, 0, -t20 * t544 / 0.36e2 + t20 * t548 / 0.12e2 + t20 * t615 / 0.8e1);
+  t627 = my_piecewise3(t82, 0, -t89 * t544 / 0.36e2 + t89 * t548 / 0.12e2 + t89 * t615 / 0.8e1);
+  tv3rho2sigma0 = 0.2e1 * t324 + 0.2e1 * t330 + rho[0] * (t619 + t627);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += tv3rho2sigma0;
@@ -801,37 +915,44 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rho2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2lapl[ip*p->dim.v3rho2lapl + 0] += tv3rho2lapl0;
 
-  t549 = t166 * t231;
-  t557 = -0.11858144711111111111e-1 * t261 + 0.57197152e-1 * t266 + 0.63552391111111111112e-2 * t263;
-  t559 = t305 * t121;
-  t564 = t156 * t183;
-  t571 = t156 * t192;
-  t574 = -0.32321473335432e-1 * t248 * t31 * t192 - 0.746904e-2 * t404 * t156 + 0.12e2 * t549 * t183 - 0.1120356e-1 * t384 * t156 + t557 * t69 - 0.6e1 * t559 * t92 - 0.3e1 * t307 * t192 - 0.2240712e0 * t440 * t564 - 0.8962848e-1 * t449 * t564 + 0.8962848e-1 * t435 * t296 + 0.4481424e-1 * t232 * t571;
-  t590 = 0.96964420006296e-1 * t518 * t31 * t183 + 0.4481424e-1 * t446 * t296 + 0.2240712e-1 * t202 * t571 - 0.746904e-1 * t257 - 0.33195733333333333333e-1 * t259 - 0.1493808e0 * t275 - 0.497936e-1 * t277 + 0.10773824445144e0 * t250 + 0.7182549630096e-1 * t252 + 0.248968e-1 * t254 + 0.373452e-1 * t273;
-  t593 = (t574 + t590) * t74 * t76;
-  t597 = my_piecewise3(t3, 0, -t178 * t172 / 0.18e2 + t82 * t317 / 0.6e1 + t19 * t593 / 0.4e1);
-  tv3rho2tau0 = 0.2e1 * rho[0] * t597 + 0.4e1 * t321;
+  t633 = t31 * t192 * t77;
+  t637 = t93 * t362 * t77;
+  t640 = t178 * t212;
+  t648 = -0.11858144711111111111e-1 * t300 + 0.57197152e-1 * t305 + 0.63552391111111111112e-2 * t302;
+  t650 = t31 * t221;
+  t655 = t188 * t260;
+  t662 = t352 * t134;
+  t665 = t178 * t221;
+  t670 = -0.8962848e-1 * t517 * t640 - 0.2240712e0 * t508 * t640 + t648 * t69 - 0.32321473335432e-1 * t287 * t650 - 0.746904e-2 * t498 * t178 + 0.12e2 * t655 * t212 - 0.1120356e-1 * t461 * t178 - 0.3e1 * t354 * t221 - 0.6e1 * t662 * t105 + 0.2240712e-1 * t231 * t665 + 0.8962848e-1 * t503 * t343;
+  t686 = 0.4481424e-1 * t261 * t665 + 0.96964420006296e-1 * t587 * t31 * t212 + 0.4481424e-1 * t514 * t343 - 0.497936e-1 * t316 - 0.746904e-1 * t296 - 0.33195733333333333333e-1 * t298 - 0.1493808e0 * t314 + 0.10773824445144e0 * t289 + 0.7182549630096e-1 * t291 + 0.248968e-1 * t293 + 0.373452e-1 * t312;
+  t687 = t670 + t686;
+  t689 = t21 * t687 * t77;
+  t693 = my_piecewise3(t2, 0, -t20 * t633 / 0.36e2 + t20 * t637 / 0.12e2 + t20 * t689 / 0.8e1);
+  t701 = my_piecewise3(t82, 0, -t89 * t633 / 0.36e2 + t89 * t637 / 0.12e2 + t89 * t689 / 0.8e1);
+  tv3rho2tau0 = 0.2e1 * t368 + 0.2e1 * t374 + rho[0] * (t693 + t701);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 0] += tv3rho2tau0;
 
-  t602 = t121 * t20;
-  t604 = t602 * t56 * t92;
-  t606 = t324 * t104;
-  t608 = t446 * t265;
-  t610 = t265 * t92;
-  t611 = t449 * t610;
-  t613 = t202 * t472;
-  t615 = t477 * t115;
-  t617 = t489 * t256;
-  t619 = t270 * t222;
-  t621 = t435 * t265;
-  t623 = t440 * t610;
-  t625 = t232 * t472;
-  t627 = 0.16415338711871626896e-3 * t604 + 0.29182824376660670037e-3 * t606 + 0.418399188912e-4 * t608 - 0.1673596755648e-3 * t611 - 0.2231462340864e-3 * t613 - 0.1120356e-1 * t615 + 0.4481424e-1 * t617 + 0.2987616e-1 * t619 + 0.836798377824e-4 * t621 - 0.418399188912e-3 * t623 - 0.4462924681728e-3 * t625;
-  t629 = t627 * t74 * t76;
-  t633 = my_piecewise3(t3, 0, t82 * t335 / 0.12e2 + t19 * t629 / 0.4e1);
-  tv3rhosigma20 = 0.2e1 * rho[0] * t633 + 0.2e1 * t338;
+  t705 = t93 * t386 * t77;
+  t708 = t134 * t5;
+  t710 = t708 * t56 * t105;
+  t712 = t377 * t117;
+  t714 = t514 * t304;
+  t716 = t304 * t105;
+  t717 = t517 * t716;
+  t719 = t231 * t555;
+  t721 = t572 * t128;
+  t723 = t567 * t295;
+  t725 = t309 * t251;
+  t727 = t503 * t304;
+  t729 = t508 * t716;
+  t731 = t261 * t555;
+  t733 = 0.16415338711871626896e-3 * t710 + 0.29182824376660670037e-3 * t712 + 0.418399188912e-4 * t714 - 0.1673596755648e-3 * t717 - 0.2231462340864e-3 * t719 - 0.1120356e-1 * t721 + 0.4481424e-1 * t723 + 0.2987616e-1 * t725 + 0.836798377824e-4 * t727 - 0.418399188912e-3 * t729 - 0.4462924681728e-3 * t731;
+  t735 = t21 * t733 * t77;
+  t739 = my_piecewise3(t2, 0, t20 * t705 / 0.24e2 + t20 * t735 / 0.8e1);
+  t745 = my_piecewise3(t82, 0, t89 * t705 / 0.24e2 + t89 * t735 / 0.8e1);
+  tv3rhosigma20 = t391 + t394 + rho[0] * (t739 + t745);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 0] += tv3rhosigma20;
@@ -841,19 +962,21 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rhosigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmalapl[ip*p->dim.v3rhosigmalapl + 0] += tv3rhosigmalapl0;
 
-  t639 = t602 * t160 * t92;
-  t642 = t446 * t342;
-  t644 = t342 * t92;
-  t645 = t449 * t644;
-  t648 = t559 * t115;
-  t650 = t549 * t256;
-  t652 = t307 * t222;
-  t659 = t435 * t342;
-  t661 = t440 * t644;
-  t664 = 0.17419992147407925379e-2 * t639 + 0.25162210879589225548e-2 * t325 + 0.836798377824e-4 * t642 - 0.3347193511296e-3 * t645 - 0.3626126303904e-3 * t327 - 0.560178e-2 * t648 + 0.2240712e-1 * t650 + 0.1493808e-1 * t652 - 0.1120356e-1 * t477 * t156 + 0.4481424e-1 * t489 * t296 + 0.186726e-1 * t329 + 0.1673596755648e-3 * t659 - 0.836798377824e-3 * t661 - 0.7252252607808e-3 * t331;
-  t666 = t664 * t74 * t76;
-  t670 = my_piecewise3(t3, 0, t82 * t353 / 0.12e2 + t19 * t666 / 0.4e1);
-  tv3rhosigmatau0 = 0.2e1 * rho[0] * t670 + 0.2e1 * t356;
+  t749 = t93 * t407 * t77;
+  t753 = t708 * t182 * t105;
+  t756 = t514 * t398;
+  t758 = t398 * t105;
+  t759 = t517 * t758;
+  t762 = t662 * t128;
+  t764 = t655 * t295;
+  t766 = t354 * t251;
+  t773 = t503 * t398;
+  t775 = t508 * t758;
+  t778 = 0.17419992147407925379e-2 * t753 + 0.25162210879589225548e-2 * t378 + 0.836798377824e-4 * t756 - 0.3347193511296e-3 * t759 - 0.3626126303904e-3 * t380 - 0.560178e-2 * t762 + 0.2240712e-1 * t764 + 0.1493808e-1 * t766 - 0.1120356e-1 * t572 * t178 + 0.4481424e-1 * t567 * t343 + 0.186726e-1 * t382 + 0.1673596755648e-3 * t773 - 0.836798377824e-3 * t775 - 0.7252252607808e-3 * t384;
+  t780 = t21 * t778 * t77;
+  t784 = my_piecewise3(t2, 0, t20 * t749 / 0.24e2 + t20 * t780 / 0.8e1);
+  t790 = my_piecewise3(t82, 0, t89 * t749 / 0.24e2 + t89 * t780 / 0.8e1);
+  tv3rhosigmatau0 = t412 + t415 + rho[0] * (t784 + t790);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 0] += tv3rhosigmatau0;
@@ -868,23 +991,27 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rholapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rholapltau[ip*p->dim.v3rholapltau + 0] += tv3rholapltau0;
 
-  t681 = t362 * t92;
-  t695 = -0.15874707249511694924e-1 * t602 * t359 * t92 - 0.17638563610568549916e-1 * t340 + 0.1673596755648e-3 * t446 * t362 - 0.6694387022592e-3 * t449 * t681 - 0.557865585216e-3 * t343 - 0.2240712e-1 * t559 * t156 + 0.8962848e-1 * t549 * t296 + 0.373452e-1 * t345 + 0.3347193511296e-3 * t435 * t362 - 0.1673596755648e-2 * t440 * t681 - 0.1115731170432e-2 * t349;
-  t697 = t695 * t74 * t76;
-  t701 = my_piecewise3(t3, 0, t82 * t371 / 0.12e2 + t19 * t697 / 0.4e1);
-  tv3rhotau20 = 0.2e1 * rho[0] * t701 + 0.2e1 * t374;
+  t794 = t93 * t428 * t77;
+  t803 = t421 * t105;
+  t817 = -0.15874707249511694924e-1 * t708 * t418 * t105 - 0.17638563610568549916e-1 * t396 + 0.1673596755648e-3 * t514 * t421 - 0.6694387022592e-3 * t517 * t803 - 0.557865585216e-3 * t399 - 0.2240712e-1 * t662 * t178 + 0.8962848e-1 * t655 * t343 + 0.373452e-1 * t401 + 0.3347193511296e-3 * t503 * t421 - 0.1673596755648e-2 * t508 * t803 - 0.1115731170432e-2 * t405;
+  t819 = t21 * t817 * t77;
+  t823 = my_piecewise3(t2, 0, t20 * t794 / 0.24e2 + t20 * t819 / 0.8e1);
+  t829 = my_piecewise3(t82, 0, t89 * t794 / 0.24e2 + t89 * t819 / 0.8e1);
+  tv3rhotau20 = t433 + t436 + rho[0] * (t823 + t829);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 0] += tv3rhotau20;
 
-  t704 = 0.1e1 / t411;
-  t705 = t121 * t704;
-  t707 = t449 * t704;
-  t709 = t489 * t265;
-  t711 = t440 * t704;
-  t715 = (0.24257213591226013496e-5 * t705 - 0.625008055590256896e-6 * t707 + 0.2510395133472e-3 * t709 - 0.156252013897564224e-5 * t711) * t74 * t76;
-  t718 = my_piecewise3(t3, 0, t19 * t715 / 0.4e1);
-  tv3sigma30 = 0.2e1 * rho[0] * t718;
+  t832 = 0.1e1 / t468;
+  t833 = t134 * t832;
+  t835 = t517 * t832;
+  t837 = t567 * t304;
+  t839 = t508 * t832;
+  t841 = 0.24257213591226013496e-5 * t833 - 0.625008055590256896e-6 * t835 + 0.2510395133472e-3 * t837 - 0.156252013897564224e-5 * t839;
+  t843 = t21 * t841 * t77;
+  t846 = my_piecewise3(t2, 0, t20 * t843 / 0.8e1);
+  t849 = my_piecewise3(t82, 0, t89 * t843 / 0.8e1);
+  tv3sigma30 = rho[0] * (t846 + t849);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 0] += tv3sigma30;
@@ -894,15 +1021,17 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3sigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2lapl[ip*p->dim.v3sigma2lapl + 0] += tv3sigma2lapl0;
 
-  t720 = 0.1e1 / t207;
-  t721 = t121 * t720;
-  t723 = t449 * t720;
-  t725 = t549 * t265;
-  t727 = t489 * t342;
-  t729 = t440 * t720;
-  t733 = (0.13769052686795410687e-4 * t721 - 0.1250016111180513792e-5 * t723 + 0.836798377824e-4 * t725 + 0.3347193511296e-3 * t727 - 0.312504027795128448e-5 * t729) * t74 * t76;
-  t736 = my_piecewise3(t3, 0, t19 * t733 / 0.4e1);
-  tv3sigma2tau0 = 0.2e1 * rho[0] * t736;
+  t851 = 0.1e1 / t236;
+  t852 = t134 * t851;
+  t854 = t517 * t851;
+  t856 = t655 * t304;
+  t858 = t567 * t398;
+  t860 = t508 * t851;
+  t862 = 0.13769052686795410687e-4 * t852 - 0.1250016111180513792e-5 * t854 + 0.836798377824e-4 * t856 + 0.3347193511296e-3 * t858 - 0.312504027795128448e-5 * t860;
+  t864 = t21 * t862 * t77;
+  t867 = my_piecewise3(t2, 0, t20 * t864 / 0.8e1);
+  t870 = my_piecewise3(t82, 0, t89 * t864 / 0.8e1);
+  tv3sigma2tau0 = rho[0] * (t867 + t870);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 0] += tv3sigma2tau0;
@@ -917,14 +1046,16 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3sigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmalapltau[ip*p->dim.v3sigmalapltau + 0] += tv3sigmalapltau0;
 
-  t738 = 0.1e1 / t102;
-  t739 = t121 * t738;
-  t741 = t449 * t738;
-  t743 = t549 * t342;
-  t747 = t440 * t738;
-  t751 = (-0.37481073607439962653e-4 * t739 - 0.2500032222361027584e-5 * t741 + 0.3347193511296e-3 * t743 + 0.3347193511296e-3 * t489 * t362 - 0.625008055590256896e-5 * t747) * t74 * t76;
-  t754 = my_piecewise3(t3, 0, t19 * t751 / 0.4e1);
-  tv3sigmatau20 = 0.2e1 * rho[0] * t754;
+  t872 = 0.1e1 / t115;
+  t873 = t134 * t872;
+  t875 = t517 * t872;
+  t877 = t655 * t398;
+  t881 = t508 * t872;
+  t883 = -0.37481073607439962653e-4 * t873 - 0.2500032222361027584e-5 * t875 + 0.3347193511296e-3 * t877 + 0.3347193511296e-3 * t567 * t421 - 0.625008055590256896e-5 * t881;
+  t885 = t21 * t883 * t77;
+  t888 = my_piecewise3(t2, 0, t20 * t885 / 0.8e1);
+  t891 = my_piecewise3(t82, 0, t89 * t885 / 0.8e1);
+  tv3sigmatau20 = rho[0] * (t888 + t891);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 0] += tv3sigmatau20;
@@ -944,10 +1075,12 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3lapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3lapltau2[ip*p->dim.v3lapltau2 + 0] += tv3lapltau20;
 
-  t756 = 0.1e1 / t54;
-  t767 = (-0.37070930301320389336e-3 * t121 * t756 - 0.5000064444722055168e-5 * t449 * t756 + 0.10041580533888e-2 * t549 * t362 - 0.1250016111180513792e-4 * t440 * t756) * t74 * t76;
-  t770 = my_piecewise3(t3, 0, t19 * t767 / 0.4e1);
-  tv3tau30 = 0.2e1 * rho[0] * t770;
+  t893 = 0.1e1 / t54;
+  t902 = -0.37070930301320389336e-3 * t134 * t893 - 0.5000064444722055168e-5 * t517 * t893 + 0.10041580533888e-2 * t655 * t421 - 0.1250016111180513792e-4 * t508 * t893;
+  t904 = t21 * t902 * t77;
+  t907 = my_piecewise3(t2, 0, t20 * t904 / 0.8e1);
+  t910 = my_piecewise3(t82, 0, t89 * t904 / 0.8e1);
+  tv3tau30 = rho[0] * (t907 + t910);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 0] += tv3tau30;
@@ -961,87 +1094,103 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t3, t4, t6, t7, t9, t10, t12, t14;
-  double t16, t17, t18, t19, t20, t21, t22, t23;
-  double t24, t26, t27, t29, t31, t32, t34, t35;
-  double t36, t37, t38, t39, t41, t47, t48, t49;
-  double t51, t52, t53, t54, t56, t61, t65, t67;
-  double t68, t69, t73, t74, t76, t77, t80, tzk0;
+  double t2, t3, t5, t6, t7, t8, t9, t10;
+  double t11, t12, t13, t15, t16, t17, t19, t20;
+  double t21, t22, t23, t24, t26, t27, t29, t31;
+  double t32, t34, t35, t36, t37, t38, t39, t41;
+  double t47, t48, t49, t51, t52, t53, t54, t56;
+  double t61, t65, t67, t68, t69, t71, t74, t76;
+  double t77, t78, t81, t82, t83, t84, t86, t88;
+  double t89, t92, tzk0;
 
-  double t82, t85, t87, t88, t90, t92, t97, t99;
-  double t102, t104, t110, t114, t115, t118, t120, t121;
-  double t122, t127, t131, tvrho0, t134, t135, t137, t139;
-  double t141, t143, t145, t149, t152, tvsigma0, tvlapl0, t156;
-  double t160, t166, t172, t175, tvtau0;
+  double t93, t95, t98, t100, t101, t103, t105, t110;
+  double t112, t115, t117, t123, t127, t128, t131, t133;
+  double t134, t135, t138, t140, t144, t150, tvrho0, t153;
+  double t154, t156, t158, t160, t162, t164, t166, t168;
+  double t171, t174, tvsigma0, tvlapl0, t178, t182, t188, t192;
+  double t194, t197, t200, tvtau0;
 
-  double t178, t183, t187, t188, t190, t192, t197, t199;
-  double t202, t207, t209, t218, t219, t222, t225, t227;
-  double t231, t232, t239, t243, tv2rho20, t248, t249, t250;
-  double t252, t254, t256, t257, t259, t261, t263, t265;
-  double t266, t268, t270, t273, t275, t277, t281, t285;
-  double tv2rhosigma0, tv2rholapl0, t290, t296, t305, t307, t317, t321;
-  double tv2rhotau0, t324, t325, t327, t329, t331, t335, t338;
-  double tv2sigma20, tv2sigmalapl0, t340, t342, t343, t345, t349, t353;
-  double t356, tv2sigmatau0, tv2lapl20, tv2lapltau0, t359, t362, t371, t374;
-  double tv2tau20;
+  double t205, t209, t212, t216, t217, t219, t221, t226;
+  double t228, t231, t236, t238, t247, t248, t251, t254;
+  double t256, t260, t261, t266, t268, t272, t280, tv2rho20;
+  double t284, t287, t289, t291, t293, t295, t296, t298;
+  double t300, t302, t304, t305, t307, t309, t312, t314;
+  double t316, t318, t320, t324, t330, tv2rhosigma0, tv2rholapl0, t334;
+  double t343, t352, t354, t362, t364, t368, t374, tv2rhotau0;
+  double t377, t378, t380, t382, t384, t386, t388, t391;
+  double t394, tv2sigma20, tv2sigmalapl0, t396, t398, t399, t401, t405;
+  double t407, t409, t412, t415, tv2sigmatau0, tv2lapl20, tv2lapltau0, t418;
+  double t421, t428, t430, t433, t436, tv2tau20;
 
-  double t377, t384, t390, t391, t393, t395, t398, t401;
-  double t404, t411, t413, t424, t427, t433, t435, t439;
-  double t440, t443, t446, t449, t454, t456, t460, tv3rho30;
-  double t468, t470, t472, t473, t475, t477, t483, t485;
-  double t487, t489, t492, t494, t495, t497, t498, t500;
-  double t502, t503, t505, t506, t508, t510, t512, t514;
-  double t516, t518, t520, t523, t525, t527, t529, t532;
-  double t536, tv3rho2sigma0, tv3rho2lapl0, t549, t557, t559, t564, t571;
-  double t574, t590, t593, t597, tv3rho2tau0, t602, t604, t606;
-  double t608, t610, t611, t613, t615, t617, t619, t621;
-  double t623, t625, t627, t629, t633, tv3rhosigma20, tv3rhosigmalapl0, t639;
-  double t642, t644, t645, t648, t650, t652, t659, t661;
-  double t664, t666, t670, tv3rhosigmatau0, tv3rholapl20, tv3rholapltau0, t681, t695;
-  double t697, t701, tv3rhotau20, t704, t705, t707, t709, t711;
-  double t715, t718, tv3sigma30, tv3sigma2lapl0, t720, t721, t723, t725;
-  double t727, t729, t733, t736, tv3sigma2tau0, tv3sigmalapl20, tv3sigmalapltau0, t738;
-  double t739, t741, t743, t747, t751, t754, tv3sigmatau20, tv3lapl30;
-  double tv3lapl2tau0, tv3lapltau20, t756, t767, t770, tv3tau30;
+  double t441, t445, t449, t453, t454, t456, t458, t461;
+  double t468, t470, t481, t484, t490, t492, t498, t503;
+  double t507, t508, t511, t514, t517, t522, t524, t528;
+  double t538, tv3rho30, t544, t548, t551, t553, t555, t556;
+  double t558, t560, t561, t563, t565, t567, t570, t572;
+  double t577, t579, t581, t582, t584, t585, t587, t589;
+  double t592, t594, t596, t598, t600, t602, t603, t605;
+  double t606, t608, t610, t612, t613, t615, t619, t627;
+  double tv3rho2sigma0, tv3rho2lapl0, t633, t637, t640, t648, t650, t655;
+  double t662, t665, t670, t686, t687, t689, t693, t701;
+  double tv3rho2tau0, t705, t708, t710, t712, t714, t716, t717;
+  double t719, t721, t723, t725, t727, t729, t731, t733;
+  double t735, t739, t745, tv3rhosigma20, tv3rhosigmalapl0, t749, t753, t756;
+  double t758, t759, t762, t764, t766, t773, t775, t778;
+  double t780, t784, t790, tv3rhosigmatau0, tv3rholapl20, tv3rholapltau0, t794, t803;
+  double t817, t819, t823, t829, tv3rhotau20, t832, t833, t835;
+  double t837, t839, t841, t843, t846, t849, tv3sigma30, tv3sigma2lapl0;
+  double t851, t852, t854, t856, t858, t860, t862, t864;
+  double t867, t870, tv3sigma2tau0, tv3sigmalapl20, tv3sigmalapltau0, t872, t873, t875;
+  double t877, t881, t883, t885, t888, t891, tv3sigmatau20, tv3lapl30;
+  double tv3lapl2tau0, tv3lapltau20, t893, t902, t904, t907, t910, tv3tau30;
 
-  double t782, t789, t796, t799, t802, t805, t810, t811;
-  double t816, t819, t822, t825, t833, t834, t836, t838;
-  double t841, t859, t872, t881, t888, tv4rho40, t919, t933;
-  double t934, t937, t942, t949, t952, t954, t961, t966;
-  double t969, t972, t975, t1005, t1010, t1018, tv4rho3sigma0, tv4rho3lapl0;
-  double t1041, t1056, t1059, t1066, t1068, t1071, t1078, t1109;
-  double t1117, tv4rho3tau0, t1125, t1128, t1131, t1152, t1159, t1183;
-  double t1190, tv4rho2sigma20, tv4rho2sigmalapl0, t1198, t1219, t1233, t1256, t1263;
-  double tv4rho2sigmatau0, tv4rho2lapl20, tv4rho2lapltau0, t1273, t1278, t1296, t1315, t1322;
-  double tv4rho2tau20, t1330, t1335, t1352, t1358, tv4rhosigma30, tv4rhosigma2lapl0, t1369;
-  double t1389, t1395, tv4rhosigma2tau0, tv4rhosigmalapl20, tv4rhosigmalapltau0, t1406, t1425, t1431;
-  double tv4rhosigmatau20, tv4rholapl30, tv4rholapl2tau0, tv4rholapltau20, t1442, t1456, t1462, tv4rhotau30;
-  double t1467, t1471, t1483, tv4sigma40, tv4sigma3lapl0, t1486, t1490, t1504;
-  double tv4sigma3tau0, tv4sigma2lapl20, tv4sigma2lapltau0, t1507, t1511, t1525, tv4sigma2tau20, tv4sigmalapl30;
-  double tv4sigmalapl2tau0, tv4sigmalapltau20, t1528, t1532, t1546, tv4sigmatau30, tv4lapl40, tv4lapl3tau0;
-  double tv4lapl2tau20, tv4lapltau30, t1551, t1563, tv4tau40;
+  double t915, t919, t923, t927, t930, t933, t944, t947;
+  double t948, t951, t954, t959, t964, t969, t970, t976;
+  double t985, t986, t988, t990, t993, t1006, t1019, t1030;
+  double t1033, t1037, t1049, tv4rho40, t1055, t1059, t1063, t1081;
+  double t1101, t1108, t1113, t1118, t1120, t1125, t1128, t1137;
+  double t1151, t1154, t1167, t1172, t1175, t1178, t1182, t1186;
+  double t1196, tv4rho3sigma0, tv4rho3lapl0, t1202, t1206, t1210, t1225, t1228;
+  double t1235, t1248, t1253, t1255, t1262, t1294, t1298, t1302;
+  double t1312, tv4rho3tau0, t1318, t1322, t1329, t1353, t1362, t1365;
+  double t1368, t1383, t1386, t1390, t1398, tv4rho2sigma20, tv4rho2sigmalapl0, t1404;
+  double t1408, t1438, t1439, t1456, t1469, t1472, t1476, t1484;
+  double tv4rho2sigmatau0, tv4rho2lapl20, tv4rho2lapltau0, t1490, t1494, t1518, t1519, t1528;
+  double t1541, t1544, t1548, t1556, tv4rho2tau20, t1560, t1566, t1571;
+  double t1588, t1590, t1594, t1600, tv4rhosigma30, tv4rhosigma2lapl0, t1604, t1613;
+  double t1633, t1635, t1639, t1645, tv4rhosigma2tau0, tv4rhosigmalapl20, tv4rhosigmalapltau0, t1649;
+  double t1658, t1677, t1679, t1683, t1689, tv4rhosigmatau20, tv4rholapl30, tv4rholapl2tau0;
+  double tv4rholapltau20, t1693, t1702, t1716, t1718, t1722, t1728, tv4rhotau30;
+  double t1733, t1737, t1746, t1749, t1752, tv4sigma40, tv4sigma3lapl0, t1755;
+  double t1759, t1770, t1773, t1776, tv4sigma3tau0, tv4sigma2lapl20, tv4sigma2lapltau0, t1779;
+  double t1783, t1794, t1797, t1800, tv4sigma2tau20, tv4sigmalapl30, tv4sigmalapl2tau0, tv4sigmalapltau20;
+  double t1803, t1807, t1818, t1821, t1824, tv4sigmatau30, tv4lapl40, tv4lapl3tau0;
+  double tv4lapl2tau20, tv4lapltau30, t1829, t1838, t1841, t1844, tv4tau40;
 
 
-  t3 = rho[0] / 0.2e1 <= p->dens_threshold;
-  t4 = M_CBRTPI;
-  t6 = 0.1e1 <= p->zeta_threshold;
-  t7 = p->zeta_threshold - 0.1e1;
-  t9 = my_piecewise5(t6, t7, t6, -t7, 0);
-  t10 = 0.1e1 + t9;
-  t12 = POW_1_3(p->zeta_threshold);
-  t14 = POW_1_3(t10);
-  t16 = my_piecewise3(t10 <= p->zeta_threshold, t12 * p->zeta_threshold, t14 * t10);
-  t17 = 0.1e1 / t4 * t16;
-  t18 = POW_1_3(rho[0]);
-  t19 = t17 * t18;
-  t20 = M_CBRT2;
-  t21 = t20 * t20;
-  t22 = sigma[0] * t21;
+  t2 = rho[0] / 0.2e1 <= p->dens_threshold;
+  t3 = M_CBRTPI;
+  t5 = M_CBRT2;
+  t6 = t5 * t5;
+  t7 = 0.1e1 / t3 * t6;
+  t8 = 0.2e1 <= p->zeta_threshold;
+  t9 = p->zeta_threshold - 0.1e1;
+  t10 = 0.e0 <= p->zeta_threshold;
+  t11 = -t9;
+  t12 = my_piecewise5(t8, t9, t10, t11, 1);
+  t13 = 0.1e1 + t12;
+  t15 = POW_1_3(p->zeta_threshold);
+  t16 = t15 * p->zeta_threshold;
+  t17 = POW_1_3(t13);
+  t19 = my_piecewise3(t13 <= p->zeta_threshold, t16, t17 * t13);
+  t20 = t7 * t19;
+  t21 = POW_1_3(rho[0]);
+  t22 = sigma[0] * t6;
   t23 = rho[0] * rho[0];
-  t24 = t18 * t18;
+  t24 = t21 * t21;
   t26 = 0.1e1 / t24 / t23;
   t27 = t22 * t26;
-  t29 = tau[0] * t21;
+  t29 = tau[0] * t6;
   t31 = 0.1e1 / t24 / rho[0];
   t32 = t29 * t31;
   t34 = M_CBRT6;
@@ -1055,59 +1204,72 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t48 = t41 * t41;
   t49 = 0.1e1 / t48;
   t51 = sigma[0] * sigma[0];
-  t52 = t51 * t20;
+  t52 = t51 * t5;
   t53 = t23 * t23;
   t54 = t53 * rho[0];
-  t56 = 0.1e1 / t18 / t54;
+  t56 = 0.1e1 / t21 / t54;
   t61 = 0.2e1 * t32 - 0.3e1 / 0.5e1 * t39;
   t65 = t61 * t61;
   t67 = -0.4709036e-4 * t52 * t56 - 0.1282732e-3 * t22 * t26 * t61 + 0.3574822e-3 * t65;
   t68 = t48 * t41;
   t69 = 0.1e1 / t68;
-  t73 = POW_1_3(0.1e1 / M_PI);
-  t74 = 0.1e1 / t73;
+  t71 = -0.9800683e0 / t41 + t47 * t49 + t67 * t69;
+  t74 = POW_1_3(0.1e1 / M_PI);
   t76 = M_CBRT4;
-  t77 = (-0.9800683e0 / t41 + t47 * t49 + t67 * t69) * t74 * t76;
-  t80 = my_piecewise3(t3, 0, t19 * t77 / 0.4e1);
-  tzk0 = 0.2e1 * t80;
+  t77 = 0.1e1 / t74 * t76;
+  t78 = t21 * t71 * t77;
+  t81 = my_piecewise3(t2, 0, t20 * t78 / 0.8e1);
+  t82 = 0.e0 <= p->dens_threshold;
+  t83 = my_piecewise5(t10, t9, t8, t11, -1);
+  t84 = 0.1e1 + t83;
+  t86 = POW_1_3(t84);
+  t88 = my_piecewise3(t84 <= p->zeta_threshold, t16, t86 * t84);
+  t89 = t7 * t88;
+  t92 = my_piecewise3(t82, 0, t89 * t78 / 0.8e1);
+  tzk0 = t81 + t92;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t82 = t17 / t24;
-  t85 = t23 * rho[0];
-  t87 = 0.1e1 / t24 / t85;
-  t88 = t22 * t87;
-  t90 = t29 * t26;
-  t92 = -0.497936e-2 * t88 - 0.62242e-2 * t90;
-  t97 = 0.9484768e-2 * t88 - 0.2083442e-1 * t90;
-  t99 = t47 * t69;
-  t102 = t53 * t23;
-  t104 = 0.1e1 / t18 / t102;
-  t110 = sigma[0] * t20;
-  t114 = t61 * tau[0];
-  t115 = t21 * t26;
-  t118 = 0.25114858666666666667e-3 * t52 * t104 + 0.34206186666666666667e-3 * t22 * t87 * t61 + 0.85515466666666666667e-3 * t110 * t56 * tau[0] - 0.23832146666666666667e-2 * t114 * t115;
-  t120 = t48 * t48;
-  t121 = 0.1e1 / t120;
-  t122 = t67 * t121;
-  t127 = (0.9800683e0 * t49 * t92 + t97 * t49 - 0.2e1 * t99 * t92 + t118 * t69 - 0.3e1 * t122 * t92) * t74 * t76;
-  t131 = my_piecewise3(t3, 0, t82 * t77 / 0.12e2 + t19 * t127 / 0.4e1);
-  tvrho0 = 0.2e1 * rho[0] * t131 + 0.2e1 * t80;
+  t93 = 0.1e1 / t24;
+  t95 = t93 * t71 * t77;
+  t98 = t23 * rho[0];
+  t100 = 0.1e1 / t24 / t98;
+  t101 = t22 * t100;
+  t103 = t29 * t26;
+  t105 = -0.497936e-2 * t101 - 0.62242e-2 * t103;
+  t110 = 0.9484768e-2 * t101 - 0.2083442e-1 * t103;
+  t112 = t47 * t69;
+  t115 = t53 * t23;
+  t117 = 0.1e1 / t21 / t115;
+  t123 = sigma[0] * t5;
+  t127 = t61 * tau[0];
+  t128 = t6 * t26;
+  t131 = 0.25114858666666666667e-3 * t52 * t117 + 0.34206186666666666667e-3 * t22 * t100 * t61 + 0.85515466666666666667e-3 * t123 * t56 * tau[0] - 0.23832146666666666667e-2 * t127 * t128;
+  t133 = t48 * t48;
+  t134 = 0.1e1 / t133;
+  t135 = t67 * t134;
+  t138 = 0.9800683e0 * t49 * t105 + t110 * t49 - 0.2e1 * t112 * t105 + t131 * t69 - 0.3e1 * t135 * t105;
+  t140 = t21 * t138 * t77;
+  t144 = my_piecewise3(t2, 0, t20 * t95 / 0.24e2 + t20 * t140 / 0.8e1);
+  t150 = my_piecewise3(t82, 0, t89 * t95 / 0.24e2 + t89 * t140 / 0.8e1);
+  tvrho0 = t81 + t92 + rho[0] * (t144 + t150);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t134 = t49 * t21;
-  t135 = t134 * t26;
-  t137 = t99 * t115;
-  t139 = t110 * t56;
-  t141 = t115 * t61;
-  t143 = -0.9418072e-4 * t139 - 0.1282732e-3 * t141;
-  t145 = t122 * t115;
-  t149 = (-0.1726745666142e-2 * t135 - 0.373452e-2 * t137 + t143 * t69 - 0.560178e-2 * t145) * t74 * t76;
-  t152 = my_piecewise3(t3, 0, t19 * t149 / 0.4e1);
-  tvsigma0 = 0.2e1 * rho[0] * t152;
+  t153 = t49 * t6;
+  t154 = t153 * t26;
+  t156 = t112 * t128;
+  t158 = t123 * t56;
+  t160 = t128 * t61;
+  t162 = -0.9418072e-4 * t158 - 0.1282732e-3 * t160;
+  t164 = t135 * t128;
+  t166 = -0.1726745666142e-2 * t154 - 0.373452e-2 * t156 + t162 * t69 - 0.560178e-2 * t164;
+  t168 = t21 * t166 * t77;
+  t171 = my_piecewise3(t2, 0, t20 * t168 / 0.8e1);
+  t174 = my_piecewise3(t82, 0, t89 * t168 / 0.8e1);
+  tvsigma0 = rho[0] * (t171 + t174);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -1117,61 +1279,68 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 0] += tvlapl0;
 
-  t156 = t21 * t31;
-  t160 = 0.1e1 / t18 / t53;
-  t166 = -0.5130928e-3 * t110 * t160 + 0.14299288e-2 * t61 * t21 * t31;
-  t172 = (0.16160736667716e-1 * t134 * t31 - 0.746904e-2 * t99 * t156 + t166 * t69 - 0.1120356e-1 * t122 * t156) * t74 * t76;
-  t175 = my_piecewise3(t3, 0, t19 * t172 / 0.4e1);
-  tvtau0 = 0.2e1 * rho[0] * t175;
+  t178 = t6 * t31;
+  t182 = 0.1e1 / t21 / t53;
+  t188 = -0.5130928e-3 * t123 * t182 + 0.14299288e-2 * t61 * t6 * t31;
+  t192 = 0.16160736667716e-1 * t153 * t31 - 0.746904e-2 * t112 * t178 + t188 * t69 - 0.1120356e-1 * t135 * t178;
+  t194 = t21 * t192 * t77;
+  t197 = my_piecewise3(t2, 0, t20 * t194 / 0.8e1);
+  t200 = my_piecewise3(t82, 0, t89 * t194 / 0.8e1);
+  tvtau0 = rho[0] * (t197 + t200);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t178 = t17 * t31;
-  t183 = t92 * t92;
-  t187 = 0.1e1 / t24 / t53;
-  t188 = t22 * t187;
-  t190 = t29 * t87;
-  t192 = 0.18257653333333333333e-1 * t188 + 0.16597866666666666667e-1 * t190;
-  t197 = -0.34777482666666666667e-1 * t188 + 0.55558453333333333333e-1 * t190;
-  t199 = t97 * t69;
-  t202 = t47 * t121;
-  t207 = t53 * t85;
-  t209 = 0.1e1 / t18 / t207;
-  t218 = tau[0] * tau[0];
-  t219 = t218 * t20;
-  t222 = t21 * t87;
-  t225 = -0.15906077155555555556e-2 * t52 * t209 - 0.12542268444444444445e-2 * t22 * t187 * t61 - 0.68412373333333333334e-2 * t110 * t104 * tau[0] + 0.15888097777777777778e-1 * t219 * t56 + 0.63552391111111111112e-2 * t114 * t222;
-  t227 = t118 * t121;
-  t231 = 0.1e1 / t120 / t41;
-  t232 = t67 * t231;
-  t239 = (-0.19601366e1 * t69 * t183 + 0.9800683e0 * t49 * t192 + t197 * t49 - 0.4e1 * t199 * t92 + 0.6e1 * t202 * t183 - 0.2e1 * t99 * t192 + t225 * t69 - 0.6e1 * t227 * t92 + 0.12e2 * t232 * t183 - 0.3e1 * t122 * t192) * t74 * t76;
-  t243 = my_piecewise3(t3, 0, -t178 * t77 / 0.18e2 + t82 * t127 / 0.6e1 + t19 * t239 / 0.4e1);
-  tv2rho20 = 0.2e1 * rho[0] * t243 + 0.4e1 * t131;
+  t205 = t31 * t71 * t77;
+  t209 = t93 * t138 * t77;
+  t212 = t105 * t105;
+  t216 = 0.1e1 / t24 / t53;
+  t217 = t22 * t216;
+  t219 = t29 * t100;
+  t221 = 0.18257653333333333333e-1 * t217 + 0.16597866666666666667e-1 * t219;
+  t226 = -0.34777482666666666667e-1 * t217 + 0.55558453333333333333e-1 * t219;
+  t228 = t110 * t69;
+  t231 = t47 * t134;
+  t236 = t53 * t98;
+  t238 = 0.1e1 / t21 / t236;
+  t247 = tau[0] * tau[0];
+  t248 = t247 * t5;
+  t251 = t6 * t100;
+  t254 = -0.15906077155555555556e-2 * t52 * t238 - 0.12542268444444444445e-2 * t22 * t216 * t61 - 0.68412373333333333334e-2 * t123 * t117 * tau[0] + 0.15888097777777777778e-1 * t248 * t56 + 0.63552391111111111112e-2 * t127 * t251;
+  t256 = t131 * t134;
+  t260 = 0.1e1 / t133 / t41;
+  t261 = t67 * t260;
+  t266 = -0.19601366e1 * t69 * t212 + 0.9800683e0 * t49 * t221 + t226 * t49 - 0.4e1 * t228 * t105 + 0.6e1 * t231 * t212 - 0.2e1 * t112 * t221 + t254 * t69 - 0.6e1 * t256 * t105 + 0.12e2 * t261 * t212 - 0.3e1 * t135 * t221;
+  t268 = t21 * t266 * t77;
+  t272 = my_piecewise3(t2, 0, -t20 * t205 / 0.36e2 + t20 * t209 / 0.12e2 + t20 * t268 / 0.8e1);
+  t280 = my_piecewise3(t82, 0, -t89 * t205 / 0.36e2 + t89 * t209 / 0.12e2 + t89 * t268 / 0.8e1);
+  tv2rho20 = 0.2e1 * t144 + 0.2e1 * t150 + rho[0] * (t272 + t280);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t248 = t69 * t21;
-  t249 = t26 * t92;
-  t250 = t248 * t249;
-  t252 = t134 * t87;
-  t254 = t199 * t115;
-  t256 = t115 * t92;
-  t257 = t202 * t256;
-  t259 = t99 * t222;
-  t261 = t110 * t104;
-  t263 = t222 * t61;
-  t265 = t20 * t56;
-  t266 = t265 * tau[0];
-  t268 = 0.50229717333333333333e-3 * t261 + 0.34206186666666666667e-3 * t263 + 0.85515466666666666667e-3 * t266;
-  t270 = t143 * t121;
-  t273 = t227 * t115;
-  t275 = t232 * t256;
-  t277 = t122 * t222;
-  t281 = (0.3453491332284e-2 * t250 + 0.4604655109712e-2 * t252 - 0.373452e-2 * t254 + 0.1120356e-1 * t257 + 0.995872e-2 * t259 + t268 * t69 - 0.3e1 * t270 * t92 - 0.560178e-2 * t273 + 0.2240712e-1 * t275 + 0.1493808e-1 * t277) * t74 * t76;
-  t285 = my_piecewise3(t3, 0, t82 * t149 / 0.12e2 + t19 * t281 / 0.4e1);
-  tv2rhosigma0 = 0.2e1 * rho[0] * t285 + 0.2e1 * t152;
+  t284 = t93 * t166 * t77;
+  t287 = t69 * t6;
+  t289 = t287 * t26 * t105;
+  t291 = t153 * t100;
+  t293 = t228 * t128;
+  t295 = t128 * t105;
+  t296 = t231 * t295;
+  t298 = t112 * t251;
+  t300 = t123 * t117;
+  t302 = t251 * t61;
+  t304 = t5 * t56;
+  t305 = t304 * tau[0];
+  t307 = 0.50229717333333333333e-3 * t300 + 0.34206186666666666667e-3 * t302 + 0.85515466666666666667e-3 * t305;
+  t309 = t162 * t134;
+  t312 = t256 * t128;
+  t314 = t261 * t295;
+  t316 = t135 * t251;
+  t318 = 0.3453491332284e-2 * t289 + 0.4604655109712e-2 * t291 - 0.373452e-2 * t293 + 0.1120356e-1 * t296 + 0.995872e-2 * t298 + t307 * t69 - 0.3e1 * t309 * t105 - 0.560178e-2 * t312 + 0.2240712e-1 * t314 + 0.1493808e-1 * t316;
+  t320 = t21 * t318 * t77;
+  t324 = my_piecewise3(t2, 0, t20 * t284 / 0.24e2 + t20 * t320 / 0.8e1);
+  t330 = my_piecewise3(t82, 0, t89 * t284 / 0.24e2 + t89 * t320 / 0.8e1);
+  tv2rhosigma0 = t171 + t174 + rho[0] * (t324 + t330);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -1181,25 +1350,29 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 0] += tv2rholapl0;
 
-  t290 = t31 * t92;
-  t296 = t156 * t92;
-  t305 = 0.22234021333333333333e-2 * t139 - 0.95328586666666666667e-2 * tau[0] * t20 * t160 - 0.23832146666666666667e-2 * t141;
-  t307 = t166 * t121;
-  t317 = (-0.32321473335432e-1 * t248 * t290 - 0.2693456111286e-1 * t135 - 0.746904e-2 * t199 * t156 + 0.2240712e-1 * t202 * t296 + 0.124484e-1 * t137 + t305 * t69 - 0.3e1 * t307 * t92 - 0.1120356e-1 * t227 * t156 + 0.4481424e-1 * t232 * t296 + 0.186726e-1 * t145) * t74 * t76;
-  t321 = my_piecewise3(t3, 0, t82 * t172 / 0.12e2 + t19 * t317 / 0.4e1);
-  tv2rhotau0 = 0.2e1 * rho[0] * t321 + 0.2e1 * t175;
+  t334 = t93 * t192 * t77;
+  t343 = t178 * t105;
+  t352 = 0.22234021333333333333e-2 * t158 - 0.95328586666666666667e-2 * tau[0] * t5 * t182 - 0.23832146666666666667e-2 * t160;
+  t354 = t188 * t134;
+  t362 = -0.32321473335432e-1 * t287 * t31 * t105 - 0.2693456111286e-1 * t154 - 0.746904e-2 * t228 * t178 + 0.2240712e-1 * t231 * t343 + 0.124484e-1 * t156 + t352 * t69 - 0.3e1 * t354 * t105 - 0.1120356e-1 * t256 * t178 + 0.4481424e-1 * t261 * t343 + 0.186726e-1 * t164;
+  t364 = t21 * t362 * t77;
+  t368 = my_piecewise3(t2, 0, t20 * t334 / 0.24e2 + t20 * t364 / 0.8e1);
+  t374 = my_piecewise3(t82, 0, t89 * t334 / 0.24e2 + t89 * t364 / 0.8e1);
+  tv2rhotau0 = t197 + t200 + rho[0] * (t368 + t374);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t324 = t69 * t20;
-  t325 = t324 * t56;
-  t327 = t202 * t265;
-  t329 = t270 * t115;
-  t331 = t232 * t265;
-  t335 = (-0.5471779570623875632e-4 * t325 + 0.418399188912e-4 * t327 - 0.1120356e-1 * t329 + 0.836798377824e-4 * t331) * t74 * t76;
-  t338 = my_piecewise3(t3, 0, t19 * t335 / 0.4e1);
-  tv2sigma20 = 0.2e1 * rho[0] * t338;
+  t377 = t69 * t5;
+  t378 = t377 * t56;
+  t380 = t231 * t304;
+  t382 = t309 * t128;
+  t384 = t261 * t304;
+  t386 = -0.5471779570623875632e-4 * t378 + 0.418399188912e-4 * t380 - 0.1120356e-1 * t382 + 0.836798377824e-4 * t384;
+  t388 = t21 * t386 * t77;
+  t391 = my_piecewise3(t2, 0, t20 * t388 / 0.8e1);
+  t394 = my_piecewise3(t82, 0, t89 * t388 / 0.8e1);
+  tv2sigma20 = rho[0] * (t391 + t394);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -1209,14 +1382,16 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 0] += tv2sigmalapl0;
 
-  t340 = t324 * t160;
-  t342 = t20 * t160;
-  t343 = t202 * t342;
-  t345 = t307 * t115;
-  t349 = t232 * t342;
-  t353 = (-0.58066640491359751264e-3 * t340 + 0.836798377824e-4 * t343 - 0.560178e-2 * t345 - 0.1120356e-1 * t270 * t156 + 0.1673596755648e-3 * t349) * t74 * t76;
-  t356 = my_piecewise3(t3, 0, t19 * t353 / 0.4e1);
-  tv2sigmatau0 = 0.2e1 * rho[0] * t356;
+  t396 = t377 * t182;
+  t398 = t5 * t182;
+  t399 = t231 * t398;
+  t401 = t354 * t128;
+  t405 = t261 * t398;
+  t407 = -0.58066640491359751264e-3 * t396 + 0.836798377824e-4 * t399 - 0.560178e-2 * t401 - 0.1120356e-1 * t309 * t178 + 0.1673596755648e-3 * t405;
+  t409 = t21 * t407 * t77;
+  t412 = my_piecewise3(t2, 0, t20 * t409 / 0.8e1);
+  t415 = my_piecewise3(t82, 0, t89 * t409 / 0.8e1);
+  tv2sigmatau0 = rho[0] * (t412 + t415);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -1231,77 +1406,86 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 0] += tv2lapltau0;
 
-  t359 = 0.1e1 / t18 / t85;
-  t362 = t20 * t359;
-  t371 = (0.52915690831705649747e-2 * t324 * t359 + 0.1673596755648e-3 * t202 * t362 - 0.2240712e-1 * t307 * t156 + 0.3347193511296e-3 * t232 * t362) * t74 * t76;
-  t374 = my_piecewise3(t3, 0, t19 * t371 / 0.4e1);
-  tv2tau20 = 0.2e1 * rho[0] * t374;
+  t418 = 0.1e1 / t21 / t98;
+  t421 = t5 * t418;
+  t428 = 0.52915690831705649747e-2 * t377 * t418 + 0.1673596755648e-3 * t231 * t421 - 0.2240712e-1 * t354 * t178 + 0.3347193511296e-3 * t261 * t421;
+  t430 = t21 * t428 * t77;
+  t433 = my_piecewise3(t2, 0, t20 * t430 / 0.8e1);
+  t436 = my_piecewise3(t82, 0, t89 * t430 / 0.8e1);
+  tv2tau20 = rho[0] * (t433 + t436);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
 
-  t377 = t17 * t26;
-  t384 = t225 * t121;
-  t390 = 0.1e1 / t24 / t54;
-  t391 = t22 * t390;
-  t393 = t29 * t187;
-  t395 = -0.85202382222222222221e-1 * t391 - 0.60858844444444444446e-1 * t393;
-  t398 = t183 * t92;
-  t401 = t69 * t92;
-  t404 = t197 * t69;
-  t411 = t53 * t53;
-  t413 = 0.1e1 / t18 / t411;
-  t424 = t21 * t187;
-  t427 = 0.11664456580740740741e-1 * t52 * t413 + 0.58530586074074074077e-2 * t22 * t390 * t61 + 0.51689348740740740742e-1 * t110 * t209 * tau[0] - 0.12710478222222222222e0 * t219 * t104 - 0.23302543407407407408e-1 * t114 * t424;
-  t433 = 0.16229491911111111111e0 * t391 - 0.20371432888888888889e0 * t393;
-  t435 = t118 * t231;
-  t439 = 0.1e1 / t120 / t48;
-  t440 = t67 * t439;
-  t443 = t92 * t192;
-  t446 = t97 * t121;
-  t449 = t47 * t231;
-  t454 = -0.9e1 * t384 * t92 - 0.9e1 * t227 * t192 - 0.3e1 * t122 * t395 + 0.58804098e1 * t121 * t398 - 0.58804098e1 * t401 * t192 - 0.6e1 * t404 * t92 - 0.6e1 * t199 * t192 - 0.2e1 * t99 * t395 + t427 * t69 + 0.9800683e0 * t49 * t395 + t433 * t49 + 0.36e2 * t435 * t183 - 0.6e2 * t440 * t398 + 0.36e2 * t232 * t443 + 0.18e2 * t446 * t183 - 0.24e2 * t449 * t398 + 0.18e2 * t202 * t443;
-  t456 = t454 * t74 * t76;
-  t460 = my_piecewise3(t3, 0, 0.5e1 / 0.54e2 * t377 * t77 - t178 * t127 / 0.6e1 + t82 * t239 / 0.4e1 + t19 * t456 / 0.4e1);
-  tv3rho30 = 0.2e1 * rho[0] * t460 + 0.6e1 * t243;
+  t441 = t26 * t71 * t77;
+  t445 = t31 * t138 * t77;
+  t449 = t93 * t266 * t77;
+  t453 = 0.1e1 / t24 / t54;
+  t454 = t22 * t453;
+  t456 = t29 * t216;
+  t458 = -0.85202382222222222221e-1 * t454 - 0.60858844444444444446e-1 * t456;
+  t461 = t254 * t134;
+  t468 = t53 * t53;
+  t470 = 0.1e1 / t21 / t468;
+  t481 = t6 * t216;
+  t484 = 0.11664456580740740741e-1 * t52 * t470 + 0.58530586074074074077e-2 * t22 * t453 * t61 + 0.51689348740740740742e-1 * t123 * t238 * tau[0] - 0.12710478222222222222e0 * t248 * t117 - 0.23302543407407407408e-1 * t127 * t481;
+  t490 = 0.16229491911111111111e0 * t454 - 0.20371432888888888889e0 * t456;
+  t492 = t212 * t105;
+  t498 = t226 * t69;
+  t503 = t131 * t260;
+  t507 = 0.1e1 / t133 / t48;
+  t508 = t67 * t507;
+  t511 = t105 * t221;
+  t514 = t110 * t134;
+  t517 = t47 * t260;
+  t522 = -0.2e1 * t112 * t458 - 0.9e1 * t461 * t105 - 0.9e1 * t256 * t221 - 0.3e1 * t135 * t458 + t484 * t69 + 0.9800683e0 * t49 * t458 + t490 * t49 + 0.58804098e1 * t134 * t492 - 0.58804098e1 * t69 * t105 * t221 - 0.6e1 * t498 * t105 - 0.6e1 * t228 * t221 + 0.36e2 * t503 * t212 - 0.6e2 * t508 * t492 + 0.36e2 * t261 * t511 + 0.18e2 * t514 * t212 - 0.24e2 * t517 * t492 + 0.18e2 * t231 * t511;
+  t524 = t21 * t522 * t77;
+  t528 = my_piecewise3(t2, 0, 0.5e1 / 0.108e3 * t20 * t441 - t20 * t445 / 0.12e2 + t20 * t449 / 0.8e1 + t20 * t524 / 0.8e1);
+  t538 = my_piecewise3(t82, 0, 0.5e1 / 0.108e3 * t89 * t441 - t89 * t445 / 0.12e2 + t89 * t449 / 0.8e1 + t89 * t524 / 0.8e1);
+  tv3rho30 = 0.3e1 * t272 + 0.3e1 * t280 + rho[0] * (t528 + t538);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 0] += tv3rho30;
 
-  t468 = t110 * t209;
-  t470 = t424 * t61;
-  t472 = t20 * t104;
-  t473 = t472 * tau[0];
-  t475 = -0.31812154311111111111e-2 * t468 - 0.12542268444444444445e-2 * t470 - 0.68412373333333333334e-2 * t473;
-  t477 = t268 * t121;
-  t483 = t248 * t26 * t192;
-  t485 = t134 * t187;
-  t487 = t404 * t115;
-  t489 = t143 * t231;
-  t492 = t384 * t115;
-  t494 = t115 * t183;
-  t495 = t449 * t494;
-  t497 = t222 * t92;
-  t498 = t202 * t497;
-  t500 = t440 * t494;
-  t502 = t475 * t69 - 0.6e1 * t477 * t92 - 0.3e1 * t270 * t192 + 0.3453491332284e-2 * t483 - 0.16883735402277333333e-1 * t485 - 0.373452e-2 * t487 + 0.12e2 * t489 * t183 - 0.560178e-2 * t492 - 0.4481424e-1 * t495 - 0.5975232e-1 * t498 - 0.1120356e0 * t500;
-  t503 = t232 * t497;
-  t505 = t115 * t192;
-  t506 = t202 * t505;
-  t508 = t99 * t424;
-  t510 = t435 * t256;
-  t512 = t227 * t222;
-  t514 = t232 * t505;
-  t516 = t122 * t424;
-  t518 = t121 * t21;
-  t520 = t518 * t26 * t183;
-  t523 = t248 * t87 * t92;
-  t525 = t446 * t256;
-  t527 = t199 * t222;
-  t529 = -0.11950464e0 * t503 + 0.1120356e-1 * t506 - 0.36515306666666666667e-1 * t508 + 0.4481424e-1 * t510 + 0.2987616e-1 * t512 + 0.2240712e-1 * t514 - 0.5477296e-1 * t516 - 0.10360473996852e-1 * t520 - 0.18418620438848e-1 * t523 + 0.2240712e-1 * t525 + 0.1991744e-1 * t527;
-  t532 = (t502 + t529) * t74 * t76;
-  t536 = my_piecewise3(t3, 0, -t178 * t149 / 0.18e2 + t82 * t281 / 0.6e1 + t19 * t532 / 0.4e1);
-  tv3rho2sigma0 = 0.2e1 * rho[0] * t536 + 0.4e1 * t285;
+  t544 = t31 * t166 * t77;
+  t548 = t93 * t318 * t77;
+  t551 = t123 * t238;
+  t553 = t481 * t61;
+  t555 = t5 * t117;
+  t556 = t555 * tau[0];
+  t558 = -0.31812154311111111111e-2 * t551 - 0.12542268444444444445e-2 * t553 - 0.68412373333333333334e-2 * t556;
+  t560 = t26 * t221;
+  t561 = t287 * t560;
+  t563 = t153 * t216;
+  t565 = t498 * t128;
+  t567 = t162 * t260;
+  t570 = t461 * t128;
+  t572 = t307 * t134;
+  t577 = t503 * t295;
+  t579 = t256 * t251;
+  t581 = t128 * t221;
+  t582 = t261 * t581;
+  t584 = t558 * t69 + 0.3453491332284e-2 * t561 - 0.16883735402277333333e-1 * t563 - 0.373452e-2 * t565 + 0.12e2 * t567 * t212 - 0.560178e-2 * t570 - 0.6e1 * t572 * t105 - 0.3e1 * t309 * t221 + 0.4481424e-1 * t577 + 0.2987616e-1 * t579 + 0.2240712e-1 * t582;
+  t585 = t135 * t481;
+  t587 = t134 * t6;
+  t589 = t587 * t26 * t212;
+  t592 = t287 * t100 * t105;
+  t594 = t514 * t295;
+  t596 = t228 * t251;
+  t598 = t231 * t581;
+  t600 = t112 * t481;
+  t602 = t128 * t212;
+  t603 = t517 * t602;
+  t605 = t251 * t105;
+  t606 = t231 * t605;
+  t608 = t508 * t602;
+  t610 = t261 * t605;
+  t612 = -0.5477296e-1 * t585 - 0.10360473996852e-1 * t589 - 0.18418620438848e-1 * t592 + 0.2240712e-1 * t594 + 0.1991744e-1 * t596 + 0.1120356e-1 * t598 - 0.36515306666666666667e-1 * t600 - 0.4481424e-1 * t603 - 0.5975232e-1 * t606 - 0.1120356e0 * t608 - 0.11950464e0 * t610;
+  t613 = t584 + t612;
+  t615 = t21 * t613 * t77;
+  t619 = my_piecewise3(t2, 0, -t20 * t544 / 0.36e2 + t20 * t548 / 0.12e2 + t20 * t615 / 0.8e1);
+  t627 = my_piecewise3(t82, 0, -t89 * t544 / 0.36e2 + t89 * t548 / 0.12e2 + t89 * t615 / 0.8e1);
+  tv3rho2sigma0 = 0.2e1 * t324 + 0.2e1 * t330 + rho[0] * (t619 + t627);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += tv3rho2sigma0;
@@ -1311,37 +1495,44 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rho2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2lapl[ip*p->dim.v3rho2lapl + 0] += tv3rho2lapl0;
 
-  t549 = t166 * t231;
-  t557 = -0.11858144711111111111e-1 * t261 + 0.57197152e-1 * t266 + 0.63552391111111111112e-2 * t263;
-  t559 = t305 * t121;
-  t564 = t156 * t183;
-  t571 = t156 * t192;
-  t574 = -0.32321473335432e-1 * t248 * t31 * t192 - 0.746904e-2 * t404 * t156 + 0.12e2 * t549 * t183 - 0.1120356e-1 * t384 * t156 + t557 * t69 - 0.6e1 * t559 * t92 - 0.3e1 * t307 * t192 - 0.2240712e0 * t440 * t564 - 0.8962848e-1 * t449 * t564 + 0.8962848e-1 * t435 * t296 + 0.4481424e-1 * t232 * t571;
-  t590 = 0.96964420006296e-1 * t518 * t31 * t183 + 0.4481424e-1 * t446 * t296 + 0.2240712e-1 * t202 * t571 - 0.746904e-1 * t257 - 0.33195733333333333333e-1 * t259 - 0.1493808e0 * t275 - 0.497936e-1 * t277 + 0.10773824445144e0 * t250 + 0.7182549630096e-1 * t252 + 0.248968e-1 * t254 + 0.373452e-1 * t273;
-  t593 = (t574 + t590) * t74 * t76;
-  t597 = my_piecewise3(t3, 0, -t178 * t172 / 0.18e2 + t82 * t317 / 0.6e1 + t19 * t593 / 0.4e1);
-  tv3rho2tau0 = 0.2e1 * rho[0] * t597 + 0.4e1 * t321;
+  t633 = t31 * t192 * t77;
+  t637 = t93 * t362 * t77;
+  t640 = t178 * t212;
+  t648 = -0.11858144711111111111e-1 * t300 + 0.57197152e-1 * t305 + 0.63552391111111111112e-2 * t302;
+  t650 = t31 * t221;
+  t655 = t188 * t260;
+  t662 = t352 * t134;
+  t665 = t178 * t221;
+  t670 = -0.8962848e-1 * t517 * t640 - 0.2240712e0 * t508 * t640 + t648 * t69 - 0.32321473335432e-1 * t287 * t650 - 0.746904e-2 * t498 * t178 + 0.12e2 * t655 * t212 - 0.1120356e-1 * t461 * t178 - 0.3e1 * t354 * t221 - 0.6e1 * t662 * t105 + 0.2240712e-1 * t231 * t665 + 0.8962848e-1 * t503 * t343;
+  t686 = 0.4481424e-1 * t261 * t665 + 0.96964420006296e-1 * t587 * t31 * t212 + 0.4481424e-1 * t514 * t343 - 0.497936e-1 * t316 - 0.746904e-1 * t296 - 0.33195733333333333333e-1 * t298 - 0.1493808e0 * t314 + 0.10773824445144e0 * t289 + 0.7182549630096e-1 * t291 + 0.248968e-1 * t293 + 0.373452e-1 * t312;
+  t687 = t670 + t686;
+  t689 = t21 * t687 * t77;
+  t693 = my_piecewise3(t2, 0, -t20 * t633 / 0.36e2 + t20 * t637 / 0.12e2 + t20 * t689 / 0.8e1);
+  t701 = my_piecewise3(t82, 0, -t89 * t633 / 0.36e2 + t89 * t637 / 0.12e2 + t89 * t689 / 0.8e1);
+  tv3rho2tau0 = 0.2e1 * t368 + 0.2e1 * t374 + rho[0] * (t693 + t701);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 0] += tv3rho2tau0;
 
-  t602 = t121 * t20;
-  t604 = t602 * t56 * t92;
-  t606 = t324 * t104;
-  t608 = t446 * t265;
-  t610 = t265 * t92;
-  t611 = t449 * t610;
-  t613 = t202 * t472;
-  t615 = t477 * t115;
-  t617 = t489 * t256;
-  t619 = t270 * t222;
-  t621 = t435 * t265;
-  t623 = t440 * t610;
-  t625 = t232 * t472;
-  t627 = 0.16415338711871626896e-3 * t604 + 0.29182824376660670037e-3 * t606 + 0.418399188912e-4 * t608 - 0.1673596755648e-3 * t611 - 0.2231462340864e-3 * t613 - 0.1120356e-1 * t615 + 0.4481424e-1 * t617 + 0.2987616e-1 * t619 + 0.836798377824e-4 * t621 - 0.418399188912e-3 * t623 - 0.4462924681728e-3 * t625;
-  t629 = t627 * t74 * t76;
-  t633 = my_piecewise3(t3, 0, t82 * t335 / 0.12e2 + t19 * t629 / 0.4e1);
-  tv3rhosigma20 = 0.2e1 * rho[0] * t633 + 0.2e1 * t338;
+  t705 = t93 * t386 * t77;
+  t708 = t134 * t5;
+  t710 = t708 * t56 * t105;
+  t712 = t377 * t117;
+  t714 = t514 * t304;
+  t716 = t304 * t105;
+  t717 = t517 * t716;
+  t719 = t231 * t555;
+  t721 = t572 * t128;
+  t723 = t567 * t295;
+  t725 = t309 * t251;
+  t727 = t503 * t304;
+  t729 = t508 * t716;
+  t731 = t261 * t555;
+  t733 = 0.16415338711871626896e-3 * t710 + 0.29182824376660670037e-3 * t712 + 0.418399188912e-4 * t714 - 0.1673596755648e-3 * t717 - 0.2231462340864e-3 * t719 - 0.1120356e-1 * t721 + 0.4481424e-1 * t723 + 0.2987616e-1 * t725 + 0.836798377824e-4 * t727 - 0.418399188912e-3 * t729 - 0.4462924681728e-3 * t731;
+  t735 = t21 * t733 * t77;
+  t739 = my_piecewise3(t2, 0, t20 * t705 / 0.24e2 + t20 * t735 / 0.8e1);
+  t745 = my_piecewise3(t82, 0, t89 * t705 / 0.24e2 + t89 * t735 / 0.8e1);
+  tv3rhosigma20 = t391 + t394 + rho[0] * (t739 + t745);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 0] += tv3rhosigma20;
@@ -1351,19 +1542,21 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rhosigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmalapl[ip*p->dim.v3rhosigmalapl + 0] += tv3rhosigmalapl0;
 
-  t639 = t602 * t160 * t92;
-  t642 = t446 * t342;
-  t644 = t342 * t92;
-  t645 = t449 * t644;
-  t648 = t559 * t115;
-  t650 = t549 * t256;
-  t652 = t307 * t222;
-  t659 = t435 * t342;
-  t661 = t440 * t644;
-  t664 = 0.17419992147407925379e-2 * t639 + 0.25162210879589225548e-2 * t325 + 0.836798377824e-4 * t642 - 0.3347193511296e-3 * t645 - 0.3626126303904e-3 * t327 - 0.560178e-2 * t648 + 0.2240712e-1 * t650 + 0.1493808e-1 * t652 - 0.1120356e-1 * t477 * t156 + 0.4481424e-1 * t489 * t296 + 0.186726e-1 * t329 + 0.1673596755648e-3 * t659 - 0.836798377824e-3 * t661 - 0.7252252607808e-3 * t331;
-  t666 = t664 * t74 * t76;
-  t670 = my_piecewise3(t3, 0, t82 * t353 / 0.12e2 + t19 * t666 / 0.4e1);
-  tv3rhosigmatau0 = 0.2e1 * rho[0] * t670 + 0.2e1 * t356;
+  t749 = t93 * t407 * t77;
+  t753 = t708 * t182 * t105;
+  t756 = t514 * t398;
+  t758 = t398 * t105;
+  t759 = t517 * t758;
+  t762 = t662 * t128;
+  t764 = t655 * t295;
+  t766 = t354 * t251;
+  t773 = t503 * t398;
+  t775 = t508 * t758;
+  t778 = 0.17419992147407925379e-2 * t753 + 0.25162210879589225548e-2 * t378 + 0.836798377824e-4 * t756 - 0.3347193511296e-3 * t759 - 0.3626126303904e-3 * t380 - 0.560178e-2 * t762 + 0.2240712e-1 * t764 + 0.1493808e-1 * t766 - 0.1120356e-1 * t572 * t178 + 0.4481424e-1 * t567 * t343 + 0.186726e-1 * t382 + 0.1673596755648e-3 * t773 - 0.836798377824e-3 * t775 - 0.7252252607808e-3 * t384;
+  t780 = t21 * t778 * t77;
+  t784 = my_piecewise3(t2, 0, t20 * t749 / 0.24e2 + t20 * t780 / 0.8e1);
+  t790 = my_piecewise3(t82, 0, t89 * t749 / 0.24e2 + t89 * t780 / 0.8e1);
+  tv3rhosigmatau0 = t412 + t415 + rho[0] * (t784 + t790);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 0] += tv3rhosigmatau0;
@@ -1378,23 +1571,27 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3rholapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rholapltau[ip*p->dim.v3rholapltau + 0] += tv3rholapltau0;
 
-  t681 = t362 * t92;
-  t695 = -0.15874707249511694924e-1 * t602 * t359 * t92 - 0.17638563610568549916e-1 * t340 + 0.1673596755648e-3 * t446 * t362 - 0.6694387022592e-3 * t449 * t681 - 0.557865585216e-3 * t343 - 0.2240712e-1 * t559 * t156 + 0.8962848e-1 * t549 * t296 + 0.373452e-1 * t345 + 0.3347193511296e-3 * t435 * t362 - 0.1673596755648e-2 * t440 * t681 - 0.1115731170432e-2 * t349;
-  t697 = t695 * t74 * t76;
-  t701 = my_piecewise3(t3, 0, t82 * t371 / 0.12e2 + t19 * t697 / 0.4e1);
-  tv3rhotau20 = 0.2e1 * rho[0] * t701 + 0.2e1 * t374;
+  t794 = t93 * t428 * t77;
+  t803 = t421 * t105;
+  t817 = -0.15874707249511694924e-1 * t708 * t418 * t105 - 0.17638563610568549916e-1 * t396 + 0.1673596755648e-3 * t514 * t421 - 0.6694387022592e-3 * t517 * t803 - 0.557865585216e-3 * t399 - 0.2240712e-1 * t662 * t178 + 0.8962848e-1 * t655 * t343 + 0.373452e-1 * t401 + 0.3347193511296e-3 * t503 * t421 - 0.1673596755648e-2 * t508 * t803 - 0.1115731170432e-2 * t405;
+  t819 = t21 * t817 * t77;
+  t823 = my_piecewise3(t2, 0, t20 * t794 / 0.24e2 + t20 * t819 / 0.8e1);
+  t829 = my_piecewise3(t82, 0, t89 * t794 / 0.24e2 + t89 * t819 / 0.8e1);
+  tv3rhotau20 = t433 + t436 + rho[0] * (t823 + t829);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 0] += tv3rhotau20;
 
-  t704 = 0.1e1 / t411;
-  t705 = t121 * t704;
-  t707 = t449 * t704;
-  t709 = t489 * t265;
-  t711 = t440 * t704;
-  t715 = (0.24257213591226013496e-5 * t705 - 0.625008055590256896e-6 * t707 + 0.2510395133472e-3 * t709 - 0.156252013897564224e-5 * t711) * t74 * t76;
-  t718 = my_piecewise3(t3, 0, t19 * t715 / 0.4e1);
-  tv3sigma30 = 0.2e1 * rho[0] * t718;
+  t832 = 0.1e1 / t468;
+  t833 = t134 * t832;
+  t835 = t517 * t832;
+  t837 = t567 * t304;
+  t839 = t508 * t832;
+  t841 = 0.24257213591226013496e-5 * t833 - 0.625008055590256896e-6 * t835 + 0.2510395133472e-3 * t837 - 0.156252013897564224e-5 * t839;
+  t843 = t21 * t841 * t77;
+  t846 = my_piecewise3(t2, 0, t20 * t843 / 0.8e1);
+  t849 = my_piecewise3(t82, 0, t89 * t843 / 0.8e1);
+  tv3sigma30 = rho[0] * (t846 + t849);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 0] += tv3sigma30;
@@ -1404,15 +1601,17 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3sigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2lapl[ip*p->dim.v3sigma2lapl + 0] += tv3sigma2lapl0;
 
-  t720 = 0.1e1 / t207;
-  t721 = t121 * t720;
-  t723 = t449 * t720;
-  t725 = t549 * t265;
-  t727 = t489 * t342;
-  t729 = t440 * t720;
-  t733 = (0.13769052686795410687e-4 * t721 - 0.1250016111180513792e-5 * t723 + 0.836798377824e-4 * t725 + 0.3347193511296e-3 * t727 - 0.312504027795128448e-5 * t729) * t74 * t76;
-  t736 = my_piecewise3(t3, 0, t19 * t733 / 0.4e1);
-  tv3sigma2tau0 = 0.2e1 * rho[0] * t736;
+  t851 = 0.1e1 / t236;
+  t852 = t134 * t851;
+  t854 = t517 * t851;
+  t856 = t655 * t304;
+  t858 = t567 * t398;
+  t860 = t508 * t851;
+  t862 = 0.13769052686795410687e-4 * t852 - 0.1250016111180513792e-5 * t854 + 0.836798377824e-4 * t856 + 0.3347193511296e-3 * t858 - 0.312504027795128448e-5 * t860;
+  t864 = t21 * t862 * t77;
+  t867 = my_piecewise3(t2, 0, t20 * t864 / 0.8e1);
+  t870 = my_piecewise3(t82, 0, t89 * t864 / 0.8e1);
+  tv3sigma2tau0 = rho[0] * (t867 + t870);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 0] += tv3sigma2tau0;
@@ -1427,14 +1626,16 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3sigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmalapltau[ip*p->dim.v3sigmalapltau + 0] += tv3sigmalapltau0;
 
-  t738 = 0.1e1 / t102;
-  t739 = t121 * t738;
-  t741 = t449 * t738;
-  t743 = t549 * t342;
-  t747 = t440 * t738;
-  t751 = (-0.37481073607439962653e-4 * t739 - 0.2500032222361027584e-5 * t741 + 0.3347193511296e-3 * t743 + 0.3347193511296e-3 * t489 * t362 - 0.625008055590256896e-5 * t747) * t74 * t76;
-  t754 = my_piecewise3(t3, 0, t19 * t751 / 0.4e1);
-  tv3sigmatau20 = 0.2e1 * rho[0] * t754;
+  t872 = 0.1e1 / t115;
+  t873 = t134 * t872;
+  t875 = t517 * t872;
+  t877 = t655 * t398;
+  t881 = t508 * t872;
+  t883 = -0.37481073607439962653e-4 * t873 - 0.2500032222361027584e-5 * t875 + 0.3347193511296e-3 * t877 + 0.3347193511296e-3 * t567 * t421 - 0.625008055590256896e-5 * t881;
+  t885 = t21 * t883 * t77;
+  t888 = my_piecewise3(t2, 0, t20 * t885 / 0.8e1);
+  t891 = my_piecewise3(t82, 0, t89 * t885 / 0.8e1);
+  tv3sigmatau20 = rho[0] * (t888 + t891);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 0] += tv3sigmatau20;
@@ -1454,57 +1655,70 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v3lapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3lapltau2[ip*p->dim.v3lapltau2 + 0] += tv3lapltau20;
 
-  t756 = 0.1e1 / t54;
-  t767 = (-0.37070930301320389336e-3 * t121 * t756 - 0.5000064444722055168e-5 * t449 * t756 + 0.10041580533888e-2 * t549 * t362 - 0.1250016111180513792e-4 * t440 * t756) * t74 * t76;
-  t770 = my_piecewise3(t3, 0, t19 * t767 / 0.4e1);
-  tv3tau30 = 0.2e1 * rho[0] * t770;
+  t893 = 0.1e1 / t54;
+  t902 = -0.37070930301320389336e-3 * t134 * t893 - 0.5000064444722055168e-5 * t517 * t893 + 0.10041580533888e-2 * t655 * t421 - 0.1250016111180513792e-4 * t508 * t893;
+  t904 = t21 * t902 * t77;
+  t907 = my_piecewise3(t2, 0, t20 * t904 / 0.8e1);
+  t910 = my_piecewise3(t82, 0, t89 * t904 / 0.8e1);
+  tv3tau30 = rho[0] * (t907 + t910);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 0] += tv3tau30;
 
-  t782 = t395 * t92;
-  t789 = t183 * t192;
-  t796 = t192 * t192;
-  t799 = t225 * t231;
-  t802 = t197 * t121;
-  t805 = t118 * t439;
-  t810 = t67 / t120 / t68;
-  t811 = t183 * t183;
-  t816 = t97 * t231;
-  t819 = t47 * t439;
-  t822 = 0.72e2 * t799 * t183 + 0.36e2 * t802 * t183 + 0.24e2 * t202 * t782 + 0.18e2 * t202 * t796 + 0.48e2 * t232 * t782 + 0.36e2 * t232 * t796 - 0.24e3 * t805 * t398 - 0.96e2 * t816 * t398 + 0.144e3 * t435 * t443 - 0.36e3 * t440 * t789 + 0.72e2 * t446 * t443 - 0.144e3 * t449 * t789 + 0.36e3 * t810 * t811 + 0.12e3 * t819 * t811;
-  t825 = t433 * t69;
-  t833 = 0.1e1 / t24 / t102;
-  t834 = t22 * t833;
-  t836 = t29 * t390;
-  t838 = 0.48281349925925925925e0 * t834 + 0.28400794074074074075e0 * t836;
-  t841 = t427 * t121;
-  t859 = t411 * rho[0];
-  t872 = t21 * t390;
-  t881 = -0.78405464e1 * t401 * t395 - 0.8e1 * t825 * t92 - 0.12e2 * t404 * t192 - 0.8e1 * t199 * t395 - 0.2e1 * t99 * t838 - 0.12e2 * t841 * t92 - 0.18e2 * t384 * t192 - 0.12e2 * t227 * t395 - 0.3e1 * t122 * t838 + 0.352824588e2 * t121 * t183 * t192 + 0.9800683e0 * t49 * t838 + (-0.91967120829629629629e0 * t834 + 0.95066686814814814815e0 * t836) * t49 + (-0.97203804839506172842e-1 * t52 / t18 / t859 - 0.3316733210864197531e-1 * t22 * t833 * t61 - 0.41807561481481481483e0 * t110 * t413 * tau[0] + 0.96034724345679012345e0 * t219 * t209 + 0.10874520256790123457e0 * t114 * t872) * t69 - 0.235216392e2 * t231 * t811 - 0.58804098e1 * t69 * t796;
-  t888 = my_piecewise3(t3, 0, -0.2e2 / 0.81e2 * t17 * t87 * t77 + 0.1e2 / 0.27e2 * t377 * t127 - t178 * t239 / 0.3e1 + t82 * t456 / 0.3e1 + t19 * (t822 + t881) * t74 * t76 / 0.4e1);
-  tv4rho40 = 0.2e1 * rho[0] * t888 + 0.8e1 * t460;
+  t915 = t100 * t71 * t77;
+  t919 = t26 * t138 * t77;
+  t923 = t31 * t266 * t77;
+  t927 = t93 * t522 * t77;
+  t930 = t458 * t105;
+  t933 = t212 * t221;
+  t944 = t226 * t134;
+  t947 = t47 * t507;
+  t948 = t212 * t212;
+  t951 = t221 * t221;
+  t954 = t254 * t260;
+  t959 = t131 * t507;
+  t964 = t67 / t133 / t68;
+  t969 = 0.36e2 * t944 * t212 + 0.72e2 * t954 * t212 - 0.18e2 * t461 * t221 + 0.24e2 * t231 * t930 + 0.18e2 * t231 * t951 + 0.48e2 * t261 * t930 + 0.36e2 * t261 * t951 - 0.24e3 * t959 * t492 + 0.144e3 * t503 * t511 - 0.36e3 * t508 * t933 + 0.72e2 * t514 * t511 - 0.144e3 * t517 * t933 + 0.12e3 * t947 * t948 + 0.36e3 * t964 * t948;
+  t970 = t110 * t260;
+  t976 = t490 * t69;
+  t985 = 0.1e1 / t24 / t115;
+  t986 = t22 * t985;
+  t988 = t29 * t453;
+  t990 = 0.48281349925925925925e0 * t986 + 0.28400794074074074075e0 * t988;
+  t993 = t484 * t134;
+  t1006 = t468 * rho[0];
+  t1019 = t6 * t453;
+  t1030 = -0.96e2 * t970 * t492 - 0.78405464e1 * t69 * t458 * t105 - 0.8e1 * t976 * t105 + 0.352824588e2 * t134 * t212 * t221 - 0.8e1 * t228 * t458 - 0.2e1 * t112 * t990 - 0.12e2 * t993 * t105 - 0.12e2 * t498 * t221 - 0.12e2 * t256 * t458 - 0.3e1 * t135 * t990 + (-0.91967120829629629629e0 * t986 + 0.95066686814814814815e0 * t988) * t49 + (-0.97203804839506172842e-1 * t52 / t21 / t1006 - 0.3316733210864197531e-1 * t22 * t985 * t61 - 0.41807561481481481483e0 * t123 * t470 * tau[0] + 0.96034724345679012345e0 * t248 * t238 + 0.10874520256790123457e0 * t127 * t1019) * t69 + 0.9800683e0 * t49 * t990 - 0.235216392e2 * t260 * t948 - 0.58804098e1 * t69 * t951;
+  t1033 = t21 * (t969 + t1030) * t77;
+  t1037 = my_piecewise3(t2, 0, -0.1e2 / 0.81e2 * t20 * t915 + 0.5e1 / 0.27e2 * t20 * t919 - t20 * t923 / 0.6e1 + t20 * t927 / 0.6e1 + t20 * t1033 / 0.8e1);
+  t1049 = my_piecewise3(t82, 0, -0.1e2 / 0.81e2 * t89 * t915 + 0.5e1 / 0.27e2 * t89 * t919 - t89 * t923 / 0.6e1 + t89 * t927 / 0.6e1 + t89 * t1033 / 0.8e1);
+  tv4rho40 = 0.4e1 * t528 + 0.4e1 * t538 + rho[0] * (t1037 + t1049);
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 0] += tv4rho40;
 
-  t919 = t231 * t21;
-  t933 = t449 * t21;
-  t934 = t249 * t192;
-  t937 = t440 * t21;
-  t942 = t143 * t439;
-  t949 = t475 * t121;
-  t952 = 0.82883791974816e-1 * t518 * t87 * t183 + 0.2987616e-1 * t404 * t222 + 0.4481424e-1 * t384 * t222 - 0.16431888e0 * t227 * t424 - 0.13444272e0 * t933 * t934 - 0.3361068e0 * t937 * t934 + 0.78790765210627555554e-1 * t134 * t390 - 0.6e2 * t942 * t398 - 0.9e1 * t477 * t192 - 0.3e1 * t270 * t395 - 0.9e1 * t949 * t92;
-  t954 = t268 * t231;
-  t961 = t222 * t192;
-  t966 = t115 * t395;
-  t969 = t222 * t183;
-  t972 = t424 * t92;
-  t975 = t115 * t398;
-  t1005 = t20 * t209;
-  t1010 = 0.65727552e0 * t232 * t972 + 0.2240712e0 * t819 * t975 - 0.31081421990556e-1 * t518 * t934 + 0.6722136e-1 * t435 * t505 + 0.2240712e-1 * t232 * t966 + 0.3361068e-1 * t802 * t256 + 0.6722136e-1 * t799 * t256 - 0.13444272e0 * t816 * t494 - 0.17925696e0 * t446 * t497 - 0.8962848e-1 * t202 * t961 + (0.23328913161481481481e-1 * t110 * t413 + 0.58530586074074074077e-2 * t872 * t61 + 0.51689348740740740742e-1 * t1005 * tau[0]) * t69;
-  t1018 = my_piecewise3(t3, 0, 0.5e1 / 0.54e2 * t377 * t149 - t178 * t281 / 0.6e1 + t82 * t532 / 0.4e1 + t19 * (-0.27627930658272e-1 * t248 * t87 * t192 - 0.560178e-2 * t841 * t115 - 0.10954592e0 * t199 * t424 + 0.36e2 * t489 * t443 + 0.3453491332284e-2 * t248 * t26 * t395 + 0.101302412413664e0 * t248 * t187 * t92 - 0.373452e-2 * t825 * t115 + 0.17040476444444444445e0 * t99 * t872 + 0.25560714666666666667e0 * t122 * t872 + 0.41441895987408e-1 * t919 * t26 * t398 + t952 + 0.36e2 * t954 * t183 - 0.3361068e0 * t805 * t494 - 0.35851392e0 * t435 * t497 - 0.17925696e0 * t232 * t961 + 0.3361068e-1 * t446 * t505 + 0.1120356e-1 * t202 * t966 + 0.35851392e0 * t449 * t969 + 0.32863776e0 * t202 * t972 + 0.6722136e0 * t810 * t975 + 0.8962848e0 * t440 * t969 + t1010) * t74 * t76 / 0.4e1);
-  tv4rho3sigma0 = 0.2e1 * rho[0] * t1018 + 0.6e1 * t536;
+  t1055 = t26 * t166 * t77;
+  t1059 = t31 * t318 * t77;
+  t1063 = t93 * t613 * t77;
+  t1081 = t260 * t6;
+  t1101 = t307 * t260;
+  t1108 = t162 * t507;
+  t1113 = t558 * t134;
+  t1118 = -0.560178e-2 * t993 * t128 + 0.3453491332284e-2 * t287 * t26 * t458 + 0.101302412413664e0 * t287 * t216 * t105 - 0.373452e-2 * t976 * t128 + 0.36e2 * t1101 * t212 - 0.9e1 * t572 * t221 + 0.78790765210627555554e-1 * t153 * t453 - 0.6e2 * t1108 * t492 - 0.3e1 * t309 * t458 - 0.9e1 * t1113 * t105 - 0.35851392e0 * t503 * t605;
+  t1120 = t251 * t221;
+  t1125 = t128 * t458;
+  t1128 = t481 * t105;
+  t1137 = t560 * t105;
+  t1151 = t128 * t492;
+  t1154 = t251 * t212;
+  t1167 = t5 * t238;
+  t1172 = t517 * t6;
+  t1175 = t508 * t6;
+  t1178 = 0.6722136e-1 * t503 * t581 - 0.17925696e0 * t514 * t605 - 0.8962848e-1 * t231 * t1120 + 0.2240712e0 * t947 * t1151 + 0.35851392e0 * t517 * t1154 + 0.6722136e0 * t964 * t1151 + 0.8962848e0 * t508 * t1154 - 0.3361068e0 * t959 * t602 + (0.23328913161481481481e-1 * t123 * t470 + 0.58530586074074074077e-2 * t1019 * t61 + 0.51689348740740740742e-1 * t1167 * tau[0]) * t69 - 0.13444272e0 * t1172 * t1137 - 0.3361068e0 * t1175 * t1137;
+  t1182 = t21 * (0.4481424e-1 * t461 * t251 - 0.10954592e0 * t228 * t481 + 0.17040476444444444445e0 * t112 * t1019 - 0.27627930658272e-1 * t287 * t100 * t221 + 0.2987616e-1 * t498 * t251 - 0.16431888e0 * t256 * t481 + 0.25560714666666666667e0 * t135 * t1019 + 0.41441895987408e-1 * t1081 * t26 * t492 + 0.82883791974816e-1 * t587 * t100 * t212 + 0.36e2 * t567 * t511 + t1118 - 0.17925696e0 * t261 * t1120 - 0.13444272e0 * t970 * t602 + 0.2240712e-1 * t261 * t1125 + 0.65727552e0 * t261 * t1128 + 0.3361068e-1 * t514 * t581 + 0.1120356e-1 * t231 * t1125 + 0.32863776e0 * t231 * t1128 - 0.31081421990556e-1 * t587 * t1137 + 0.3361068e-1 * t944 * t295 + 0.6722136e-1 * t954 * t295 + t1178) * t77;
+  t1186 = my_piecewise3(t2, 0, 0.5e1 / 0.108e3 * t20 * t1055 - t20 * t1059 / 0.12e2 + t20 * t1063 / 0.8e1 + t20 * t1182 / 0.8e1);
+  t1196 = my_piecewise3(t82, 0, 0.5e1 / 0.108e3 * t89 * t1055 - t89 * t1059 / 0.12e2 + t89 * t1063 / 0.8e1 + t89 * t1182 / 0.8e1);
+  tv4rho3sigma0 = 0.3e1 * t619 + 0.3e1 * t627 + rho[0] * (t1186 + t1196);
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 0] += tv4rho3sigma0;
@@ -1514,28 +1728,37 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rho3lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3lapl[ip*p->dim.v4rho3lapl + 0] += tv4rho3lapl0;
 
-  t1041 = t290 * t192;
-  t1056 = t166 * t439;
-  t1059 = t557 * t121;
-  t1066 = -0.43095297780576e0 * t523 - 0.995872e-1 * t527 + 0.12171768888888888889e0 * t508 - 0.1493808e0 * t512 + 0.373452e-1 * t487 + 0.560178e-1 * t492 + 0.16160736667716e0 * t483 - 0.6e2 * t1056 * t398 - 0.9e1 * t1059 * t92 - 0.9e1 * t559 * t192 - 0.3e1 * t307 * t395;
-  t1068 = t305 * t231;
-  t1071 = t156 * t398;
-  t1078 = t156 * t395;
-  t1109 = 0.4481424e-1 * t232 * t1078 + 0.290893260018888e0 * t518 * t1041 + 0.4481424e0 * t495 + 0.2987616e0 * t498 + 0.1120356e1 * t500 + 0.5975232e0 * t503 - 0.1120356e0 * t506 - 0.4481424e0 * t510 - 0.2240712e0 * t514 - 0.2240712e0 * t525 + (0.7510158317037037037e-1 * t468 - 0.34741973807407407407e0 * t473 - 0.23302543407407407408e-1 * t470) * t69;
-  t1117 = my_piecewise3(t3, 0, 0.5e1 / 0.54e2 * t377 * t172 - t178 * t317 / 0.6e1 + t82 * t593 / 0.4e1 + t19 * (-0.387857680025184e0 * t919 * t31 * t398 - 0.32321473335432e-1 * t248 * t31 * t395 - 0.746904e-2 * t825 * t156 + 0.36e2 * t549 * t443 - 0.1120356e-1 * t841 * t156 - 0.26336015310352e0 * t485 - 0.6722136e0 * t937 * t1041 - 0.26888544e0 * t933 * t1041 + 0.18257653333333333333e0 * t516 - 0.48482210003148e0 * t520 + t1066 + 0.36e2 * t1068 * t183 + 0.13444272e1 * t810 * t1071 + 0.4481424e0 * t819 * t1071 + 0.6722136e-1 * t446 * t571 + 0.2240712e-1 * t202 * t1078 + 0.6722136e-1 * t802 * t296 + 0.13444272e0 * t799 * t296 - 0.6722136e0 * t805 * t564 - 0.26888544e0 * t816 * t564 + 0.13444272e0 * t435 * t571 + t1109) * t74 * t76 / 0.4e1);
-  tv4rho3tau0 = 0.2e1 * rho[0] * t1117 + 0.6e1 * t597;
+  t1202 = t26 * t192 * t77;
+  t1206 = t31 * t362 * t77;
+  t1210 = t93 * t687 * t77;
+  t1225 = t648 * t134;
+  t1228 = t352 * t260;
+  t1235 = t188 * t507;
+  t1248 = t178 * t492;
+  t1253 = 0.18257653333333333333e0 * t585 - 0.48482210003148e0 * t589 - 0.43095297780576e0 * t592 - 0.995872e-1 * t596 + 0.12171768888888888889e0 * t600 - 0.1493808e0 * t579 + 0.16160736667716e0 * t561 + 0.373452e-1 * t565 + 0.560178e-1 * t570 + 0.13444272e1 * t964 * t1248 + 0.4481424e0 * t947 * t1248;
+  t1255 = t178 * t458;
+  t1262 = t650 * t105;
+  t1294 = -0.1120356e0 * t598 + 0.4481424e0 * t603 + 0.2987616e0 * t606 + 0.1120356e1 * t608 + 0.5975232e0 * t610 - 0.4481424e0 * t577 - 0.2240712e0 * t582 - 0.2240712e0 * t594 - 0.26336015310352e0 * t563 - 0.26888544e0 * t1172 * t1262 - 0.6722136e0 * t1175 * t1262;
+  t1298 = t21 * (0.36e2 * t655 * t511 - 0.1120356e-1 * t993 * t178 - 0.387857680025184e0 * t1081 * t31 * t492 - 0.32321473335432e-1 * t287 * t31 * t458 - 0.746904e-2 * t976 * t178 - 0.9e1 * t1225 * t105 + 0.36e2 * t1228 * t212 - 0.9e1 * t662 * t221 - 0.3e1 * t354 * t458 - 0.6e2 * t1235 * t492 + t1253 + 0.4481424e-1 * t261 * t1255 - 0.26888544e0 * t970 * t640 - 0.6722136e0 * t959 * t640 + 0.290893260018888e0 * t587 * t1262 + 0.6722136e-1 * t944 * t343 + 0.13444272e0 * t954 * t343 + 0.6722136e-1 * t514 * t665 + 0.2240712e-1 * t231 * t1255 + 0.13444272e0 * t503 * t665 + (0.7510158317037037037e-1 * t551 - 0.34741973807407407407e0 * t556 - 0.23302543407407407408e-1 * t553) * t69 + t1294) * t77;
+  t1302 = my_piecewise3(t2, 0, 0.5e1 / 0.108e3 * t20 * t1202 - t20 * t1206 / 0.12e2 + t20 * t1210 / 0.8e1 + t20 * t1298 / 0.8e1);
+  t1312 = my_piecewise3(t82, 0, 0.5e1 / 0.108e3 * t89 * t1202 - t89 * t1206 / 0.12e2 + t89 * t1210 / 0.8e1 + t89 * t1298 / 0.8e1);
+  tv4rho3tau0 = 0.3e1 * t693 + 0.3e1 * t701 + rho[0] * (t1302 + t1312);
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 0] += tv4rho3tau0;
 
-  t1125 = t265 * t192;
-  t1128 = t265 * t183;
-  t1131 = t472 * t92;
-  t1152 = -0.418399188912e-3 * t440 * t1125 + 0.2510395133472e-2 * t810 * t1128 + 0.4462924681728e-2 * t440 * t1131 + 0.836798377824e-3 * t819 * t1128 + 0.17851698726912e-2 * t449 * t1131 - 0.2240712e0 * t942 * t494 - 0.23900928e0 * t489 * t497 - 0.3347193511296e-3 * t816 * t610 - 0.1673596755648e-3 * t449 * t1125 + 0.8962848e-1 * t954 * t256 + 0.4481424e-1 * t489 * t505 - 0.836798377824e-3 * t805 * t610;
-  t1159 = t231 * t20;
-  t1183 = 0.14132594825472e-2 * t202 * t1005 + 0.5975232e-1 * t477 * t222 - 0.10954592e0 * t270 * t424 - 0.65661354847486507584e-3 * t1159 * t56 * t183 - 0.17509694625996402022e-2 * t602 * t104 * t92 - 0.4462924681728e-3 * t446 * t472 + 0.28265189650944e-2 * t232 * t1005 + 0.16415338711871626896e-3 * t602 * t56 * t192 + 0.418399188912e-4 * t802 * t265 - 0.1120356e-1 * t949 * t115 + 0.836798377824e-4 * t799 * t265 - 0.8925849363456e-3 * t435 * t472 - 0.1848245543855175769e-2 * t324 * t209;
-  t1190 = my_piecewise3(t3, 0, -t178 * t335 / 0.18e2 + t82 * t629 / 0.6e1 + t19 * (t1152 + t1183) * t74 * t76 / 0.4e1);
-  tv4rho2sigma20 = 0.2e1 * rho[0] * t1190 + 0.4e1 * t633;
+  t1318 = t31 * t386 * t77;
+  t1322 = t93 * t733 * t77;
+  t1329 = t260 * t5;
+  t1353 = 0.836798377824e-4 * t954 * t304 - 0.8925849363456e-3 * t503 * t555 - 0.65661354847486507584e-3 * t1329 * t56 * t212 + 0.16415338711871626896e-3 * t708 * t56 * t221 + 0.418399188912e-4 * t944 * t304 - 0.1120356e-1 * t1113 * t128 + 0.14132594825472e-2 * t231 * t1167 + 0.5975232e-1 * t572 * t251 - 0.10954592e0 * t309 * t481 + 0.28265189650944e-2 * t261 * t1167 - 0.17509694625996402022e-2 * t708 * t117 * t105 - 0.4462924681728e-3 * t514 * t555;
+  t1362 = t304 * t221;
+  t1365 = t304 * t212;
+  t1368 = t555 * t105;
+  t1383 = -0.1848245543855175769e-2 * t377 * t238 + 0.8962848e-1 * t1101 * t295 + 0.4481424e-1 * t567 * t581 - 0.836798377824e-3 * t959 * t716 - 0.418399188912e-3 * t508 * t1362 + 0.2510395133472e-2 * t964 * t1365 + 0.4462924681728e-2 * t508 * t1368 + 0.836798377824e-3 * t947 * t1365 + 0.17851698726912e-2 * t517 * t1368 - 0.2240712e0 * t1108 * t602 - 0.23900928e0 * t567 * t605 - 0.3347193511296e-3 * t970 * t716 - 0.1673596755648e-3 * t517 * t1362;
+  t1386 = t21 * (t1353 + t1383) * t77;
+  t1390 = my_piecewise3(t2, 0, -t20 * t1318 / 0.36e2 + t20 * t1322 / 0.12e2 + t20 * t1386 / 0.8e1);
+  t1398 = my_piecewise3(t82, 0, -t89 * t1318 / 0.36e2 + t89 * t1322 / 0.12e2 + t89 * t1386 / 0.8e1);
+  tv4rho2sigma20 = 0.2e1 * t739 + 0.2e1 * t745 + rho[0] * (t1390 + t1398);
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 0] += tv4rho2sigma20;
@@ -1545,12 +1768,16 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rho2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmalapl[ip*p->dim.v4rho2sigmalapl + 0] += tv4rho2sigmalapl0;
 
-  t1198 = t342 * t183;
-  t1219 = t342 * t192;
-  t1233 = 0.5020790266944e-2 * t810 * t1198 + 0.1673596755648e-2 * t819 * t1198 - 0.1120356e0 * t1056 * t494 - 0.11950464e0 * t549 * t497 - 0.2240712e0 * t942 * t564 + 0.4481424e-1 * t1068 * t256 + 0.2240712e-1 * t549 * t505 + 0.8962848e-1 * t954 * t296 + 0.4481424e-1 * t489 * t571 - 0.1673596755648e-2 * t805 * t644 - 0.836798377824e-3 * t440 * t1219 - 0.6694387022592e-3 * t816 * t644 - 0.3347193511296e-3 * t449 * t1219 - 0.69679968589631701516e-2 * t1159 * t160 * t183 + 0.2987616e-1 * t559 * t222 - 0.5477296e-1 * t307 * t424;
-  t1256 = -0.1120356e-1 * t949 * t156 - 0.13419845802447586959e-1 * t606 + 0.1673596755648e-3 * t799 * t342 + 0.17419992147407925379e-2 * t602 * t160 * t192 + 0.836798377824e-4 * t802 * t342 - 0.560178e-2 * t1059 * t115 + 0.38678680574976e-2 * t625 - 0.7252252607808e-3 * t608 + 0.19339340287488e-2 * t613 + 0.373452e-1 * t615 - 0.497936e-1 * t619 - 0.14504505215616e-2 * t621 - 0.15097326527753535329e-1 * t604 + 0.29009010431232e-2 * t611 - 0.1493808e0 * t617 + 0.7252252607808e-2 * t623;
-  t1263 = my_piecewise3(t3, 0, -t178 * t353 / 0.18e2 + t82 * t666 / 0.6e1 + t19 * (t1233 + t1256) * t74 * t76 / 0.4e1);
-  tv4rho2sigmatau0 = 0.2e1 * rho[0] * t1263 + 0.4e1 * t670;
+  t1404 = t31 * t407 * t77;
+  t1408 = t93 * t778 * t77;
+  t1438 = 0.1673596755648e-3 * t954 * t398 + 0.17419992147407925379e-2 * t708 * t182 * t221 + 0.836798377824e-4 * t944 * t398 - 0.560178e-2 * t1225 * t128 - 0.1120356e-1 * t1113 * t178 - 0.5477296e-1 * t354 * t481 - 0.69679968589631701516e-2 * t1329 * t182 * t212 + 0.2987616e-1 * t662 * t251 + 0.373452e-1 * t721 - 0.497936e-1 * t725 - 0.14504505215616e-2 * t727 + 0.38678680574976e-2 * t731 - 0.15097326527753535329e-1 * t710 - 0.7252252607808e-3 * t714 + 0.19339340287488e-2 * t719 - 0.2240712e0 * t1108 * t640;
+  t1439 = t398 * t212;
+  t1456 = t398 * t221;
+  t1469 = 0.5020790266944e-2 * t964 * t1439 + 0.1673596755648e-2 * t947 * t1439 - 0.1120356e0 * t1235 * t602 - 0.11950464e0 * t655 * t605 + 0.2240712e-1 * t655 * t581 + 0.8962848e-1 * t1101 * t343 + 0.4481424e-1 * t567 * t665 - 0.1673596755648e-2 * t959 * t758 - 0.836798377824e-3 * t508 * t1456 - 0.6694387022592e-3 * t970 * t758 - 0.3347193511296e-3 * t517 * t1456 + 0.4481424e-1 * t1228 * t295 - 0.1493808e0 * t723 + 0.7252252607808e-2 * t729 + 0.29009010431232e-2 * t717 - 0.13419845802447586959e-1 * t712;
+  t1472 = t21 * (t1438 + t1469) * t77;
+  t1476 = my_piecewise3(t2, 0, -t20 * t1404 / 0.36e2 + t20 * t1408 / 0.12e2 + t20 * t1472 / 0.8e1);
+  t1484 = my_piecewise3(t82, 0, -t89 * t1404 / 0.36e2 + t89 * t1408 / 0.12e2 + t89 * t1472 / 0.8e1);
+  tv4rho2sigmatau0 = 0.2e1 * t784 + 0.2e1 * t790 + rho[0] * (t1476 + t1484);
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 0] += tv4rho2sigmatau0;
@@ -1565,21 +1792,28 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rho2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2lapltau[ip*p->dim.v4rho2lapltau + 0] += tv4rho2lapltau0;
 
-  t1273 = t362 * t183;
-  t1278 = t362 * t192;
-  t1296 = -0.4481424e0 * t1056 * t564 + 0.10041580533888e-1 * t810 * t1273 - 0.3347193511296e-2 * t805 * t681 - 0.1673596755648e-2 * t440 * t1278 - 0.13388774045184e-2 * t816 * t681 - 0.6694387022592e-3 * t449 * t1278 + 0.17925696e0 * t1068 * t296 + 0.8962848e-1 * t549 * t571 + 0.3347193511296e-2 * t819 * t1273 + 0.2417417535936e-2 * t327 + 0.4834835071872e-2 * t331 + 0.63498828998046779696e-1 * t1159 * t359 * t183;
-  t1315 = 0.3347193511296e-3 * t799 * t362 - 0.15874707249511694924e-1 * t602 * t359 * t192 + 0.1673596755648e-3 * t802 * t362 - 0.2240712e-1 * t1059 * t156 - 0.2231462340864e-2 * t659 - 0.1115731170432e-2 * t642 + 0.746904e-1 * t648 - 0.995872e-1 * t652 + 0.1058313816634112995e0 * t639 + 0.76433775645797049636e-1 * t325 + 0.4462924681728e-2 * t645 - 0.2987616e0 * t650 + 0.1115731170432e-1 * t661;
-  t1322 = my_piecewise3(t3, 0, -t178 * t371 / 0.18e2 + t82 * t697 / 0.6e1 + t19 * (t1296 + t1315) * t74 * t76 / 0.4e1);
-  tv4rho2tau20 = 0.2e1 * rho[0] * t1322 + 0.4e1 * t701;
+  t1490 = t31 * t428 * t77;
+  t1494 = t93 * t817 * t77;
+  t1518 = 0.63498828998046779696e-1 * t1329 * t418 * t212 + 0.1673596755648e-3 * t944 * t421 - 0.2240712e-1 * t1225 * t178 + 0.3347193511296e-3 * t954 * t421 - 0.15874707249511694924e-1 * t708 * t418 * t221 - 0.2231462340864e-2 * t773 + 0.746904e-1 * t762 - 0.995872e-1 * t766 + 0.1058313816634112995e0 * t753 - 0.1115731170432e-2 * t756 + 0.8962848e-1 * t655 * t665 - 0.3347193511296e-2 * t959 * t803;
+  t1519 = t421 * t221;
+  t1528 = t421 * t212;
+  t1541 = -0.1673596755648e-2 * t508 * t1519 - 0.13388774045184e-2 * t970 * t803 - 0.6694387022592e-3 * t517 * t1519 + 0.17925696e0 * t1228 * t343 + 0.3347193511296e-2 * t947 * t1528 - 0.4481424e0 * t1235 * t640 + 0.10041580533888e-1 * t964 * t1528 + 0.76433775645797049636e-1 * t378 + 0.1115731170432e-1 * t775 + 0.4462924681728e-2 * t759 - 0.2987616e0 * t764 + 0.2417417535936e-2 * t380 + 0.4834835071872e-2 * t384;
+  t1544 = t21 * (t1518 + t1541) * t77;
+  t1548 = my_piecewise3(t2, 0, -t20 * t1490 / 0.36e2 + t20 * t1494 / 0.12e2 + t20 * t1544 / 0.8e1);
+  t1556 = my_piecewise3(t82, 0, -t89 * t1490 / 0.36e2 + t89 * t1494 / 0.12e2 + t89 * t1544 / 0.8e1);
+  tv4rho2tau20 = 0.2e1 * t823 + 0.2e1 * t829 + rho[0] * (t1548 + t1556);
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 0] += tv4rho2tau20;
 
-  t1330 = 0.1e1 / t859;
-  t1335 = t704 * t92;
-  t1352 = -0.97028854364904053984e-5 * t231 * t704 * t92 - 0.19405770872980810797e-4 * t121 * t1330 - 0.625008055590256896e-6 * t816 * t704 + 0.312504027795128448e-5 * t819 * t1335 + 0.5000064444722055168e-5 * t449 * t1330 + 0.2510395133472e-3 * t954 * t265 - 0.1255197566736e-2 * t942 * t610 - 0.13388774045184e-2 * t489 * t472 - 0.156252013897564224e-5 * t805 * t704 + 0.937512083385385344e-5 * t810 * t1335 + 0.1250016111180513792e-4 * t440 * t1330;
-  t1358 = my_piecewise3(t3, 0, t82 * t715 / 0.12e2 + t19 * t1352 * t74 * t76 / 0.4e1);
-  tv4rhosigma30 = 0.2e1 * rho[0] * t1358 + 0.2e1 * t718;
+  t1560 = t93 * t841 * t77;
+  t1566 = 0.1e1 / t1006;
+  t1571 = t832 * t105;
+  t1588 = -0.97028854364904053984e-5 * t260 * t832 * t105 - 0.19405770872980810797e-4 * t134 * t1566 - 0.625008055590256896e-6 * t970 * t832 + 0.312504027795128448e-5 * t947 * t1571 + 0.5000064444722055168e-5 * t517 * t1566 + 0.2510395133472e-3 * t1101 * t304 - 0.1255197566736e-2 * t1108 * t716 - 0.13388774045184e-2 * t567 * t555 - 0.156252013897564224e-5 * t959 * t832 + 0.937512083385385344e-5 * t964 * t1571 + 0.1250016111180513792e-4 * t508 * t1566;
+  t1590 = t21 * t1588 * t77;
+  t1594 = my_piecewise3(t2, 0, t20 * t1560 / 0.24e2 + t20 * t1590 / 0.8e1);
+  t1600 = my_piecewise3(t82, 0, t89 * t1560 / 0.24e2 + t89 * t1590 / 0.8e1);
+  tv4rhosigma30 = t846 + t849 + rho[0] * (t1594 + t1600);
 
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 0] += tv4rhosigma30;
@@ -1589,10 +1823,13 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rhosigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2lapl[ip*p->dim.v4rhosigma2lapl + 0] += tv4rhosigma2lapl0;
 
-  t1369 = t720 * t92;
-  t1389 = -0.55076210747181642748e-4 * t231 * t720 * t92 - 0.96383368807567874809e-4 * t705 - 0.1250016111180513792e-5 * t816 * t720 + 0.625008055590256896e-5 * t819 * t1369 + 0.8750112778263596544e-5 * t707 + 0.836798377824e-4 * t1068 * t265 - 0.418399188912e-3 * t1056 * t610 - 0.4462924681728e-3 * t549 * t472 + 0.3347193511296e-3 * t954 * t342 - 0.1673596755648e-2 * t942 * t644 - 0.14504505215616e-2 * t709 - 0.312504027795128448e-5 * t805 * t720 + 0.1875024166770770688e-4 * t810 * t1369 + 0.2187528194565899136e-4 * t711;
-  t1395 = my_piecewise3(t3, 0, t82 * t733 / 0.12e2 + t19 * t1389 * t74 * t76 / 0.4e1);
-  tv4rhosigma2tau0 = 0.2e1 * rho[0] * t1395 + 0.2e1 * t736;
+  t1604 = t93 * t862 * t77;
+  t1613 = t851 * t105;
+  t1633 = -0.55076210747181642748e-4 * t260 * t851 * t105 - 0.96383368807567874809e-4 * t833 - 0.1250016111180513792e-5 * t970 * t851 + 0.625008055590256896e-5 * t947 * t1613 + 0.8750112778263596544e-5 * t835 + 0.836798377824e-4 * t1228 * t304 - 0.418399188912e-3 * t1235 * t716 - 0.4462924681728e-3 * t655 * t555 + 0.3347193511296e-3 * t1101 * t398 - 0.1673596755648e-2 * t1108 * t758 - 0.14504505215616e-2 * t837 - 0.312504027795128448e-5 * t959 * t851 + 0.1875024166770770688e-4 * t964 * t1613 + 0.2187528194565899136e-4 * t839;
+  t1635 = t21 * t1633 * t77;
+  t1639 = my_piecewise3(t2, 0, t20 * t1604 / 0.24e2 + t20 * t1635 / 0.8e1);
+  t1645 = my_piecewise3(t82, 0, t89 * t1604 / 0.24e2 + t89 * t1635 / 0.8e1);
+  tv4rhosigma2tau0 = t867 + t870 + rho[0] * (t1639 + t1645);
 
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 0] += tv4rhosigma2tau0;
@@ -1607,10 +1844,13 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rhosigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmalapltau[ip*p->dim.v4rhosigmalapltau + 0] += tv4rhosigmalapltau0;
 
-  t1406 = t738 * t92;
-  t1425 = 0.14992429442975985061e-3 * t231 * t738 * t92 + 0.22488644164463977592e-3 * t721 - 0.2500032222361027584e-5 * t816 * t738 + 0.1250016111180513792e-4 * t819 * t1406 + 0.15000193334166165504e-4 * t723 + 0.3347193511296e-3 * t1068 * t342 - 0.1673596755648e-2 * t1056 * t644 - 0.14504505215616e-2 * t725 + 0.3347193511296e-3 * t954 * t362 - 0.1673596755648e-2 * t942 * t681 - 0.1115731170432e-2 * t727 - 0.625008055590256896e-5 * t805 * t738 + 0.3750048333541541376e-4 * t810 * t1406 + 0.3750048333541541376e-4 * t729;
-  t1431 = my_piecewise3(t3, 0, t82 * t751 / 0.12e2 + t19 * t1425 * t74 * t76 / 0.4e1);
-  tv4rhosigmatau20 = 0.2e1 * rho[0] * t1431 + 0.2e1 * t754;
+  t1649 = t93 * t883 * t77;
+  t1658 = t872 * t105;
+  t1677 = 0.14992429442975985061e-3 * t260 * t872 * t105 + 0.22488644164463977592e-3 * t852 - 0.2500032222361027584e-5 * t970 * t872 + 0.1250016111180513792e-4 * t947 * t1658 + 0.15000193334166165504e-4 * t854 + 0.3347193511296e-3 * t1228 * t398 - 0.1673596755648e-2 * t1235 * t758 - 0.14504505215616e-2 * t856 + 0.3347193511296e-3 * t1101 * t421 - 0.1673596755648e-2 * t1108 * t803 - 0.1115731170432e-2 * t858 - 0.625008055590256896e-5 * t959 * t872 + 0.3750048333541541376e-4 * t964 * t1658 + 0.3750048333541541376e-4 * t860;
+  t1679 = t21 * t1677 * t77;
+  t1683 = my_piecewise3(t2, 0, t20 * t1649 / 0.24e2 + t20 * t1679 / 0.8e1);
+  t1689 = my_piecewise3(t82, 0, t89 * t1649 / 0.24e2 + t89 * t1679 / 0.8e1);
+  tv4rhosigmatau20 = t888 + t891 + rho[0] * (t1683 + t1689);
 
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 0] += tv4rhosigmatau20;
@@ -1630,18 +1870,23 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4rholapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rholapltau2[ip*p->dim.v4rholapltau2 + 0] += tv4rholapltau20;
 
-  t1442 = t756 * t92;
-  t1456 = 0.14828372120528155734e-2 * t231 * t756 * t92 + 0.18535465150660194668e-2 * t739 - 0.5000064444722055168e-5 * t816 * t756 + 0.2500032222361027584e-4 * t819 * t1442 + 0.2500032222361027584e-4 * t741 + 0.10041580533888e-2 * t1068 * t362 - 0.5020790266944e-2 * t1056 * t681 - 0.3347193511296e-2 * t743 - 0.1250016111180513792e-4 * t805 * t756 + 0.7500096667083082752e-4 * t810 * t1442 + 0.625008055590256896e-4 * t747;
-  t1462 = my_piecewise3(t3, 0, t82 * t767 / 0.12e2 + t19 * t1456 * t74 * t76 / 0.4e1);
-  tv4rhotau30 = 0.2e1 * rho[0] * t1462 + 0.2e1 * t770;
+  t1693 = t93 * t902 * t77;
+  t1702 = t893 * t105;
+  t1716 = 0.14828372120528155734e-2 * t260 * t893 * t105 + 0.18535465150660194668e-2 * t873 - 0.5000064444722055168e-5 * t970 * t893 + 0.2500032222361027584e-4 * t947 * t1702 + 0.2500032222361027584e-4 * t875 + 0.10041580533888e-2 * t1228 * t421 - 0.5020790266944e-2 * t1235 * t803 - 0.3347193511296e-2 * t877 - 0.1250016111180513792e-4 * t959 * t893 + 0.7500096667083082752e-4 * t964 * t1702 + 0.625008055590256896e-4 * t881;
+  t1718 = t21 * t1716 * t77;
+  t1722 = my_piecewise3(t2, 0, t20 * t1693 / 0.24e2 + t20 * t1718 / 0.8e1);
+  t1728 = my_piecewise3(t82, 0, t89 * t1693 / 0.24e2 + t89 * t1718 / 0.8e1);
+  tv4rhotau30 = t907 + t910 + rho[0] * (t1722 + t1728);
 
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 0] += tv4rhotau30;
 
-  t1467 = 0.1e1 / t24 / t411 / t23;
-  t1471 = t1467 * t21;
-  t1483 = my_piecewise3(t3, 0, t19 * (-0.39537870823603221723e-7 * t231 * t1467 * t21 + 0.58352627094073154581e-8 * t819 * t1471 - 0.625008055590256896e-5 * t942 * t704 + 0.17505788128221946374e-7 * t810 * t1471) * t74 * t76 / 0.4e1);
-  tv4sigma40 = 0.2e1 * rho[0] * t1483;
+  t1733 = 0.1e1 / t24 / t468 / t23;
+  t1737 = t1733 * t6;
+  t1746 = t21 * (-0.39537870823603221723e-7 * t260 * t1733 * t6 + 0.58352627094073154581e-8 * t947 * t1737 - 0.625008055590256896e-5 * t1108 * t832 + 0.17505788128221946374e-7 * t964 * t1737) * t77;
+  t1749 = my_piecewise3(t2, 0, t20 * t1746 / 0.8e1);
+  t1752 = my_piecewise3(t82, 0, t89 * t1746 / 0.8e1);
+  tv4sigma40 = rho[0] * (t1749 + t1752);
 
   if(out->v4sigma4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma4[ip*p->dim.v4sigma4 + 0] += tv4sigma40;
@@ -1651,10 +1896,12 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4sigma3lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3lapl[ip*p->dim.v4sigma3lapl + 0] += tv4sigma3lapl0;
 
-  t1486 = 0.1e1 / t24 / t859;
-  t1490 = t1486 * t21;
-  t1504 = my_piecewise3(t3, 0, t19 * (-0.17285519473436482498e-6 * t231 * t1486 * t21 + 0.11670525418814630916e-7 * t819 * t1490 - 0.156252013897564224e-5 * t1056 * t704 - 0.937512083385385344e-5 * t942 * t720 + 0.35011576256443892749e-7 * t810 * t1490) * t74 * t76 / 0.4e1);
-  tv4sigma3tau0 = 0.2e1 * rho[0] * t1504;
+  t1755 = 0.1e1 / t24 / t1006;
+  t1759 = t1755 * t6;
+  t1770 = t21 * (-0.17285519473436482498e-6 * t260 * t1755 * t6 + 0.11670525418814630916e-7 * t947 * t1759 - 0.156252013897564224e-5 * t1235 * t832 - 0.937512083385385344e-5 * t1108 * t851 + 0.35011576256443892749e-7 * t964 * t1759) * t77;
+  t1773 = my_piecewise3(t2, 0, t20 * t1770 / 0.8e1);
+  t1776 = my_piecewise3(t82, 0, t89 * t1770 / 0.8e1);
+  tv4sigma3tau0 = rho[0] * (t1773 + t1776);
 
   if(out->v4sigma3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3tau[ip*p->dim.v4sigma3tau + 0] += tv4sigma3tau0;
@@ -1669,10 +1916,12 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4sigma2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2lapltau[ip*p->dim.v4sigma2lapltau + 0] += tv4sigma2lapltau0;
 
-  t1507 = 0.1e1 / t24 / t411;
-  t1511 = t1507 * t21;
-  t1525 = my_piecewise3(t3, 0, t19 * (0.85573524052432245038e-7 * t231 * t1507 * t21 + 0.23341050837629261832e-7 * t819 * t1511 - 0.625008055590256896e-5 * t1056 * t720 - 0.1250016111180513792e-4 * t942 * t738 + 0.70023152512887785497e-7 * t810 * t1511) * t74 * t76 / 0.4e1);
-  tv4sigma2tau20 = 0.2e1 * rho[0] * t1525;
+  t1779 = 0.1e1 / t24 / t468;
+  t1783 = t1779 * t6;
+  t1794 = t21 * (0.85573524052432245038e-7 * t260 * t1779 * t6 + 0.23341050837629261832e-7 * t947 * t1783 - 0.625008055590256896e-5 * t1235 * t851 - 0.1250016111180513792e-4 * t1108 * t872 + 0.70023152512887785497e-7 * t964 * t1783) * t77;
+  t1797 = my_piecewise3(t2, 0, t20 * t1794 / 0.8e1);
+  t1800 = my_piecewise3(t82, 0, t89 * t1794 / 0.8e1);
+  tv4sigma2tau20 = rho[0] * (t1797 + t1800);
 
   if(out->v4sigma2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2tau2[ip*p->dim.v4sigma2tau2 + 0] += tv4sigma2tau20;
@@ -1692,10 +1941,12 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4sigmalapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmalapltau2[ip*p->dim.v4sigmalapltau2 + 0] += tv4sigmalapltau20;
 
-  t1528 = 0.1e1 / t24 / t207;
-  t1532 = t1528 * t21;
-  t1546 = my_piecewise3(t3, 0, t19 * (0.22714005145381455963e-5 * t231 * t1528 * t21 + 0.46682101675258523665e-7 * t819 * t1532 - 0.1875024166770770688e-4 * t1056 * t738 - 0.1250016111180513792e-4 * t942 * t756 + 0.14004630502577557099e-6 * t810 * t1532) * t74 * t76 / 0.4e1);
-  tv4sigmatau30 = 0.2e1 * rho[0] * t1546;
+  t1803 = 0.1e1 / t24 / t236;
+  t1807 = t1803 * t6;
+  t1818 = t21 * (0.22714005145381455963e-5 * t260 * t1803 * t6 + 0.46682101675258523665e-7 * t947 * t1807 - 0.1875024166770770688e-4 * t1235 * t872 - 0.1250016111180513792e-4 * t1108 * t893 + 0.14004630502577557099e-6 * t964 * t1807) * t77;
+  t1821 = my_piecewise3(t2, 0, t20 * t1818 / 0.8e1);
+  t1824 = my_piecewise3(t82, 0, t89 * t1818 / 0.8e1);
+  tv4sigmatau30 = rho[0] * (t1821 + t1824);
 
   if(out->v4sigmatau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmatau3[ip*p->dim.v4sigmatau3 + 0] += tv4sigmatau30;
@@ -1720,9 +1971,11 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   if(out->v4lapltau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4lapltau3[ip*p->dim.v4lapltau3 + 0] += tv4lapltau30;
 
-  t1551 = t833 * t21;
-  t1563 = my_piecewise3(t3, 0, t19 * (0.11218679240724768037e-4 * t231 * t833 * t21 + 0.9336420335051704733e-7 * t819 * t1551 - 0.5000064444722055168e-4 * t1056 * t756 + 0.28009261005155114199e-6 * t810 * t1551) * t74 * t76 / 0.4e1);
-  tv4tau40 = 0.2e1 * rho[0] * t1563;
+  t1829 = t985 * t6;
+  t1838 = t21 * (0.11218679240724768037e-4 * t260 * t985 * t6 + 0.9336420335051704733e-7 * t947 * t1829 - 0.5000064444722055168e-4 * t1235 * t893 + 0.28009261005155114199e-6 * t964 * t1829) * t77;
+  t1841 = my_piecewise3(t2, 0, t20 * t1838 / 0.8e1);
+  t1844 = my_piecewise3(t82, 0, t89 * t1838 / 0.8e1);
+  tv4tau40 = rho[0] * (t1841 + t1844);
 
   if(out->v4tau4 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4tau4[ip*p->dim.v4tau4 + 0] += tv4tau40;
@@ -1736,105 +1989,103 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t2, t3, t4, t5, t6, t9, t10, t13;
-  double t14, t15, t17, t18, t19, t20, t21, t22;
-  double t24, t25, t26, t27, t28, t29, t30, t32;
-  double t33, t36, t37, t39, t40, t41, t42, t43;
-  double t44, t45, t46, t51, t52, t53, t54, t56;
-  double t57, t58, t60, t64, t65, t68, t70, t71;
-  double t72, t76, t77, t79, t80, t83, t84, t85;
-  double t87, t88, t89, t90, t92, t93, t94, t95;
-  double t96, t97, t99, t100, t103, t104, t106, t111;
-  double t112, t113, t115, t116, t117, t119, t123, t126;
-  double t128, t129, t130, t134, t137, tzk0;
+  double t1, t2, t3, t4, t5, t6, t7, t8;
+  double t9, t11, t12, t13, t15, t16, t17, t18;
+  double t19, t20, t22, t23, t26, t27, t29, t30;
+  double t31, t32, t33, t34, t35, t36, t41, t42;
+  double t43, t44, t46, t47, t48, t50, t54, t55;
+  double t58, t60, t61, t62, t66, t67, t69, t70;
+  double t73, t74, t75, t76, t78, t80, t81, t82;
+  double t85, t88, t89, t90, t91, t92, t94, t95;
+  double t98, t99, t101, t106, t107, t108, t110, t111;
+  double t112, t114, t118, t121, t123, t124, t125, t129;
+  double t132, t133, t136, tzk0;
 
 
-  t2 = rho[0] <= p->dens_threshold;
-  t3 = M_CBRTPI;
-  t4 = 0.1e1 / t3;
-  t5 = rho[0] + rho[1];
-  t6 = 0.1e1 / t5;
-  t9 = 0.2e1 * rho[0] * t6 <= p->zeta_threshold;
-  t10 = p->zeta_threshold - 0.1e1;
-  t13 = 0.2e1 * rho[1] * t6 <= p->zeta_threshold;
-  t14 = -t10;
-  t15 = rho[0] - rho[1];
-  t17 = my_piecewise5(t9, t10, t13, t14, t15 * t6);
-  t18 = 0.1e1 + t17;
-  t19 = t18 <= p->zeta_threshold;
-  t20 = POW_1_3(p->zeta_threshold);
-  t21 = t20 * p->zeta_threshold;
-  t22 = POW_1_3(t18);
-  t24 = my_piecewise3(t19, t21, t22 * t18);
-  t25 = t4 * t24;
-  t26 = POW_1_3(t5);
-  t27 = t25 * t26;
-  t28 = rho[0] * rho[0];
-  t29 = POW_1_3(rho[0]);
+  t1 = rho[0] <= p->dens_threshold;
+  t2 = M_CBRTPI;
+  t3 = 0.1e1 / t2;
+  t4 = 0.2e1 <= p->zeta_threshold;
+  t5 = p->zeta_threshold - 0.1e1;
+  t6 = 0.e0 <= p->zeta_threshold;
+  t7 = -t5;
+  t8 = my_piecewise5(t4, t5, t6, t7, 1);
+  t9 = 0.1e1 + t8;
+  t11 = POW_1_3(p->zeta_threshold);
+  t12 = t11 * p->zeta_threshold;
+  t13 = POW_1_3(t9);
+  t15 = my_piecewise3(t9 <= p->zeta_threshold, t12, t13 * t9);
+  t16 = t3 * t15;
+  t17 = POW_1_3(rho[0]);
+  t18 = t16 * t17;
+  t19 = rho[0] * rho[0];
+  t20 = t17 * t17;
+  t22 = 0.1e1 / t20 / t19;
+  t23 = sigma[0] * t22;
+  t26 = 0.1e1 / t20 / rho[0];
+  t27 = tau[0] * t26;
+  t29 = M_CBRT6;
   t30 = t29 * t29;
-  t32 = 0.1e1 / t30 / t28;
-  t33 = sigma[0] * t32;
-  t36 = 0.1e1 / t30 / rho[0];
-  t37 = tau[0] * t36;
-  t39 = M_CBRT6;
-  t40 = t39 * t39;
-  t41 = M_PI * M_PI;
-  t42 = POW_1_3(t41);
-  t43 = t42 * t42;
-  t44 = t40 * t43;
-  t45 = 0.1120356e-2 * t44;
-  t46 = 0.1e1 + 0.186726e-2 * t33 + 0.373452e-2 * t37 - t45;
-  t51 = 0.37501956e-2 * t44;
-  t52 = -0.3556788e-2 * t33 + 0.12500652e-1 * t37 - t51;
-  t53 = t46 * t46;
-  t54 = 0.1e1 / t53;
-  t56 = sigma[0] * sigma[0];
-  t57 = t28 * t28;
-  t58 = t57 * rho[0];
-  t60 = 0.1e1 / t29 / t58;
-  t64 = 0.3e1 / 0.5e1 * t44;
-  t65 = 0.2e1 * t37 - t64;
-  t68 = t65 * t65;
-  t70 = -0.2354518e-4 * t56 * t60 - 0.1282732e-3 * t33 * t65 + 0.3574822e-3 * t68;
-  t71 = t53 * t46;
-  t72 = 0.1e1 / t71;
-  t76 = POW_1_3(0.1e1 / M_PI);
-  t77 = 0.1e1 / t76;
-  t79 = M_CBRT4;
-  t80 = (-0.9800683e0 / t46 + t52 * t54 + t70 * t72) * t77 * t79;
-  t83 = my_piecewise3(t2, 0, t27 * t80 / 0.4e1);
-  t84 = rho[1] <= p->dens_threshold;
-  t85 = -t15;
-  t87 = my_piecewise5(t13, t10, t9, t14, t85 * t6);
-  t88 = 0.1e1 + t87;
-  t89 = t88 <= p->zeta_threshold;
-  t90 = POW_1_3(t88);
-  t92 = my_piecewise3(t89, t21, t90 * t88);
-  t93 = t4 * t92;
-  t94 = t93 * t26;
-  t95 = rho[1] * rho[1];
-  t96 = POW_1_3(rho[1]);
-  t97 = t96 * t96;
-  t99 = 0.1e1 / t97 / t95;
-  t100 = sigma[2] * t99;
-  t103 = 0.1e1 / t97 / rho[1];
-  t104 = tau[1] * t103;
-  t106 = 0.1e1 + 0.186726e-2 * t100 + 0.373452e-2 * t104 - t45;
-  t111 = -0.3556788e-2 * t100 + 0.12500652e-1 * t104 - t51;
-  t112 = t106 * t106;
-  t113 = 0.1e1 / t112;
-  t115 = sigma[2] * sigma[2];
-  t116 = t95 * t95;
-  t117 = t116 * rho[1];
-  t119 = 0.1e1 / t96 / t117;
-  t123 = 0.2e1 * t104 - t64;
-  t126 = t123 * t123;
-  t128 = -0.2354518e-4 * t115 * t119 - 0.1282732e-3 * t100 * t123 + 0.3574822e-3 * t126;
-  t129 = t112 * t106;
-  t130 = 0.1e1 / t129;
-  t134 = (-0.9800683e0 / t106 + t111 * t113 + t128 * t130) * t77 * t79;
-  t137 = my_piecewise3(t84, 0, t94 * t134 / 0.4e1);
-  tzk0 = t83 + t137;
+  t31 = M_PI * M_PI;
+  t32 = POW_1_3(t31);
+  t33 = t32 * t32;
+  t34 = t30 * t33;
+  t35 = 0.1120356e-2 * t34;
+  t36 = 0.1e1 + 0.186726e-2 * t23 + 0.373452e-2 * t27 - t35;
+  t41 = 0.37501956e-2 * t34;
+  t42 = -0.3556788e-2 * t23 + 0.12500652e-1 * t27 - t41;
+  t43 = t36 * t36;
+  t44 = 0.1e1 / t43;
+  t46 = sigma[0] * sigma[0];
+  t47 = t19 * t19;
+  t48 = t47 * rho[0];
+  t50 = 0.1e1 / t17 / t48;
+  t54 = 0.3e1 / 0.5e1 * t34;
+  t55 = 0.2e1 * t27 - t54;
+  t58 = t55 * t55;
+  t60 = -0.2354518e-4 * t46 * t50 - 0.1282732e-3 * t23 * t55 + 0.3574822e-3 * t58;
+  t61 = t43 * t36;
+  t62 = 0.1e1 / t61;
+  t66 = POW_1_3(0.1e1 / M_PI);
+  t67 = 0.1e1 / t66;
+  t69 = M_CBRT4;
+  t70 = (-0.9800683e0 / t36 + t42 * t44 + t60 * t62) * t67 * t69;
+  t73 = my_piecewise3(t1, 0, t18 * t70 / 0.4e1);
+  t74 = 0.e0 <= p->dens_threshold;
+  t75 = my_piecewise5(t6, t5, t4, t7, -1);
+  t76 = 0.1e1 + t75;
+  t78 = POW_1_3(t76);
+  t80 = my_piecewise3(t76 <= p->zeta_threshold, t12, t78 * t76);
+  t81 = t3 * t80;
+  t82 = t81 * t17;
+  t85 = my_piecewise3(t74, 0, t82 * t70 / 0.4e1);
+  t88 = rho[1] <= p->dens_threshold;
+  t89 = POW_1_3(rho[1]);
+  t90 = t16 * t89;
+  t91 = rho[1] * rho[1];
+  t92 = t89 * t89;
+  t94 = 0.1e1 / t92 / t91;
+  t95 = sigma[2] * t94;
+  t98 = 0.1e1 / t92 / rho[1];
+  t99 = tau[1] * t98;
+  t101 = 0.1e1 + 0.186726e-2 * t95 + 0.373452e-2 * t99 - t35;
+  t106 = -0.3556788e-2 * t95 + 0.12500652e-1 * t99 - t41;
+  t107 = t101 * t101;
+  t108 = 0.1e1 / t107;
+  t110 = sigma[2] * sigma[2];
+  t111 = t91 * t91;
+  t112 = t111 * rho[1];
+  t114 = 0.1e1 / t89 / t112;
+  t118 = 0.2e1 * t99 - t54;
+  t121 = t118 * t118;
+  t123 = -0.2354518e-4 * t110 * t114 - 0.1282732e-3 * t95 * t118 + 0.3574822e-3 * t121;
+  t124 = t107 * t101;
+  t125 = 0.1e1 / t124;
+  t129 = (-0.9800683e0 / t101 + t106 * t108 + t123 * t125) * t67 * t69;
+  t132 = my_piecewise3(t88, 0, t90 * t129 / 0.4e1);
+  t133 = t81 * t89;
+  t136 = my_piecewise3(t74, 0, t133 * t129 / 0.4e1);
+  tzk0 = (rho[0] * (t73 + t85) + rho[1] * (t132 + t136)) / (rho[0] + rho[1]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
@@ -1848,202 +2099,179 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t2, t3, t4, t5, t6, t9, t10, t13;
-  double t14, t15, t17, t18, t19, t20, t21, t22;
-  double t24, t25, t26, t27, t28, t29, t30, t32;
-  double t33, t36, t37, t39, t40, t41, t42, t43;
-  double t44, t45, t46, t51, t52, t53, t54, t56;
-  double t57, t58, t60, t64, t65, t68, t70, t71;
-  double t72, t76, t77, t79, t80, t83, t84, t85;
-  double t87, t88, t89, t90, t92, t93, t94, t95;
-  double t96, t97, t99, t100, t103, t104, t106, t111;
-  double t112, t113, t115, t116, t117, t119, t123, t126;
-  double t128, t129, t130, t134, t137, tzk0;
+  double t1, t2, t3, t4, t5, t6, t7, t8;
+  double t9, t11, t12, t13, t15, t16, t17, t18;
+  double t19, t20, t22, t23, t26, t27, t29, t30;
+  double t31, t32, t33, t34, t35, t36, t41, t42;
+  double t43, t44, t46, t47, t48, t50, t54, t55;
+  double t58, t60, t61, t62, t66, t67, t69, t70;
+  double t73, t74, t75, t76, t78, t80, t81, t82;
+  double t85, t88, t89, t90, t91, t92, t94, t95;
+  double t98, t99, t101, t106, t107, t108, t110, t111;
+  double t112, t114, t118, t121, t123, t124, t125, t129;
+  double t132, t133, t136, tzk0;
 
-  double t138, t139, t140, t142, t145, t146, t147, t150;
-  double t151, t152, t154, t155, t157, t158, t160, t162;
-  double t167, t169, t172, t174, t179, t182, t185, t187;
-  double t188, t189, t194, t198, t199, t201, t204, t205;
-  double t206, t209, t211, t213, tvrho0, t217, t220, t221;
-  double t222, t226, t228, t231, t232, t233, t236, t238;
-  double t239, t241, t243, t248, t250, t253, t255, t260;
-  double t263, t266, t268, t269, t270, t275, t279, tvrho1;
-  double t282, t284, t287, t289, t291, t295, t298, tvsigma0;
-  double tvsigma1, t299, t301, t304, t306, t308, t312, t315;
-  double tvsigma2, tvlapl0, tvlapl1, t321, t326, t332, t335, tvtau0;
-  double t341, t346, t352, t355, tvtau1;
+  double t142, t143, t146, t148, t149, t151, t153, t158;
+  double t160, t163, t165, t170, t173, t176, t178, t179;
+  double t180, t185, t189, t190, t196, tvrho0, t199, t200;
+  double t203, t205, t206, t208, t210, t215, t217, t220;
+  double t222, t227, t230, t233, t235, t236, t237, t242;
+  double t246, t247, t253, tvrho1, t256, t258, t261, t263;
+  double t265, t269, t272, t275, tvsigma0, tvsigma1, t277, t279;
+  double t282, t284, t286, t290, t293, t296, tvsigma2, tvlapl0;
+  double tvlapl1, t303, t308, t314, t317, t320, tvtau0, t327;
+  double t332, t338, t341, t344, tvtau1;
 
 
-  t2 = rho[0] <= p->dens_threshold;
-  t3 = M_CBRTPI;
-  t4 = 0.1e1 / t3;
-  t5 = rho[0] + rho[1];
-  t6 = 0.1e1 / t5;
-  t9 = 0.2e1 * rho[0] * t6 <= p->zeta_threshold;
-  t10 = p->zeta_threshold - 0.1e1;
-  t13 = 0.2e1 * rho[1] * t6 <= p->zeta_threshold;
-  t14 = -t10;
-  t15 = rho[0] - rho[1];
-  t17 = my_piecewise5(t9, t10, t13, t14, t15 * t6);
-  t18 = 0.1e1 + t17;
-  t19 = t18 <= p->zeta_threshold;
-  t20 = POW_1_3(p->zeta_threshold);
-  t21 = t20 * p->zeta_threshold;
-  t22 = POW_1_3(t18);
-  t24 = my_piecewise3(t19, t21, t22 * t18);
-  t25 = t4 * t24;
-  t26 = POW_1_3(t5);
-  t27 = t25 * t26;
-  t28 = rho[0] * rho[0];
-  t29 = POW_1_3(rho[0]);
+  t1 = rho[0] <= p->dens_threshold;
+  t2 = M_CBRTPI;
+  t3 = 0.1e1 / t2;
+  t4 = 0.2e1 <= p->zeta_threshold;
+  t5 = p->zeta_threshold - 0.1e1;
+  t6 = 0.e0 <= p->zeta_threshold;
+  t7 = -t5;
+  t8 = my_piecewise5(t4, t5, t6, t7, 1);
+  t9 = 0.1e1 + t8;
+  t11 = POW_1_3(p->zeta_threshold);
+  t12 = t11 * p->zeta_threshold;
+  t13 = POW_1_3(t9);
+  t15 = my_piecewise3(t9 <= p->zeta_threshold, t12, t13 * t9);
+  t16 = t3 * t15;
+  t17 = POW_1_3(rho[0]);
+  t18 = t16 * t17;
+  t19 = rho[0] * rho[0];
+  t20 = t17 * t17;
+  t22 = 0.1e1 / t20 / t19;
+  t23 = sigma[0] * t22;
+  t26 = 0.1e1 / t20 / rho[0];
+  t27 = tau[0] * t26;
+  t29 = M_CBRT6;
   t30 = t29 * t29;
-  t32 = 0.1e1 / t30 / t28;
-  t33 = sigma[0] * t32;
-  t36 = 0.1e1 / t30 / rho[0];
-  t37 = tau[0] * t36;
-  t39 = M_CBRT6;
-  t40 = t39 * t39;
-  t41 = M_PI * M_PI;
-  t42 = POW_1_3(t41);
-  t43 = t42 * t42;
-  t44 = t40 * t43;
-  t45 = 0.1120356e-2 * t44;
-  t46 = 0.1e1 + 0.186726e-2 * t33 + 0.373452e-2 * t37 - t45;
-  t51 = 0.37501956e-2 * t44;
-  t52 = -0.3556788e-2 * t33 + 0.12500652e-1 * t37 - t51;
-  t53 = t46 * t46;
-  t54 = 0.1e1 / t53;
-  t56 = sigma[0] * sigma[0];
-  t57 = t28 * t28;
-  t58 = t57 * rho[0];
-  t60 = 0.1e1 / t29 / t58;
-  t64 = 0.3e1 / 0.5e1 * t44;
-  t65 = 0.2e1 * t37 - t64;
-  t68 = t65 * t65;
-  t70 = -0.2354518e-4 * t56 * t60 - 0.1282732e-3 * t33 * t65 + 0.3574822e-3 * t68;
-  t71 = t53 * t46;
-  t72 = 0.1e1 / t71;
-  t76 = POW_1_3(0.1e1 / M_PI);
-  t77 = 0.1e1 / t76;
-  t79 = M_CBRT4;
-  t80 = (-0.9800683e0 / t46 + t52 * t54 + t70 * t72) * t77 * t79;
-  t83 = my_piecewise3(t2, 0, t27 * t80 / 0.4e1);
-  t84 = rho[1] <= p->dens_threshold;
-  t85 = -t15;
-  t87 = my_piecewise5(t13, t10, t9, t14, t85 * t6);
-  t88 = 0.1e1 + t87;
-  t89 = t88 <= p->zeta_threshold;
-  t90 = POW_1_3(t88);
-  t92 = my_piecewise3(t89, t21, t90 * t88);
-  t93 = t4 * t92;
-  t94 = t93 * t26;
-  t95 = rho[1] * rho[1];
-  t96 = POW_1_3(rho[1]);
-  t97 = t96 * t96;
-  t99 = 0.1e1 / t97 / t95;
-  t100 = sigma[2] * t99;
-  t103 = 0.1e1 / t97 / rho[1];
-  t104 = tau[1] * t103;
-  t106 = 0.1e1 + 0.186726e-2 * t100 + 0.373452e-2 * t104 - t45;
-  t111 = -0.3556788e-2 * t100 + 0.12500652e-1 * t104 - t51;
-  t112 = t106 * t106;
-  t113 = 0.1e1 / t112;
-  t115 = sigma[2] * sigma[2];
-  t116 = t95 * t95;
-  t117 = t116 * rho[1];
-  t119 = 0.1e1 / t96 / t117;
-  t123 = 0.2e1 * t104 - t64;
-  t126 = t123 * t123;
-  t128 = -0.2354518e-4 * t115 * t119 - 0.1282732e-3 * t100 * t123 + 0.3574822e-3 * t126;
-  t129 = t112 * t106;
-  t130 = 0.1e1 / t129;
-  t134 = (-0.9800683e0 / t106 + t111 * t113 + t128 * t130) * t77 * t79;
-  t137 = my_piecewise3(t84, 0, t94 * t134 / 0.4e1);
-  tzk0 = t83 + t137;
+  t31 = M_PI * M_PI;
+  t32 = POW_1_3(t31);
+  t33 = t32 * t32;
+  t34 = t30 * t33;
+  t35 = 0.1120356e-2 * t34;
+  t36 = 0.1e1 + 0.186726e-2 * t23 + 0.373452e-2 * t27 - t35;
+  t41 = 0.37501956e-2 * t34;
+  t42 = -0.3556788e-2 * t23 + 0.12500652e-1 * t27 - t41;
+  t43 = t36 * t36;
+  t44 = 0.1e1 / t43;
+  t46 = sigma[0] * sigma[0];
+  t47 = t19 * t19;
+  t48 = t47 * rho[0];
+  t50 = 0.1e1 / t17 / t48;
+  t54 = 0.3e1 / 0.5e1 * t34;
+  t55 = 0.2e1 * t27 - t54;
+  t58 = t55 * t55;
+  t60 = -0.2354518e-4 * t46 * t50 - 0.1282732e-3 * t23 * t55 + 0.3574822e-3 * t58;
+  t61 = t43 * t36;
+  t62 = 0.1e1 / t61;
+  t66 = POW_1_3(0.1e1 / M_PI);
+  t67 = 0.1e1 / t66;
+  t69 = M_CBRT4;
+  t70 = (-0.9800683e0 / t36 + t42 * t44 + t60 * t62) * t67 * t69;
+  t73 = my_piecewise3(t1, 0, t18 * t70 / 0.4e1);
+  t74 = 0.e0 <= p->dens_threshold;
+  t75 = my_piecewise5(t6, t5, t4, t7, -1);
+  t76 = 0.1e1 + t75;
+  t78 = POW_1_3(t76);
+  t80 = my_piecewise3(t76 <= p->zeta_threshold, t12, t78 * t76);
+  t81 = t3 * t80;
+  t82 = t81 * t17;
+  t85 = my_piecewise3(t74, 0, t82 * t70 / 0.4e1);
+  t88 = rho[1] <= p->dens_threshold;
+  t89 = POW_1_3(rho[1]);
+  t90 = t16 * t89;
+  t91 = rho[1] * rho[1];
+  t92 = t89 * t89;
+  t94 = 0.1e1 / t92 / t91;
+  t95 = sigma[2] * t94;
+  t98 = 0.1e1 / t92 / rho[1];
+  t99 = tau[1] * t98;
+  t101 = 0.1e1 + 0.186726e-2 * t95 + 0.373452e-2 * t99 - t35;
+  t106 = -0.3556788e-2 * t95 + 0.12500652e-1 * t99 - t41;
+  t107 = t101 * t101;
+  t108 = 0.1e1 / t107;
+  t110 = sigma[2] * sigma[2];
+  t111 = t91 * t91;
+  t112 = t111 * rho[1];
+  t114 = 0.1e1 / t89 / t112;
+  t118 = 0.2e1 * t99 - t54;
+  t121 = t118 * t118;
+  t123 = -0.2354518e-4 * t110 * t114 - 0.1282732e-3 * t95 * t118 + 0.3574822e-3 * t121;
+  t124 = t107 * t101;
+  t125 = 0.1e1 / t124;
+  t129 = (-0.9800683e0 / t101 + t106 * t108 + t123 * t125) * t67 * t69;
+  t132 = my_piecewise3(t88, 0, t90 * t129 / 0.4e1);
+  t133 = t81 * t89;
+  t136 = my_piecewise3(t74, 0, t133 * t129 / 0.4e1);
+  tzk0 = (rho[0] * (t73 + t85) + rho[1] * (t132 + t136)) / (rho[0] + rho[1]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t138 = t5 * t5;
-  t139 = 0.1e1 / t138;
-  t140 = t15 * t139;
-  t142 = my_piecewise5(t9, 0, t13, 0, t6 - t140);
-  t145 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t142);
-  t146 = t4 * t145;
-  t147 = t146 * t26;
-  t150 = t26 * t26;
-  t151 = 0.1e1 / t150;
-  t152 = t25 * t151;
-  t154 = t152 * t80 / 0.12e2;
-  t155 = t28 * rho[0];
-  t157 = 0.1e1 / t30 / t155;
-  t158 = sigma[0] * t157;
-  t160 = tau[0] * t32;
-  t162 = -0.497936e-2 * t158 - 0.62242e-2 * t160;
-  t167 = 0.9484768e-2 * t158 - 0.2083442e-1 * t160;
-  t169 = t52 * t72;
-  t172 = t57 * t28;
-  t174 = 0.1e1 / t29 / t172;
-  t179 = sigma[0] * t60;
-  t182 = t65 * tau[0];
-  t185 = 0.12557429333333333333e-3 * t56 * t174 + 0.34206186666666666667e-3 * t158 * t65 + 0.42757733333333333333e-3 * t179 * tau[0] - 0.23832146666666666667e-2 * t182 * t32;
-  t187 = t53 * t53;
-  t188 = 0.1e1 / t187;
-  t189 = t70 * t188;
-  t194 = (0.9800683e0 * t54 * t162 + t167 * t54 - 0.2e1 * t169 * t162 + t185 * t72 - 0.3e1 * t189 * t162) * t77 * t79;
-  t198 = my_piecewise3(t2, 0, t147 * t80 / 0.4e1 + t154 + t27 * t194 / 0.4e1);
-  t199 = t85 * t139;
-  t201 = my_piecewise5(t13, 0, t9, 0, -t6 - t199);
-  t204 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t201);
-  t205 = t4 * t204;
-  t206 = t205 * t26;
-  t209 = t93 * t151;
-  t211 = t209 * t134 / 0.12e2;
-  t213 = my_piecewise3(t84, 0, t206 * t134 / 0.4e1 + t211);
-  tvrho0 = t83 + t137 + t5 * (t198 + t213);
+  t142 = 0.1e1 / t20;
+  t143 = t16 * t142;
+  t146 = t19 * rho[0];
+  t148 = 0.1e1 / t20 / t146;
+  t149 = sigma[0] * t148;
+  t151 = tau[0] * t22;
+  t153 = -0.497936e-2 * t149 - 0.62242e-2 * t151;
+  t158 = 0.9484768e-2 * t149 - 0.2083442e-1 * t151;
+  t160 = t42 * t62;
+  t163 = t47 * t19;
+  t165 = 0.1e1 / t17 / t163;
+  t170 = sigma[0] * t50;
+  t173 = t55 * tau[0];
+  t176 = 0.12557429333333333333e-3 * t46 * t165 + 0.34206186666666666667e-3 * t149 * t55 + 0.42757733333333333333e-3 * t170 * tau[0] - 0.23832146666666666667e-2 * t173 * t22;
+  t178 = t43 * t43;
+  t179 = 0.1e1 / t178;
+  t180 = t60 * t179;
+  t185 = (0.9800683e0 * t44 * t153 + t158 * t44 - 0.2e1 * t160 * t153 + t176 * t62 - 0.3e1 * t180 * t153) * t67 * t69;
+  t189 = my_piecewise3(t1, 0, t143 * t70 / 0.12e2 + t18 * t185 / 0.4e1);
+  t190 = t81 * t142;
+  t196 = my_piecewise3(t74, 0, t190 * t70 / 0.12e2 + t82 * t185 / 0.4e1);
+  tvrho0 = t73 + t85 + rho[0] * (t189 + t196);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t217 = my_piecewise5(t9, 0, t13, 0, -t6 - t140);
-  t220 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t217);
-  t221 = t4 * t220;
-  t222 = t221 * t26;
-  t226 = my_piecewise3(t2, 0, t222 * t80 / 0.4e1 + t154);
-  t228 = my_piecewise5(t13, 0, t9, 0, t6 - t199);
-  t231 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t228);
-  t232 = t4 * t231;
-  t233 = t232 * t26;
-  t236 = t95 * rho[1];
-  t238 = 0.1e1 / t97 / t236;
-  t239 = sigma[2] * t238;
-  t241 = tau[1] * t99;
-  t243 = -0.497936e-2 * t239 - 0.62242e-2 * t241;
-  t248 = 0.9484768e-2 * t239 - 0.2083442e-1 * t241;
-  t250 = t111 * t130;
-  t253 = t116 * t95;
-  t255 = 0.1e1 / t96 / t253;
-  t260 = sigma[2] * t119;
-  t263 = t123 * tau[1];
-  t266 = 0.12557429333333333333e-3 * t115 * t255 + 0.34206186666666666667e-3 * t239 * t123 + 0.42757733333333333333e-3 * t260 * tau[1] - 0.23832146666666666667e-2 * t263 * t99;
-  t268 = t112 * t112;
-  t269 = 0.1e1 / t268;
-  t270 = t128 * t269;
-  t275 = (0.9800683e0 * t113 * t243 + t248 * t113 - 0.2e1 * t250 * t243 + t266 * t130 - 0.3e1 * t270 * t243) * t77 * t79;
-  t279 = my_piecewise3(t84, 0, t233 * t134 / 0.4e1 + t211 + t94 * t275 / 0.4e1);
-  tvrho1 = t83 + t137 + t5 * (t226 + t279);
+  t199 = 0.1e1 / t92;
+  t200 = t16 * t199;
+  t203 = t91 * rho[1];
+  t205 = 0.1e1 / t92 / t203;
+  t206 = sigma[2] * t205;
+  t208 = tau[1] * t94;
+  t210 = -0.497936e-2 * t206 - 0.62242e-2 * t208;
+  t215 = 0.9484768e-2 * t206 - 0.2083442e-1 * t208;
+  t217 = t106 * t125;
+  t220 = t111 * t91;
+  t222 = 0.1e1 / t89 / t220;
+  t227 = sigma[2] * t114;
+  t230 = t118 * tau[1];
+  t233 = 0.12557429333333333333e-3 * t110 * t222 + 0.34206186666666666667e-3 * t206 * t118 + 0.42757733333333333333e-3 * t227 * tau[1] - 0.23832146666666666667e-2 * t230 * t94;
+  t235 = t107 * t107;
+  t236 = 0.1e1 / t235;
+  t237 = t123 * t236;
+  t242 = (0.9800683e0 * t108 * t210 + t215 * t108 - 0.2e1 * t217 * t210 + t233 * t125 - 0.3e1 * t237 * t210) * t67 * t69;
+  t246 = my_piecewise3(t88, 0, t200 * t129 / 0.12e2 + t90 * t242 / 0.4e1);
+  t247 = t81 * t199;
+  t253 = my_piecewise3(t74, 0, t247 * t129 / 0.12e2 + t133 * t242 / 0.4e1);
+  tvrho1 = t132 + t136 + rho[1] * (t246 + t253);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 1] += tvrho1;
 
-  t282 = t54 * t32;
-  t284 = t169 * t32;
-  t287 = t32 * t65;
-  t289 = -0.4709036e-4 * t179 - 0.1282732e-3 * t287;
-  t291 = t189 * t32;
-  t295 = (-0.1726745666142e-2 * t282 - 0.373452e-2 * t284 + t289 * t72 - 0.560178e-2 * t291) * t77 * t79;
-  t298 = my_piecewise3(t2, 0, t27 * t295 / 0.4e1);
-  tvsigma0 = t5 * t298;
+  t256 = t44 * t22;
+  t258 = t160 * t22;
+  t261 = t22 * t55;
+  t263 = -0.4709036e-4 * t170 - 0.1282732e-3 * t261;
+  t265 = t180 * t22;
+  t269 = (-0.1726745666142e-2 * t256 - 0.373452e-2 * t258 + t263 * t62 - 0.560178e-2 * t265) * t67 * t69;
+  t272 = my_piecewise3(t1, 0, t18 * t269 / 0.4e1);
+  t275 = my_piecewise3(t74, 0, t82 * t269 / 0.4e1);
+  tvsigma0 = rho[0] * (t272 + t275);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -2053,14 +2281,15 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 1] += tvsigma1;
 
-  t299 = t113 * t99;
-  t301 = t250 * t99;
-  t304 = t99 * t123;
-  t306 = -0.4709036e-4 * t260 - 0.1282732e-3 * t304;
-  t308 = t270 * t99;
-  t312 = (-0.1726745666142e-2 * t299 - 0.373452e-2 * t301 + t306 * t130 - 0.560178e-2 * t308) * t77 * t79;
-  t315 = my_piecewise3(t84, 0, t94 * t312 / 0.4e1);
-  tvsigma2 = t5 * t315;
+  t277 = t108 * t94;
+  t279 = t217 * t94;
+  t282 = t94 * t118;
+  t284 = -0.4709036e-4 * t227 - 0.1282732e-3 * t282;
+  t286 = t237 * t94;
+  t290 = (-0.1726745666142e-2 * t277 - 0.373452e-2 * t279 + t284 * t125 - 0.560178e-2 * t286) * t67 * t69;
+  t293 = my_piecewise3(t88, 0, t90 * t290 / 0.4e1);
+  t296 = my_piecewise3(t74, 0, t133 * t290 / 0.4e1);
+  tvsigma2 = rho[1] * (t293 + t296);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 2] += tvsigma2;
@@ -2075,20 +2304,22 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 1] += tvlapl1;
 
-  t321 = 0.1e1 / t29 / t57;
-  t326 = -0.2565464e-3 * sigma[0] * t321 + 0.14299288e-2 * t65 * t36;
-  t332 = (0.16160736667716e-1 * t54 * t36 - 0.746904e-2 * t169 * t36 + t326 * t72 - 0.1120356e-1 * t189 * t36) * t77 * t79;
-  t335 = my_piecewise3(t2, 0, t27 * t332 / 0.4e1);
-  tvtau0 = t5 * t335;
+  t303 = 0.1e1 / t17 / t47;
+  t308 = -0.2565464e-3 * sigma[0] * t303 + 0.14299288e-2 * t55 * t26;
+  t314 = (0.16160736667716e-1 * t44 * t26 - 0.746904e-2 * t160 * t26 + t308 * t62 - 0.1120356e-1 * t180 * t26) * t67 * t69;
+  t317 = my_piecewise3(t1, 0, t18 * t314 / 0.4e1);
+  t320 = my_piecewise3(t74, 0, t82 * t314 / 0.4e1);
+  tvtau0 = rho[0] * (t317 + t320);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t341 = 0.1e1 / t96 / t116;
-  t346 = -0.2565464e-3 * sigma[2] * t341 + 0.14299288e-2 * t123 * t103;
-  t352 = (0.16160736667716e-1 * t113 * t103 - 0.746904e-2 * t250 * t103 + t346 * t130 - 0.1120356e-1 * t270 * t103) * t77 * t79;
-  t355 = my_piecewise3(t84, 0, t94 * t352 / 0.4e1);
-  tvtau1 = t5 * t355;
+  t327 = 0.1e1 / t89 / t111;
+  t332 = -0.2565464e-3 * sigma[2] * t327 + 0.14299288e-2 * t118 * t98;
+  t338 = (0.16160736667716e-1 * t108 * t98 - 0.746904e-2 * t217 * t98 + t332 * t125 - 0.1120356e-1 * t237 * t98) * t67 * t69;
+  t341 = my_piecewise3(t88, 0, t90 * t338 / 0.4e1);
+  t344 = my_piecewise3(t74, 0, t133 * t338 / 0.4e1);
+  tvtau1 = rho[1] * (t341 + t344);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 1] += tvtau1;
@@ -2102,231 +2333,202 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t2, t3, t4, t5, t6, t9, t10, t13;
-  double t14, t15, t17, t18, t19, t20, t21, t22;
-  double t24, t25, t26, t27, t28, t29, t30, t32;
-  double t33, t36, t37, t39, t40, t41, t42, t43;
-  double t44, t45, t46, t51, t52, t53, t54, t56;
-  double t57, t58, t60, t64, t65, t68, t70, t71;
-  double t72, t76, t77, t79, t80, t83, t84, t85;
-  double t87, t88, t89, t90, t92, t93, t94, t95;
-  double t96, t97, t99, t100, t103, t104, t106, t111;
-  double t112, t113, t115, t116, t117, t119, t123, t126;
-  double t128, t129, t130, t134, t137, tzk0;
+  double t1, t2, t3, t4, t5, t6, t7, t8;
+  double t9, t11, t12, t13, t15, t16, t17, t18;
+  double t19, t20, t22, t23, t26, t27, t29, t30;
+  double t31, t32, t33, t34, t35, t36, t41, t42;
+  double t43, t44, t46, t47, t48, t50, t54, t55;
+  double t58, t60, t61, t62, t66, t67, t69, t70;
+  double t73, t74, t75, t76, t78, t80, t81, t82;
+  double t85, t88, t89, t90, t91, t92, t94, t95;
+  double t98, t99, t101, t106, t107, t108, t110, t111;
+  double t112, t114, t118, t121, t123, t124, t125, t129;
+  double t132, t133, t136, tzk0;
 
-  double t138, t139, t140, t142, t145, t146, t147, t150;
-  double t151, t152, t154, t155, t157, t158, t160, t162;
-  double t167, t169, t172, t174, t179, t182, t185, t187;
-  double t188, t189, t194, t198, t199, t201, t204, t205;
-  double t206, t209, t211, t213, tvrho0, t217, t220, t221;
-  double t222, t226, t228, t231, t232, t233, t236, t238;
-  double t239, t241, t243, t248, t250, t253, t255, t260;
-  double t263, t266, t268, t269, t270, t275, t279, tvrho1;
-  double t282, t284, t287, t289, t291, t295, t298, tvsigma0;
-  double tvsigma1, t299, t301, t304, t306, t308, t312, t315;
-  double tvsigma2, tvlapl0, tvlapl1, t321, t326, t332, t335, tvtau0;
-  double t341, t346, t352, t355, tvtau1;
+  double t142, t143, t146, t148, t149, t151, t153, t158;
+  double t160, t163, t165, t170, t173, t176, t178, t179;
+  double t180, t185, t189, t190, t196, tvrho0, t199, t200;
+  double t203, t205, t206, t208, t210, t215, t217, t220;
+  double t222, t227, t230, t233, t235, t236, t237, t242;
+  double t246, t247, t253, tvrho1, t256, t258, t261, t263;
+  double t265, t269, t272, t275, tvsigma0, tvsigma1, t277, t279;
+  double t282, t284, t286, t290, t293, t296, tvsigma2, tvlapl0;
+  double tvlapl1, t303, t308, t314, t317, t320, tvtau0, t327;
+  double t332, t338, t341, t344, tvtau1;
 
-  double t358, t359, t360, t363, t364, t365, t368, t372;
-  double t373, t374, t377, t378, t383, t384, t386, t387;
-  double t389, t393, t394, t396, t398, t403, t405, t408;
-  double t413, t415, t420, t423, t428, t430, t434, t435;
-  double t442, t446, t447, t448, t449, t452, t455, t459;
-  double t460, t461, t464, t465, t467, t469, t471, tv2rho20;
-  double t474, t478, t482, t483, t484, t487, t488, t495;
-  double t496, t500, t504, t505, t506, t509, t510, t515;
-  double t518, tv2rho21, t523, t528, t532, t533, t534, t539;
-  double t540, t545, t549, t550, t551, t558, t562, t563;
-  double t565, t567, t572, t574, t577, t582, t584, t589;
-  double t592, t597, t599, t603, t604, t611, t615, tv2rho22;
-  double t621, t622, t623, t625, t627, t629, t630, t632;
-  double t635, t637, t639, t641, t644, t646, t648, t652;
-  double t656, tv2rhosigma0, tv2rhosigma1, t661, t663, tv2rhosigma2, t668, tv2rhosigma3;
-  double tv2rhosigma4, t672, t673, t675, t677, t679, t680, t682;
-  double t685, t687, t689, t691, t694, t696, t698, t702;
-  double t706, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2, tv2rholapl3, t711, t712;
-  double t718, t726, t728, t738, t742, tv2rhotau0, t747, t749;
-  double tv2rhotau1, t754, tv2rhotau2, t758, t764, t772, t774, t784;
-  double t788, tv2rhotau3, t790, t792, t794, t796, t800, t803;
-  double tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t804, t806, t808;
-  double t810, t814, t817, tv2sigma25, tv2sigmalapl0, tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3;
-  double tv2sigmalapl4, tv2sigmalapl5, t818, t820, t822, t826, t830, t833;
-  double tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3, tv2sigmatau4, t834, t836, t838;
-  double t842, t846, t849, tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0;
-  double tv2lapltau1, tv2lapltau2, tv2lapltau3, t851, t862, t865, tv2tau20, tv2tau21;
-  double t867, t878, t881, tv2tau22;
+  double t348, t353, t357, t358, t360, t362, t367, t369;
+  double t372, t377, t379, t384, t387, t392, t394, t398;
+  double t399, t406, t410, t411, t419, tv2rho20, tv2rho21, t424;
+  double t429, t433, t434, t436, t438, t443, t445, t448;
+  double t453, t455, t460, t463, t468, t470, t474, t475;
+  double t482, t486, t487, t495, tv2rho22, t500, t501, t503;
+  double t505, t507, t508, t510, t513, t515, t517, t519;
+  double t522, t524, t526, t530, t534, t540, tv2rhosigma0, tv2rhosigma1;
+  double tv2rhosigma2, tv2rhosigma3, tv2rhosigma4, t545, t546, t548, t550, t552;
+  double t553, t555, t558, t560, t562, t564, t567, t569;
+  double t571, t575, t579, t585, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2;
+  double tv2rholapl3, t590, t596, t604, t606, t616, t620, t626;
+  double tv2rhotau0, tv2rhotau1, tv2rhotau2, t631, t637, t645, t647, t657;
+  double t661, t667, tv2rhotau3, t670, t672, t674, t676, t680;
+  double t683, t686, tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t688;
+  double t690, t692, t694, t698, t701, t704, tv2sigma25, tv2sigmalapl0;
+  double tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3, tv2sigmalapl4, tv2sigmalapl5, t706, t708, t710;
+  double t714, t718, t721, t724, tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3;
+  double tv2sigmatau4, t726, t728, t730, t734, t738, t741, t744;
+  double tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0, tv2lapltau1, tv2lapltau2, tv2lapltau3;
+  double t747, t758, t761, t764, tv2tau20, tv2tau21, t767, t778;
+  double t781, t784, tv2tau22;
 
 
-  t2 = rho[0] <= p->dens_threshold;
-  t3 = M_CBRTPI;
-  t4 = 0.1e1 / t3;
-  t5 = rho[0] + rho[1];
-  t6 = 0.1e1 / t5;
-  t9 = 0.2e1 * rho[0] * t6 <= p->zeta_threshold;
-  t10 = p->zeta_threshold - 0.1e1;
-  t13 = 0.2e1 * rho[1] * t6 <= p->zeta_threshold;
-  t14 = -t10;
-  t15 = rho[0] - rho[1];
-  t17 = my_piecewise5(t9, t10, t13, t14, t15 * t6);
-  t18 = 0.1e1 + t17;
-  t19 = t18 <= p->zeta_threshold;
-  t20 = POW_1_3(p->zeta_threshold);
-  t21 = t20 * p->zeta_threshold;
-  t22 = POW_1_3(t18);
-  t24 = my_piecewise3(t19, t21, t22 * t18);
-  t25 = t4 * t24;
-  t26 = POW_1_3(t5);
-  t27 = t25 * t26;
-  t28 = rho[0] * rho[0];
-  t29 = POW_1_3(rho[0]);
+  t1 = rho[0] <= p->dens_threshold;
+  t2 = M_CBRTPI;
+  t3 = 0.1e1 / t2;
+  t4 = 0.2e1 <= p->zeta_threshold;
+  t5 = p->zeta_threshold - 0.1e1;
+  t6 = 0.e0 <= p->zeta_threshold;
+  t7 = -t5;
+  t8 = my_piecewise5(t4, t5, t6, t7, 1);
+  t9 = 0.1e1 + t8;
+  t11 = POW_1_3(p->zeta_threshold);
+  t12 = t11 * p->zeta_threshold;
+  t13 = POW_1_3(t9);
+  t15 = my_piecewise3(t9 <= p->zeta_threshold, t12, t13 * t9);
+  t16 = t3 * t15;
+  t17 = POW_1_3(rho[0]);
+  t18 = t16 * t17;
+  t19 = rho[0] * rho[0];
+  t20 = t17 * t17;
+  t22 = 0.1e1 / t20 / t19;
+  t23 = sigma[0] * t22;
+  t26 = 0.1e1 / t20 / rho[0];
+  t27 = tau[0] * t26;
+  t29 = M_CBRT6;
   t30 = t29 * t29;
-  t32 = 0.1e1 / t30 / t28;
-  t33 = sigma[0] * t32;
-  t36 = 0.1e1 / t30 / rho[0];
-  t37 = tau[0] * t36;
-  t39 = M_CBRT6;
-  t40 = t39 * t39;
-  t41 = M_PI * M_PI;
-  t42 = POW_1_3(t41);
-  t43 = t42 * t42;
-  t44 = t40 * t43;
-  t45 = 0.1120356e-2 * t44;
-  t46 = 0.1e1 + 0.186726e-2 * t33 + 0.373452e-2 * t37 - t45;
-  t51 = 0.37501956e-2 * t44;
-  t52 = -0.3556788e-2 * t33 + 0.12500652e-1 * t37 - t51;
-  t53 = t46 * t46;
-  t54 = 0.1e1 / t53;
-  t56 = sigma[0] * sigma[0];
-  t57 = t28 * t28;
-  t58 = t57 * rho[0];
-  t60 = 0.1e1 / t29 / t58;
-  t64 = 0.3e1 / 0.5e1 * t44;
-  t65 = 0.2e1 * t37 - t64;
-  t68 = t65 * t65;
-  t70 = -0.2354518e-4 * t56 * t60 - 0.1282732e-3 * t33 * t65 + 0.3574822e-3 * t68;
-  t71 = t53 * t46;
-  t72 = 0.1e1 / t71;
-  t76 = POW_1_3(0.1e1 / M_PI);
-  t77 = 0.1e1 / t76;
-  t79 = M_CBRT4;
-  t80 = (-0.9800683e0 / t46 + t52 * t54 + t70 * t72) * t77 * t79;
-  t83 = my_piecewise3(t2, 0, t27 * t80 / 0.4e1);
-  t84 = rho[1] <= p->dens_threshold;
-  t85 = -t15;
-  t87 = my_piecewise5(t13, t10, t9, t14, t85 * t6);
-  t88 = 0.1e1 + t87;
-  t89 = t88 <= p->zeta_threshold;
-  t90 = POW_1_3(t88);
-  t92 = my_piecewise3(t89, t21, t90 * t88);
-  t93 = t4 * t92;
-  t94 = t93 * t26;
-  t95 = rho[1] * rho[1];
-  t96 = POW_1_3(rho[1]);
-  t97 = t96 * t96;
-  t99 = 0.1e1 / t97 / t95;
-  t100 = sigma[2] * t99;
-  t103 = 0.1e1 / t97 / rho[1];
-  t104 = tau[1] * t103;
-  t106 = 0.1e1 + 0.186726e-2 * t100 + 0.373452e-2 * t104 - t45;
-  t111 = -0.3556788e-2 * t100 + 0.12500652e-1 * t104 - t51;
-  t112 = t106 * t106;
-  t113 = 0.1e1 / t112;
-  t115 = sigma[2] * sigma[2];
-  t116 = t95 * t95;
-  t117 = t116 * rho[1];
-  t119 = 0.1e1 / t96 / t117;
-  t123 = 0.2e1 * t104 - t64;
-  t126 = t123 * t123;
-  t128 = -0.2354518e-4 * t115 * t119 - 0.1282732e-3 * t100 * t123 + 0.3574822e-3 * t126;
-  t129 = t112 * t106;
-  t130 = 0.1e1 / t129;
-  t134 = (-0.9800683e0 / t106 + t111 * t113 + t128 * t130) * t77 * t79;
-  t137 = my_piecewise3(t84, 0, t94 * t134 / 0.4e1);
-  tzk0 = t83 + t137;
+  t31 = M_PI * M_PI;
+  t32 = POW_1_3(t31);
+  t33 = t32 * t32;
+  t34 = t30 * t33;
+  t35 = 0.1120356e-2 * t34;
+  t36 = 0.1e1 + 0.186726e-2 * t23 + 0.373452e-2 * t27 - t35;
+  t41 = 0.37501956e-2 * t34;
+  t42 = -0.3556788e-2 * t23 + 0.12500652e-1 * t27 - t41;
+  t43 = t36 * t36;
+  t44 = 0.1e1 / t43;
+  t46 = sigma[0] * sigma[0];
+  t47 = t19 * t19;
+  t48 = t47 * rho[0];
+  t50 = 0.1e1 / t17 / t48;
+  t54 = 0.3e1 / 0.5e1 * t34;
+  t55 = 0.2e1 * t27 - t54;
+  t58 = t55 * t55;
+  t60 = -0.2354518e-4 * t46 * t50 - 0.1282732e-3 * t23 * t55 + 0.3574822e-3 * t58;
+  t61 = t43 * t36;
+  t62 = 0.1e1 / t61;
+  t66 = POW_1_3(0.1e1 / M_PI);
+  t67 = 0.1e1 / t66;
+  t69 = M_CBRT4;
+  t70 = (-0.9800683e0 / t36 + t42 * t44 + t60 * t62) * t67 * t69;
+  t73 = my_piecewise3(t1, 0, t18 * t70 / 0.4e1);
+  t74 = 0.e0 <= p->dens_threshold;
+  t75 = my_piecewise5(t6, t5, t4, t7, -1);
+  t76 = 0.1e1 + t75;
+  t78 = POW_1_3(t76);
+  t80 = my_piecewise3(t76 <= p->zeta_threshold, t12, t78 * t76);
+  t81 = t3 * t80;
+  t82 = t81 * t17;
+  t85 = my_piecewise3(t74, 0, t82 * t70 / 0.4e1);
+  t88 = rho[1] <= p->dens_threshold;
+  t89 = POW_1_3(rho[1]);
+  t90 = t16 * t89;
+  t91 = rho[1] * rho[1];
+  t92 = t89 * t89;
+  t94 = 0.1e1 / t92 / t91;
+  t95 = sigma[2] * t94;
+  t98 = 0.1e1 / t92 / rho[1];
+  t99 = tau[1] * t98;
+  t101 = 0.1e1 + 0.186726e-2 * t95 + 0.373452e-2 * t99 - t35;
+  t106 = -0.3556788e-2 * t95 + 0.12500652e-1 * t99 - t41;
+  t107 = t101 * t101;
+  t108 = 0.1e1 / t107;
+  t110 = sigma[2] * sigma[2];
+  t111 = t91 * t91;
+  t112 = t111 * rho[1];
+  t114 = 0.1e1 / t89 / t112;
+  t118 = 0.2e1 * t99 - t54;
+  t121 = t118 * t118;
+  t123 = -0.2354518e-4 * t110 * t114 - 0.1282732e-3 * t95 * t118 + 0.3574822e-3 * t121;
+  t124 = t107 * t101;
+  t125 = 0.1e1 / t124;
+  t129 = (-0.9800683e0 / t101 + t106 * t108 + t123 * t125) * t67 * t69;
+  t132 = my_piecewise3(t88, 0, t90 * t129 / 0.4e1);
+  t133 = t81 * t89;
+  t136 = my_piecewise3(t74, 0, t133 * t129 / 0.4e1);
+  tzk0 = (rho[0] * (t73 + t85) + rho[1] * (t132 + t136)) / (rho[0] + rho[1]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t138 = t5 * t5;
-  t139 = 0.1e1 / t138;
-  t140 = t15 * t139;
-  t142 = my_piecewise5(t9, 0, t13, 0, t6 - t140);
-  t145 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t142);
-  t146 = t4 * t145;
-  t147 = t146 * t26;
-  t150 = t26 * t26;
-  t151 = 0.1e1 / t150;
-  t152 = t25 * t151;
-  t154 = t152 * t80 / 0.12e2;
-  t155 = t28 * rho[0];
-  t157 = 0.1e1 / t30 / t155;
-  t158 = sigma[0] * t157;
-  t160 = tau[0] * t32;
-  t162 = -0.497936e-2 * t158 - 0.62242e-2 * t160;
-  t167 = 0.9484768e-2 * t158 - 0.2083442e-1 * t160;
-  t169 = t52 * t72;
-  t172 = t57 * t28;
-  t174 = 0.1e1 / t29 / t172;
-  t179 = sigma[0] * t60;
-  t182 = t65 * tau[0];
-  t185 = 0.12557429333333333333e-3 * t56 * t174 + 0.34206186666666666667e-3 * t158 * t65 + 0.42757733333333333333e-3 * t179 * tau[0] - 0.23832146666666666667e-2 * t182 * t32;
-  t187 = t53 * t53;
-  t188 = 0.1e1 / t187;
-  t189 = t70 * t188;
-  t194 = (0.9800683e0 * t54 * t162 + t167 * t54 - 0.2e1 * t169 * t162 + t185 * t72 - 0.3e1 * t189 * t162) * t77 * t79;
-  t198 = my_piecewise3(t2, 0, t147 * t80 / 0.4e1 + t154 + t27 * t194 / 0.4e1);
-  t199 = t85 * t139;
-  t201 = my_piecewise5(t13, 0, t9, 0, -t6 - t199);
-  t204 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t201);
-  t205 = t4 * t204;
-  t206 = t205 * t26;
-  t209 = t93 * t151;
-  t211 = t209 * t134 / 0.12e2;
-  t213 = my_piecewise3(t84, 0, t206 * t134 / 0.4e1 + t211);
-  tvrho0 = t83 + t137 + t5 * (t198 + t213);
+  t142 = 0.1e1 / t20;
+  t143 = t16 * t142;
+  t146 = t19 * rho[0];
+  t148 = 0.1e1 / t20 / t146;
+  t149 = sigma[0] * t148;
+  t151 = tau[0] * t22;
+  t153 = -0.497936e-2 * t149 - 0.62242e-2 * t151;
+  t158 = 0.9484768e-2 * t149 - 0.2083442e-1 * t151;
+  t160 = t42 * t62;
+  t163 = t47 * t19;
+  t165 = 0.1e1 / t17 / t163;
+  t170 = sigma[0] * t50;
+  t173 = t55 * tau[0];
+  t176 = 0.12557429333333333333e-3 * t46 * t165 + 0.34206186666666666667e-3 * t149 * t55 + 0.42757733333333333333e-3 * t170 * tau[0] - 0.23832146666666666667e-2 * t173 * t22;
+  t178 = t43 * t43;
+  t179 = 0.1e1 / t178;
+  t180 = t60 * t179;
+  t185 = (0.9800683e0 * t44 * t153 + t158 * t44 - 0.2e1 * t160 * t153 + t176 * t62 - 0.3e1 * t180 * t153) * t67 * t69;
+  t189 = my_piecewise3(t1, 0, t143 * t70 / 0.12e2 + t18 * t185 / 0.4e1);
+  t190 = t81 * t142;
+  t196 = my_piecewise3(t74, 0, t190 * t70 / 0.12e2 + t82 * t185 / 0.4e1);
+  tvrho0 = t73 + t85 + rho[0] * (t189 + t196);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t217 = my_piecewise5(t9, 0, t13, 0, -t6 - t140);
-  t220 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t217);
-  t221 = t4 * t220;
-  t222 = t221 * t26;
-  t226 = my_piecewise3(t2, 0, t222 * t80 / 0.4e1 + t154);
-  t228 = my_piecewise5(t13, 0, t9, 0, t6 - t199);
-  t231 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t228);
-  t232 = t4 * t231;
-  t233 = t232 * t26;
-  t236 = t95 * rho[1];
-  t238 = 0.1e1 / t97 / t236;
-  t239 = sigma[2] * t238;
-  t241 = tau[1] * t99;
-  t243 = -0.497936e-2 * t239 - 0.62242e-2 * t241;
-  t248 = 0.9484768e-2 * t239 - 0.2083442e-1 * t241;
-  t250 = t111 * t130;
-  t253 = t116 * t95;
-  t255 = 0.1e1 / t96 / t253;
-  t260 = sigma[2] * t119;
-  t263 = t123 * tau[1];
-  t266 = 0.12557429333333333333e-3 * t115 * t255 + 0.34206186666666666667e-3 * t239 * t123 + 0.42757733333333333333e-3 * t260 * tau[1] - 0.23832146666666666667e-2 * t263 * t99;
-  t268 = t112 * t112;
-  t269 = 0.1e1 / t268;
-  t270 = t128 * t269;
-  t275 = (0.9800683e0 * t113 * t243 + t248 * t113 - 0.2e1 * t250 * t243 + t266 * t130 - 0.3e1 * t270 * t243) * t77 * t79;
-  t279 = my_piecewise3(t84, 0, t233 * t134 / 0.4e1 + t211 + t94 * t275 / 0.4e1);
-  tvrho1 = t83 + t137 + t5 * (t226 + t279);
+  t199 = 0.1e1 / t92;
+  t200 = t16 * t199;
+  t203 = t91 * rho[1];
+  t205 = 0.1e1 / t92 / t203;
+  t206 = sigma[2] * t205;
+  t208 = tau[1] * t94;
+  t210 = -0.497936e-2 * t206 - 0.62242e-2 * t208;
+  t215 = 0.9484768e-2 * t206 - 0.2083442e-1 * t208;
+  t217 = t106 * t125;
+  t220 = t111 * t91;
+  t222 = 0.1e1 / t89 / t220;
+  t227 = sigma[2] * t114;
+  t230 = t118 * tau[1];
+  t233 = 0.12557429333333333333e-3 * t110 * t222 + 0.34206186666666666667e-3 * t206 * t118 + 0.42757733333333333333e-3 * t227 * tau[1] - 0.23832146666666666667e-2 * t230 * t94;
+  t235 = t107 * t107;
+  t236 = 0.1e1 / t235;
+  t237 = t123 * t236;
+  t242 = (0.9800683e0 * t108 * t210 + t215 * t108 - 0.2e1 * t217 * t210 + t233 * t125 - 0.3e1 * t237 * t210) * t67 * t69;
+  t246 = my_piecewise3(t88, 0, t200 * t129 / 0.12e2 + t90 * t242 / 0.4e1);
+  t247 = t81 * t199;
+  t253 = my_piecewise3(t74, 0, t247 * t129 / 0.12e2 + t133 * t242 / 0.4e1);
+  tvrho1 = t132 + t136 + rho[1] * (t246 + t253);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 1] += tvrho1;
 
-  t282 = t54 * t32;
-  t284 = t169 * t32;
-  t287 = t32 * t65;
-  t289 = -0.4709036e-4 * t179 - 0.1282732e-3 * t287;
-  t291 = t189 * t32;
-  t295 = (-0.1726745666142e-2 * t282 - 0.373452e-2 * t284 + t289 * t72 - 0.560178e-2 * t291) * t77 * t79;
-  t298 = my_piecewise3(t2, 0, t27 * t295 / 0.4e1);
-  tvsigma0 = t5 * t298;
+  t256 = t44 * t22;
+  t258 = t160 * t22;
+  t261 = t22 * t55;
+  t263 = -0.4709036e-4 * t170 - 0.1282732e-3 * t261;
+  t265 = t180 * t22;
+  t269 = (-0.1726745666142e-2 * t256 - 0.373452e-2 * t258 + t263 * t62 - 0.560178e-2 * t265) * t67 * t69;
+  t272 = my_piecewise3(t1, 0, t18 * t269 / 0.4e1);
+  t275 = my_piecewise3(t74, 0, t82 * t269 / 0.4e1);
+  tvsigma0 = rho[0] * (t272 + t275);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -2336,14 +2538,15 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 1] += tvsigma1;
 
-  t299 = t113 * t99;
-  t301 = t250 * t99;
-  t304 = t99 * t123;
-  t306 = -0.4709036e-4 * t260 - 0.1282732e-3 * t304;
-  t308 = t270 * t99;
-  t312 = (-0.1726745666142e-2 * t299 - 0.373452e-2 * t301 + t306 * t130 - 0.560178e-2 * t308) * t77 * t79;
-  t315 = my_piecewise3(t84, 0, t94 * t312 / 0.4e1);
-  tvsigma2 = t5 * t315;
+  t277 = t108 * t94;
+  t279 = t217 * t94;
+  t282 = t94 * t118;
+  t284 = -0.4709036e-4 * t227 - 0.1282732e-3 * t282;
+  t286 = t237 * t94;
+  t290 = (-0.1726745666142e-2 * t277 - 0.373452e-2 * t279 + t284 * t125 - 0.560178e-2 * t286) * t67 * t69;
+  t293 = my_piecewise3(t88, 0, t90 * t290 / 0.4e1);
+  t296 = my_piecewise3(t74, 0, t133 * t290 / 0.4e1);
+  tvsigma2 = rho[1] * (t293 + t296);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 2] += tvsigma2;
@@ -2358,150 +2561,101 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 1] += tvlapl1;
 
-  t321 = 0.1e1 / t29 / t57;
-  t326 = -0.2565464e-3 * sigma[0] * t321 + 0.14299288e-2 * t65 * t36;
-  t332 = (0.16160736667716e-1 * t54 * t36 - 0.746904e-2 * t169 * t36 + t326 * t72 - 0.1120356e-1 * t189 * t36) * t77 * t79;
-  t335 = my_piecewise3(t2, 0, t27 * t332 / 0.4e1);
-  tvtau0 = t5 * t335;
+  t303 = 0.1e1 / t17 / t47;
+  t308 = -0.2565464e-3 * sigma[0] * t303 + 0.14299288e-2 * t55 * t26;
+  t314 = (0.16160736667716e-1 * t44 * t26 - 0.746904e-2 * t160 * t26 + t308 * t62 - 0.1120356e-1 * t180 * t26) * t67 * t69;
+  t317 = my_piecewise3(t1, 0, t18 * t314 / 0.4e1);
+  t320 = my_piecewise3(t74, 0, t82 * t314 / 0.4e1);
+  tvtau0 = rho[0] * (t317 + t320);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t341 = 0.1e1 / t96 / t116;
-  t346 = -0.2565464e-3 * sigma[2] * t341 + 0.14299288e-2 * t123 * t103;
-  t352 = (0.16160736667716e-1 * t113 * t103 - 0.746904e-2 * t250 * t103 + t346 * t130 - 0.1120356e-1 * t270 * t103) * t77 * t79;
-  t355 = my_piecewise3(t84, 0, t94 * t352 / 0.4e1);
-  tvtau1 = t5 * t355;
+  t327 = 0.1e1 / t89 / t111;
+  t332 = -0.2565464e-3 * sigma[2] * t327 + 0.14299288e-2 * t118 * t98;
+  t338 = (0.16160736667716e-1 * t108 * t98 - 0.746904e-2 * t217 * t98 + t332 * t125 - 0.1120356e-1 * t237 * t98) * t67 * t69;
+  t341 = my_piecewise3(t88, 0, t90 * t338 / 0.4e1);
+  t344 = my_piecewise3(t74, 0, t133 * t338 / 0.4e1);
+  tvtau1 = rho[1] * (t341 + t344);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 1] += tvtau1;
 
-  t358 = t22 * t22;
-  t359 = 0.1e1 / t358;
-  t360 = t142 * t142;
-  t363 = t138 * t5;
-  t364 = 0.1e1 / t363;
-  t365 = t15 * t364;
-  t368 = my_piecewise5(t9, 0, t13, 0, -0.2e1 * t139 + 0.2e1 * t365);
-  t372 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t360 + 0.4e1 / 0.3e1 * t22 * t368);
-  t373 = t4 * t372;
-  t374 = t373 * t26;
-  t377 = t146 * t151;
-  t378 = t377 * t80;
-  t383 = 0.1e1 / t150 / t5;
-  t384 = t25 * t383;
-  t386 = t384 * t80 / 0.18e2;
-  t387 = t152 * t194;
-  t389 = t162 * t162;
-  t393 = 0.1e1 / t30 / t57;
-  t394 = sigma[0] * t393;
-  t396 = tau[0] * t157;
-  t398 = 0.18257653333333333333e-1 * t394 + 0.16597866666666666667e-1 * t396;
-  t403 = -0.34777482666666666667e-1 * t394 + 0.55558453333333333333e-1 * t396;
-  t405 = t167 * t72;
-  t408 = t52 * t188;
-  t413 = t57 * t155;
-  t415 = 0.1e1 / t29 / t413;
-  t420 = sigma[0] * t174;
-  t423 = tau[0] * tau[0];
-  t428 = -0.79530385777777777776e-3 * t56 * t415 - 0.12542268444444444445e-2 * t394 * t65 - 0.34206186666666666666e-2 * t420 * tau[0] + 0.7944048888888888889e-2 * t423 * t60 + 0.63552391111111111112e-2 * t182 * t157;
-  t430 = t185 * t188;
-  t434 = 0.1e1 / t187 / t46;
-  t435 = t70 * t434;
-  t442 = (-0.19601366e1 * t72 * t389 + 0.9800683e0 * t54 * t398 + t403 * t54 - 0.4e1 * t405 * t162 + 0.6e1 * t408 * t389 - 0.2e1 * t169 * t398 + t428 * t72 - 0.6e1 * t430 * t162 + 0.12e2 * t435 * t389 - 0.3e1 * t189 * t398) * t77 * t79;
-  t446 = my_piecewise3(t2, 0, t374 * t80 / 0.4e1 + t378 / 0.6e1 + t147 * t194 / 0.2e1 - t386 + t387 / 0.6e1 + t27 * t442 / 0.4e1);
-  t447 = t90 * t90;
-  t448 = 0.1e1 / t447;
-  t449 = t201 * t201;
-  t452 = t85 * t364;
-  t455 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t139 + 0.2e1 * t452);
-  t459 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t449 + 0.4e1 / 0.3e1 * t90 * t455);
-  t460 = t4 * t459;
-  t461 = t460 * t26;
-  t464 = t205 * t151;
-  t465 = t464 * t134;
-  t467 = t93 * t383;
-  t469 = t467 * t134 / 0.18e2;
-  t471 = my_piecewise3(t84, 0, t461 * t134 / 0.4e1 + t465 / 0.6e1 - t469);
-  tv2rho20 = 0.2e1 * t198 + 0.2e1 * t213 + t5 * (t446 + t471);
+  t348 = t16 * t26;
+  t353 = t153 * t153;
+  t357 = 0.1e1 / t20 / t47;
+  t358 = sigma[0] * t357;
+  t360 = tau[0] * t148;
+  t362 = 0.18257653333333333333e-1 * t358 + 0.16597866666666666667e-1 * t360;
+  t367 = -0.34777482666666666667e-1 * t358 + 0.55558453333333333333e-1 * t360;
+  t369 = t158 * t62;
+  t372 = t42 * t179;
+  t377 = t47 * t146;
+  t379 = 0.1e1 / t17 / t377;
+  t384 = sigma[0] * t165;
+  t387 = tau[0] * tau[0];
+  t392 = -0.79530385777777777776e-3 * t46 * t379 - 0.12542268444444444445e-2 * t358 * t55 - 0.34206186666666666666e-2 * t384 * tau[0] + 0.7944048888888888889e-2 * t387 * t50 + 0.63552391111111111112e-2 * t173 * t148;
+  t394 = t176 * t179;
+  t398 = 0.1e1 / t178 / t36;
+  t399 = t60 * t398;
+  t406 = (-0.19601366e1 * t62 * t353 + 0.9800683e0 * t44 * t362 + t367 * t44 - 0.4e1 * t369 * t153 + 0.6e1 * t372 * t353 - 0.2e1 * t160 * t362 + t392 * t62 - 0.6e1 * t394 * t153 + 0.12e2 * t399 * t353 - 0.3e1 * t180 * t362) * t67 * t69;
+  t410 = my_piecewise3(t1, 0, -t348 * t70 / 0.18e2 + t143 * t185 / 0.6e1 + t18 * t406 / 0.4e1);
+  t411 = t81 * t26;
+  t419 = my_piecewise3(t74, 0, -t411 * t70 / 0.18e2 + t190 * t185 / 0.6e1 + t82 * t406 / 0.4e1);
+  tv2rho20 = 0.2e1 * t189 + 0.2e1 * t196 + rho[0] * (t410 + t419);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t474 = t359 * t217;
-  t478 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t365);
-  t482 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t474 * t142 + 0.4e1 / 0.3e1 * t22 * t478);
-  t483 = t4 * t482;
-  t484 = t483 * t26;
-  t487 = t221 * t151;
-  t488 = t487 * t80;
-  t495 = my_piecewise3(t2, 0, t484 * t80 / 0.4e1 + t488 / 0.12e2 + t222 * t194 / 0.4e1 + t378 / 0.12e2 - t386 + t387 / 0.12e2);
-  t496 = t448 * t228;
-  t500 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t452);
-  t504 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t496 * t201 + 0.4e1 / 0.3e1 * t90 * t500);
-  t505 = t4 * t504;
-  t506 = t505 * t26;
-  t509 = t232 * t151;
-  t510 = t509 * t134;
-  t515 = t209 * t275;
-  t518 = my_piecewise3(t84, 0, t506 * t134 / 0.4e1 + t510 / 0.12e2 + t465 / 0.12e2 - t469 + t206 * t275 / 0.4e1 + t515 / 0.12e2);
-  tv2rho21 = t198 + t213 + t226 + t279 + t5 * (t495 + t518);
+  tv2rho21 = 0.e0;
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 1] += tv2rho21;
 
-  t523 = t217 * t217;
-  t528 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t139 + 0.2e1 * t365);
-  t532 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t523 + 0.4e1 / 0.3e1 * t22 * t528);
-  t533 = t4 * t532;
-  t534 = t533 * t26;
-  t539 = my_piecewise3(t2, 0, t534 * t80 / 0.4e1 + t488 / 0.6e1 - t386);
-  t540 = t228 * t228;
-  t545 = my_piecewise5(t13, 0, t9, 0, -0.2e1 * t139 + 0.2e1 * t452);
-  t549 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t540 + 0.4e1 / 0.3e1 * t90 * t545);
-  t550 = t4 * t549;
-  t551 = t550 * t26;
-  t558 = t243 * t243;
-  t562 = 0.1e1 / t97 / t116;
-  t563 = sigma[2] * t562;
-  t565 = tau[1] * t238;
-  t567 = 0.18257653333333333333e-1 * t563 + 0.16597866666666666667e-1 * t565;
-  t572 = -0.34777482666666666667e-1 * t563 + 0.55558453333333333333e-1 * t565;
-  t574 = t248 * t130;
-  t577 = t111 * t269;
-  t582 = t116 * t236;
-  t584 = 0.1e1 / t96 / t582;
-  t589 = sigma[2] * t255;
-  t592 = tau[1] * tau[1];
-  t597 = -0.79530385777777777776e-3 * t115 * t584 - 0.12542268444444444445e-2 * t563 * t123 - 0.34206186666666666666e-2 * t589 * tau[1] + 0.7944048888888888889e-2 * t592 * t119 + 0.63552391111111111112e-2 * t263 * t238;
-  t599 = t266 * t269;
-  t603 = 0.1e1 / t268 / t106;
-  t604 = t128 * t603;
-  t611 = (-0.19601366e1 * t130 * t558 + 0.9800683e0 * t113 * t567 + t572 * t113 - 0.4e1 * t574 * t243 + 0.6e1 * t577 * t558 - 0.2e1 * t250 * t567 + t597 * t130 - 0.6e1 * t599 * t243 + 0.12e2 * t604 * t558 - 0.3e1 * t270 * t567) * t77 * t79;
-  t615 = my_piecewise3(t84, 0, t551 * t134 / 0.4e1 + t510 / 0.6e1 + t233 * t275 / 0.2e1 - t469 + t515 / 0.6e1 + t94 * t611 / 0.4e1);
-  tv2rho22 = 0.2e1 * t226 + 0.2e1 * t279 + t5 * (t539 + t615);
+  t424 = t16 * t98;
+  t429 = t210 * t210;
+  t433 = 0.1e1 / t92 / t111;
+  t434 = sigma[2] * t433;
+  t436 = tau[1] * t205;
+  t438 = 0.18257653333333333333e-1 * t434 + 0.16597866666666666667e-1 * t436;
+  t443 = -0.34777482666666666667e-1 * t434 + 0.55558453333333333333e-1 * t436;
+  t445 = t215 * t125;
+  t448 = t106 * t236;
+  t453 = t111 * t203;
+  t455 = 0.1e1 / t89 / t453;
+  t460 = sigma[2] * t222;
+  t463 = tau[1] * tau[1];
+  t468 = -0.79530385777777777776e-3 * t110 * t455 - 0.12542268444444444445e-2 * t434 * t118 - 0.34206186666666666666e-2 * t460 * tau[1] + 0.7944048888888888889e-2 * t463 * t114 + 0.63552391111111111112e-2 * t230 * t205;
+  t470 = t233 * t236;
+  t474 = 0.1e1 / t235 / t101;
+  t475 = t123 * t474;
+  t482 = (-0.19601366e1 * t125 * t429 + 0.9800683e0 * t108 * t438 + t443 * t108 - 0.4e1 * t445 * t210 + 0.6e1 * t448 * t429 - 0.2e1 * t217 * t438 + t468 * t125 - 0.6e1 * t470 * t210 + 0.12e2 * t475 * t429 - 0.3e1 * t237 * t438) * t67 * t69;
+  t486 = my_piecewise3(t88, 0, -t424 * t129 / 0.18e2 + t200 * t242 / 0.6e1 + t90 * t482 / 0.4e1);
+  t487 = t81 * t98;
+  t495 = my_piecewise3(t74, 0, -t487 * t129 / 0.18e2 + t247 * t242 / 0.6e1 + t133 * t482 / 0.4e1);
+  tv2rho22 = 0.2e1 * t246 + 0.2e1 * t253 + rho[1] * (t486 + t495);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 2] += tv2rho22;
 
-  t621 = t152 * t295 / 0.12e2;
-  t622 = t72 * t32;
-  t623 = t622 * t162;
-  t625 = t54 * t157;
-  t627 = t405 * t32;
-  t629 = t32 * t162;
-  t630 = t408 * t629;
-  t632 = t169 * t157;
-  t635 = t157 * t65;
-  t637 = t60 * tau[0];
-  t639 = 0.25114858666666666667e-3 * t420 + 0.34206186666666666667e-3 * t635 + 0.42757733333333333333e-3 * t637;
-  t641 = t289 * t188;
-  t644 = t430 * t32;
-  t646 = t435 * t629;
-  t648 = t189 * t157;
-  t652 = (0.3453491332284e-2 * t623 + 0.4604655109712e-2 * t625 - 0.373452e-2 * t627 + 0.1120356e-1 * t630 + 0.995872e-2 * t632 + t639 * t72 - 0.3e1 * t641 * t162 - 0.560178e-2 * t644 + 0.2240712e-1 * t646 + 0.1493808e-1 * t648) * t77 * t79;
-  t656 = my_piecewise3(t2, 0, t147 * t295 / 0.4e1 + t621 + t27 * t652 / 0.4e1);
-  tv2rhosigma0 = t5 * t656 + t298;
+  t500 = t62 * t22;
+  t501 = t500 * t153;
+  t503 = t44 * t148;
+  t505 = t369 * t22;
+  t507 = t22 * t153;
+  t508 = t372 * t507;
+  t510 = t160 * t148;
+  t513 = t148 * t55;
+  t515 = t50 * tau[0];
+  t517 = 0.25114858666666666667e-3 * t384 + 0.34206186666666666667e-3 * t513 + 0.42757733333333333333e-3 * t515;
+  t519 = t263 * t179;
+  t522 = t394 * t22;
+  t524 = t399 * t507;
+  t526 = t180 * t148;
+  t530 = (0.3453491332284e-2 * t501 + 0.4604655109712e-2 * t503 - 0.373452e-2 * t505 + 0.1120356e-1 * t508 + 0.995872e-2 * t510 + t517 * t62 - 0.3e1 * t519 * t153 - 0.560178e-2 * t522 + 0.2240712e-1 * t524 + 0.1493808e-1 * t526) * t67 * t69;
+  t534 = my_piecewise3(t1, 0, t143 * t269 / 0.12e2 + t18 * t530 / 0.4e1);
+  t540 = my_piecewise3(t74, 0, t190 * t269 / 0.12e2 + t82 * t530 / 0.4e1);
+  tv2rhosigma0 = t272 + t275 + rho[0] * (t534 + t540);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -2511,15 +2665,12 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 1] += tv2rhosigma1;
 
-  t661 = t209 * t312 / 0.12e2;
-  t663 = my_piecewise3(t84, 0, t206 * t312 / 0.4e1 + t661);
-  tv2rhosigma2 = t5 * t663 + t315;
+  tv2rhosigma2 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 2] += tv2rhosigma2;
 
-  t668 = my_piecewise3(t2, 0, t222 * t295 / 0.4e1 + t621);
-  tv2rhosigma3 = t5 * t668 + t298;
+  tv2rhosigma3 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 3] += tv2rhosigma3;
@@ -2529,23 +2680,24 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 4] += tv2rhosigma4;
 
-  t672 = t130 * t99;
-  t673 = t672 * t243;
-  t675 = t113 * t238;
-  t677 = t574 * t99;
-  t679 = t99 * t243;
-  t680 = t577 * t679;
-  t682 = t250 * t238;
-  t685 = t238 * t123;
-  t687 = t119 * tau[1];
-  t689 = 0.25114858666666666667e-3 * t589 + 0.34206186666666666667e-3 * t685 + 0.42757733333333333333e-3 * t687;
-  t691 = t306 * t269;
-  t694 = t599 * t99;
-  t696 = t604 * t679;
-  t698 = t270 * t238;
-  t702 = (0.3453491332284e-2 * t673 + 0.4604655109712e-2 * t675 - 0.373452e-2 * t677 + 0.1120356e-1 * t680 + 0.995872e-2 * t682 + t689 * t130 - 0.3e1 * t691 * t243 - 0.560178e-2 * t694 + 0.2240712e-1 * t696 + 0.1493808e-1 * t698) * t77 * t79;
-  t706 = my_piecewise3(t84, 0, t233 * t312 / 0.4e1 + t661 + t94 * t702 / 0.4e1);
-  tv2rhosigma5 = t5 * t706 + t315;
+  t545 = t125 * t94;
+  t546 = t545 * t210;
+  t548 = t108 * t205;
+  t550 = t445 * t94;
+  t552 = t94 * t210;
+  t553 = t448 * t552;
+  t555 = t217 * t205;
+  t558 = t205 * t118;
+  t560 = t114 * tau[1];
+  t562 = 0.25114858666666666667e-3 * t460 + 0.34206186666666666667e-3 * t558 + 0.42757733333333333333e-3 * t560;
+  t564 = t284 * t236;
+  t567 = t470 * t94;
+  t569 = t475 * t552;
+  t571 = t237 * t205;
+  t575 = (0.3453491332284e-2 * t546 + 0.4604655109712e-2 * t548 - 0.373452e-2 * t550 + 0.1120356e-1 * t553 + 0.995872e-2 * t555 + t562 * t125 - 0.3e1 * t564 * t210 - 0.560178e-2 * t567 + 0.2240712e-1 * t569 + 0.1493808e-1 * t571) * t67 * t69;
+  t579 = my_piecewise3(t88, 0, t200 * t290 / 0.12e2 + t90 * t575 / 0.4e1);
+  t585 = my_piecewise3(t74, 0, t247 * t290 / 0.12e2 + t133 * t575 / 0.4e1);
+  tv2rhosigma5 = t293 + t296 + rho[1] * (t579 + t585);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 5] += tv2rhosigma5;
@@ -2570,49 +2722,48 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 3] += tv2rholapl3;
 
-  t711 = t152 * t332 / 0.12e2;
-  t712 = t72 * t36;
-  t718 = t36 * t162;
-  t726 = 0.11117010666666666667e-2 * t179 - 0.47664293333333333333e-2 * tau[0] * t321 - 0.23832146666666666667e-2 * t287;
-  t728 = t326 * t188;
-  t738 = (-0.32321473335432e-1 * t712 * t162 - 0.2693456111286e-1 * t282 - 0.746904e-2 * t405 * t36 + 0.2240712e-1 * t408 * t718 + 0.124484e-1 * t284 + t726 * t72 - 0.3e1 * t728 * t162 - 0.1120356e-1 * t430 * t36 + 0.4481424e-1 * t435 * t718 + 0.186726e-1 * t291) * t77 * t79;
-  t742 = my_piecewise3(t2, 0, t147 * t332 / 0.4e1 + t711 + t27 * t738 / 0.4e1);
-  tv2rhotau0 = t5 * t742 + t335;
+  t590 = t62 * t26;
+  t596 = t26 * t153;
+  t604 = 0.11117010666666666667e-2 * t170 - 0.47664293333333333333e-2 * tau[0] * t303 - 0.23832146666666666667e-2 * t261;
+  t606 = t308 * t179;
+  t616 = (-0.32321473335432e-1 * t590 * t153 - 0.2693456111286e-1 * t256 - 0.746904e-2 * t369 * t26 + 0.2240712e-1 * t372 * t596 + 0.124484e-1 * t258 + t604 * t62 - 0.3e1 * t606 * t153 - 0.1120356e-1 * t394 * t26 + 0.4481424e-1 * t399 * t596 + 0.186726e-1 * t265) * t67 * t69;
+  t620 = my_piecewise3(t1, 0, t143 * t314 / 0.12e2 + t18 * t616 / 0.4e1);
+  t626 = my_piecewise3(t74, 0, t190 * t314 / 0.12e2 + t82 * t616 / 0.4e1);
+  tv2rhotau0 = t317 + t320 + rho[0] * (t620 + t626);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t747 = t209 * t352 / 0.12e2;
-  t749 = my_piecewise3(t84, 0, t206 * t352 / 0.4e1 + t747);
-  tv2rhotau1 = t5 * t749 + t355;
+  tv2rhotau1 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 1] += tv2rhotau1;
 
-  t754 = my_piecewise3(t2, 0, t222 * t332 / 0.4e1 + t711);
-  tv2rhotau2 = t5 * t754 + t335;
+  tv2rhotau2 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 2] += tv2rhotau2;
 
-  t758 = t130 * t103;
-  t764 = t103 * t243;
-  t772 = 0.11117010666666666667e-2 * t260 - 0.47664293333333333333e-2 * tau[1] * t341 - 0.23832146666666666667e-2 * t304;
-  t774 = t346 * t269;
-  t784 = (-0.32321473335432e-1 * t758 * t243 - 0.2693456111286e-1 * t299 - 0.746904e-2 * t574 * t103 + 0.2240712e-1 * t577 * t764 + 0.124484e-1 * t301 + t772 * t130 - 0.3e1 * t774 * t243 - 0.1120356e-1 * t599 * t103 + 0.4481424e-1 * t604 * t764 + 0.186726e-1 * t308) * t77 * t79;
-  t788 = my_piecewise3(t84, 0, t233 * t352 / 0.4e1 + t747 + t94 * t784 / 0.4e1);
-  tv2rhotau3 = t5 * t788 + t355;
+  t631 = t125 * t98;
+  t637 = t98 * t210;
+  t645 = 0.11117010666666666667e-2 * t227 - 0.47664293333333333333e-2 * tau[1] * t327 - 0.23832146666666666667e-2 * t282;
+  t647 = t332 * t236;
+  t657 = (-0.32321473335432e-1 * t631 * t210 - 0.2693456111286e-1 * t277 - 0.746904e-2 * t445 * t98 + 0.2240712e-1 * t448 * t637 + 0.124484e-1 * t279 + t645 * t125 - 0.3e1 * t647 * t210 - 0.1120356e-1 * t470 * t98 + 0.4481424e-1 * t475 * t637 + 0.186726e-1 * t286) * t67 * t69;
+  t661 = my_piecewise3(t88, 0, t200 * t338 / 0.12e2 + t90 * t657 / 0.4e1);
+  t667 = my_piecewise3(t74, 0, t247 * t338 / 0.12e2 + t133 * t657 / 0.4e1);
+  tv2rhotau3 = t341 + t344 + rho[1] * (t661 + t667);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 3] += tv2rhotau3;
 
-  t790 = t72 * t60;
-  t792 = t408 * t60;
-  t794 = t641 * t32;
-  t796 = t435 * t60;
-  t800 = (-0.2735889785311937816e-4 * t790 + 0.209199594456e-4 * t792 - 0.1120356e-1 * t794 + 0.418399188912e-4 * t796) * t77 * t79;
-  t803 = my_piecewise3(t2, 0, t27 * t800 / 0.4e1);
-  tv2sigma20 = t5 * t803;
+  t670 = t62 * t50;
+  t672 = t372 * t50;
+  t674 = t519 * t22;
+  t676 = t399 * t50;
+  t680 = (-0.2735889785311937816e-4 * t670 + 0.209199594456e-4 * t672 - 0.1120356e-1 * t674 + 0.418399188912e-4 * t676) * t67 * t69;
+  t683 = my_piecewise3(t1, 0, t18 * t680 / 0.4e1);
+  t686 = my_piecewise3(t74, 0, t82 * t680 / 0.4e1);
+  tv2sigma20 = rho[0] * (t683 + t686);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -2637,13 +2788,14 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 4] += tv2sigma24;
 
-  t804 = t130 * t119;
-  t806 = t577 * t119;
-  t808 = t691 * t99;
-  t810 = t604 * t119;
-  t814 = (-0.2735889785311937816e-4 * t804 + 0.209199594456e-4 * t806 - 0.1120356e-1 * t808 + 0.418399188912e-4 * t810) * t77 * t79;
-  t817 = my_piecewise3(t84, 0, t94 * t814 / 0.4e1);
-  tv2sigma25 = t5 * t817;
+  t688 = t125 * t114;
+  t690 = t448 * t114;
+  t692 = t564 * t94;
+  t694 = t475 * t114;
+  t698 = (-0.2735889785311937816e-4 * t688 + 0.209199594456e-4 * t690 - 0.1120356e-1 * t692 + 0.418399188912e-4 * t694) * t67 * t69;
+  t701 = my_piecewise3(t88, 0, t90 * t698 / 0.4e1);
+  t704 = my_piecewise3(t74, 0, t133 * t698 / 0.4e1);
+  tv2sigma25 = rho[1] * (t701 + t704);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 5] += tv2sigma25;
@@ -2678,13 +2830,14 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 5] += tv2sigmalapl5;
 
-  t818 = t72 * t321;
-  t820 = t408 * t321;
-  t822 = t728 * t32;
-  t826 = t435 * t321;
-  t830 = (-0.29033320245679875632e-3 * t818 + 0.418399188912e-4 * t820 - 0.560178e-2 * t822 - 0.1120356e-1 * t641 * t36 + 0.836798377824e-4 * t826) * t77 * t79;
-  t833 = my_piecewise3(t2, 0, t27 * t830 / 0.4e1);
-  tv2sigmatau0 = t5 * t833;
+  t706 = t62 * t303;
+  t708 = t372 * t303;
+  t710 = t606 * t22;
+  t714 = t399 * t303;
+  t718 = (-0.29033320245679875632e-3 * t706 + 0.418399188912e-4 * t708 - 0.560178e-2 * t710 - 0.1120356e-1 * t519 * t26 + 0.836798377824e-4 * t714) * t67 * t69;
+  t721 = my_piecewise3(t1, 0, t18 * t718 / 0.4e1);
+  t724 = my_piecewise3(t74, 0, t82 * t718 / 0.4e1);
+  tv2sigmatau0 = rho[0] * (t721 + t724);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -2709,13 +2862,14 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 4] += tv2sigmatau4;
 
-  t834 = t130 * t341;
-  t836 = t577 * t341;
-  t838 = t774 * t99;
-  t842 = t604 * t341;
-  t846 = (-0.29033320245679875632e-3 * t834 + 0.418399188912e-4 * t836 - 0.560178e-2 * t838 - 0.1120356e-1 * t691 * t103 + 0.836798377824e-4 * t842) * t77 * t79;
-  t849 = my_piecewise3(t84, 0, t94 * t846 / 0.4e1);
-  tv2sigmatau5 = t5 * t849;
+  t726 = t125 * t327;
+  t728 = t448 * t327;
+  t730 = t647 * t94;
+  t734 = t475 * t327;
+  t738 = (-0.29033320245679875632e-3 * t726 + 0.418399188912e-4 * t728 - 0.560178e-2 * t730 - 0.1120356e-1 * t564 * t98 + 0.836798377824e-4 * t734) * t67 * t69;
+  t741 = my_piecewise3(t88, 0, t90 * t738 / 0.4e1);
+  t744 = my_piecewise3(t74, 0, t133 * t738 / 0.4e1);
+  tv2sigmatau5 = rho[1] * (t741 + t744);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 5] += tv2sigmatau5;
@@ -2755,10 +2909,11 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 3] += tv2lapltau3;
 
-  t851 = 0.1e1 / t29 / t155;
-  t862 = (0.26457845415852824874e-2 * t72 * t851 + 0.836798377824e-4 * t408 * t851 - 0.2240712e-1 * t728 * t36 + 0.1673596755648e-3 * t435 * t851) * t77 * t79;
-  t865 = my_piecewise3(t2, 0, t27 * t862 / 0.4e1);
-  tv2tau20 = t5 * t865;
+  t747 = 0.1e1 / t17 / t146;
+  t758 = (0.26457845415852824874e-2 * t62 * t747 + 0.836798377824e-4 * t372 * t747 - 0.2240712e-1 * t606 * t26 + 0.1673596755648e-3 * t399 * t747) * t67 * t69;
+  t761 = my_piecewise3(t1, 0, t18 * t758 / 0.4e1);
+  t764 = my_piecewise3(t74, 0, t82 * t758 / 0.4e1);
+  tv2tau20 = rho[0] * (t761 + t764);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
@@ -2768,10 +2923,11 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 1] += tv2tau21;
 
-  t867 = 0.1e1 / t96 / t236;
-  t878 = (0.26457845415852824874e-2 * t130 * t867 + 0.836798377824e-4 * t577 * t867 - 0.2240712e-1 * t774 * t103 + 0.1673596755648e-3 * t604 * t867) * t77 * t79;
-  t881 = my_piecewise3(t84, 0, t94 * t878 / 0.4e1);
-  tv2tau22 = t5 * t881;
+  t767 = 0.1e1 / t89 / t203;
+  t778 = (0.26457845415852824874e-2 * t125 * t767 + 0.836798377824e-4 * t448 * t767 - 0.2240712e-1 * t647 * t98 + 0.1673596755648e-3 * t475 * t767) * t67 * t69;
+  t781 = my_piecewise3(t88, 0, t90 * t778 / 0.4e1);
+  t784 = my_piecewise3(t74, 0, t133 * t778 / 0.4e1);
+  tv2tau22 = rho[1] * (t781 + t784);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 2] += tv2tau22;
@@ -2785,300 +2941,258 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t2, t3, t4, t5, t6, t9, t10, t13;
-  double t14, t15, t17, t18, t19, t20, t21, t22;
-  double t24, t25, t26, t27, t28, t29, t30, t32;
-  double t33, t36, t37, t39, t40, t41, t42, t43;
-  double t44, t45, t46, t51, t52, t53, t54, t56;
-  double t57, t58, t60, t64, t65, t68, t70, t71;
-  double t72, t76, t77, t79, t80, t83, t84, t85;
-  double t87, t88, t89, t90, t92, t93, t94, t95;
-  double t96, t97, t99, t100, t103, t104, t106, t111;
-  double t112, t113, t115, t116, t117, t119, t123, t126;
-  double t128, t129, t130, t134, t137, tzk0;
+  double t1, t2, t3, t4, t5, t6, t7, t8;
+  double t9, t11, t12, t13, t15, t16, t17, t18;
+  double t19, t20, t22, t23, t26, t27, t29, t30;
+  double t31, t32, t33, t34, t35, t36, t41, t42;
+  double t43, t44, t46, t47, t48, t50, t54, t55;
+  double t58, t60, t61, t62, t66, t67, t69, t70;
+  double t73, t74, t75, t76, t78, t80, t81, t82;
+  double t85, t88, t89, t90, t91, t92, t94, t95;
+  double t98, t99, t101, t106, t107, t108, t110, t111;
+  double t112, t114, t118, t121, t123, t124, t125, t129;
+  double t132, t133, t136, tzk0;
 
-  double t138, t139, t140, t142, t145, t146, t147, t150;
-  double t151, t152, t154, t155, t157, t158, t160, t162;
-  double t167, t169, t172, t174, t179, t182, t185, t187;
-  double t188, t189, t194, t198, t199, t201, t204, t205;
-  double t206, t209, t211, t213, tvrho0, t217, t220, t221;
-  double t222, t226, t228, t231, t232, t233, t236, t238;
-  double t239, t241, t243, t248, t250, t253, t255, t260;
-  double t263, t266, t268, t269, t270, t275, t279, tvrho1;
-  double t282, t284, t287, t289, t291, t295, t298, tvsigma0;
-  double tvsigma1, t299, t301, t304, t306, t308, t312, t315;
-  double tvsigma2, tvlapl0, tvlapl1, t321, t326, t332, t335, tvtau0;
-  double t341, t346, t352, t355, tvtau1;
+  double t142, t143, t146, t148, t149, t151, t153, t158;
+  double t160, t163, t165, t170, t173, t176, t178, t179;
+  double t180, t185, t189, t190, t196, tvrho0, t199, t200;
+  double t203, t205, t206, t208, t210, t215, t217, t220;
+  double t222, t227, t230, t233, t235, t236, t237, t242;
+  double t246, t247, t253, tvrho1, t256, t258, t261, t263;
+  double t265, t269, t272, t275, tvsigma0, tvsigma1, t277, t279;
+  double t282, t284, t286, t290, t293, t296, tvsigma2, tvlapl0;
+  double tvlapl1, t303, t308, t314, t317, t320, tvtau0, t327;
+  double t332, t338, t341, t344, tvtau1;
 
-  double t358, t359, t360, t363, t364, t365, t368, t372;
-  double t373, t374, t377, t378, t383, t384, t386, t387;
-  double t389, t393, t394, t396, t398, t403, t405, t408;
-  double t413, t415, t420, t423, t428, t430, t434, t435;
-  double t442, t446, t447, t448, t449, t452, t455, t459;
-  double t460, t461, t464, t465, t467, t469, t471, tv2rho20;
-  double t474, t478, t482, t483, t484, t487, t488, t495;
-  double t496, t500, t504, t505, t506, t509, t510, t515;
-  double t518, tv2rho21, t523, t528, t532, t533, t534, t539;
-  double t540, t545, t549, t550, t551, t558, t562, t563;
-  double t565, t567, t572, t574, t577, t582, t584, t589;
-  double t592, t597, t599, t603, t604, t611, t615, tv2rho22;
-  double t621, t622, t623, t625, t627, t629, t630, t632;
-  double t635, t637, t639, t641, t644, t646, t648, t652;
-  double t656, tv2rhosigma0, tv2rhosigma1, t661, t663, tv2rhosigma2, t668, tv2rhosigma3;
-  double tv2rhosigma4, t672, t673, t675, t677, t679, t680, t682;
-  double t685, t687, t689, t691, t694, t696, t698, t702;
-  double t706, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2, tv2rholapl3, t711, t712;
-  double t718, t726, t728, t738, t742, tv2rhotau0, t747, t749;
-  double tv2rhotau1, t754, tv2rhotau2, t758, t764, t772, t774, t784;
-  double t788, tv2rhotau3, t790, t792, t794, t796, t800, t803;
-  double tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t804, t806, t808;
-  double t810, t814, t817, tv2sigma25, tv2sigmalapl0, tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3;
-  double tv2sigmalapl4, tv2sigmalapl5, t818, t820, t822, t826, t830, t833;
-  double tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3, tv2sigmatau4, t834, t836, t838;
-  double t842, t846, t849, tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0;
-  double tv2lapltau1, tv2lapltau2, tv2lapltau3, t851, t862, t865, tv2tau20, tv2tau21;
-  double t867, t878, t881, tv2tau22;
+  double t348, t353, t357, t358, t360, t362, t367, t369;
+  double t372, t377, t379, t384, t387, t392, t394, t398;
+  double t399, t406, t410, t411, t419, tv2rho20, tv2rho21, t424;
+  double t429, t433, t434, t436, t438, t443, t445, t448;
+  double t453, t455, t460, t463, t468, t470, t474, t475;
+  double t482, t486, t487, t495, tv2rho22, t500, t501, t503;
+  double t505, t507, t508, t510, t513, t515, t517, t519;
+  double t522, t524, t526, t530, t534, t540, tv2rhosigma0, tv2rhosigma1;
+  double tv2rhosigma2, tv2rhosigma3, tv2rhosigma4, t545, t546, t548, t550, t552;
+  double t553, t555, t558, t560, t562, t564, t567, t569;
+  double t571, t575, t579, t585, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2;
+  double tv2rholapl3, t590, t596, t604, t606, t616, t620, t626;
+  double tv2rhotau0, tv2rhotau1, tv2rhotau2, t631, t637, t645, t647, t657;
+  double t661, t667, tv2rhotau3, t670, t672, t674, t676, t680;
+  double t683, t686, tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t688;
+  double t690, t692, t694, t698, t701, t704, tv2sigma25, tv2sigmalapl0;
+  double tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3, tv2sigmalapl4, tv2sigmalapl5, t706, t708, t710;
+  double t714, t718, t721, t724, tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3;
+  double tv2sigmatau4, t726, t728, t730, t734, t738, t741, t744;
+  double tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0, tv2lapltau1, tv2lapltau2, tv2lapltau3;
+  double t747, t758, t761, t764, tv2tau20, tv2tau21, t767, t778;
+  double t781, t784, tv2tau22;
 
-  double t885, t886, t889, t892, t893, t894, t897, t901;
-  double t902, t903, t906, t907, t911, t912, t914, t919;
-  double t920, t922, t923, t925, t927, t930, t934, t935;
-  double t936, t941, t943, t947, t948, t951, t958, t961;
-  double t963, t968, t977, t984, t989, t992, t995, t997;
-  double t1001, t1003, t1004, t1007, t1010, t1013, t1017, t1018;
-  double t1019, t1022, t1023, t1025, t1026, t1028, t1030, t1032;
-  double tv3rho30, t1035, t1036, t1037, t1040, t1045, t1046, t1048;
-  double t1052, t1053, t1054, t1057, t1059, t1062, t1063, t1066;
-  double t1074, t1075, t1076, t1079, t1084, t1086, t1090, t1091;
-  double t1092, t1095, t1097, t1098, t1099, t1106, t1107, t1110;
-  double tv3rho31, t1113, t1118, t1122, t1126, t1127, t1128, t1131;
-  double t1132, t1140, t1141, t1146, t1150, t1154, t1155, t1156;
-  double t1159, t1160, t1165, t1171, t1173, t1174, tv3rho32, t1179;
-  double t1186, t1190, t1191, t1192, t1198, t1199, t1206, t1210;
-  double t1211, t1212, t1224, t1226, t1230, t1231, t1234, t1241;
-  double t1244, t1246, t1251, t1253, t1260, t1266, t1273, t1276;
-  double t1279, t1282, t1286, t1287, t1292, t1294, t1298, tv3rho33;
-  double t1304, t1309, t1310, t1313, t1315, t1317, t1319, t1321;
-  double t1323, t1325, t1330, t1332, t1334, t1335, t1337, t1338;
-  double t1340, t1342, t1343, t1345, t1346, t1348, t1350, t1353;
-  double t1355, t1357, t1359, t1360, t1362, t1363, t1365, t1367;
-  double t1369, t1372, t1376, tv3rho2sigma0, tv3rho2sigma1, t1381, t1384, t1386;
-  double tv3rho2sigma2, t1390, t1397, tv3rho2sigma3, tv3rho2sigma4, t1401, t1406, t1409;
-  double tv3rho2sigma5, t1416, tv3rho2sigma6, tv3rho2sigma7, t1426, t1428, t1430, t1432;
-  double t1434, t1439, t1441, t1443, t1445, t1446, t1448, t1449;
-  double t1451, t1453, t1455, t1456, t1457, t1459, t1461, t1464;
-  double t1466, t1468, t1470, t1472, t1473, t1475, t1476, t1478;
-  double t1480, t1482, t1485, t1489, tv3rho2sigma8, tv3rho2lapl0, tv3rho2lapl1, tv3rho2lapl2;
-  double tv3rho2lapl3, tv3rho2lapl4, tv3rho2lapl5, t1494, t1499, t1500, t1502, t1507;
-  double t1510, t1521, t1528, t1532, t1534, t1547, t1550, t1554;
-  double tv3rho2tau0, t1559, t1562, t1564, tv3rho2tau1, t1568, t1575, tv3rho2tau2;
-  double t1579, t1584, t1587, tv3rho2tau3, t1594, tv3rho2tau4, t1606, t1608;
-  double t1613, t1616, t1623, t1632, t1635, t1648, t1651, t1655;
-  double tv3rho2tau5, t1660, t1661, t1662, t1664, t1666, t1668, t1669;
-  double t1671, t1673, t1675, t1677, t1679, t1681, t1683, t1685;
-  double t1687, t1691, tv3rhosigma20, tv3rhosigma21, tv3rhosigma22, tv3rhosigma23, tv3rhosigma24, t1696;
-  double t1698, tv3rhosigma25, t1703, tv3rhosigma26, tv3rhosigma27, tv3rhosigma28, tv3rhosigma29, tv3rhosigma210;
-  double t1707, t1708, t1710, t1712, t1714, t1715, t1717, t1719;
-  double t1721, t1723, t1725, t1727, t1729, t1731, t1733, t1737;
-  double tv3rhosigma211, tv3rhosigmalapl0, tv3rhosigmalapl1, tv3rhosigmalapl2, tv3rhosigmalapl3, tv3rhosigmalapl4, tv3rhosigmalapl5, tv3rhosigmalapl6;
-  double tv3rhosigmalapl7, tv3rhosigmalapl8, tv3rhosigmalapl9, tv3rhosigmalapl10, tv3rhosigmalapl11, t1742, t1743, t1744;
-  double t1747, t1749, t1750, t1753, t1755, t1757, t1764, t1766;
-  double t1769, t1771, t1775, tv3rhosigmatau0, tv3rhosigmatau1, tv3rhosigmatau2, tv3rhosigmatau3, tv3rhosigmatau4;
-  double t1780, t1782, tv3rhosigmatau5, t1787, tv3rhosigmatau6, tv3rhosigmatau7, tv3rhosigmatau8, tv3rhosigmatau9;
-  double tv3rhosigmatau10, t1791, t1792, t1795, t1797, t1798, t1801, t1803;
-  double t1805, t1812, t1814, t1817, t1819, t1823, tv3rhosigmatau11, tv3rholapl20;
-  double tv3rholapl21, tv3rholapl22, tv3rholapl23, tv3rholapl24, tv3rholapl25, tv3rholapltau0, tv3rholapltau1, tv3rholapltau2;
-  double tv3rholapltau3, tv3rholapltau4, tv3rholapltau5, tv3rholapltau6, tv3rholapltau7, t1828, t1829, t1835;
-  double t1849, t1851, t1855, tv3rhotau20, tv3rhotau21, t1860, t1862, tv3rhotau22;
-  double t1867, tv3rhotau23, tv3rhotau24, t1871, t1877, t1891, t1893, t1897;
-  double tv3rhotau25, t1899, t1900, t1902, t1904, t1906, t1910, t1913;
-  double tv3sigma30, tv3sigma31, tv3sigma32, tv3sigma33, tv3sigma34, tv3sigma35, tv3sigma36, tv3sigma37;
-  double tv3sigma38, t1914, t1915, t1917, t1919, t1921, t1925, t1928;
-  double tv3sigma39, tv3sigma2lapl0, tv3sigma2lapl1, tv3sigma2lapl2, tv3sigma2lapl3, tv3sigma2lapl4, tv3sigma2lapl5, tv3sigma2lapl6;
-  double tv3sigma2lapl7, tv3sigma2lapl8, tv3sigma2lapl9, tv3sigma2lapl10, tv3sigma2lapl11, t1929, t1930, t1932;
-  double t1934, t1936, t1938, t1942, t1945, tv3sigma2tau0, tv3sigma2tau1, tv3sigma2tau2;
-  double tv3sigma2tau3, tv3sigma2tau4, tv3sigma2tau5, tv3sigma2tau6, tv3sigma2tau7, tv3sigma2tau8, tv3sigma2tau9, tv3sigma2tau10;
-  double t1946, t1947, t1949, t1951, t1953, t1955, t1959, t1962;
-  double tv3sigma2tau11, tv3sigmalapl20, tv3sigmalapl21, tv3sigmalapl22, tv3sigmalapl23, tv3sigmalapl24, tv3sigmalapl25, tv3sigmalapl26;
-  double tv3sigmalapl27, tv3sigmalapl28, tv3sigmalapltau0, tv3sigmalapltau1, tv3sigmalapltau2, tv3sigmalapltau3, tv3sigmalapltau4, tv3sigmalapltau5;
-  double tv3sigmalapltau6, tv3sigmalapltau7, tv3sigmalapltau8, tv3sigmalapltau9, tv3sigmalapltau10, tv3sigmalapltau11, t1963, t1964;
-  double t1966, t1968, t1972, t1976, t1979, tv3sigmatau20, tv3sigmatau21, tv3sigmatau22;
-  double tv3sigmatau23, tv3sigmatau24, tv3sigmatau25, tv3sigmatau26, tv3sigmatau27, t1980, t1981, t1983;
-  double t1985, t1989, t1993, t1996, tv3sigmatau28, tv3lapl30, tv3lapl31, tv3lapl32;
+  double t788, t795, t797, t801, t802, t805, t812, t815;
+  double t817, t822, t824, t827, t828, t831, t834, t838;
+  double t839, t853, t860, t863, t865, t869, t870, t880;
+  double tv3rho30, tv3rho31, tv3rho32, t885, t892, t894, t898, t899;
+  double t902, t909, t912, t914, t919, t923, t929, t936;
+  double t941, t944, t947, t950, t954, t955, t960, t962;
+  double t966, t967, t977, tv3rho33, t987, t989, t991, t993;
+  double t995, t997, t999, t1004, t1006, t1008, t1010, t1011;
+  double t1013, t1015, t1016, t1019, t1021, t1023, t1025, t1027;
+  double t1028, t1030, t1031, t1033, t1034, t1036, t1037, t1039;
+  double t1041, t1043, t1046, t1050, t1058, tv3rho2sigma0, tv3rho2sigma1, tv3rho2sigma2;
+  double tv3rho2sigma3, tv3rho2sigma4, tv3rho2sigma5, tv3rho2sigma6, tv3rho2sigma7, t1068, t1070, t1072;
+  double t1074, t1076, t1078, t1083, t1085, t1087, t1089, t1090;
+  double t1092, t1094, t1095, t1097, t1098, t1099, t1101, t1103;
+  double t1105, t1107, t1109, t1112, t1114, t1115, t1117, t1118;
+  double t1120, t1122, t1124, t1127, t1131, t1139, tv3rho2sigma8, tv3rho2lapl0;
+  double tv3rho2lapl1, tv3rho2lapl2, tv3rho2lapl3, tv3rho2lapl4, tv3rho2lapl5, t1151, t1153, t1162;
+  double t1171, t1174, t1177, t1182, t1193, t1196, t1200, t1208;
+  double tv3rho2tau0, tv3rho2tau1, tv3rho2tau2, tv3rho2tau3, tv3rho2tau4, t1217, t1220, t1227;
+  double t1235, t1241, t1246, t1249, t1262, t1265, t1269, t1277;
+  double tv3rho2tau5, t1282, t1283, t1285, t1287, t1289, t1290, t1292;
+  double t1294, t1296, t1298, t1300, t1302, t1304, t1306, t1308;
+  double t1312, t1318, tv3rhosigma20, tv3rhosigma21, tv3rhosigma22, tv3rhosigma23, tv3rhosigma24, tv3rhosigma25;
+  double tv3rhosigma26, tv3rhosigma27, tv3rhosigma28, tv3rhosigma29, tv3rhosigma210, t1323, t1324, t1326;
+  double t1328, t1330, t1331, t1333, t1335, t1337, t1339, t1341;
+  double t1343, t1345, t1347, t1349, t1353, t1359, tv3rhosigma211, tv3rhosigmalapl0;
+  double tv3rhosigmalapl1, tv3rhosigmalapl2, tv3rhosigmalapl3, tv3rhosigmalapl4, tv3rhosigmalapl5, tv3rhosigmalapl6, tv3rhosigmalapl7, tv3rhosigmalapl8;
+  double tv3rhosigmalapl9, tv3rhosigmalapl10, tv3rhosigmalapl11, t1364, t1365, t1368, t1370, t1371;
+  double t1374, t1376, t1378, t1385, t1387, t1390, t1392, t1396;
+  double t1402, tv3rhosigmatau0, tv3rhosigmatau1, tv3rhosigmatau2, tv3rhosigmatau3, tv3rhosigmatau4, tv3rhosigmatau5, tv3rhosigmatau6;
+  double tv3rhosigmatau7, tv3rhosigmatau8, tv3rhosigmatau9, tv3rhosigmatau10, t1407, t1408, t1411, t1413;
+  double t1414, t1417, t1419, t1421, t1428, t1430, t1433, t1435;
+  double t1439, t1445, tv3rhosigmatau11, tv3rholapl20, tv3rholapl21, tv3rholapl22, tv3rholapl23, tv3rholapl24;
+  double tv3rholapl25, tv3rholapltau0, tv3rholapltau1, tv3rholapltau2, tv3rholapltau3, tv3rholapltau4, tv3rholapltau5, tv3rholapltau6;
+  double tv3rholapltau7, t1450, t1456, t1470, t1472, t1476, t1482, tv3rhotau20;
+  double tv3rhotau21, tv3rhotau22, tv3rhotau23, tv3rhotau24, t1487, t1493, t1507, t1509;
+  double t1513, t1519, tv3rhotau25, t1522, t1523, t1525, t1527, t1529;
+  double t1533, t1536, t1539, tv3sigma30, tv3sigma31, tv3sigma32, tv3sigma33, tv3sigma34;
+  double tv3sigma35, tv3sigma36, tv3sigma37, tv3sigma38, t1541, t1542, t1544, t1546;
+  double t1548, t1552, t1555, t1558, tv3sigma39, tv3sigma2lapl0, tv3sigma2lapl1, tv3sigma2lapl2;
+  double tv3sigma2lapl3, tv3sigma2lapl4, tv3sigma2lapl5, tv3sigma2lapl6, tv3sigma2lapl7, tv3sigma2lapl8, tv3sigma2lapl9, tv3sigma2lapl10;
+  double tv3sigma2lapl11, t1560, t1561, t1563, t1565, t1567, t1569, t1573;
+  double t1576, t1579, tv3sigma2tau0, tv3sigma2tau1, tv3sigma2tau2, tv3sigma2tau3, tv3sigma2tau4, tv3sigma2tau5;
+  double tv3sigma2tau6, tv3sigma2tau7, tv3sigma2tau8, tv3sigma2tau9, tv3sigma2tau10, t1581, t1582, t1584;
+  double t1586, t1588, t1590, t1594, t1597, t1600, tv3sigma2tau11, tv3sigmalapl20;
+  double tv3sigmalapl21, tv3sigmalapl22, tv3sigmalapl23, tv3sigmalapl24, tv3sigmalapl25, tv3sigmalapl26, tv3sigmalapl27, tv3sigmalapl28;
+  double tv3sigmalapltau0, tv3sigmalapltau1, tv3sigmalapltau2, tv3sigmalapltau3, tv3sigmalapltau4, tv3sigmalapltau5, tv3sigmalapltau6, tv3sigmalapltau7;
+  double tv3sigmalapltau8, tv3sigmalapltau9, tv3sigmalapltau10, tv3sigmalapltau11, t1602, t1603, t1605, t1607;
+  double t1611, t1615, t1618, t1621, tv3sigmatau20, tv3sigmatau21, tv3sigmatau22, tv3sigmatau23;
+  double tv3sigmatau24, tv3sigmatau25, tv3sigmatau26, tv3sigmatau27, t1623, t1624, t1626, t1628;
+  double t1632, t1636, t1639, t1642, tv3sigmatau28, tv3lapl30, tv3lapl31, tv3lapl32;
   double tv3lapl33, tv3lapl2tau0, tv3lapl2tau1, tv3lapl2tau2, tv3lapl2tau3, tv3lapl2tau4, tv3lapl2tau5, tv3lapltau20;
-  double tv3lapltau21, tv3lapltau22, tv3lapltau23, tv3lapltau24, tv3lapltau25, t1997, t2008, t2011;
-  double tv3tau30, tv3tau31, tv3tau32, t2012, t2023, t2026, tv3tau33;
+  double tv3lapltau21, tv3lapltau22, tv3lapltau23, tv3lapltau24, tv3lapltau25, t1644, t1655, t1658;
+  double t1661, tv3tau30, tv3tau31, tv3tau32, t1663, t1674, t1677, t1680;
+  double tv3tau33;
 
 
-  t2 = rho[0] <= p->dens_threshold;
-  t3 = M_CBRTPI;
-  t4 = 0.1e1 / t3;
-  t5 = rho[0] + rho[1];
-  t6 = 0.1e1 / t5;
-  t9 = 0.2e1 * rho[0] * t6 <= p->zeta_threshold;
-  t10 = p->zeta_threshold - 0.1e1;
-  t13 = 0.2e1 * rho[1] * t6 <= p->zeta_threshold;
-  t14 = -t10;
-  t15 = rho[0] - rho[1];
-  t17 = my_piecewise5(t9, t10, t13, t14, t15 * t6);
-  t18 = 0.1e1 + t17;
-  t19 = t18 <= p->zeta_threshold;
-  t20 = POW_1_3(p->zeta_threshold);
-  t21 = t20 * p->zeta_threshold;
-  t22 = POW_1_3(t18);
-  t24 = my_piecewise3(t19, t21, t22 * t18);
-  t25 = t4 * t24;
-  t26 = POW_1_3(t5);
-  t27 = t25 * t26;
-  t28 = rho[0] * rho[0];
-  t29 = POW_1_3(rho[0]);
+  t1 = rho[0] <= p->dens_threshold;
+  t2 = M_CBRTPI;
+  t3 = 0.1e1 / t2;
+  t4 = 0.2e1 <= p->zeta_threshold;
+  t5 = p->zeta_threshold - 0.1e1;
+  t6 = 0.e0 <= p->zeta_threshold;
+  t7 = -t5;
+  t8 = my_piecewise5(t4, t5, t6, t7, 1);
+  t9 = 0.1e1 + t8;
+  t11 = POW_1_3(p->zeta_threshold);
+  t12 = t11 * p->zeta_threshold;
+  t13 = POW_1_3(t9);
+  t15 = my_piecewise3(t9 <= p->zeta_threshold, t12, t13 * t9);
+  t16 = t3 * t15;
+  t17 = POW_1_3(rho[0]);
+  t18 = t16 * t17;
+  t19 = rho[0] * rho[0];
+  t20 = t17 * t17;
+  t22 = 0.1e1 / t20 / t19;
+  t23 = sigma[0] * t22;
+  t26 = 0.1e1 / t20 / rho[0];
+  t27 = tau[0] * t26;
+  t29 = M_CBRT6;
   t30 = t29 * t29;
-  t32 = 0.1e1 / t30 / t28;
-  t33 = sigma[0] * t32;
-  t36 = 0.1e1 / t30 / rho[0];
-  t37 = tau[0] * t36;
-  t39 = M_CBRT6;
-  t40 = t39 * t39;
-  t41 = M_PI * M_PI;
-  t42 = POW_1_3(t41);
-  t43 = t42 * t42;
-  t44 = t40 * t43;
-  t45 = 0.1120356e-2 * t44;
-  t46 = 0.1e1 + 0.186726e-2 * t33 + 0.373452e-2 * t37 - t45;
-  t51 = 0.37501956e-2 * t44;
-  t52 = -0.3556788e-2 * t33 + 0.12500652e-1 * t37 - t51;
-  t53 = t46 * t46;
-  t54 = 0.1e1 / t53;
-  t56 = sigma[0] * sigma[0];
-  t57 = t28 * t28;
-  t58 = t57 * rho[0];
-  t60 = 0.1e1 / t29 / t58;
-  t64 = 0.3e1 / 0.5e1 * t44;
-  t65 = 0.2e1 * t37 - t64;
-  t68 = t65 * t65;
-  t70 = -0.2354518e-4 * t56 * t60 - 0.1282732e-3 * t33 * t65 + 0.3574822e-3 * t68;
-  t71 = t53 * t46;
-  t72 = 0.1e1 / t71;
-  t76 = POW_1_3(0.1e1 / M_PI);
-  t77 = 0.1e1 / t76;
-  t79 = M_CBRT4;
-  t80 = (-0.9800683e0 / t46 + t52 * t54 + t70 * t72) * t77 * t79;
-  t83 = my_piecewise3(t2, 0, t27 * t80 / 0.4e1);
-  t84 = rho[1] <= p->dens_threshold;
-  t85 = -t15;
-  t87 = my_piecewise5(t13, t10, t9, t14, t85 * t6);
-  t88 = 0.1e1 + t87;
-  t89 = t88 <= p->zeta_threshold;
-  t90 = POW_1_3(t88);
-  t92 = my_piecewise3(t89, t21, t90 * t88);
-  t93 = t4 * t92;
-  t94 = t93 * t26;
-  t95 = rho[1] * rho[1];
-  t96 = POW_1_3(rho[1]);
-  t97 = t96 * t96;
-  t99 = 0.1e1 / t97 / t95;
-  t100 = sigma[2] * t99;
-  t103 = 0.1e1 / t97 / rho[1];
-  t104 = tau[1] * t103;
-  t106 = 0.1e1 + 0.186726e-2 * t100 + 0.373452e-2 * t104 - t45;
-  t111 = -0.3556788e-2 * t100 + 0.12500652e-1 * t104 - t51;
-  t112 = t106 * t106;
-  t113 = 0.1e1 / t112;
-  t115 = sigma[2] * sigma[2];
-  t116 = t95 * t95;
-  t117 = t116 * rho[1];
-  t119 = 0.1e1 / t96 / t117;
-  t123 = 0.2e1 * t104 - t64;
-  t126 = t123 * t123;
-  t128 = -0.2354518e-4 * t115 * t119 - 0.1282732e-3 * t100 * t123 + 0.3574822e-3 * t126;
-  t129 = t112 * t106;
-  t130 = 0.1e1 / t129;
-  t134 = (-0.9800683e0 / t106 + t111 * t113 + t128 * t130) * t77 * t79;
-  t137 = my_piecewise3(t84, 0, t94 * t134 / 0.4e1);
-  tzk0 = t83 + t137;
+  t31 = M_PI * M_PI;
+  t32 = POW_1_3(t31);
+  t33 = t32 * t32;
+  t34 = t30 * t33;
+  t35 = 0.1120356e-2 * t34;
+  t36 = 0.1e1 + 0.186726e-2 * t23 + 0.373452e-2 * t27 - t35;
+  t41 = 0.37501956e-2 * t34;
+  t42 = -0.3556788e-2 * t23 + 0.12500652e-1 * t27 - t41;
+  t43 = t36 * t36;
+  t44 = 0.1e1 / t43;
+  t46 = sigma[0] * sigma[0];
+  t47 = t19 * t19;
+  t48 = t47 * rho[0];
+  t50 = 0.1e1 / t17 / t48;
+  t54 = 0.3e1 / 0.5e1 * t34;
+  t55 = 0.2e1 * t27 - t54;
+  t58 = t55 * t55;
+  t60 = -0.2354518e-4 * t46 * t50 - 0.1282732e-3 * t23 * t55 + 0.3574822e-3 * t58;
+  t61 = t43 * t36;
+  t62 = 0.1e1 / t61;
+  t66 = POW_1_3(0.1e1 / M_PI);
+  t67 = 0.1e1 / t66;
+  t69 = M_CBRT4;
+  t70 = (-0.9800683e0 / t36 + t42 * t44 + t60 * t62) * t67 * t69;
+  t73 = my_piecewise3(t1, 0, t18 * t70 / 0.4e1);
+  t74 = 0.e0 <= p->dens_threshold;
+  t75 = my_piecewise5(t6, t5, t4, t7, -1);
+  t76 = 0.1e1 + t75;
+  t78 = POW_1_3(t76);
+  t80 = my_piecewise3(t76 <= p->zeta_threshold, t12, t78 * t76);
+  t81 = t3 * t80;
+  t82 = t81 * t17;
+  t85 = my_piecewise3(t74, 0, t82 * t70 / 0.4e1);
+  t88 = rho[1] <= p->dens_threshold;
+  t89 = POW_1_3(rho[1]);
+  t90 = t16 * t89;
+  t91 = rho[1] * rho[1];
+  t92 = t89 * t89;
+  t94 = 0.1e1 / t92 / t91;
+  t95 = sigma[2] * t94;
+  t98 = 0.1e1 / t92 / rho[1];
+  t99 = tau[1] * t98;
+  t101 = 0.1e1 + 0.186726e-2 * t95 + 0.373452e-2 * t99 - t35;
+  t106 = -0.3556788e-2 * t95 + 0.12500652e-1 * t99 - t41;
+  t107 = t101 * t101;
+  t108 = 0.1e1 / t107;
+  t110 = sigma[2] * sigma[2];
+  t111 = t91 * t91;
+  t112 = t111 * rho[1];
+  t114 = 0.1e1 / t89 / t112;
+  t118 = 0.2e1 * t99 - t54;
+  t121 = t118 * t118;
+  t123 = -0.2354518e-4 * t110 * t114 - 0.1282732e-3 * t95 * t118 + 0.3574822e-3 * t121;
+  t124 = t107 * t101;
+  t125 = 0.1e1 / t124;
+  t129 = (-0.9800683e0 / t101 + t106 * t108 + t123 * t125) * t67 * t69;
+  t132 = my_piecewise3(t88, 0, t90 * t129 / 0.4e1);
+  t133 = t81 * t89;
+  t136 = my_piecewise3(t74, 0, t133 * t129 / 0.4e1);
+  tzk0 = (rho[0] * (t73 + t85) + rho[1] * (t132 + t136)) / (rho[0] + rho[1]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t138 = t5 * t5;
-  t139 = 0.1e1 / t138;
-  t140 = t15 * t139;
-  t142 = my_piecewise5(t9, 0, t13, 0, t6 - t140);
-  t145 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t142);
-  t146 = t4 * t145;
-  t147 = t146 * t26;
-  t150 = t26 * t26;
-  t151 = 0.1e1 / t150;
-  t152 = t25 * t151;
-  t154 = t152 * t80 / 0.12e2;
-  t155 = t28 * rho[0];
-  t157 = 0.1e1 / t30 / t155;
-  t158 = sigma[0] * t157;
-  t160 = tau[0] * t32;
-  t162 = -0.497936e-2 * t158 - 0.62242e-2 * t160;
-  t167 = 0.9484768e-2 * t158 - 0.2083442e-1 * t160;
-  t169 = t52 * t72;
-  t172 = t57 * t28;
-  t174 = 0.1e1 / t29 / t172;
-  t179 = sigma[0] * t60;
-  t182 = t65 * tau[0];
-  t185 = 0.12557429333333333333e-3 * t56 * t174 + 0.34206186666666666667e-3 * t158 * t65 + 0.42757733333333333333e-3 * t179 * tau[0] - 0.23832146666666666667e-2 * t182 * t32;
-  t187 = t53 * t53;
-  t188 = 0.1e1 / t187;
-  t189 = t70 * t188;
-  t194 = (0.9800683e0 * t54 * t162 + t167 * t54 - 0.2e1 * t169 * t162 + t185 * t72 - 0.3e1 * t189 * t162) * t77 * t79;
-  t198 = my_piecewise3(t2, 0, t147 * t80 / 0.4e1 + t154 + t27 * t194 / 0.4e1);
-  t199 = t85 * t139;
-  t201 = my_piecewise5(t13, 0, t9, 0, -t6 - t199);
-  t204 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t201);
-  t205 = t4 * t204;
-  t206 = t205 * t26;
-  t209 = t93 * t151;
-  t211 = t209 * t134 / 0.12e2;
-  t213 = my_piecewise3(t84, 0, t206 * t134 / 0.4e1 + t211);
-  tvrho0 = t83 + t137 + t5 * (t198 + t213);
+  t142 = 0.1e1 / t20;
+  t143 = t16 * t142;
+  t146 = t19 * rho[0];
+  t148 = 0.1e1 / t20 / t146;
+  t149 = sigma[0] * t148;
+  t151 = tau[0] * t22;
+  t153 = -0.497936e-2 * t149 - 0.62242e-2 * t151;
+  t158 = 0.9484768e-2 * t149 - 0.2083442e-1 * t151;
+  t160 = t42 * t62;
+  t163 = t47 * t19;
+  t165 = 0.1e1 / t17 / t163;
+  t170 = sigma[0] * t50;
+  t173 = t55 * tau[0];
+  t176 = 0.12557429333333333333e-3 * t46 * t165 + 0.34206186666666666667e-3 * t149 * t55 + 0.42757733333333333333e-3 * t170 * tau[0] - 0.23832146666666666667e-2 * t173 * t22;
+  t178 = t43 * t43;
+  t179 = 0.1e1 / t178;
+  t180 = t60 * t179;
+  t185 = (0.9800683e0 * t44 * t153 + t158 * t44 - 0.2e1 * t160 * t153 + t176 * t62 - 0.3e1 * t180 * t153) * t67 * t69;
+  t189 = my_piecewise3(t1, 0, t143 * t70 / 0.12e2 + t18 * t185 / 0.4e1);
+  t190 = t81 * t142;
+  t196 = my_piecewise3(t74, 0, t190 * t70 / 0.12e2 + t82 * t185 / 0.4e1);
+  tvrho0 = t73 + t85 + rho[0] * (t189 + t196);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t217 = my_piecewise5(t9, 0, t13, 0, -t6 - t140);
-  t220 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t217);
-  t221 = t4 * t220;
-  t222 = t221 * t26;
-  t226 = my_piecewise3(t2, 0, t222 * t80 / 0.4e1 + t154);
-  t228 = my_piecewise5(t13, 0, t9, 0, t6 - t199);
-  t231 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t228);
-  t232 = t4 * t231;
-  t233 = t232 * t26;
-  t236 = t95 * rho[1];
-  t238 = 0.1e1 / t97 / t236;
-  t239 = sigma[2] * t238;
-  t241 = tau[1] * t99;
-  t243 = -0.497936e-2 * t239 - 0.62242e-2 * t241;
-  t248 = 0.9484768e-2 * t239 - 0.2083442e-1 * t241;
-  t250 = t111 * t130;
-  t253 = t116 * t95;
-  t255 = 0.1e1 / t96 / t253;
-  t260 = sigma[2] * t119;
-  t263 = t123 * tau[1];
-  t266 = 0.12557429333333333333e-3 * t115 * t255 + 0.34206186666666666667e-3 * t239 * t123 + 0.42757733333333333333e-3 * t260 * tau[1] - 0.23832146666666666667e-2 * t263 * t99;
-  t268 = t112 * t112;
-  t269 = 0.1e1 / t268;
-  t270 = t128 * t269;
-  t275 = (0.9800683e0 * t113 * t243 + t248 * t113 - 0.2e1 * t250 * t243 + t266 * t130 - 0.3e1 * t270 * t243) * t77 * t79;
-  t279 = my_piecewise3(t84, 0, t233 * t134 / 0.4e1 + t211 + t94 * t275 / 0.4e1);
-  tvrho1 = t83 + t137 + t5 * (t226 + t279);
+  t199 = 0.1e1 / t92;
+  t200 = t16 * t199;
+  t203 = t91 * rho[1];
+  t205 = 0.1e1 / t92 / t203;
+  t206 = sigma[2] * t205;
+  t208 = tau[1] * t94;
+  t210 = -0.497936e-2 * t206 - 0.62242e-2 * t208;
+  t215 = 0.9484768e-2 * t206 - 0.2083442e-1 * t208;
+  t217 = t106 * t125;
+  t220 = t111 * t91;
+  t222 = 0.1e1 / t89 / t220;
+  t227 = sigma[2] * t114;
+  t230 = t118 * tau[1];
+  t233 = 0.12557429333333333333e-3 * t110 * t222 + 0.34206186666666666667e-3 * t206 * t118 + 0.42757733333333333333e-3 * t227 * tau[1] - 0.23832146666666666667e-2 * t230 * t94;
+  t235 = t107 * t107;
+  t236 = 0.1e1 / t235;
+  t237 = t123 * t236;
+  t242 = (0.9800683e0 * t108 * t210 + t215 * t108 - 0.2e1 * t217 * t210 + t233 * t125 - 0.3e1 * t237 * t210) * t67 * t69;
+  t246 = my_piecewise3(t88, 0, t200 * t129 / 0.12e2 + t90 * t242 / 0.4e1);
+  t247 = t81 * t199;
+  t253 = my_piecewise3(t74, 0, t247 * t129 / 0.12e2 + t133 * t242 / 0.4e1);
+  tvrho1 = t132 + t136 + rho[1] * (t246 + t253);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 1] += tvrho1;
 
-  t282 = t54 * t32;
-  t284 = t169 * t32;
-  t287 = t32 * t65;
-  t289 = -0.4709036e-4 * t179 - 0.1282732e-3 * t287;
-  t291 = t189 * t32;
-  t295 = (-0.1726745666142e-2 * t282 - 0.373452e-2 * t284 + t289 * t72 - 0.560178e-2 * t291) * t77 * t79;
-  t298 = my_piecewise3(t2, 0, t27 * t295 / 0.4e1);
-  tvsigma0 = t5 * t298;
+  t256 = t44 * t22;
+  t258 = t160 * t22;
+  t261 = t22 * t55;
+  t263 = -0.4709036e-4 * t170 - 0.1282732e-3 * t261;
+  t265 = t180 * t22;
+  t269 = (-0.1726745666142e-2 * t256 - 0.373452e-2 * t258 + t263 * t62 - 0.560178e-2 * t265) * t67 * t69;
+  t272 = my_piecewise3(t1, 0, t18 * t269 / 0.4e1);
+  t275 = my_piecewise3(t74, 0, t82 * t269 / 0.4e1);
+  tvsigma0 = rho[0] * (t272 + t275);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -3088,14 +3202,15 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 1] += tvsigma1;
 
-  t299 = t113 * t99;
-  t301 = t250 * t99;
-  t304 = t99 * t123;
-  t306 = -0.4709036e-4 * t260 - 0.1282732e-3 * t304;
-  t308 = t270 * t99;
-  t312 = (-0.1726745666142e-2 * t299 - 0.373452e-2 * t301 + t306 * t130 - 0.560178e-2 * t308) * t77 * t79;
-  t315 = my_piecewise3(t84, 0, t94 * t312 / 0.4e1);
-  tvsigma2 = t5 * t315;
+  t277 = t108 * t94;
+  t279 = t217 * t94;
+  t282 = t94 * t118;
+  t284 = -0.4709036e-4 * t227 - 0.1282732e-3 * t282;
+  t286 = t237 * t94;
+  t290 = (-0.1726745666142e-2 * t277 - 0.373452e-2 * t279 + t284 * t125 - 0.560178e-2 * t286) * t67 * t69;
+  t293 = my_piecewise3(t88, 0, t90 * t290 / 0.4e1);
+  t296 = my_piecewise3(t74, 0, t133 * t290 / 0.4e1);
+  tvsigma2 = rho[1] * (t293 + t296);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 2] += tvsigma2;
@@ -3110,150 +3225,101 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 1] += tvlapl1;
 
-  t321 = 0.1e1 / t29 / t57;
-  t326 = -0.2565464e-3 * sigma[0] * t321 + 0.14299288e-2 * t65 * t36;
-  t332 = (0.16160736667716e-1 * t54 * t36 - 0.746904e-2 * t169 * t36 + t326 * t72 - 0.1120356e-1 * t189 * t36) * t77 * t79;
-  t335 = my_piecewise3(t2, 0, t27 * t332 / 0.4e1);
-  tvtau0 = t5 * t335;
+  t303 = 0.1e1 / t17 / t47;
+  t308 = -0.2565464e-3 * sigma[0] * t303 + 0.14299288e-2 * t55 * t26;
+  t314 = (0.16160736667716e-1 * t44 * t26 - 0.746904e-2 * t160 * t26 + t308 * t62 - 0.1120356e-1 * t180 * t26) * t67 * t69;
+  t317 = my_piecewise3(t1, 0, t18 * t314 / 0.4e1);
+  t320 = my_piecewise3(t74, 0, t82 * t314 / 0.4e1);
+  tvtau0 = rho[0] * (t317 + t320);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t341 = 0.1e1 / t96 / t116;
-  t346 = -0.2565464e-3 * sigma[2] * t341 + 0.14299288e-2 * t123 * t103;
-  t352 = (0.16160736667716e-1 * t113 * t103 - 0.746904e-2 * t250 * t103 + t346 * t130 - 0.1120356e-1 * t270 * t103) * t77 * t79;
-  t355 = my_piecewise3(t84, 0, t94 * t352 / 0.4e1);
-  tvtau1 = t5 * t355;
+  t327 = 0.1e1 / t89 / t111;
+  t332 = -0.2565464e-3 * sigma[2] * t327 + 0.14299288e-2 * t118 * t98;
+  t338 = (0.16160736667716e-1 * t108 * t98 - 0.746904e-2 * t217 * t98 + t332 * t125 - 0.1120356e-1 * t237 * t98) * t67 * t69;
+  t341 = my_piecewise3(t88, 0, t90 * t338 / 0.4e1);
+  t344 = my_piecewise3(t74, 0, t133 * t338 / 0.4e1);
+  tvtau1 = rho[1] * (t341 + t344);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 1] += tvtau1;
 
-  t358 = t22 * t22;
-  t359 = 0.1e1 / t358;
-  t360 = t142 * t142;
-  t363 = t138 * t5;
-  t364 = 0.1e1 / t363;
-  t365 = t15 * t364;
-  t368 = my_piecewise5(t9, 0, t13, 0, -0.2e1 * t139 + 0.2e1 * t365);
-  t372 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t360 + 0.4e1 / 0.3e1 * t22 * t368);
-  t373 = t4 * t372;
-  t374 = t373 * t26;
-  t377 = t146 * t151;
-  t378 = t377 * t80;
-  t383 = 0.1e1 / t150 / t5;
-  t384 = t25 * t383;
-  t386 = t384 * t80 / 0.18e2;
-  t387 = t152 * t194;
-  t389 = t162 * t162;
-  t393 = 0.1e1 / t30 / t57;
-  t394 = sigma[0] * t393;
-  t396 = tau[0] * t157;
-  t398 = 0.18257653333333333333e-1 * t394 + 0.16597866666666666667e-1 * t396;
-  t403 = -0.34777482666666666667e-1 * t394 + 0.55558453333333333333e-1 * t396;
-  t405 = t167 * t72;
-  t408 = t52 * t188;
-  t413 = t57 * t155;
-  t415 = 0.1e1 / t29 / t413;
-  t420 = sigma[0] * t174;
-  t423 = tau[0] * tau[0];
-  t428 = -0.79530385777777777776e-3 * t56 * t415 - 0.12542268444444444445e-2 * t394 * t65 - 0.34206186666666666666e-2 * t420 * tau[0] + 0.7944048888888888889e-2 * t423 * t60 + 0.63552391111111111112e-2 * t182 * t157;
-  t430 = t185 * t188;
-  t434 = 0.1e1 / t187 / t46;
-  t435 = t70 * t434;
-  t442 = (-0.19601366e1 * t72 * t389 + 0.9800683e0 * t54 * t398 + t403 * t54 - 0.4e1 * t405 * t162 + 0.6e1 * t408 * t389 - 0.2e1 * t169 * t398 + t428 * t72 - 0.6e1 * t430 * t162 + 0.12e2 * t435 * t389 - 0.3e1 * t189 * t398) * t77 * t79;
-  t446 = my_piecewise3(t2, 0, t374 * t80 / 0.4e1 + t378 / 0.6e1 + t147 * t194 / 0.2e1 - t386 + t387 / 0.6e1 + t27 * t442 / 0.4e1);
-  t447 = t90 * t90;
-  t448 = 0.1e1 / t447;
-  t449 = t201 * t201;
-  t452 = t85 * t364;
-  t455 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t139 + 0.2e1 * t452);
-  t459 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t449 + 0.4e1 / 0.3e1 * t90 * t455);
-  t460 = t4 * t459;
-  t461 = t460 * t26;
-  t464 = t205 * t151;
-  t465 = t464 * t134;
-  t467 = t93 * t383;
-  t469 = t467 * t134 / 0.18e2;
-  t471 = my_piecewise3(t84, 0, t461 * t134 / 0.4e1 + t465 / 0.6e1 - t469);
-  tv2rho20 = 0.2e1 * t198 + 0.2e1 * t213 + t5 * (t446 + t471);
+  t348 = t16 * t26;
+  t353 = t153 * t153;
+  t357 = 0.1e1 / t20 / t47;
+  t358 = sigma[0] * t357;
+  t360 = tau[0] * t148;
+  t362 = 0.18257653333333333333e-1 * t358 + 0.16597866666666666667e-1 * t360;
+  t367 = -0.34777482666666666667e-1 * t358 + 0.55558453333333333333e-1 * t360;
+  t369 = t158 * t62;
+  t372 = t42 * t179;
+  t377 = t47 * t146;
+  t379 = 0.1e1 / t17 / t377;
+  t384 = sigma[0] * t165;
+  t387 = tau[0] * tau[0];
+  t392 = -0.79530385777777777776e-3 * t46 * t379 - 0.12542268444444444445e-2 * t358 * t55 - 0.34206186666666666666e-2 * t384 * tau[0] + 0.7944048888888888889e-2 * t387 * t50 + 0.63552391111111111112e-2 * t173 * t148;
+  t394 = t176 * t179;
+  t398 = 0.1e1 / t178 / t36;
+  t399 = t60 * t398;
+  t406 = (-0.19601366e1 * t62 * t353 + 0.9800683e0 * t44 * t362 + t367 * t44 - 0.4e1 * t369 * t153 + 0.6e1 * t372 * t353 - 0.2e1 * t160 * t362 + t392 * t62 - 0.6e1 * t394 * t153 + 0.12e2 * t399 * t353 - 0.3e1 * t180 * t362) * t67 * t69;
+  t410 = my_piecewise3(t1, 0, -t348 * t70 / 0.18e2 + t143 * t185 / 0.6e1 + t18 * t406 / 0.4e1);
+  t411 = t81 * t26;
+  t419 = my_piecewise3(t74, 0, -t411 * t70 / 0.18e2 + t190 * t185 / 0.6e1 + t82 * t406 / 0.4e1);
+  tv2rho20 = 0.2e1 * t189 + 0.2e1 * t196 + rho[0] * (t410 + t419);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t474 = t359 * t217;
-  t478 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t365);
-  t482 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t474 * t142 + 0.4e1 / 0.3e1 * t22 * t478);
-  t483 = t4 * t482;
-  t484 = t483 * t26;
-  t487 = t221 * t151;
-  t488 = t487 * t80;
-  t495 = my_piecewise3(t2, 0, t484 * t80 / 0.4e1 + t488 / 0.12e2 + t222 * t194 / 0.4e1 + t378 / 0.12e2 - t386 + t387 / 0.12e2);
-  t496 = t448 * t228;
-  t500 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t452);
-  t504 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t496 * t201 + 0.4e1 / 0.3e1 * t90 * t500);
-  t505 = t4 * t504;
-  t506 = t505 * t26;
-  t509 = t232 * t151;
-  t510 = t509 * t134;
-  t515 = t209 * t275;
-  t518 = my_piecewise3(t84, 0, t506 * t134 / 0.4e1 + t510 / 0.12e2 + t465 / 0.12e2 - t469 + t206 * t275 / 0.4e1 + t515 / 0.12e2);
-  tv2rho21 = t198 + t213 + t226 + t279 + t5 * (t495 + t518);
+  tv2rho21 = 0.e0;
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 1] += tv2rho21;
 
-  t523 = t217 * t217;
-  t528 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t139 + 0.2e1 * t365);
-  t532 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t523 + 0.4e1 / 0.3e1 * t22 * t528);
-  t533 = t4 * t532;
-  t534 = t533 * t26;
-  t539 = my_piecewise3(t2, 0, t534 * t80 / 0.4e1 + t488 / 0.6e1 - t386);
-  t540 = t228 * t228;
-  t545 = my_piecewise5(t13, 0, t9, 0, -0.2e1 * t139 + 0.2e1 * t452);
-  t549 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t540 + 0.4e1 / 0.3e1 * t90 * t545);
-  t550 = t4 * t549;
-  t551 = t550 * t26;
-  t558 = t243 * t243;
-  t562 = 0.1e1 / t97 / t116;
-  t563 = sigma[2] * t562;
-  t565 = tau[1] * t238;
-  t567 = 0.18257653333333333333e-1 * t563 + 0.16597866666666666667e-1 * t565;
-  t572 = -0.34777482666666666667e-1 * t563 + 0.55558453333333333333e-1 * t565;
-  t574 = t248 * t130;
-  t577 = t111 * t269;
-  t582 = t116 * t236;
-  t584 = 0.1e1 / t96 / t582;
-  t589 = sigma[2] * t255;
-  t592 = tau[1] * tau[1];
-  t597 = -0.79530385777777777776e-3 * t115 * t584 - 0.12542268444444444445e-2 * t563 * t123 - 0.34206186666666666666e-2 * t589 * tau[1] + 0.7944048888888888889e-2 * t592 * t119 + 0.63552391111111111112e-2 * t263 * t238;
-  t599 = t266 * t269;
-  t603 = 0.1e1 / t268 / t106;
-  t604 = t128 * t603;
-  t611 = (-0.19601366e1 * t130 * t558 + 0.9800683e0 * t113 * t567 + t572 * t113 - 0.4e1 * t574 * t243 + 0.6e1 * t577 * t558 - 0.2e1 * t250 * t567 + t597 * t130 - 0.6e1 * t599 * t243 + 0.12e2 * t604 * t558 - 0.3e1 * t270 * t567) * t77 * t79;
-  t615 = my_piecewise3(t84, 0, t551 * t134 / 0.4e1 + t510 / 0.6e1 + t233 * t275 / 0.2e1 - t469 + t515 / 0.6e1 + t94 * t611 / 0.4e1);
-  tv2rho22 = 0.2e1 * t226 + 0.2e1 * t279 + t5 * (t539 + t615);
+  t424 = t16 * t98;
+  t429 = t210 * t210;
+  t433 = 0.1e1 / t92 / t111;
+  t434 = sigma[2] * t433;
+  t436 = tau[1] * t205;
+  t438 = 0.18257653333333333333e-1 * t434 + 0.16597866666666666667e-1 * t436;
+  t443 = -0.34777482666666666667e-1 * t434 + 0.55558453333333333333e-1 * t436;
+  t445 = t215 * t125;
+  t448 = t106 * t236;
+  t453 = t111 * t203;
+  t455 = 0.1e1 / t89 / t453;
+  t460 = sigma[2] * t222;
+  t463 = tau[1] * tau[1];
+  t468 = -0.79530385777777777776e-3 * t110 * t455 - 0.12542268444444444445e-2 * t434 * t118 - 0.34206186666666666666e-2 * t460 * tau[1] + 0.7944048888888888889e-2 * t463 * t114 + 0.63552391111111111112e-2 * t230 * t205;
+  t470 = t233 * t236;
+  t474 = 0.1e1 / t235 / t101;
+  t475 = t123 * t474;
+  t482 = (-0.19601366e1 * t125 * t429 + 0.9800683e0 * t108 * t438 + t443 * t108 - 0.4e1 * t445 * t210 + 0.6e1 * t448 * t429 - 0.2e1 * t217 * t438 + t468 * t125 - 0.6e1 * t470 * t210 + 0.12e2 * t475 * t429 - 0.3e1 * t237 * t438) * t67 * t69;
+  t486 = my_piecewise3(t88, 0, -t424 * t129 / 0.18e2 + t200 * t242 / 0.6e1 + t90 * t482 / 0.4e1);
+  t487 = t81 * t98;
+  t495 = my_piecewise3(t74, 0, -t487 * t129 / 0.18e2 + t247 * t242 / 0.6e1 + t133 * t482 / 0.4e1);
+  tv2rho22 = 0.2e1 * t246 + 0.2e1 * t253 + rho[1] * (t486 + t495);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 2] += tv2rho22;
 
-  t621 = t152 * t295 / 0.12e2;
-  t622 = t72 * t32;
-  t623 = t622 * t162;
-  t625 = t54 * t157;
-  t627 = t405 * t32;
-  t629 = t32 * t162;
-  t630 = t408 * t629;
-  t632 = t169 * t157;
-  t635 = t157 * t65;
-  t637 = t60 * tau[0];
-  t639 = 0.25114858666666666667e-3 * t420 + 0.34206186666666666667e-3 * t635 + 0.42757733333333333333e-3 * t637;
-  t641 = t289 * t188;
-  t644 = t430 * t32;
-  t646 = t435 * t629;
-  t648 = t189 * t157;
-  t652 = (0.3453491332284e-2 * t623 + 0.4604655109712e-2 * t625 - 0.373452e-2 * t627 + 0.1120356e-1 * t630 + 0.995872e-2 * t632 + t639 * t72 - 0.3e1 * t641 * t162 - 0.560178e-2 * t644 + 0.2240712e-1 * t646 + 0.1493808e-1 * t648) * t77 * t79;
-  t656 = my_piecewise3(t2, 0, t147 * t295 / 0.4e1 + t621 + t27 * t652 / 0.4e1);
-  tv2rhosigma0 = t5 * t656 + t298;
+  t500 = t62 * t22;
+  t501 = t500 * t153;
+  t503 = t44 * t148;
+  t505 = t369 * t22;
+  t507 = t22 * t153;
+  t508 = t372 * t507;
+  t510 = t160 * t148;
+  t513 = t148 * t55;
+  t515 = t50 * tau[0];
+  t517 = 0.25114858666666666667e-3 * t384 + 0.34206186666666666667e-3 * t513 + 0.42757733333333333333e-3 * t515;
+  t519 = t263 * t179;
+  t522 = t394 * t22;
+  t524 = t399 * t507;
+  t526 = t180 * t148;
+  t530 = (0.3453491332284e-2 * t501 + 0.4604655109712e-2 * t503 - 0.373452e-2 * t505 + 0.1120356e-1 * t508 + 0.995872e-2 * t510 + t517 * t62 - 0.3e1 * t519 * t153 - 0.560178e-2 * t522 + 0.2240712e-1 * t524 + 0.1493808e-1 * t526) * t67 * t69;
+  t534 = my_piecewise3(t1, 0, t143 * t269 / 0.12e2 + t18 * t530 / 0.4e1);
+  t540 = my_piecewise3(t74, 0, t190 * t269 / 0.12e2 + t82 * t530 / 0.4e1);
+  tv2rhosigma0 = t272 + t275 + rho[0] * (t534 + t540);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -3263,15 +3329,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 1] += tv2rhosigma1;
 
-  t661 = t209 * t312 / 0.12e2;
-  t663 = my_piecewise3(t84, 0, t206 * t312 / 0.4e1 + t661);
-  tv2rhosigma2 = t5 * t663 + t315;
+  tv2rhosigma2 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 2] += tv2rhosigma2;
 
-  t668 = my_piecewise3(t2, 0, t222 * t295 / 0.4e1 + t621);
-  tv2rhosigma3 = t5 * t668 + t298;
+  tv2rhosigma3 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 3] += tv2rhosigma3;
@@ -3281,23 +3344,24 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 4] += tv2rhosigma4;
 
-  t672 = t130 * t99;
-  t673 = t672 * t243;
-  t675 = t113 * t238;
-  t677 = t574 * t99;
-  t679 = t99 * t243;
-  t680 = t577 * t679;
-  t682 = t250 * t238;
-  t685 = t238 * t123;
-  t687 = t119 * tau[1];
-  t689 = 0.25114858666666666667e-3 * t589 + 0.34206186666666666667e-3 * t685 + 0.42757733333333333333e-3 * t687;
-  t691 = t306 * t269;
-  t694 = t599 * t99;
-  t696 = t604 * t679;
-  t698 = t270 * t238;
-  t702 = (0.3453491332284e-2 * t673 + 0.4604655109712e-2 * t675 - 0.373452e-2 * t677 + 0.1120356e-1 * t680 + 0.995872e-2 * t682 + t689 * t130 - 0.3e1 * t691 * t243 - 0.560178e-2 * t694 + 0.2240712e-1 * t696 + 0.1493808e-1 * t698) * t77 * t79;
-  t706 = my_piecewise3(t84, 0, t233 * t312 / 0.4e1 + t661 + t94 * t702 / 0.4e1);
-  tv2rhosigma5 = t5 * t706 + t315;
+  t545 = t125 * t94;
+  t546 = t545 * t210;
+  t548 = t108 * t205;
+  t550 = t445 * t94;
+  t552 = t94 * t210;
+  t553 = t448 * t552;
+  t555 = t217 * t205;
+  t558 = t205 * t118;
+  t560 = t114 * tau[1];
+  t562 = 0.25114858666666666667e-3 * t460 + 0.34206186666666666667e-3 * t558 + 0.42757733333333333333e-3 * t560;
+  t564 = t284 * t236;
+  t567 = t470 * t94;
+  t569 = t475 * t552;
+  t571 = t237 * t205;
+  t575 = (0.3453491332284e-2 * t546 + 0.4604655109712e-2 * t548 - 0.373452e-2 * t550 + 0.1120356e-1 * t553 + 0.995872e-2 * t555 + t562 * t125 - 0.3e1 * t564 * t210 - 0.560178e-2 * t567 + 0.2240712e-1 * t569 + 0.1493808e-1 * t571) * t67 * t69;
+  t579 = my_piecewise3(t88, 0, t200 * t290 / 0.12e2 + t90 * t575 / 0.4e1);
+  t585 = my_piecewise3(t74, 0, t247 * t290 / 0.12e2 + t133 * t575 / 0.4e1);
+  tv2rhosigma5 = t293 + t296 + rho[1] * (t579 + t585);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 5] += tv2rhosigma5;
@@ -3322,49 +3386,48 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 3] += tv2rholapl3;
 
-  t711 = t152 * t332 / 0.12e2;
-  t712 = t72 * t36;
-  t718 = t36 * t162;
-  t726 = 0.11117010666666666667e-2 * t179 - 0.47664293333333333333e-2 * tau[0] * t321 - 0.23832146666666666667e-2 * t287;
-  t728 = t326 * t188;
-  t738 = (-0.32321473335432e-1 * t712 * t162 - 0.2693456111286e-1 * t282 - 0.746904e-2 * t405 * t36 + 0.2240712e-1 * t408 * t718 + 0.124484e-1 * t284 + t726 * t72 - 0.3e1 * t728 * t162 - 0.1120356e-1 * t430 * t36 + 0.4481424e-1 * t435 * t718 + 0.186726e-1 * t291) * t77 * t79;
-  t742 = my_piecewise3(t2, 0, t147 * t332 / 0.4e1 + t711 + t27 * t738 / 0.4e1);
-  tv2rhotau0 = t5 * t742 + t335;
+  t590 = t62 * t26;
+  t596 = t26 * t153;
+  t604 = 0.11117010666666666667e-2 * t170 - 0.47664293333333333333e-2 * tau[0] * t303 - 0.23832146666666666667e-2 * t261;
+  t606 = t308 * t179;
+  t616 = (-0.32321473335432e-1 * t590 * t153 - 0.2693456111286e-1 * t256 - 0.746904e-2 * t369 * t26 + 0.2240712e-1 * t372 * t596 + 0.124484e-1 * t258 + t604 * t62 - 0.3e1 * t606 * t153 - 0.1120356e-1 * t394 * t26 + 0.4481424e-1 * t399 * t596 + 0.186726e-1 * t265) * t67 * t69;
+  t620 = my_piecewise3(t1, 0, t143 * t314 / 0.12e2 + t18 * t616 / 0.4e1);
+  t626 = my_piecewise3(t74, 0, t190 * t314 / 0.12e2 + t82 * t616 / 0.4e1);
+  tv2rhotau0 = t317 + t320 + rho[0] * (t620 + t626);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t747 = t209 * t352 / 0.12e2;
-  t749 = my_piecewise3(t84, 0, t206 * t352 / 0.4e1 + t747);
-  tv2rhotau1 = t5 * t749 + t355;
+  tv2rhotau1 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 1] += tv2rhotau1;
 
-  t754 = my_piecewise3(t2, 0, t222 * t332 / 0.4e1 + t711);
-  tv2rhotau2 = t5 * t754 + t335;
+  tv2rhotau2 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 2] += tv2rhotau2;
 
-  t758 = t130 * t103;
-  t764 = t103 * t243;
-  t772 = 0.11117010666666666667e-2 * t260 - 0.47664293333333333333e-2 * tau[1] * t341 - 0.23832146666666666667e-2 * t304;
-  t774 = t346 * t269;
-  t784 = (-0.32321473335432e-1 * t758 * t243 - 0.2693456111286e-1 * t299 - 0.746904e-2 * t574 * t103 + 0.2240712e-1 * t577 * t764 + 0.124484e-1 * t301 + t772 * t130 - 0.3e1 * t774 * t243 - 0.1120356e-1 * t599 * t103 + 0.4481424e-1 * t604 * t764 + 0.186726e-1 * t308) * t77 * t79;
-  t788 = my_piecewise3(t84, 0, t233 * t352 / 0.4e1 + t747 + t94 * t784 / 0.4e1);
-  tv2rhotau3 = t5 * t788 + t355;
+  t631 = t125 * t98;
+  t637 = t98 * t210;
+  t645 = 0.11117010666666666667e-2 * t227 - 0.47664293333333333333e-2 * tau[1] * t327 - 0.23832146666666666667e-2 * t282;
+  t647 = t332 * t236;
+  t657 = (-0.32321473335432e-1 * t631 * t210 - 0.2693456111286e-1 * t277 - 0.746904e-2 * t445 * t98 + 0.2240712e-1 * t448 * t637 + 0.124484e-1 * t279 + t645 * t125 - 0.3e1 * t647 * t210 - 0.1120356e-1 * t470 * t98 + 0.4481424e-1 * t475 * t637 + 0.186726e-1 * t286) * t67 * t69;
+  t661 = my_piecewise3(t88, 0, t200 * t338 / 0.12e2 + t90 * t657 / 0.4e1);
+  t667 = my_piecewise3(t74, 0, t247 * t338 / 0.12e2 + t133 * t657 / 0.4e1);
+  tv2rhotau3 = t341 + t344 + rho[1] * (t661 + t667);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 3] += tv2rhotau3;
 
-  t790 = t72 * t60;
-  t792 = t408 * t60;
-  t794 = t641 * t32;
-  t796 = t435 * t60;
-  t800 = (-0.2735889785311937816e-4 * t790 + 0.209199594456e-4 * t792 - 0.1120356e-1 * t794 + 0.418399188912e-4 * t796) * t77 * t79;
-  t803 = my_piecewise3(t2, 0, t27 * t800 / 0.4e1);
-  tv2sigma20 = t5 * t803;
+  t670 = t62 * t50;
+  t672 = t372 * t50;
+  t674 = t519 * t22;
+  t676 = t399 * t50;
+  t680 = (-0.2735889785311937816e-4 * t670 + 0.209199594456e-4 * t672 - 0.1120356e-1 * t674 + 0.418399188912e-4 * t676) * t67 * t69;
+  t683 = my_piecewise3(t1, 0, t18 * t680 / 0.4e1);
+  t686 = my_piecewise3(t74, 0, t82 * t680 / 0.4e1);
+  tv2sigma20 = rho[0] * (t683 + t686);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -3389,13 +3452,14 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 4] += tv2sigma24;
 
-  t804 = t130 * t119;
-  t806 = t577 * t119;
-  t808 = t691 * t99;
-  t810 = t604 * t119;
-  t814 = (-0.2735889785311937816e-4 * t804 + 0.209199594456e-4 * t806 - 0.1120356e-1 * t808 + 0.418399188912e-4 * t810) * t77 * t79;
-  t817 = my_piecewise3(t84, 0, t94 * t814 / 0.4e1);
-  tv2sigma25 = t5 * t817;
+  t688 = t125 * t114;
+  t690 = t448 * t114;
+  t692 = t564 * t94;
+  t694 = t475 * t114;
+  t698 = (-0.2735889785311937816e-4 * t688 + 0.209199594456e-4 * t690 - 0.1120356e-1 * t692 + 0.418399188912e-4 * t694) * t67 * t69;
+  t701 = my_piecewise3(t88, 0, t90 * t698 / 0.4e1);
+  t704 = my_piecewise3(t74, 0, t133 * t698 / 0.4e1);
+  tv2sigma25 = rho[1] * (t701 + t704);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 5] += tv2sigma25;
@@ -3430,13 +3494,14 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 5] += tv2sigmalapl5;
 
-  t818 = t72 * t321;
-  t820 = t408 * t321;
-  t822 = t728 * t32;
-  t826 = t435 * t321;
-  t830 = (-0.29033320245679875632e-3 * t818 + 0.418399188912e-4 * t820 - 0.560178e-2 * t822 - 0.1120356e-1 * t641 * t36 + 0.836798377824e-4 * t826) * t77 * t79;
-  t833 = my_piecewise3(t2, 0, t27 * t830 / 0.4e1);
-  tv2sigmatau0 = t5 * t833;
+  t706 = t62 * t303;
+  t708 = t372 * t303;
+  t710 = t606 * t22;
+  t714 = t399 * t303;
+  t718 = (-0.29033320245679875632e-3 * t706 + 0.418399188912e-4 * t708 - 0.560178e-2 * t710 - 0.1120356e-1 * t519 * t26 + 0.836798377824e-4 * t714) * t67 * t69;
+  t721 = my_piecewise3(t1, 0, t18 * t718 / 0.4e1);
+  t724 = my_piecewise3(t74, 0, t82 * t718 / 0.4e1);
+  tv2sigmatau0 = rho[0] * (t721 + t724);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -3461,13 +3526,14 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 4] += tv2sigmatau4;
 
-  t834 = t130 * t341;
-  t836 = t577 * t341;
-  t838 = t774 * t99;
-  t842 = t604 * t341;
-  t846 = (-0.29033320245679875632e-3 * t834 + 0.418399188912e-4 * t836 - 0.560178e-2 * t838 - 0.1120356e-1 * t691 * t103 + 0.836798377824e-4 * t842) * t77 * t79;
-  t849 = my_piecewise3(t84, 0, t94 * t846 / 0.4e1);
-  tv2sigmatau5 = t5 * t849;
+  t726 = t125 * t327;
+  t728 = t448 * t327;
+  t730 = t647 * t94;
+  t734 = t475 * t327;
+  t738 = (-0.29033320245679875632e-3 * t726 + 0.418399188912e-4 * t728 - 0.560178e-2 * t730 - 0.1120356e-1 * t564 * t98 + 0.836798377824e-4 * t734) * t67 * t69;
+  t741 = my_piecewise3(t88, 0, t90 * t738 / 0.4e1);
+  t744 = my_piecewise3(t74, 0, t133 * t738 / 0.4e1);
+  tv2sigmatau5 = rho[1] * (t741 + t744);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 5] += tv2sigmatau5;
@@ -3507,10 +3573,11 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 3] += tv2lapltau3;
 
-  t851 = 0.1e1 / t29 / t155;
-  t862 = (0.26457845415852824874e-2 * t72 * t851 + 0.836798377824e-4 * t408 * t851 - 0.2240712e-1 * t728 * t36 + 0.1673596755648e-3 * t435 * t851) * t77 * t79;
-  t865 = my_piecewise3(t2, 0, t27 * t862 / 0.4e1);
-  tv2tau20 = t5 * t865;
+  t747 = 0.1e1 / t17 / t146;
+  t758 = (0.26457845415852824874e-2 * t62 * t747 + 0.836798377824e-4 * t372 * t747 - 0.2240712e-1 * t606 * t26 + 0.1673596755648e-3 * t399 * t747) * t67 * t69;
+  t761 = my_piecewise3(t1, 0, t18 * t758 / 0.4e1);
+  t764 = my_piecewise3(t74, 0, t82 * t758 / 0.4e1);
+  tv2tau20 = rho[0] * (t761 + t764);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
@@ -3520,210 +3587,117 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 1] += tv2tau21;
 
-  t867 = 0.1e1 / t96 / t236;
-  t878 = (0.26457845415852824874e-2 * t130 * t867 + 0.836798377824e-4 * t577 * t867 - 0.2240712e-1 * t774 * t103 + 0.1673596755648e-3 * t604 * t867) * t77 * t79;
-  t881 = my_piecewise3(t84, 0, t94 * t878 / 0.4e1);
-  tv2tau22 = t5 * t881;
+  t767 = 0.1e1 / t89 / t203;
+  t778 = (0.26457845415852824874e-2 * t125 * t767 + 0.836798377824e-4 * t448 * t767 - 0.2240712e-1 * t647 * t98 + 0.1673596755648e-3 * t475 * t767) * t67 * t69;
+  t781 = my_piecewise3(t88, 0, t90 * t778 / 0.4e1);
+  t784 = my_piecewise3(t74, 0, t133 * t778 / 0.4e1);
+  tv2tau22 = rho[1] * (t781 + t784);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 2] += tv2tau22;
 
-  t885 = 0.1e1 / t358 / t18;
-  t886 = t360 * t142;
-  t889 = t359 * t142;
-  t892 = t138 * t138;
-  t893 = 0.1e1 / t892;
-  t894 = t15 * t893;
-  t897 = my_piecewise5(t9, 0, t13, 0, 0.6e1 * t364 - 0.6e1 * t894);
-  t901 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t885 * t886 + 0.4e1 / 0.3e1 * t889 * t368 + 0.4e1 / 0.3e1 * t22 * t897);
-  t902 = t4 * t901;
-  t903 = t902 * t26;
-  t906 = t373 * t151;
-  t907 = t906 * t80;
-  t911 = t146 * t383;
-  t912 = t911 * t80;
-  t914 = t377 * t194;
-  t919 = 0.1e1 / t150 / t138;
-  t920 = t25 * t919;
-  t922 = 0.5e1 / 0.54e2 * t920 * t80;
-  t923 = t384 * t194;
-  t925 = t152 * t442;
-  t927 = t162 * t398;
-  t930 = t185 * t434;
-  t934 = 0.1e1 / t187 / t53;
-  t935 = t70 * t934;
-  t936 = t389 * t162;
-  t941 = t57 * t57;
-  t943 = 0.1e1 / t29 / t941;
-  t947 = 0.1e1 / t30 / t58;
-  t948 = sigma[0] * t947;
-  t951 = sigma[0] * t415;
-  t958 = 0.58322282903703703702e-2 * t56 * t943 + 0.58530586074074074077e-2 * t948 * t65 + 0.2584467437037037037e-1 * t951 * tau[0] - 0.63552391111111111112e-1 * t423 * t174 - 0.23302543407407407408e-1 * t182 * t393;
-  t961 = tau[0] * t393;
-  t963 = -0.85202382222222222221e-1 * t948 - 0.60858844444444444446e-1 * t961;
-  t968 = 0.16229491911111111111e0 * t948 - 0.20371432888888888889e0 * t961;
-  t977 = t403 * t72;
-  t984 = t428 * t188;
-  t989 = t167 * t188;
-  t992 = t52 * t434;
-  t995 = 0.18e2 * t408 * t927 + 0.36e2 * t930 * t389 - 0.6e2 * t935 * t936 + 0.36e2 * t435 * t927 + t958 * t72 + 0.9800683e0 * t54 * t963 + t968 * t54 - 0.3e1 * t189 * t963 + 0.58804098e1 * t188 * t936 - 0.58804098e1 * t72 * t162 * t398 - 0.6e1 * t977 * t162 - 0.6e1 * t405 * t398 - 0.2e1 * t169 * t963 - 0.9e1 * t984 * t162 - 0.9e1 * t430 * t398 + 0.18e2 * t989 * t389 - 0.24e2 * t992 * t936;
-  t997 = t995 * t77 * t79;
-  t1001 = my_piecewise3(t2, 0, t903 * t80 / 0.4e1 + t907 / 0.4e1 + 0.3e1 / 0.4e1 * t374 * t194 - t912 / 0.6e1 + t914 / 0.2e1 + 0.3e1 / 0.4e1 * t147 * t442 + t922 - t923 / 0.6e1 + t925 / 0.4e1 + t27 * t997 / 0.4e1);
-  t1003 = 0.1e1 / t447 / t88;
-  t1004 = t449 * t201;
-  t1007 = t448 * t201;
-  t1010 = t85 * t893;
-  t1013 = my_piecewise5(t13, 0, t9, 0, -0.6e1 * t364 - 0.6e1 * t1010);
-  t1017 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1003 * t1004 + 0.4e1 / 0.3e1 * t1007 * t455 + 0.4e1 / 0.3e1 * t90 * t1013);
-  t1018 = t4 * t1017;
-  t1019 = t1018 * t26;
-  t1022 = t460 * t151;
-  t1023 = t1022 * t134;
-  t1025 = t205 * t383;
-  t1026 = t1025 * t134;
-  t1028 = t93 * t919;
-  t1030 = 0.5e1 / 0.54e2 * t1028 * t134;
-  t1032 = my_piecewise3(t84, 0, t1019 * t134 / 0.4e1 + t1023 / 0.4e1 - t1026 / 0.6e1 + t1030);
-  tv3rho30 = 0.3e1 * t446 + 0.3e1 * t471 + t5 * (t1001 + t1032);
+  t788 = t16 * t22;
+  t795 = t47 * t47;
+  t797 = 0.1e1 / t17 / t795;
+  t801 = 0.1e1 / t20 / t48;
+  t802 = sigma[0] * t801;
+  t805 = sigma[0] * t379;
+  t812 = 0.58322282903703703702e-2 * t46 * t797 + 0.58530586074074074077e-2 * t802 * t55 + 0.2584467437037037037e-1 * t805 * tau[0] - 0.63552391111111111112e-1 * t387 * t165 - 0.23302543407407407408e-1 * t173 * t357;
+  t815 = tau[0] * t357;
+  t817 = -0.85202382222222222221e-1 * t802 - 0.60858844444444444446e-1 * t815;
+  t822 = 0.16229491911111111111e0 * t802 - 0.20371432888888888889e0 * t815;
+  t824 = t158 * t179;
+  t827 = t42 * t398;
+  t828 = t353 * t153;
+  t831 = t153 * t362;
+  t834 = t176 * t398;
+  t838 = 0.1e1 / t178 / t43;
+  t839 = t60 * t838;
+  t853 = t367 * t62;
+  t860 = t392 * t179;
+  t863 = t812 * t62 + 0.9800683e0 * t44 * t817 + t822 * t44 + 0.18e2 * t824 * t353 - 0.24e2 * t827 * t828 + 0.18e2 * t372 * t831 + 0.36e2 * t834 * t353 - 0.6e2 * t839 * t828 + 0.36e2 * t399 * t831 - 0.9e1 * t394 * t362 - 0.3e1 * t180 * t817 + 0.58804098e1 * t179 * t828 - 0.58804098e1 * t62 * t153 * t362 - 0.6e1 * t853 * t153 - 0.6e1 * t369 * t362 - 0.2e1 * t160 * t817 - 0.9e1 * t860 * t153;
+  t865 = t863 * t67 * t69;
+  t869 = my_piecewise3(t1, 0, 0.5e1 / 0.54e2 * t788 * t70 - t348 * t185 / 0.6e1 + t143 * t406 / 0.4e1 + t18 * t865 / 0.4e1);
+  t870 = t81 * t22;
+  t880 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t870 * t70 - t411 * t185 / 0.6e1 + t190 * t406 / 0.4e1 + t82 * t865 / 0.4e1);
+  tv3rho30 = 0.3e1 * t410 + 0.3e1 * t419 + rho[0] * (t869 + t880);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 0] += tv3rho30;
 
-  t1035 = 0.2e1 * t495;
-  t1036 = 0.2e1 * t518;
-  t1037 = t885 * t217;
-  t1040 = t359 * t478;
-  t1045 = 0.2e1 * t364;
-  t1046 = 0.6e1 * t894;
-  t1048 = my_piecewise5(t9, 0, t13, 0, t1045 - t1046);
-  t1052 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t1037 * t360 + 0.8e1 / 0.9e1 * t1040 * t142 + 0.4e1 / 0.9e1 * t474 * t368 + 0.4e1 / 0.3e1 * t22 * t1048);
-  t1053 = t4 * t1052;
-  t1054 = t1053 * t26;
-  t1057 = t483 * t151;
-  t1059 = t1057 * t80 / 0.6e1;
-  t1062 = t221 * t383;
-  t1063 = t1062 * t80;
-  t1066 = t487 * t194 / 0.6e1;
-  t1074 = t1054 * t80 / 0.4e1 + t1059 + t484 * t194 / 0.2e1 - t1063 / 0.18e2 + t1066 + t222 * t442 / 0.4e1 + t907 / 0.12e2 - t912 / 0.9e1 + t914 / 0.6e1 + t922 - t923 / 0.9e1 + t925 / 0.12e2;
-  t1075 = my_piecewise3(t2, 0, t1074);
-  t1076 = t1003 * t228;
-  t1079 = t448 * t500;
-  t1084 = 0.6e1 * t1010;
-  t1086 = my_piecewise5(t13, 0, t9, 0, -t1045 - t1084);
-  t1090 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1076 * t449 + 0.8e1 / 0.9e1 * t1079 * t201 + 0.4e1 / 0.9e1 * t496 * t455 + 0.4e1 / 0.3e1 * t90 * t1086);
-  t1091 = t4 * t1090;
-  t1092 = t1091 * t26;
-  t1095 = t505 * t151;
-  t1097 = t1095 * t134 / 0.6e1;
-  t1098 = t232 * t383;
-  t1099 = t1098 * t134;
-  t1106 = t464 * t275 / 0.6e1;
-  t1107 = t467 * t275;
-  t1110 = my_piecewise3(t84, 0, t1092 * t134 / 0.4e1 + t1097 - t1099 / 0.18e2 + t1023 / 0.12e2 - t1026 / 0.9e1 + t1030 + t461 * t275 / 0.4e1 + t1106 - t1107 / 0.18e2);
-  tv3rho31 = t446 + t471 + t1035 + t1036 + t5 * (t1075 + t1110);
+  tv3rho31 = 0.e0;
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 1] += tv3rho31;
 
-  t1113 = t885 * t523;
-  t1118 = t359 * t528;
-  t1122 = my_piecewise5(t9, 0, t13, 0, -t1045 - t1046);
-  t1126 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t1113 * t142 + 0.8e1 / 0.9e1 * t474 * t478 + 0.4e1 / 0.9e1 * t1118 * t142 + 0.4e1 / 0.3e1 * t22 * t1122);
-  t1127 = t4 * t1126;
-  t1128 = t1127 * t26;
-  t1131 = t533 * t151;
-  t1132 = t1131 * t80;
-  t1140 = my_piecewise3(t2, 0, t1128 * t80 / 0.4e1 + t1132 / 0.12e2 + t534 * t194 / 0.4e1 + t1059 - t1063 / 0.9e1 + t1066 - t912 / 0.18e2 + t922 - t923 / 0.18e2);
-  t1141 = t1003 * t540;
-  t1146 = t448 * t545;
-  t1150 = my_piecewise5(t13, 0, t9, 0, t1045 - t1084);
-  t1154 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1141 * t201 + 0.8e1 / 0.9e1 * t496 * t500 + 0.4e1 / 0.9e1 * t1146 * t201 + 0.4e1 / 0.3e1 * t90 * t1150);
-  t1155 = t4 * t1154;
-  t1156 = t1155 * t26;
-  t1159 = t550 * t151;
-  t1160 = t1159 * t134;
-  t1165 = t509 * t275;
-  t1171 = t209 * t611;
-  t1173 = t1156 * t134 / 0.4e1 + t1160 / 0.12e2 + t1097 - t1099 / 0.9e1 + t506 * t275 / 0.2e1 + t1165 / 0.6e1 - t1026 / 0.18e2 + t1030 + t1106 - t1107 / 0.9e1 + t206 * t611 / 0.4e1 + t1171 / 0.12e2;
-  t1174 = my_piecewise3(t84, 0, t1173);
-  tv3rho32 = t1035 + t1036 + t539 + t615 + t5 * (t1140 + t1174);
+  tv3rho32 = 0.e0;
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 2] += tv3rho32;
 
-  t1179 = t523 * t217;
-  t1186 = my_piecewise5(t9, 0, t13, 0, -0.6e1 * t364 - 0.6e1 * t894);
-  t1190 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t885 * t1179 + 0.4e1 / 0.3e1 * t474 * t528 + 0.4e1 / 0.3e1 * t22 * t1186);
-  t1191 = t4 * t1190;
-  t1192 = t1191 * t26;
-  t1198 = my_piecewise3(t2, 0, t1192 * t80 / 0.4e1 + t1132 / 0.4e1 - t1063 / 0.6e1 + t922);
-  t1199 = t540 * t228;
-  t1206 = my_piecewise5(t13, 0, t9, 0, 0.6e1 * t364 - 0.6e1 * t1010);
-  t1210 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1003 * t1199 + 0.4e1 / 0.3e1 * t496 * t545 + 0.4e1 / 0.3e1 * t90 * t1206);
-  t1211 = t4 * t1210;
-  t1212 = t1211 * t26;
-  t1224 = t116 * t116;
-  t1226 = 0.1e1 / t96 / t1224;
-  t1230 = 0.1e1 / t97 / t117;
-  t1231 = sigma[2] * t1230;
-  t1234 = sigma[2] * t584;
-  t1241 = 0.58322282903703703702e-2 * t115 * t1226 + 0.58530586074074074077e-2 * t1231 * t123 + 0.2584467437037037037e-1 * t1234 * tau[1] - 0.63552391111111111112e-1 * t592 * t255 - 0.23302543407407407408e-1 * t263 * t562;
-  t1244 = tau[1] * t562;
-  t1246 = -0.85202382222222222221e-1 * t1231 - 0.60858844444444444446e-1 * t1244;
-  t1251 = 0.16229491911111111111e0 * t1231 - 0.20371432888888888889e0 * t1244;
-  t1253 = t597 * t269;
-  t1260 = t558 * t243;
-  t1266 = t572 * t130;
-  t1273 = t248 * t269;
-  t1276 = t111 * t603;
-  t1279 = t243 * t567;
-  t1282 = t266 * t603;
-  t1286 = 0.1e1 / t268 / t112;
-  t1287 = t128 * t1286;
-  t1292 = t1241 * t130 + 0.9800683e0 * t113 * t1246 + t1251 * t113 - 0.9e1 * t1253 * t243 - 0.9e1 * t599 * t567 - 0.3e1 * t270 * t1246 + 0.58804098e1 * t269 * t1260 - 0.58804098e1 * t130 * t243 * t567 - 0.6e1 * t1266 * t243 - 0.6e1 * t574 * t567 - 0.2e1 * t250 * t1246 + 0.18e2 * t1273 * t558 - 0.24e2 * t1276 * t1260 + 0.18e2 * t577 * t1279 + 0.36e2 * t1282 * t558 - 0.6e2 * t1287 * t1260 + 0.36e2 * t604 * t1279;
-  t1294 = t1292 * t77 * t79;
-  t1298 = my_piecewise3(t84, 0, t1212 * t134 / 0.4e1 + t1160 / 0.4e1 + 0.3e1 / 0.4e1 * t551 * t275 - t1099 / 0.6e1 + t1165 / 0.2e1 + 0.3e1 / 0.4e1 * t233 * t611 + t1030 - t1107 / 0.6e1 + t1171 / 0.4e1 + t94 * t1294 / 0.4e1);
-  tv3rho33 = 0.3e1 * t539 + 0.3e1 * t615 + t5 * (t1198 + t1298);
+  t885 = t16 * t94;
+  t892 = t111 * t111;
+  t894 = 0.1e1 / t89 / t892;
+  t898 = 0.1e1 / t92 / t112;
+  t899 = sigma[2] * t898;
+  t902 = sigma[2] * t455;
+  t909 = 0.58322282903703703702e-2 * t110 * t894 + 0.58530586074074074077e-2 * t899 * t118 + 0.2584467437037037037e-1 * t902 * tau[1] - 0.63552391111111111112e-1 * t463 * t222 - 0.23302543407407407408e-1 * t230 * t433;
+  t912 = tau[1] * t433;
+  t914 = -0.85202382222222222221e-1 * t899 - 0.60858844444444444446e-1 * t912;
+  t919 = 0.16229491911111111111e0 * t899 - 0.20371432888888888889e0 * t912;
+  t923 = t429 * t210;
+  t929 = t443 * t125;
+  t936 = t468 * t236;
+  t941 = t215 * t236;
+  t944 = t106 * t474;
+  t947 = t210 * t438;
+  t950 = t233 * t474;
+  t954 = 0.1e1 / t235 / t107;
+  t955 = t123 * t954;
+  t960 = t909 * t125 + 0.9800683e0 * t108 * t914 + t919 * t108 - 0.3e1 * t237 * t914 + 0.58804098e1 * t236 * t923 - 0.58804098e1 * t125 * t210 * t438 - 0.6e1 * t929 * t210 - 0.6e1 * t445 * t438 - 0.2e1 * t217 * t914 - 0.9e1 * t936 * t210 - 0.9e1 * t470 * t438 + 0.18e2 * t941 * t429 - 0.24e2 * t944 * t923 + 0.18e2 * t448 * t947 + 0.36e2 * t950 * t429 - 0.6e2 * t955 * t923 + 0.36e2 * t475 * t947;
+  t962 = t960 * t67 * t69;
+  t966 = my_piecewise3(t88, 0, 0.5e1 / 0.54e2 * t885 * t129 - t424 * t242 / 0.6e1 + t200 * t482 / 0.4e1 + t90 * t962 / 0.4e1);
+  t967 = t81 * t94;
+  t977 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t967 * t129 - t487 * t242 / 0.6e1 + t247 * t482 / 0.4e1 + t133 * t962 / 0.4e1);
+  tv3rho33 = 0.3e1 * t486 + 0.3e1 * t495 + rho[1] * (t966 + t977);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 3] += tv3rho33;
 
-  t1304 = t377 * t295;
-  t1309 = t384 * t295 / 0.18e2;
-  t1310 = t152 * t652;
-  t1313 = t393 * t65;
-  t1315 = t174 * tau[0];
-  t1317 = -0.15906077155555555556e-2 * t951 - 0.12542268444444444445e-2 * t1313 - 0.34206186666666666666e-2 * t1315;
-  t1319 = t622 * t398;
-  t1321 = t54 * t393;
-  t1323 = t977 * t32;
-  t1325 = t639 * t188;
-  t1330 = t984 * t32;
-  t1332 = t189 * t393;
-  t1334 = t188 * t32;
-  t1335 = t1334 * t389;
-  t1337 = t72 * t157;
-  t1338 = t1337 * t162;
-  t1340 = t989 * t629;
-  t1342 = t1317 * t72 + 0.3453491332284e-2 * t1319 - 0.16883735402277333333e-1 * t1321 - 0.373452e-2 * t1323 - 0.6e1 * t1325 * t162 - 0.3e1 * t641 * t398 - 0.560178e-2 * t1330 - 0.5477296e-1 * t1332 - 0.10360473996852e-1 * t1335 - 0.18418620438848e-1 * t1338 + 0.2240712e-1 * t1340;
-  t1343 = t405 * t157;
-  t1345 = t32 * t398;
-  t1346 = t408 * t1345;
-  t1348 = t169 * t393;
-  t1350 = t289 * t434;
-  t1353 = t930 * t629;
-  t1355 = t430 * t157;
-  t1357 = t435 * t1345;
-  t1359 = t32 * t389;
-  t1360 = t992 * t1359;
-  t1362 = t157 * t162;
-  t1363 = t408 * t1362;
-  t1365 = t935 * t1359;
-  t1367 = t435 * t1362;
-  t1369 = 0.1991744e-1 * t1343 + 0.1120356e-1 * t1346 - 0.36515306666666666667e-1 * t1348 + 0.12e2 * t1350 * t389 + 0.4481424e-1 * t1353 + 0.2987616e-1 * t1355 + 0.2240712e-1 * t1357 - 0.4481424e-1 * t1360 - 0.5975232e-1 * t1363 - 0.1120356e0 * t1365 - 0.11950464e0 * t1367;
-  t1372 = (t1342 + t1369) * t77 * t79;
-  t1376 = my_piecewise3(t2, 0, t374 * t295 / 0.4e1 + t1304 / 0.6e1 + t147 * t652 / 0.2e1 - t1309 + t1310 / 0.6e1 + t27 * t1372 / 0.4e1);
-  tv3rho2sigma0 = t5 * t1376 + 0.2e1 * t656;
+  t987 = t357 * t55;
+  t989 = t165 * tau[0];
+  t991 = -0.15906077155555555556e-2 * t805 - 0.12542268444444444445e-2 * t987 - 0.34206186666666666666e-2 * t989;
+  t993 = t500 * t362;
+  t995 = t44 * t357;
+  t997 = t853 * t22;
+  t999 = t517 * t179;
+  t1004 = t860 * t22;
+  t1006 = t824 * t507;
+  t1008 = t369 * t148;
+  t1010 = t22 * t362;
+  t1011 = t372 * t1010;
+  t1013 = t160 * t357;
+  t1015 = t991 * t62 + 0.3453491332284e-2 * t993 - 0.16883735402277333333e-1 * t995 - 0.373452e-2 * t997 - 0.6e1 * t999 * t153 - 0.3e1 * t519 * t362 - 0.560178e-2 * t1004 + 0.2240712e-1 * t1006 + 0.1991744e-1 * t1008 + 0.1120356e-1 * t1011 - 0.36515306666666666667e-1 * t1013;
+  t1016 = t263 * t398;
+  t1019 = t834 * t507;
+  t1021 = t394 * t148;
+  t1023 = t399 * t1010;
+  t1025 = t180 * t357;
+  t1027 = t179 * t22;
+  t1028 = t1027 * t353;
+  t1030 = t62 * t148;
+  t1031 = t1030 * t153;
+  t1033 = t22 * t353;
+  t1034 = t827 * t1033;
+  t1036 = t148 * t153;
+  t1037 = t372 * t1036;
+  t1039 = t839 * t1033;
+  t1041 = t399 * t1036;
+  t1043 = 0.12e2 * t1016 * t353 + 0.4481424e-1 * t1019 + 0.2987616e-1 * t1021 + 0.2240712e-1 * t1023 - 0.5477296e-1 * t1025 - 0.10360473996852e-1 * t1028 - 0.18418620438848e-1 * t1031 - 0.4481424e-1 * t1034 - 0.5975232e-1 * t1037 - 0.1120356e0 * t1039 - 0.11950464e0 * t1041;
+  t1046 = (t1015 + t1043) * t67 * t69;
+  t1050 = my_piecewise3(t1, 0, -t348 * t269 / 0.18e2 + t143 * t530 / 0.6e1 + t18 * t1046 / 0.4e1);
+  t1058 = my_piecewise3(t74, 0, -t411 * t269 / 0.18e2 + t190 * t530 / 0.6e1 + t82 * t1046 / 0.4e1);
+  tv3rho2sigma0 = 0.2e1 * t534 + 0.2e1 * t540 + rho[0] * (t1050 + t1058);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += tv3rho2sigma0;
@@ -3733,17 +3707,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 1] += tv3rho2sigma1;
 
-  t1381 = t464 * t312;
-  t1384 = t467 * t312 / 0.18e2;
-  t1386 = my_piecewise3(t84, 0, t461 * t312 / 0.4e1 + t1381 / 0.6e1 - t1384);
-  tv3rho2sigma2 = t5 * t1386 + 0.2e1 * t663;
+  tv3rho2sigma2 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 2] += tv3rho2sigma2;
 
-  t1390 = t487 * t295;
-  t1397 = my_piecewise3(t2, 0, t484 * t295 / 0.4e1 + t1390 / 0.12e2 + t222 * t652 / 0.4e1 + t1304 / 0.12e2 - t1309 + t1310 / 0.12e2);
-  tv3rho2sigma3 = t5 * t1397 + t656 + t668;
+  tv3rho2sigma3 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 3] += tv3rho2sigma3;
@@ -3753,16 +3722,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 4] += tv3rho2sigma4;
 
-  t1401 = t509 * t312;
-  t1406 = t209 * t702;
-  t1409 = my_piecewise3(t84, 0, t506 * t312 / 0.4e1 + t1401 / 0.12e2 + t1381 / 0.12e2 - t1384 + t206 * t702 / 0.4e1 + t1406 / 0.12e2);
-  tv3rho2sigma5 = t5 * t1409 + t663 + t706;
+  tv3rho2sigma5 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 5] += tv3rho2sigma5;
 
-  t1416 = my_piecewise3(t2, 0, t534 * t295 / 0.4e1 + t1390 / 0.6e1 - t1309);
-  tv3rho2sigma6 = t5 * t1416 + 0.2e1 * t668;
+  tv3rho2sigma6 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 6] += tv3rho2sigma6;
@@ -3772,39 +3737,40 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 7] += tv3rho2sigma7;
 
-  t1426 = t562 * t123;
-  t1428 = t255 * tau[1];
-  t1430 = -0.15906077155555555556e-2 * t1234 - 0.12542268444444444445e-2 * t1426 - 0.34206186666666666666e-2 * t1428;
-  t1432 = t1266 * t99;
-  t1434 = t689 * t269;
-  t1439 = t1253 * t99;
-  t1441 = t672 * t567;
-  t1443 = t113 * t562;
-  t1445 = t269 * t99;
-  t1446 = t1445 * t558;
-  t1448 = t130 * t238;
-  t1449 = t1448 * t243;
-  t1451 = t1273 * t679;
-  t1453 = t574 * t238;
-  t1455 = t1430 * t130 - 0.373452e-2 * t1432 - 0.6e1 * t1434 * t243 - 0.3e1 * t691 * t567 - 0.560178e-2 * t1439 + 0.3453491332284e-2 * t1441 - 0.16883735402277333333e-1 * t1443 - 0.10360473996852e-1 * t1446 - 0.18418620438848e-1 * t1449 + 0.2240712e-1 * t1451 + 0.1991744e-1 * t1453;
-  t1456 = t99 * t567;
-  t1457 = t577 * t1456;
-  t1459 = t250 * t562;
-  t1461 = t306 * t603;
-  t1464 = t1282 * t679;
-  t1466 = t599 * t238;
-  t1468 = t604 * t1456;
-  t1470 = t270 * t562;
-  t1472 = t99 * t558;
-  t1473 = t1287 * t1472;
-  t1475 = t238 * t243;
-  t1476 = t604 * t1475;
-  t1478 = t1276 * t1472;
-  t1480 = t577 * t1475;
-  t1482 = 0.1120356e-1 * t1457 - 0.36515306666666666667e-1 * t1459 + 0.12e2 * t1461 * t558 + 0.4481424e-1 * t1464 + 0.2987616e-1 * t1466 + 0.2240712e-1 * t1468 - 0.5477296e-1 * t1470 - 0.1120356e0 * t1473 - 0.11950464e0 * t1476 - 0.4481424e-1 * t1478 - 0.5975232e-1 * t1480;
-  t1485 = (t1455 + t1482) * t77 * t79;
-  t1489 = my_piecewise3(t84, 0, t551 * t312 / 0.4e1 + t1401 / 0.6e1 + t233 * t702 / 0.2e1 - t1384 + t1406 / 0.6e1 + t94 * t1485 / 0.4e1);
-  tv3rho2sigma8 = t5 * t1489 + 0.2e1 * t706;
+  t1068 = t433 * t118;
+  t1070 = t222 * tau[1];
+  t1072 = -0.15906077155555555556e-2 * t902 - 0.12542268444444444445e-2 * t1068 - 0.34206186666666666666e-2 * t1070;
+  t1074 = t108 * t433;
+  t1076 = t929 * t94;
+  t1078 = t562 * t236;
+  t1083 = t936 * t94;
+  t1085 = t545 * t438;
+  t1087 = t470 * t205;
+  t1089 = t94 * t438;
+  t1090 = t475 * t1089;
+  t1092 = t237 * t433;
+  t1094 = t236 * t94;
+  t1095 = t1094 * t429;
+  t1097 = t1072 * t125 - 0.16883735402277333333e-1 * t1074 - 0.373452e-2 * t1076 - 0.6e1 * t1078 * t210 - 0.3e1 * t564 * t438 - 0.560178e-2 * t1083 + 0.3453491332284e-2 * t1085 + 0.2987616e-1 * t1087 + 0.2240712e-1 * t1090 - 0.5477296e-1 * t1092 - 0.10360473996852e-1 * t1095;
+  t1098 = t125 * t205;
+  t1099 = t1098 * t210;
+  t1101 = t941 * t552;
+  t1103 = t445 * t205;
+  t1105 = t448 * t1089;
+  t1107 = t217 * t433;
+  t1109 = t284 * t474;
+  t1112 = t950 * t552;
+  t1114 = t94 * t429;
+  t1115 = t944 * t1114;
+  t1117 = t205 * t210;
+  t1118 = t448 * t1117;
+  t1120 = t955 * t1114;
+  t1122 = t475 * t1117;
+  t1124 = -0.18418620438848e-1 * t1099 + 0.2240712e-1 * t1101 + 0.1991744e-1 * t1103 + 0.1120356e-1 * t1105 - 0.36515306666666666667e-1 * t1107 + 0.12e2 * t1109 * t429 + 0.4481424e-1 * t1112 - 0.4481424e-1 * t1115 - 0.5975232e-1 * t1118 - 0.1120356e0 * t1120 - 0.11950464e0 * t1122;
+  t1127 = (t1097 + t1124) * t67 * t69;
+  t1131 = my_piecewise3(t88, 0, -t424 * t290 / 0.18e2 + t200 * t575 / 0.6e1 + t90 * t1127 / 0.4e1);
+  t1139 = my_piecewise3(t74, 0, -t487 * t290 / 0.18e2 + t247 * t575 / 0.6e1 + t133 * t1127 / 0.4e1);
+  tv3rho2sigma8 = 0.2e1 * t579 + 0.2e1 * t585 + rho[1] * (t1131 + t1139);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 8] += tv3rho2sigma8;
@@ -3839,86 +3805,76 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2lapl[ip*p->dim.v3rho2lapl + 5] += tv3rho2lapl5;
 
-  t1494 = t377 * t332;
-  t1499 = t384 * t332 / 0.18e2;
-  t1500 = t152 * t738;
-  t1502 = t188 * t36;
-  t1507 = t36 * t398;
-  t1510 = t326 * t434;
-  t1521 = t726 * t188;
-  t1528 = 0.96964420006296e-1 * t1502 * t389 + 0.4481424e-1 * t989 * t718 + 0.2240712e-1 * t408 * t1507 + 0.12e2 * t1510 * t389 + 0.8962848e-1 * t930 * t718 + 0.4481424e-1 * t435 * t1507 - 0.32321473335432e-1 * t712 * t398 - 0.746904e-2 * t977 * t36 - 0.6e1 * t1521 * t162 - 0.3e1 * t728 * t398 - 0.1120356e-1 * t984 * t36;
-  t1532 = -0.59290723555555555557e-2 * t420 + 0.28598576e-1 * t637 + 0.63552391111111111112e-2 * t635;
-  t1534 = t36 * t389;
-  t1547 = t1532 * t72 - 0.8962848e-1 * t992 * t1534 - 0.2240712e0 * t935 * t1534 - 0.746904e-1 * t630 - 0.33195733333333333333e-1 * t632 - 0.1493808e0 * t646 - 0.497936e-1 * t648 + 0.7182549630096e-1 * t625 + 0.248968e-1 * t627 + 0.373452e-1 * t644 + 0.10773824445144e0 * t623;
-  t1550 = (t1528 + t1547) * t77 * t79;
-  t1554 = my_piecewise3(t2, 0, t374 * t332 / 0.4e1 + t1494 / 0.6e1 + t147 * t738 / 0.2e1 - t1499 + t1500 / 0.6e1 + t27 * t1550 / 0.4e1);
-  tv3rho2tau0 = t5 * t1554 + 0.2e1 * t742;
+  t1151 = -0.59290723555555555557e-2 * t384 + 0.28598576e-1 * t515 + 0.63552391111111111112e-2 * t513;
+  t1153 = t26 * t353;
+  t1162 = t604 * t179;
+  t1171 = t26 * t362;
+  t1174 = t179 * t26;
+  t1177 = t1151 * t62 - 0.8962848e-1 * t827 * t1153 - 0.2240712e0 * t839 * t1153 - 0.32321473335432e-1 * t590 * t362 - 0.746904e-2 * t853 * t26 - 0.6e1 * t1162 * t153 - 0.3e1 * t606 * t362 - 0.1120356e-1 * t860 * t26 + 0.8962848e-1 * t834 * t596 + 0.4481424e-1 * t399 * t1171 + 0.96964420006296e-1 * t1174 * t353;
+  t1182 = t308 * t398;
+  t1193 = 0.4481424e-1 * t824 * t596 + 0.2240712e-1 * t372 * t1171 + 0.12e2 * t1182 * t353 - 0.746904e-1 * t508 - 0.33195733333333333333e-1 * t510 - 0.1493808e0 * t524 - 0.497936e-1 * t526 + 0.10773824445144e0 * t501 + 0.7182549630096e-1 * t503 + 0.248968e-1 * t505 + 0.373452e-1 * t522;
+  t1196 = (t1177 + t1193) * t67 * t69;
+  t1200 = my_piecewise3(t1, 0, -t348 * t314 / 0.18e2 + t143 * t616 / 0.6e1 + t18 * t1196 / 0.4e1);
+  t1208 = my_piecewise3(t74, 0, -t411 * t314 / 0.18e2 + t190 * t616 / 0.6e1 + t82 * t1196 / 0.4e1);
+  tv3rho2tau0 = 0.2e1 * t620 + 0.2e1 * t626 + rho[0] * (t1200 + t1208);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 0] += tv3rho2tau0;
 
-  t1559 = t464 * t352;
-  t1562 = t467 * t352 / 0.18e2;
-  t1564 = my_piecewise3(t84, 0, t461 * t352 / 0.4e1 + t1559 / 0.6e1 - t1562);
-  tv3rho2tau1 = t5 * t1564 + 0.2e1 * t749;
+  tv3rho2tau1 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 1] += tv3rho2tau1;
 
-  t1568 = t487 * t332;
-  t1575 = my_piecewise3(t2, 0, t484 * t332 / 0.4e1 + t1568 / 0.12e2 + t222 * t738 / 0.4e1 + t1494 / 0.12e2 - t1499 + t1500 / 0.12e2);
-  tv3rho2tau2 = t5 * t1575 + t742 + t754;
+  tv3rho2tau2 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 2] += tv3rho2tau2;
 
-  t1579 = t509 * t352;
-  t1584 = t209 * t784;
-  t1587 = my_piecewise3(t84, 0, t506 * t352 / 0.4e1 + t1579 / 0.12e2 + t1559 / 0.12e2 - t1562 + t206 * t784 / 0.4e1 + t1584 / 0.12e2);
-  tv3rho2tau3 = t5 * t1587 + t749 + t788;
+  tv3rho2tau3 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 3] += tv3rho2tau3;
 
-  t1594 = my_piecewise3(t2, 0, t534 * t332 / 0.4e1 + t1568 / 0.6e1 - t1499);
-  tv3rho2tau4 = t5 * t1594 + 0.2e1 * t754;
+  tv3rho2tau4 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 4] += tv3rho2tau4;
 
-  t1606 = -0.59290723555555555557e-2 * t589 + 0.28598576e-1 * t687 + 0.63552391111111111112e-2 * t685;
-  t1608 = t346 * t603;
-  t1613 = t103 * t567;
-  t1616 = t269 * t103;
-  t1623 = t772 * t269;
-  t1632 = t1606 * t130 + 0.12e2 * t1608 * t558 + 0.8962848e-1 * t1282 * t764 + 0.4481424e-1 * t604 * t1613 + 0.96964420006296e-1 * t1616 * t558 + 0.4481424e-1 * t1273 * t764 + 0.2240712e-1 * t577 * t1613 - 0.6e1 * t1623 * t243 - 0.3e1 * t774 * t567 - 0.1120356e-1 * t1253 * t103 - 0.32321473335432e-1 * t758 * t567;
-  t1635 = t103 * t558;
-  t1648 = -0.746904e-2 * t1266 * t103 - 0.8962848e-1 * t1276 * t1635 - 0.2240712e0 * t1287 * t1635 - 0.746904e-1 * t680 - 0.33195733333333333333e-1 * t682 - 0.1493808e0 * t696 - 0.497936e-1 * t698 + 0.10773824445144e0 * t673 + 0.7182549630096e-1 * t675 + 0.248968e-1 * t677 + 0.373452e-1 * t694;
-  t1651 = (t1632 + t1648) * t77 * t79;
-  t1655 = my_piecewise3(t84, 0, t551 * t352 / 0.4e1 + t1579 / 0.6e1 + t233 * t784 / 0.2e1 - t1562 + t1584 / 0.6e1 + t94 * t1651 / 0.4e1);
-  tv3rho2tau5 = t5 * t1655 + 0.2e1 * t788;
+  t1217 = t98 * t438;
+  t1220 = t236 * t98;
+  t1227 = t332 * t474;
+  t1235 = -0.59290723555555555557e-2 * t460 + 0.28598576e-1 * t560 + 0.63552391111111111112e-2 * t558;
+  t1241 = t645 * t236;
+  t1246 = 0.4481424e-1 * t475 * t1217 + 0.96964420006296e-1 * t1220 * t429 + 0.4481424e-1 * t941 * t637 + 0.2240712e-1 * t448 * t1217 + 0.12e2 * t1227 * t429 + 0.8962848e-1 * t950 * t637 + t1235 * t125 - 0.32321473335432e-1 * t631 * t438 - 0.746904e-2 * t929 * t98 - 0.6e1 * t1241 * t210 - 0.3e1 * t647 * t438;
+  t1249 = t98 * t429;
+  t1262 = -0.1120356e-1 * t936 * t98 - 0.8962848e-1 * t944 * t1249 - 0.2240712e0 * t955 * t1249 - 0.746904e-1 * t553 - 0.33195733333333333333e-1 * t555 - 0.1493808e0 * t569 - 0.497936e-1 * t571 + 0.10773824445144e0 * t546 + 0.7182549630096e-1 * t548 + 0.248968e-1 * t550 + 0.373452e-1 * t567;
+  t1265 = (t1246 + t1262) * t67 * t69;
+  t1269 = my_piecewise3(t88, 0, -t424 * t338 / 0.18e2 + t200 * t657 / 0.6e1 + t90 * t1265 / 0.4e1);
+  t1277 = my_piecewise3(t74, 0, -t487 * t338 / 0.18e2 + t247 * t657 / 0.6e1 + t133 * t1265 / 0.4e1);
+  tv3rho2tau5 = 0.2e1 * t661 + 0.2e1 * t667 + rho[1] * (t1269 + t1277);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 5] += tv3rho2tau5;
 
-  t1660 = t152 * t800 / 0.12e2;
-  t1661 = t188 * t60;
-  t1662 = t1661 * t162;
-  t1664 = t72 * t174;
-  t1666 = t989 * t60;
-  t1668 = t60 * t162;
-  t1669 = t992 * t1668;
-  t1671 = t408 * t174;
-  t1673 = t1325 * t32;
-  t1675 = t1350 * t629;
-  t1677 = t641 * t157;
-  t1679 = t930 * t60;
-  t1681 = t935 * t1668;
-  t1683 = t435 * t174;
-  t1685 = 0.8207669355935813448e-4 * t1662 + 0.14591412188330335019e-3 * t1664 + 0.209199594456e-4 * t1666 - 0.836798377824e-4 * t1669 - 0.1115731170432e-3 * t1671 - 0.1120356e-1 * t1673 + 0.4481424e-1 * t1675 + 0.2987616e-1 * t1677 + 0.418399188912e-4 * t1679 - 0.209199594456e-3 * t1681 - 0.2231462340864e-3 * t1683;
-  t1687 = t1685 * t77 * t79;
-  t1691 = my_piecewise3(t2, 0, t147 * t800 / 0.4e1 + t1660 + t27 * t1687 / 0.4e1);
-  tv3rhosigma20 = t5 * t1691 + t803;
+  t1282 = t179 * t50;
+  t1283 = t1282 * t153;
+  t1285 = t62 * t165;
+  t1287 = t824 * t50;
+  t1289 = t50 * t153;
+  t1290 = t827 * t1289;
+  t1292 = t372 * t165;
+  t1294 = t999 * t22;
+  t1296 = t1016 * t507;
+  t1298 = t519 * t148;
+  t1300 = t834 * t50;
+  t1302 = t839 * t1289;
+  t1304 = t399 * t165;
+  t1306 = 0.8207669355935813448e-4 * t1283 + 0.14591412188330335019e-3 * t1285 + 0.209199594456e-4 * t1287 - 0.836798377824e-4 * t1290 - 0.1115731170432e-3 * t1292 - 0.1120356e-1 * t1294 + 0.4481424e-1 * t1296 + 0.2987616e-1 * t1298 + 0.418399188912e-4 * t1300 - 0.209199594456e-3 * t1302 - 0.2231462340864e-3 * t1304;
+  t1308 = t1306 * t67 * t69;
+  t1312 = my_piecewise3(t1, 0, t143 * t680 / 0.12e2 + t18 * t1308 / 0.4e1);
+  t1318 = my_piecewise3(t74, 0, t190 * t680 / 0.12e2 + t82 * t1308 / 0.4e1);
+  tv3rhosigma20 = t683 + t686 + rho[0] * (t1312 + t1318);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 0] += tv3rhosigma20;
@@ -3943,15 +3899,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 4] += tv3rhosigma24;
 
-  t1696 = t209 * t814 / 0.12e2;
-  t1698 = my_piecewise3(t84, 0, t206 * t814 / 0.4e1 + t1696);
-  tv3rhosigma25 = t5 * t1698 + t817;
+  tv3rhosigma25 = 0.e0;
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 5] += tv3rhosigma25;
 
-  t1703 = my_piecewise3(t2, 0, t222 * t800 / 0.4e1 + t1660);
-  tv3rhosigma26 = t5 * t1703 + t803;
+  tv3rhosigma26 = 0.e0;
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 6] += tv3rhosigma26;
@@ -3976,23 +3929,24 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 10] += tv3rhosigma210;
 
-  t1707 = t269 * t119;
-  t1708 = t1707 * t243;
-  t1710 = t130 * t255;
-  t1712 = t1273 * t119;
-  t1714 = t119 * t243;
-  t1715 = t1276 * t1714;
-  t1717 = t577 * t255;
-  t1719 = t1434 * t99;
-  t1721 = t1461 * t679;
-  t1723 = t691 * t238;
-  t1725 = t1282 * t119;
-  t1727 = t1287 * t1714;
-  t1729 = t604 * t255;
-  t1731 = 0.8207669355935813448e-4 * t1708 + 0.14591412188330335019e-3 * t1710 + 0.209199594456e-4 * t1712 - 0.836798377824e-4 * t1715 - 0.1115731170432e-3 * t1717 - 0.1120356e-1 * t1719 + 0.4481424e-1 * t1721 + 0.2987616e-1 * t1723 + 0.418399188912e-4 * t1725 - 0.209199594456e-3 * t1727 - 0.2231462340864e-3 * t1729;
-  t1733 = t1731 * t77 * t79;
-  t1737 = my_piecewise3(t84, 0, t233 * t814 / 0.4e1 + t1696 + t94 * t1733 / 0.4e1);
-  tv3rhosigma211 = t5 * t1737 + t817;
+  t1323 = t236 * t114;
+  t1324 = t1323 * t210;
+  t1326 = t125 * t222;
+  t1328 = t941 * t114;
+  t1330 = t114 * t210;
+  t1331 = t944 * t1330;
+  t1333 = t448 * t222;
+  t1335 = t1078 * t94;
+  t1337 = t1109 * t552;
+  t1339 = t564 * t205;
+  t1341 = t950 * t114;
+  t1343 = t955 * t1330;
+  t1345 = t475 * t222;
+  t1347 = 0.8207669355935813448e-4 * t1324 + 0.14591412188330335019e-3 * t1326 + 0.209199594456e-4 * t1328 - 0.836798377824e-4 * t1331 - 0.1115731170432e-3 * t1333 - 0.1120356e-1 * t1335 + 0.4481424e-1 * t1337 + 0.2987616e-1 * t1339 + 0.418399188912e-4 * t1341 - 0.209199594456e-3 * t1343 - 0.2231462340864e-3 * t1345;
+  t1349 = t1347 * t67 * t69;
+  t1353 = my_piecewise3(t88, 0, t200 * t698 / 0.12e2 + t90 * t1349 / 0.4e1);
+  t1359 = my_piecewise3(t74, 0, t247 * t698 / 0.12e2 + t133 * t1349 / 0.4e1);
+  tv3rhosigma211 = t701 + t704 + rho[1] * (t1353 + t1359);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 11] += tv3rhosigma211;
@@ -4057,21 +4011,21 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmalapl[ip*p->dim.v3rhosigmalapl + 11] += tv3rhosigmalapl11;
 
-  t1742 = t152 * t830 / 0.12e2;
-  t1743 = t188 * t321;
-  t1744 = t1743 * t162;
-  t1747 = t989 * t321;
-  t1749 = t321 * t162;
-  t1750 = t992 * t1749;
-  t1753 = t1521 * t32;
-  t1755 = t1510 * t629;
-  t1757 = t728 * t157;
-  t1764 = t930 * t321;
-  t1766 = t935 * t1749;
-  t1769 = 0.87099960737039626896e-3 * t1744 + 0.12581105439794612774e-2 * t790 + 0.418399188912e-4 * t1747 - 0.1673596755648e-3 * t1750 - 0.1813063151952e-3 * t792 - 0.560178e-2 * t1753 + 0.2240712e-1 * t1755 + 0.1493808e-1 * t1757 - 0.1120356e-1 * t1325 * t36 + 0.4481424e-1 * t1350 * t718 + 0.186726e-1 * t794 + 0.836798377824e-4 * t1764 - 0.418399188912e-3 * t1766 - 0.3626126303904e-3 * t796;
-  t1771 = t1769 * t77 * t79;
-  t1775 = my_piecewise3(t2, 0, t147 * t830 / 0.4e1 + t1742 + t27 * t1771 / 0.4e1);
-  tv3rhosigmatau0 = t5 * t1775 + t833;
+  t1364 = t179 * t303;
+  t1365 = t1364 * t153;
+  t1368 = t824 * t303;
+  t1370 = t303 * t153;
+  t1371 = t827 * t1370;
+  t1374 = t1162 * t22;
+  t1376 = t1182 * t507;
+  t1378 = t606 * t148;
+  t1385 = t834 * t303;
+  t1387 = t839 * t1370;
+  t1390 = 0.87099960737039626896e-3 * t1365 + 0.12581105439794612774e-2 * t670 + 0.418399188912e-4 * t1368 - 0.1673596755648e-3 * t1371 - 0.1813063151952e-3 * t672 - 0.560178e-2 * t1374 + 0.2240712e-1 * t1376 + 0.1493808e-1 * t1378 - 0.1120356e-1 * t999 * t26 + 0.4481424e-1 * t1016 * t596 + 0.186726e-1 * t674 + 0.836798377824e-4 * t1385 - 0.418399188912e-3 * t1387 - 0.3626126303904e-3 * t676;
+  t1392 = t1390 * t67 * t69;
+  t1396 = my_piecewise3(t1, 0, t143 * t718 / 0.12e2 + t18 * t1392 / 0.4e1);
+  t1402 = my_piecewise3(t74, 0, t190 * t718 / 0.12e2 + t82 * t1392 / 0.4e1);
+  tv3rhosigmatau0 = t721 + t724 + rho[0] * (t1396 + t1402);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 0] += tv3rhosigmatau0;
@@ -4096,15 +4050,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 4] += tv3rhosigmatau4;
 
-  t1780 = t209 * t846 / 0.12e2;
-  t1782 = my_piecewise3(t84, 0, t206 * t846 / 0.4e1 + t1780);
-  tv3rhosigmatau5 = t5 * t1782 + t849;
+  tv3rhosigmatau5 = 0.e0;
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 5] += tv3rhosigmatau5;
 
-  t1787 = my_piecewise3(t2, 0, t222 * t830 / 0.4e1 + t1742);
-  tv3rhosigmatau6 = t5 * t1787 + t833;
+  tv3rhosigmatau6 = 0.e0;
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 6] += tv3rhosigmatau6;
@@ -4129,20 +4080,21 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 10] += tv3rhosigmatau10;
 
-  t1791 = t269 * t341;
-  t1792 = t1791 * t243;
-  t1795 = t1273 * t341;
-  t1797 = t341 * t243;
-  t1798 = t1276 * t1797;
-  t1801 = t1623 * t99;
-  t1803 = t1608 * t679;
-  t1805 = t774 * t238;
-  t1812 = t1282 * t341;
-  t1814 = t1287 * t1797;
-  t1817 = 0.87099960737039626896e-3 * t1792 + 0.12581105439794612774e-2 * t804 + 0.418399188912e-4 * t1795 - 0.1673596755648e-3 * t1798 - 0.1813063151952e-3 * t806 - 0.560178e-2 * t1801 + 0.2240712e-1 * t1803 + 0.1493808e-1 * t1805 - 0.1120356e-1 * t1434 * t103 + 0.4481424e-1 * t1461 * t764 + 0.186726e-1 * t808 + 0.836798377824e-4 * t1812 - 0.418399188912e-3 * t1814 - 0.3626126303904e-3 * t810;
-  t1819 = t1817 * t77 * t79;
-  t1823 = my_piecewise3(t84, 0, t233 * t846 / 0.4e1 + t1780 + t94 * t1819 / 0.4e1);
-  tv3rhosigmatau11 = t5 * t1823 + t849;
+  t1407 = t236 * t327;
+  t1408 = t1407 * t210;
+  t1411 = t941 * t327;
+  t1413 = t327 * t210;
+  t1414 = t944 * t1413;
+  t1417 = t1241 * t94;
+  t1419 = t1227 * t552;
+  t1421 = t647 * t205;
+  t1428 = t950 * t327;
+  t1430 = t955 * t1413;
+  t1433 = 0.87099960737039626896e-3 * t1408 + 0.12581105439794612774e-2 * t688 + 0.418399188912e-4 * t1411 - 0.1673596755648e-3 * t1414 - 0.1813063151952e-3 * t690 - 0.560178e-2 * t1417 + 0.2240712e-1 * t1419 + 0.1493808e-1 * t1421 - 0.1120356e-1 * t1078 * t98 + 0.4481424e-1 * t1109 * t637 + 0.186726e-1 * t692 + 0.836798377824e-4 * t1428 - 0.418399188912e-3 * t1430 - 0.3626126303904e-3 * t694;
+  t1435 = t1433 * t67 * t69;
+  t1439 = my_piecewise3(t88, 0, t200 * t738 / 0.12e2 + t90 * t1435 / 0.4e1);
+  t1445 = my_piecewise3(t74, 0, t247 * t738 / 0.12e2 + t133 * t1435 / 0.4e1);
+  tv3rhosigmatau11 = t741 + t744 + rho[1] * (t1439 + t1445);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 11] += tv3rhosigmatau11;
@@ -4217,13 +4169,13 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rholapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rholapltau[ip*p->dim.v3rholapltau + 7] += tv3rholapltau7;
 
-  t1828 = t152 * t862 / 0.12e2;
-  t1829 = t188 * t851;
-  t1835 = t851 * t162;
-  t1849 = -0.79373536247558474622e-2 * t1829 * t162 - 0.8819281805284274958e-2 * t818 + 0.836798377824e-4 * t989 * t851 - 0.3347193511296e-3 * t992 * t1835 - 0.278932792608e-3 * t820 - 0.2240712e-1 * t1521 * t36 + 0.8962848e-1 * t1510 * t718 + 0.373452e-1 * t822 + 0.1673596755648e-3 * t930 * t851 - 0.836798377824e-3 * t935 * t1835 - 0.557865585216e-3 * t826;
-  t1851 = t1849 * t77 * t79;
-  t1855 = my_piecewise3(t2, 0, t147 * t862 / 0.4e1 + t1828 + t27 * t1851 / 0.4e1);
-  tv3rhotau20 = t5 * t1855 + t865;
+  t1450 = t179 * t747;
+  t1456 = t747 * t153;
+  t1470 = -0.79373536247558474622e-2 * t1450 * t153 - 0.8819281805284274958e-2 * t706 + 0.836798377824e-4 * t824 * t747 - 0.3347193511296e-3 * t827 * t1456 - 0.278932792608e-3 * t708 - 0.2240712e-1 * t1162 * t26 + 0.8962848e-1 * t1182 * t596 + 0.373452e-1 * t710 + 0.1673596755648e-3 * t834 * t747 - 0.836798377824e-3 * t839 * t1456 - 0.557865585216e-3 * t714;
+  t1472 = t1470 * t67 * t69;
+  t1476 = my_piecewise3(t1, 0, t143 * t758 / 0.12e2 + t18 * t1472 / 0.4e1);
+  t1482 = my_piecewise3(t74, 0, t190 * t758 / 0.12e2 + t82 * t1472 / 0.4e1);
+  tv3rhotau20 = t761 + t764 + rho[0] * (t1476 + t1482);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 0] += tv3rhotau20;
@@ -4233,15 +4185,12 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 1] += tv3rhotau21;
 
-  t1860 = t209 * t878 / 0.12e2;
-  t1862 = my_piecewise3(t84, 0, t206 * t878 / 0.4e1 + t1860);
-  tv3rhotau22 = t5 * t1862 + t881;
+  tv3rhotau22 = 0.e0;
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 2] += tv3rhotau22;
 
-  t1867 = my_piecewise3(t2, 0, t222 * t862 / 0.4e1 + t1828);
-  tv3rhotau23 = t5 * t1867 + t865;
+  tv3rhotau23 = 0.e0;
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 3] += tv3rhotau23;
@@ -4251,24 +4200,26 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 4] += tv3rhotau24;
 
-  t1871 = t269 * t867;
-  t1877 = t867 * t243;
-  t1891 = -0.79373536247558474622e-2 * t1871 * t243 - 0.8819281805284274958e-2 * t834 + 0.836798377824e-4 * t1273 * t867 - 0.3347193511296e-3 * t1276 * t1877 - 0.278932792608e-3 * t836 - 0.2240712e-1 * t1623 * t103 + 0.8962848e-1 * t1608 * t764 + 0.373452e-1 * t838 + 0.1673596755648e-3 * t1282 * t867 - 0.836798377824e-3 * t1287 * t1877 - 0.557865585216e-3 * t842;
-  t1893 = t1891 * t77 * t79;
-  t1897 = my_piecewise3(t84, 0, t233 * t878 / 0.4e1 + t1860 + t94 * t1893 / 0.4e1);
-  tv3rhotau25 = t5 * t1897 + t881;
+  t1487 = t236 * t767;
+  t1493 = t767 * t210;
+  t1507 = -0.79373536247558474622e-2 * t1487 * t210 - 0.8819281805284274958e-2 * t726 + 0.836798377824e-4 * t941 * t767 - 0.3347193511296e-3 * t944 * t1493 - 0.278932792608e-3 * t728 - 0.2240712e-1 * t1241 * t98 + 0.8962848e-1 * t1227 * t637 + 0.373452e-1 * t730 + 0.1673596755648e-3 * t950 * t767 - 0.836798377824e-3 * t955 * t1493 - 0.557865585216e-3 * t734;
+  t1509 = t1507 * t67 * t69;
+  t1513 = my_piecewise3(t88, 0, t200 * t778 / 0.12e2 + t90 * t1509 / 0.4e1);
+  t1519 = my_piecewise3(t74, 0, t247 * t778 / 0.12e2 + t133 * t1509 / 0.4e1);
+  tv3rhotau25 = t781 + t784 + rho[1] * (t1513 + t1519);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 5] += tv3rhotau25;
 
-  t1899 = 0.1e1 / t941;
-  t1900 = t188 * t1899;
-  t1902 = t992 * t1899;
-  t1904 = t1350 * t60;
-  t1906 = t935 * t1899;
-  t1910 = (0.60643033978065033739e-6 * t1900 - 0.156252013897564224e-6 * t1902 + 0.1255197566736e-3 * t1904 - 0.39063003474391056e-6 * t1906) * t77 * t79;
-  t1913 = my_piecewise3(t2, 0, t27 * t1910 / 0.4e1);
-  tv3sigma30 = t5 * t1913;
+  t1522 = 0.1e1 / t795;
+  t1523 = t179 * t1522;
+  t1525 = t827 * t1522;
+  t1527 = t1016 * t50;
+  t1529 = t839 * t1522;
+  t1533 = (0.60643033978065033739e-6 * t1523 - 0.156252013897564224e-6 * t1525 + 0.1255197566736e-3 * t1527 - 0.39063003474391056e-6 * t1529) * t67 * t69;
+  t1536 = my_piecewise3(t1, 0, t18 * t1533 / 0.4e1);
+  t1539 = my_piecewise3(t74, 0, t82 * t1533 / 0.4e1);
+  tv3sigma30 = rho[0] * (t1536 + t1539);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 0] += tv3sigma30;
@@ -4313,14 +4264,15 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 8] += tv3sigma38;
 
-  t1914 = 0.1e1 / t1224;
-  t1915 = t269 * t1914;
-  t1917 = t1276 * t1914;
-  t1919 = t1461 * t119;
-  t1921 = t1287 * t1914;
-  t1925 = (0.60643033978065033739e-6 * t1915 - 0.156252013897564224e-6 * t1917 + 0.1255197566736e-3 * t1919 - 0.39063003474391056e-6 * t1921) * t77 * t79;
-  t1928 = my_piecewise3(t84, 0, t94 * t1925 / 0.4e1);
-  tv3sigma39 = t5 * t1928;
+  t1541 = 0.1e1 / t892;
+  t1542 = t236 * t1541;
+  t1544 = t944 * t1541;
+  t1546 = t1109 * t114;
+  t1548 = t955 * t1541;
+  t1552 = (0.60643033978065033739e-6 * t1542 - 0.156252013897564224e-6 * t1544 + 0.1255197566736e-3 * t1546 - 0.39063003474391056e-6 * t1548) * t67 * t69;
+  t1555 = my_piecewise3(t88, 0, t90 * t1552 / 0.4e1);
+  t1558 = my_piecewise3(t74, 0, t133 * t1552 / 0.4e1);
+  tv3sigma39 = rho[1] * (t1555 + t1558);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 9] += tv3sigma39;
@@ -4385,15 +4337,16 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2lapl[ip*p->dim.v3sigma2lapl + 11] += tv3sigma2lapl11;
 
-  t1929 = 0.1e1 / t413;
-  t1930 = t188 * t1929;
-  t1932 = t992 * t1929;
-  t1934 = t1510 * t60;
-  t1936 = t1350 * t321;
-  t1938 = t935 * t1929;
-  t1942 = (0.34422631716988526716e-5 * t1930 - 0.312504027795128448e-6 * t1932 + 0.418399188912e-4 * t1934 + 0.1673596755648e-3 * t1936 - 0.78126006948782112e-6 * t1938) * t77 * t79;
-  t1945 = my_piecewise3(t2, 0, t27 * t1942 / 0.4e1);
-  tv3sigma2tau0 = t5 * t1945;
+  t1560 = 0.1e1 / t377;
+  t1561 = t179 * t1560;
+  t1563 = t827 * t1560;
+  t1565 = t1182 * t50;
+  t1567 = t1016 * t303;
+  t1569 = t839 * t1560;
+  t1573 = (0.34422631716988526716e-5 * t1561 - 0.312504027795128448e-6 * t1563 + 0.418399188912e-4 * t1565 + 0.1673596755648e-3 * t1567 - 0.78126006948782112e-6 * t1569) * t67 * t69;
+  t1576 = my_piecewise3(t1, 0, t18 * t1573 / 0.4e1);
+  t1579 = my_piecewise3(t74, 0, t82 * t1573 / 0.4e1);
+  tv3sigma2tau0 = rho[0] * (t1576 + t1579);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 0] += tv3sigma2tau0;
@@ -4448,15 +4401,16 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 10] += tv3sigma2tau10;
 
-  t1946 = 0.1e1 / t582;
-  t1947 = t269 * t1946;
-  t1949 = t1276 * t1946;
-  t1951 = t1608 * t119;
-  t1953 = t1461 * t341;
-  t1955 = t1287 * t1946;
-  t1959 = (0.34422631716988526716e-5 * t1947 - 0.312504027795128448e-6 * t1949 + 0.418399188912e-4 * t1951 + 0.1673596755648e-3 * t1953 - 0.78126006948782112e-6 * t1955) * t77 * t79;
-  t1962 = my_piecewise3(t84, 0, t94 * t1959 / 0.4e1);
-  tv3sigma2tau11 = t5 * t1962;
+  t1581 = 0.1e1 / t453;
+  t1582 = t236 * t1581;
+  t1584 = t944 * t1581;
+  t1586 = t1227 * t114;
+  t1588 = t1109 * t327;
+  t1590 = t955 * t1581;
+  t1594 = (0.34422631716988526716e-5 * t1582 - 0.312504027795128448e-6 * t1584 + 0.418399188912e-4 * t1586 + 0.1673596755648e-3 * t1588 - 0.78126006948782112e-6 * t1590) * t67 * t69;
+  t1597 = my_piecewise3(t88, 0, t90 * t1594 / 0.4e1);
+  t1600 = my_piecewise3(t74, 0, t133 * t1594 / 0.4e1);
+  tv3sigma2tau11 = rho[1] * (t1597 + t1600);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 11] += tv3sigma2tau11;
@@ -4566,14 +4520,15 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmalapltau[ip*p->dim.v3sigmalapltau + 11] += tv3sigmalapltau11;
 
-  t1963 = 0.1e1 / t172;
-  t1964 = t188 * t1963;
-  t1966 = t992 * t1963;
-  t1968 = t1510 * t321;
-  t1972 = t935 * t1963;
-  t1976 = (-0.93702684018599906632e-5 * t1964 - 0.625008055590256896e-6 * t1966 + 0.1673596755648e-3 * t1968 + 0.1673596755648e-3 * t1350 * t851 - 0.156252013897564224e-5 * t1972) * t77 * t79;
-  t1979 = my_piecewise3(t2, 0, t27 * t1976 / 0.4e1);
-  tv3sigmatau20 = t5 * t1979;
+  t1602 = 0.1e1 / t163;
+  t1603 = t179 * t1602;
+  t1605 = t827 * t1602;
+  t1607 = t1182 * t303;
+  t1611 = t839 * t1602;
+  t1615 = (-0.93702684018599906632e-5 * t1603 - 0.625008055590256896e-6 * t1605 + 0.1673596755648e-3 * t1607 + 0.1673596755648e-3 * t1016 * t747 - 0.156252013897564224e-5 * t1611) * t67 * t69;
+  t1618 = my_piecewise3(t1, 0, t18 * t1615 / 0.4e1);
+  t1621 = my_piecewise3(t74, 0, t82 * t1615 / 0.4e1);
+  tv3sigmatau20 = rho[0] * (t1618 + t1621);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 0] += tv3sigmatau20;
@@ -4613,14 +4568,15 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 7] += tv3sigmatau27;
 
-  t1980 = 0.1e1 / t253;
-  t1981 = t269 * t1980;
-  t1983 = t1276 * t1980;
-  t1985 = t1608 * t341;
-  t1989 = t1287 * t1980;
-  t1993 = (-0.93702684018599906632e-5 * t1981 - 0.625008055590256896e-6 * t1983 + 0.1673596755648e-3 * t1985 + 0.1673596755648e-3 * t1461 * t867 - 0.156252013897564224e-5 * t1989) * t77 * t79;
-  t1996 = my_piecewise3(t84, 0, t94 * t1993 / 0.4e1);
-  tv3sigmatau28 = t5 * t1996;
+  t1623 = 0.1e1 / t220;
+  t1624 = t236 * t1623;
+  t1626 = t944 * t1623;
+  t1628 = t1227 * t327;
+  t1632 = t955 * t1623;
+  t1636 = (-0.93702684018599906632e-5 * t1624 - 0.625008055590256896e-6 * t1626 + 0.1673596755648e-3 * t1628 + 0.1673596755648e-3 * t1109 * t767 - 0.156252013897564224e-5 * t1632) * t67 * t69;
+  t1639 = my_piecewise3(t88, 0, t90 * t1636 / 0.4e1);
+  t1642 = my_piecewise3(t74, 0, t133 * t1636 / 0.4e1);
+  tv3sigmatau28 = rho[1] * (t1639 + t1642);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 8] += tv3sigmatau28;
@@ -4705,10 +4661,11 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3lapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3lapltau2[ip*p->dim.v3lapltau2 + 5] += tv3lapltau25;
 
-  t1997 = 0.1e1 / t58;
-  t2008 = (-0.9267732575330097334e-4 * t188 * t1997 - 0.1250016111180513792e-5 * t992 * t1997 + 0.5020790266944e-3 * t1510 * t851 - 0.312504027795128448e-5 * t935 * t1997) * t77 * t79;
-  t2011 = my_piecewise3(t2, 0, t27 * t2008 / 0.4e1);
-  tv3tau30 = t5 * t2011;
+  t1644 = 0.1e1 / t48;
+  t1655 = (-0.9267732575330097334e-4 * t179 * t1644 - 0.1250016111180513792e-5 * t827 * t1644 + 0.5020790266944e-3 * t1182 * t747 - 0.312504027795128448e-5 * t839 * t1644) * t67 * t69;
+  t1658 = my_piecewise3(t1, 0, t18 * t1655 / 0.4e1);
+  t1661 = my_piecewise3(t74, 0, t82 * t1655 / 0.4e1);
+  tv3tau30 = rho[0] * (t1658 + t1661);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 0] += tv3tau30;
@@ -4723,10 +4680,11 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 2] += tv3tau32;
 
-  t2012 = 0.1e1 / t117;
-  t2023 = (-0.9267732575330097334e-4 * t269 * t2012 - 0.1250016111180513792e-5 * t1276 * t2012 + 0.5020790266944e-3 * t1608 * t867 - 0.312504027795128448e-5 * t1287 * t2012) * t77 * t79;
-  t2026 = my_piecewise3(t84, 0, t94 * t2023 / 0.4e1);
-  tv3tau33 = t5 * t2026;
+  t1663 = 0.1e1 / t112;
+  t1674 = (-0.9267732575330097334e-4 * t236 * t1663 - 0.1250016111180513792e-5 * t944 * t1663 + 0.5020790266944e-3 * t1227 * t767 - 0.312504027795128448e-5 * t955 * t1663) * t67 * t69;
+  t1677 = my_piecewise3(t88, 0, t90 * t1674 / 0.4e1);
+  t1680 = my_piecewise3(t74, 0, t133 * t1674 / 0.4e1);
+  tv3tau33 = rho[1] * (t1677 + t1680);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 3] += tv3tau33;
@@ -4740,410 +4698,349 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  double t2, t3, t4, t5, t6, t9, t10, t13;
-  double t14, t15, t17, t18, t19, t20, t21, t22;
-  double t24, t25, t26, t27, t28, t29, t30, t32;
-  double t33, t36, t37, t39, t40, t41, t42, t43;
-  double t44, t45, t46, t51, t52, t53, t54, t56;
-  double t57, t58, t60, t64, t65, t68, t70, t71;
-  double t72, t76, t77, t79, t80, t83, t84, t85;
-  double t87, t88, t89, t90, t92, t93, t94, t95;
-  double t96, t97, t99, t100, t103, t104, t106, t111;
-  double t112, t113, t115, t116, t117, t119, t123, t126;
-  double t128, t129, t130, t134, t137, tzk0;
+  double t1, t2, t3, t4, t5, t6, t7, t8;
+  double t9, t11, t12, t13, t15, t16, t17, t18;
+  double t19, t20, t22, t23, t26, t27, t29, t30;
+  double t31, t32, t33, t34, t35, t36, t41, t42;
+  double t43, t44, t46, t47, t48, t50, t54, t55;
+  double t58, t60, t61, t62, t66, t67, t69, t70;
+  double t73, t74, t75, t76, t78, t80, t81, t82;
+  double t85, t88, t89, t90, t91, t92, t94, t95;
+  double t98, t99, t101, t106, t107, t108, t110, t111;
+  double t112, t114, t118, t121, t123, t124, t125, t129;
+  double t132, t133, t136, tzk0;
 
-  double t138, t139, t140, t142, t145, t146, t147, t150;
-  double t151, t152, t154, t155, t157, t158, t160, t162;
-  double t167, t169, t172, t174, t179, t182, t185, t187;
-  double t188, t189, t194, t198, t199, t201, t204, t205;
-  double t206, t209, t211, t213, tvrho0, t217, t220, t221;
-  double t222, t226, t228, t231, t232, t233, t236, t238;
-  double t239, t241, t243, t248, t250, t253, t255, t260;
-  double t263, t266, t268, t269, t270, t275, t279, tvrho1;
-  double t282, t284, t287, t289, t291, t295, t298, tvsigma0;
-  double tvsigma1, t299, t301, t304, t306, t308, t312, t315;
-  double tvsigma2, tvlapl0, tvlapl1, t321, t326, t332, t335, tvtau0;
-  double t341, t346, t352, t355, tvtau1;
+  double t142, t143, t146, t148, t149, t151, t153, t158;
+  double t160, t163, t165, t170, t173, t176, t178, t179;
+  double t180, t185, t189, t190, t196, tvrho0, t199, t200;
+  double t203, t205, t206, t208, t210, t215, t217, t220;
+  double t222, t227, t230, t233, t235, t236, t237, t242;
+  double t246, t247, t253, tvrho1, t256, t258, t261, t263;
+  double t265, t269, t272, t275, tvsigma0, tvsigma1, t277, t279;
+  double t282, t284, t286, t290, t293, t296, tvsigma2, tvlapl0;
+  double tvlapl1, t303, t308, t314, t317, t320, tvtau0, t327;
+  double t332, t338, t341, t344, tvtau1;
 
-  double t358, t359, t360, t363, t364, t365, t368, t372;
-  double t373, t374, t377, t378, t383, t384, t386, t387;
-  double t389, t393, t394, t396, t398, t403, t405, t408;
-  double t413, t415, t420, t423, t428, t430, t434, t435;
-  double t442, t446, t447, t448, t449, t452, t455, t459;
-  double t460, t461, t464, t465, t467, t469, t471, tv2rho20;
-  double t474, t478, t482, t483, t484, t487, t488, t495;
-  double t496, t500, t504, t505, t506, t509, t510, t515;
-  double t518, tv2rho21, t523, t528, t532, t533, t534, t539;
-  double t540, t545, t549, t550, t551, t558, t562, t563;
-  double t565, t567, t572, t574, t577, t582, t584, t589;
-  double t592, t597, t599, t603, t604, t611, t615, tv2rho22;
-  double t621, t622, t623, t625, t627, t629, t630, t632;
-  double t635, t637, t639, t641, t644, t646, t648, t652;
-  double t656, tv2rhosigma0, tv2rhosigma1, t661, t663, tv2rhosigma2, t668, tv2rhosigma3;
-  double tv2rhosigma4, t672, t673, t675, t677, t679, t680, t682;
-  double t685, t687, t689, t691, t694, t696, t698, t702;
-  double t706, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2, tv2rholapl3, t711, t712;
-  double t718, t726, t728, t738, t742, tv2rhotau0, t747, t749;
-  double tv2rhotau1, t754, tv2rhotau2, t758, t764, t772, t774, t784;
-  double t788, tv2rhotau3, t790, t792, t794, t796, t800, t803;
-  double tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t804, t806, t808;
-  double t810, t814, t817, tv2sigma25, tv2sigmalapl0, tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3;
-  double tv2sigmalapl4, tv2sigmalapl5, t818, t820, t822, t826, t830, t833;
-  double tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3, tv2sigmatau4, t834, t836, t838;
-  double t842, t846, t849, tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0;
-  double tv2lapltau1, tv2lapltau2, tv2lapltau3, t851, t862, t865, tv2tau20, tv2tau21;
-  double t867, t878, t881, tv2tau22;
+  double t348, t353, t357, t358, t360, t362, t367, t369;
+  double t372, t377, t379, t384, t387, t392, t394, t398;
+  double t399, t406, t410, t411, t419, tv2rho20, tv2rho21, t424;
+  double t429, t433, t434, t436, t438, t443, t445, t448;
+  double t453, t455, t460, t463, t468, t470, t474, t475;
+  double t482, t486, t487, t495, tv2rho22, t500, t501, t503;
+  double t505, t507, t508, t510, t513, t515, t517, t519;
+  double t522, t524, t526, t530, t534, t540, tv2rhosigma0, tv2rhosigma1;
+  double tv2rhosigma2, tv2rhosigma3, tv2rhosigma4, t545, t546, t548, t550, t552;
+  double t553, t555, t558, t560, t562, t564, t567, t569;
+  double t571, t575, t579, t585, tv2rhosigma5, tv2rholapl0, tv2rholapl1, tv2rholapl2;
+  double tv2rholapl3, t590, t596, t604, t606, t616, t620, t626;
+  double tv2rhotau0, tv2rhotau1, tv2rhotau2, t631, t637, t645, t647, t657;
+  double t661, t667, tv2rhotau3, t670, t672, t674, t676, t680;
+  double t683, t686, tv2sigma20, tv2sigma21, tv2sigma22, tv2sigma23, tv2sigma24, t688;
+  double t690, t692, t694, t698, t701, t704, tv2sigma25, tv2sigmalapl0;
+  double tv2sigmalapl1, tv2sigmalapl2, tv2sigmalapl3, tv2sigmalapl4, tv2sigmalapl5, t706, t708, t710;
+  double t714, t718, t721, t724, tv2sigmatau0, tv2sigmatau1, tv2sigmatau2, tv2sigmatau3;
+  double tv2sigmatau4, t726, t728, t730, t734, t738, t741, t744;
+  double tv2sigmatau5, tv2lapl20, tv2lapl21, tv2lapl22, tv2lapltau0, tv2lapltau1, tv2lapltau2, tv2lapltau3;
+  double t747, t758, t761, t764, tv2tau20, tv2tau21, t767, t778;
+  double t781, t784, tv2tau22;
 
-  double t885, t886, t889, t892, t893, t894, t897, t901;
-  double t902, t903, t906, t907, t911, t912, t914, t919;
-  double t920, t922, t923, t925, t927, t930, t934, t935;
-  double t936, t941, t943, t947, t948, t951, t958, t961;
-  double t963, t968, t977, t984, t989, t992, t995, t997;
-  double t1001, t1003, t1004, t1007, t1010, t1013, t1017, t1018;
-  double t1019, t1022, t1023, t1025, t1026, t1028, t1030, t1032;
-  double tv3rho30, t1035, t1036, t1037, t1040, t1045, t1046, t1048;
-  double t1052, t1053, t1054, t1057, t1059, t1062, t1063, t1066;
-  double t1074, t1075, t1076, t1079, t1084, t1086, t1090, t1091;
-  double t1092, t1095, t1097, t1098, t1099, t1106, t1107, t1110;
-  double tv3rho31, t1113, t1118, t1122, t1126, t1127, t1128, t1131;
-  double t1132, t1140, t1141, t1146, t1150, t1154, t1155, t1156;
-  double t1159, t1160, t1165, t1171, t1173, t1174, tv3rho32, t1179;
-  double t1186, t1190, t1191, t1192, t1198, t1199, t1206, t1210;
-  double t1211, t1212, t1224, t1226, t1230, t1231, t1234, t1241;
-  double t1244, t1246, t1251, t1253, t1260, t1266, t1273, t1276;
-  double t1279, t1282, t1286, t1287, t1292, t1294, t1298, tv3rho33;
-  double t1304, t1309, t1310, t1313, t1315, t1317, t1319, t1321;
-  double t1323, t1325, t1330, t1332, t1334, t1335, t1337, t1338;
-  double t1340, t1342, t1343, t1345, t1346, t1348, t1350, t1353;
-  double t1355, t1357, t1359, t1360, t1362, t1363, t1365, t1367;
-  double t1369, t1372, t1376, tv3rho2sigma0, tv3rho2sigma1, t1381, t1384, t1386;
-  double tv3rho2sigma2, t1390, t1397, tv3rho2sigma3, tv3rho2sigma4, t1401, t1406, t1409;
-  double tv3rho2sigma5, t1416, tv3rho2sigma6, tv3rho2sigma7, t1426, t1428, t1430, t1432;
-  double t1434, t1439, t1441, t1443, t1445, t1446, t1448, t1449;
-  double t1451, t1453, t1455, t1456, t1457, t1459, t1461, t1464;
-  double t1466, t1468, t1470, t1472, t1473, t1475, t1476, t1478;
-  double t1480, t1482, t1485, t1489, tv3rho2sigma8, tv3rho2lapl0, tv3rho2lapl1, tv3rho2lapl2;
-  double tv3rho2lapl3, tv3rho2lapl4, tv3rho2lapl5, t1494, t1499, t1500, t1502, t1507;
-  double t1510, t1521, t1528, t1532, t1534, t1547, t1550, t1554;
-  double tv3rho2tau0, t1559, t1562, t1564, tv3rho2tau1, t1568, t1575, tv3rho2tau2;
-  double t1579, t1584, t1587, tv3rho2tau3, t1594, tv3rho2tau4, t1606, t1608;
-  double t1613, t1616, t1623, t1632, t1635, t1648, t1651, t1655;
-  double tv3rho2tau5, t1660, t1661, t1662, t1664, t1666, t1668, t1669;
-  double t1671, t1673, t1675, t1677, t1679, t1681, t1683, t1685;
-  double t1687, t1691, tv3rhosigma20, tv3rhosigma21, tv3rhosigma22, tv3rhosigma23, tv3rhosigma24, t1696;
-  double t1698, tv3rhosigma25, t1703, tv3rhosigma26, tv3rhosigma27, tv3rhosigma28, tv3rhosigma29, tv3rhosigma210;
-  double t1707, t1708, t1710, t1712, t1714, t1715, t1717, t1719;
-  double t1721, t1723, t1725, t1727, t1729, t1731, t1733, t1737;
-  double tv3rhosigma211, tv3rhosigmalapl0, tv3rhosigmalapl1, tv3rhosigmalapl2, tv3rhosigmalapl3, tv3rhosigmalapl4, tv3rhosigmalapl5, tv3rhosigmalapl6;
-  double tv3rhosigmalapl7, tv3rhosigmalapl8, tv3rhosigmalapl9, tv3rhosigmalapl10, tv3rhosigmalapl11, t1742, t1743, t1744;
-  double t1747, t1749, t1750, t1753, t1755, t1757, t1764, t1766;
-  double t1769, t1771, t1775, tv3rhosigmatau0, tv3rhosigmatau1, tv3rhosigmatau2, tv3rhosigmatau3, tv3rhosigmatau4;
-  double t1780, t1782, tv3rhosigmatau5, t1787, tv3rhosigmatau6, tv3rhosigmatau7, tv3rhosigmatau8, tv3rhosigmatau9;
-  double tv3rhosigmatau10, t1791, t1792, t1795, t1797, t1798, t1801, t1803;
-  double t1805, t1812, t1814, t1817, t1819, t1823, tv3rhosigmatau11, tv3rholapl20;
-  double tv3rholapl21, tv3rholapl22, tv3rholapl23, tv3rholapl24, tv3rholapl25, tv3rholapltau0, tv3rholapltau1, tv3rholapltau2;
-  double tv3rholapltau3, tv3rholapltau4, tv3rholapltau5, tv3rholapltau6, tv3rholapltau7, t1828, t1829, t1835;
-  double t1849, t1851, t1855, tv3rhotau20, tv3rhotau21, t1860, t1862, tv3rhotau22;
-  double t1867, tv3rhotau23, tv3rhotau24, t1871, t1877, t1891, t1893, t1897;
-  double tv3rhotau25, t1899, t1900, t1902, t1904, t1906, t1910, t1913;
-  double tv3sigma30, tv3sigma31, tv3sigma32, tv3sigma33, tv3sigma34, tv3sigma35, tv3sigma36, tv3sigma37;
-  double tv3sigma38, t1914, t1915, t1917, t1919, t1921, t1925, t1928;
-  double tv3sigma39, tv3sigma2lapl0, tv3sigma2lapl1, tv3sigma2lapl2, tv3sigma2lapl3, tv3sigma2lapl4, tv3sigma2lapl5, tv3sigma2lapl6;
-  double tv3sigma2lapl7, tv3sigma2lapl8, tv3sigma2lapl9, tv3sigma2lapl10, tv3sigma2lapl11, t1929, t1930, t1932;
-  double t1934, t1936, t1938, t1942, t1945, tv3sigma2tau0, tv3sigma2tau1, tv3sigma2tau2;
-  double tv3sigma2tau3, tv3sigma2tau4, tv3sigma2tau5, tv3sigma2tau6, tv3sigma2tau7, tv3sigma2tau8, tv3sigma2tau9, tv3sigma2tau10;
-  double t1946, t1947, t1949, t1951, t1953, t1955, t1959, t1962;
-  double tv3sigma2tau11, tv3sigmalapl20, tv3sigmalapl21, tv3sigmalapl22, tv3sigmalapl23, tv3sigmalapl24, tv3sigmalapl25, tv3sigmalapl26;
-  double tv3sigmalapl27, tv3sigmalapl28, tv3sigmalapltau0, tv3sigmalapltau1, tv3sigmalapltau2, tv3sigmalapltau3, tv3sigmalapltau4, tv3sigmalapltau5;
-  double tv3sigmalapltau6, tv3sigmalapltau7, tv3sigmalapltau8, tv3sigmalapltau9, tv3sigmalapltau10, tv3sigmalapltau11, t1963, t1964;
-  double t1966, t1968, t1972, t1976, t1979, tv3sigmatau20, tv3sigmatau21, tv3sigmatau22;
-  double tv3sigmatau23, tv3sigmatau24, tv3sigmatau25, tv3sigmatau26, tv3sigmatau27, t1980, t1981, t1983;
-  double t1985, t1989, t1993, t1996, tv3sigmatau28, tv3lapl30, tv3lapl31, tv3lapl32;
+  double t788, t795, t797, t801, t802, t805, t812, t815;
+  double t817, t822, t824, t827, t828, t831, t834, t838;
+  double t839, t853, t860, t863, t865, t869, t870, t880;
+  double tv3rho30, tv3rho31, tv3rho32, t885, t892, t894, t898, t899;
+  double t902, t909, t912, t914, t919, t923, t929, t936;
+  double t941, t944, t947, t950, t954, t955, t960, t962;
+  double t966, t967, t977, tv3rho33, t987, t989, t991, t993;
+  double t995, t997, t999, t1004, t1006, t1008, t1010, t1011;
+  double t1013, t1015, t1016, t1019, t1021, t1023, t1025, t1027;
+  double t1028, t1030, t1031, t1033, t1034, t1036, t1037, t1039;
+  double t1041, t1043, t1046, t1050, t1058, tv3rho2sigma0, tv3rho2sigma1, tv3rho2sigma2;
+  double tv3rho2sigma3, tv3rho2sigma4, tv3rho2sigma5, tv3rho2sigma6, tv3rho2sigma7, t1068, t1070, t1072;
+  double t1074, t1076, t1078, t1083, t1085, t1087, t1089, t1090;
+  double t1092, t1094, t1095, t1097, t1098, t1099, t1101, t1103;
+  double t1105, t1107, t1109, t1112, t1114, t1115, t1117, t1118;
+  double t1120, t1122, t1124, t1127, t1131, t1139, tv3rho2sigma8, tv3rho2lapl0;
+  double tv3rho2lapl1, tv3rho2lapl2, tv3rho2lapl3, tv3rho2lapl4, tv3rho2lapl5, t1151, t1153, t1162;
+  double t1171, t1174, t1177, t1182, t1193, t1196, t1200, t1208;
+  double tv3rho2tau0, tv3rho2tau1, tv3rho2tau2, tv3rho2tau3, tv3rho2tau4, t1217, t1220, t1227;
+  double t1235, t1241, t1246, t1249, t1262, t1265, t1269, t1277;
+  double tv3rho2tau5, t1282, t1283, t1285, t1287, t1289, t1290, t1292;
+  double t1294, t1296, t1298, t1300, t1302, t1304, t1306, t1308;
+  double t1312, t1318, tv3rhosigma20, tv3rhosigma21, tv3rhosigma22, tv3rhosigma23, tv3rhosigma24, tv3rhosigma25;
+  double tv3rhosigma26, tv3rhosigma27, tv3rhosigma28, tv3rhosigma29, tv3rhosigma210, t1323, t1324, t1326;
+  double t1328, t1330, t1331, t1333, t1335, t1337, t1339, t1341;
+  double t1343, t1345, t1347, t1349, t1353, t1359, tv3rhosigma211, tv3rhosigmalapl0;
+  double tv3rhosigmalapl1, tv3rhosigmalapl2, tv3rhosigmalapl3, tv3rhosigmalapl4, tv3rhosigmalapl5, tv3rhosigmalapl6, tv3rhosigmalapl7, tv3rhosigmalapl8;
+  double tv3rhosigmalapl9, tv3rhosigmalapl10, tv3rhosigmalapl11, t1364, t1365, t1368, t1370, t1371;
+  double t1374, t1376, t1378, t1385, t1387, t1390, t1392, t1396;
+  double t1402, tv3rhosigmatau0, tv3rhosigmatau1, tv3rhosigmatau2, tv3rhosigmatau3, tv3rhosigmatau4, tv3rhosigmatau5, tv3rhosigmatau6;
+  double tv3rhosigmatau7, tv3rhosigmatau8, tv3rhosigmatau9, tv3rhosigmatau10, t1407, t1408, t1411, t1413;
+  double t1414, t1417, t1419, t1421, t1428, t1430, t1433, t1435;
+  double t1439, t1445, tv3rhosigmatau11, tv3rholapl20, tv3rholapl21, tv3rholapl22, tv3rholapl23, tv3rholapl24;
+  double tv3rholapl25, tv3rholapltau0, tv3rholapltau1, tv3rholapltau2, tv3rholapltau3, tv3rholapltau4, tv3rholapltau5, tv3rholapltau6;
+  double tv3rholapltau7, t1450, t1456, t1470, t1472, t1476, t1482, tv3rhotau20;
+  double tv3rhotau21, tv3rhotau22, tv3rhotau23, tv3rhotau24, t1487, t1493, t1507, t1509;
+  double t1513, t1519, tv3rhotau25, t1522, t1523, t1525, t1527, t1529;
+  double t1533, t1536, t1539, tv3sigma30, tv3sigma31, tv3sigma32, tv3sigma33, tv3sigma34;
+  double tv3sigma35, tv3sigma36, tv3sigma37, tv3sigma38, t1541, t1542, t1544, t1546;
+  double t1548, t1552, t1555, t1558, tv3sigma39, tv3sigma2lapl0, tv3sigma2lapl1, tv3sigma2lapl2;
+  double tv3sigma2lapl3, tv3sigma2lapl4, tv3sigma2lapl5, tv3sigma2lapl6, tv3sigma2lapl7, tv3sigma2lapl8, tv3sigma2lapl9, tv3sigma2lapl10;
+  double tv3sigma2lapl11, t1560, t1561, t1563, t1565, t1567, t1569, t1573;
+  double t1576, t1579, tv3sigma2tau0, tv3sigma2tau1, tv3sigma2tau2, tv3sigma2tau3, tv3sigma2tau4, tv3sigma2tau5;
+  double tv3sigma2tau6, tv3sigma2tau7, tv3sigma2tau8, tv3sigma2tau9, tv3sigma2tau10, t1581, t1582, t1584;
+  double t1586, t1588, t1590, t1594, t1597, t1600, tv3sigma2tau11, tv3sigmalapl20;
+  double tv3sigmalapl21, tv3sigmalapl22, tv3sigmalapl23, tv3sigmalapl24, tv3sigmalapl25, tv3sigmalapl26, tv3sigmalapl27, tv3sigmalapl28;
+  double tv3sigmalapltau0, tv3sigmalapltau1, tv3sigmalapltau2, tv3sigmalapltau3, tv3sigmalapltau4, tv3sigmalapltau5, tv3sigmalapltau6, tv3sigmalapltau7;
+  double tv3sigmalapltau8, tv3sigmalapltau9, tv3sigmalapltau10, tv3sigmalapltau11, t1602, t1603, t1605, t1607;
+  double t1611, t1615, t1618, t1621, tv3sigmatau20, tv3sigmatau21, tv3sigmatau22, tv3sigmatau23;
+  double tv3sigmatau24, tv3sigmatau25, tv3sigmatau26, tv3sigmatau27, t1623, t1624, t1626, t1628;
+  double t1632, t1636, t1639, t1642, tv3sigmatau28, tv3lapl30, tv3lapl31, tv3lapl32;
   double tv3lapl33, tv3lapl2tau0, tv3lapl2tau1, tv3lapl2tau2, tv3lapl2tau3, tv3lapl2tau4, tv3lapl2tau5, tv3lapltau20;
-  double tv3lapltau21, tv3lapltau22, tv3lapltau23, tv3lapltau24, tv3lapltau25, t1997, t2008, t2011;
-  double tv3tau30, tv3tau31, tv3tau32, t2012, t2023, t2026, tv3tau33;
+  double tv3lapltau21, tv3lapltau22, tv3lapltau23, tv3lapltau24, tv3lapltau25, t1644, t1655, t1658;
+  double t1661, tv3tau30, tv3tau31, tv3tau32, t1663, t1674, t1677, t1680;
+  double tv3tau33;
 
-  double t2029, t2031, t2036, t2039, t2045, t2046, t2048, t2050;
-  double t2062, t2063, t2066, t2072, t2075, t2078, t2083, t2086;
-  double t2099, t2106, t2117, t2122, t2129, t2135, t2137, t2138;
-  double t2144, t2150, t2151, t2154, t2158, t2164, t2167, t2169;
-  double t2171, t2173, t2176, t2179, t2182, t2185, t2188, t2189;
-  double t2190, t2191, t2193, t2194, t2200, t2205, t2208, t2212;
-  double t2218, t2221, t2224, t2228, t2230, tv4rho40, t2251, t2252;
-  double t2254, t2258, t2265, t2269, t2270, t2271, t2282, t2285;
-  double t2286, t2288, t2293, t2294, t2311, t2313, t2317, t2323;
-  double t2326, t2327, t2329, t2336, t2338, t2339, t2340, t2342;
-  double t2343, tv4rho41, t2351, t2354, t2364, t2377, t2381, t2388;
-  double t2403, t2404, t2413, t2426, t2430, t2436, t2439, t2446;
-  double t2448, t2457, t2459, t2461, t2462, tv4rho42, t2483, t2487;
-  double t2493, t2503, t2504, t2521, t2525, t2531, t2537, t2544;
-  double t2552, t2554, t2555, tv4rho43, t2560, t2565, t2572, t2576;
-  double t2585, t2586, t2593, t2600, t2603, t2607, t2608, t2610;
-  double t2614, t2621, t2632, t2637, t2642, t2645, t2646, t2649;
-  double t2652, t2655, t2661, t2666, t2684, t2690, t2695, t2702;
-  double t2706, t2722, t2723, tv4rho44, t2729, t2733, t2735, t2740;
-  double t2741, t2743, t2749, t2758, t2761, t2780, t2783, t2798;
-  double t2802, t2821, t2829, t2832, t2850, t2858, tv4rho3sigma0, tv4rho3sigma1;
-  double t2863, t2865, t2868, t2870, tv4rho3sigma2, t2872, t2876, t2879;
-  double t2882, t2890, t2891, tv4rho3sigma3, tv4rho3sigma4, t2893, t2897, t2898;
-  double t2905, t2906, t2909, tv4rho3sigma5, t2913, t2921, tv4rho3sigma6, tv4rho3sigma7;
-  double t2925, t2930, t2936, t2938, t2939, tv4rho3sigma8, t2947, tv4rho3sigma9;
-  double tv4rho3sigma10, t2961, t2964, t2993, t2996, t3003, t3014, t3018;
-  double t3023, t3039, t3061, t3066, t3074, tv4rho3sigma11, tv4rho3lapl0, tv4rho3lapl1;
-  double tv4rho3lapl2, tv4rho3lapl3, tv4rho3lapl4, tv4rho3lapl5, tv4rho3lapl6, tv4rho3lapl7, t3079, t3083;
-  double t3085, t3090, t3091, t3093, t3103, t3114, t3127, t3135;
-  double t3138, t3145, t3148, t3175, t3183, tv4rho3tau0, t3188, t3190;
-  double t3193, t3195, tv4rho3tau1, t3197, t3201, t3204, t3207, t3215;
-  double t3216, tv4rho3tau2, t3218, t3222, t3223, t3230, t3231, t3234;
-  double tv4rho3tau3, t3238, t3246, tv4rho3tau4, t3250, t3255, t3261, t3263;
-  double t3264, tv4rho3tau5, t3272, tv4rho3tau6, t3289, t3292, t3295, t3315;
-  double t3318, t3335, t3361, t3366, t3374, tv4rho3tau7, t3379, t3384;
-  double t3385, t3413, t3414, t3417, t3430, t3443, t3450, tv4rho2sigma20;
-  double tv4rho2sigma21, tv4rho2sigma22, tv4rho2sigma23, tv4rho2sigma24, t3455, t3458, t3460, tv4rho2sigma25;
-  double t3464, t3471, tv4rho2sigma26, tv4rho2sigma27, tv4rho2sigma28, tv4rho2sigma29, tv4rho2sigma210, t3475;
-  double t3480, t3483, tv4rho2sigma211, t3490, tv4rho2sigma212, tv4rho2sigma213, tv4rho2sigma214, tv4rho2sigma215;
-  double tv4rho2sigma216, t3509, t3512, t3519, t3526, t3555, t3562, tv4rho2sigma217;
-  double tv4rho2sigmalapl0, tv4rho2sigmalapl1, tv4rho2sigmalapl2, tv4rho2sigmalapl3, tv4rho2sigmalapl4, tv4rho2sigmalapl5, tv4rho2sigmalapl6, tv4rho2sigmalapl7;
-  double tv4rho2sigmalapl8, tv4rho2sigmalapl9, tv4rho2sigmalapl10, tv4rho2sigmalapl11, tv4rho2sigmalapl12, tv4rho2sigmalapl13, tv4rho2sigmalapl14, tv4rho2sigmalapl15;
-  double tv4rho2sigmalapl16, tv4rho2sigmalapl17, t3567, t3572, t3573, t3581, t3592, t3606;
-  double t3632, t3639, tv4rho2sigmatau0, tv4rho2sigmatau1, tv4rho2sigmatau2, tv4rho2sigmatau3, tv4rho2sigmatau4, t3644;
-  double t3647, t3649, tv4rho2sigmatau5, t3653, t3660, tv4rho2sigmatau6, tv4rho2sigmatau7, tv4rho2sigmatau8;
-  double tv4rho2sigmatau9, tv4rho2sigmatau10, t3664, t3669, t3672, tv4rho2sigmatau11, t3679, tv4rho2sigmatau12;
-  double tv4rho2sigmatau13, tv4rho2sigmatau14, tv4rho2sigmatau15, tv4rho2sigmatau16, t3694, t3699, t3719, t3745;
-  double t3752, tv4rho2sigmatau17, tv4rho2lapl20, tv4rho2lapl21, tv4rho2lapl22, tv4rho2lapl23, tv4rho2lapl24, tv4rho2lapl25;
-  double tv4rho2lapl26, tv4rho2lapl27, tv4rho2lapl28, tv4rho2lapltau0, tv4rho2lapltau1, tv4rho2lapltau2, tv4rho2lapltau3, tv4rho2lapltau4;
-  double tv4rho2lapltau5, tv4rho2lapltau6, tv4rho2lapltau7, tv4rho2lapltau8, tv4rho2lapltau9, tv4rho2lapltau10, tv4rho2lapltau11, t3757;
-  double t3762, t3763, t3767, t3776, t3788, t3808, t3815, tv4rho2tau20;
-  double tv4rho2tau21, t3820, t3823, t3825, tv4rho2tau22, t3829, t3836, tv4rho2tau23;
-  double tv4rho2tau24, t3840, t3845, t3848, tv4rho2tau25, t3855, tv4rho2tau26, tv4rho2tau27;
-  double t3877, t3887, t3896, t3907, t3914, tv4rho2tau28, t3919, t3923;
-  double t3928, t3945, t3951, tv4rhosigma30, tv4rhosigma31, tv4rhosigma32, tv4rhosigma33, tv4rhosigma34;
-  double tv4rhosigma35, tv4rhosigma36, tv4rhosigma37, tv4rhosigma38, t3956, t3958, tv4rhosigma39, t3963;
-  double tv4rhosigma310, tv4rhosigma311, tv4rhosigma312, tv4rhosigma313, tv4rhosigma314, tv4rhosigma315, tv4rhosigma316, tv4rhosigma317;
-  double tv4rhosigma318, t3970, t3975, t3992, t3998, tv4rhosigma319, tv4rhosigma2lapl0, tv4rhosigma2lapl1;
-  double tv4rhosigma2lapl2, tv4rhosigma2lapl3, tv4rhosigma2lapl4, tv4rhosigma2lapl5, tv4rhosigma2lapl6, tv4rhosigma2lapl7, tv4rhosigma2lapl8, tv4rhosigma2lapl9;
-  double tv4rhosigma2lapl10, tv4rhosigma2lapl11, tv4rhosigma2lapl12, tv4rhosigma2lapl13, tv4rhosigma2lapl14, tv4rhosigma2lapl15, tv4rhosigma2lapl16, tv4rhosigma2lapl17;
-  double tv4rhosigma2lapl18, tv4rhosigma2lapl19, tv4rhosigma2lapl20, tv4rhosigma2lapl21, tv4rhosigma2lapl22, tv4rhosigma2lapl23, t4003, t4010;
-  double t4030, t4036, tv4rhosigma2tau0, tv4rhosigma2tau1, tv4rhosigma2tau2, tv4rhosigma2tau3, tv4rhosigma2tau4, tv4rhosigma2tau5;
-  double tv4rhosigma2tau6, tv4rhosigma2tau7, tv4rhosigma2tau8, tv4rhosigma2tau9, tv4rhosigma2tau10, t4041, t4043, tv4rhosigma2tau11;
-  double t4048, tv4rhosigma2tau12, tv4rhosigma2tau13, tv4rhosigma2tau14, tv4rhosigma2tau15, tv4rhosigma2tau16, tv4rhosigma2tau17, tv4rhosigma2tau18;
-  double tv4rhosigma2tau19, tv4rhosigma2tau20, tv4rhosigma2tau21, tv4rhosigma2tau22, t4058, t4078, t4084, tv4rhosigma2tau23;
-  double tv4rhosigmalapl20, tv4rhosigmalapl21, tv4rhosigmalapl22, tv4rhosigmalapl23, tv4rhosigmalapl24, tv4rhosigmalapl25, tv4rhosigmalapl26, tv4rhosigmalapl27;
-  double tv4rhosigmalapl28, tv4rhosigmalapl29, tv4rhosigmalapl210, tv4rhosigmalapl211, tv4rhosigmalapl212, tv4rhosigmalapl213, tv4rhosigmalapl214, tv4rhosigmalapl215;
-  double tv4rhosigmalapl216, tv4rhosigmalapl217, tv4rhosigmalapltau0, tv4rhosigmalapltau1, tv4rhosigmalapltau2, tv4rhosigmalapltau3, tv4rhosigmalapltau4, tv4rhosigmalapltau5;
-  double tv4rhosigmalapltau6, tv4rhosigmalapltau7, tv4rhosigmalapltau8, tv4rhosigmalapltau9, tv4rhosigmalapltau10, tv4rhosigmalapltau11, tv4rhosigmalapltau12, tv4rhosigmalapltau13;
-  double tv4rhosigmalapltau14, tv4rhosigmalapltau15, tv4rhosigmalapltau16, tv4rhosigmalapltau17, tv4rhosigmalapltau18, tv4rhosigmalapltau19, tv4rhosigmalapltau20, tv4rhosigmalapltau21;
-  double tv4rhosigmalapltau22, tv4rhosigmalapltau23, t4089, t4096, t4115, t4121, tv4rhosigmatau20, tv4rhosigmatau21;
-  double tv4rhosigmatau22, tv4rhosigmatau23, tv4rhosigmatau24, tv4rhosigmatau25, tv4rhosigmatau26, tv4rhosigmatau27, t4126, t4128;
-  double tv4rhosigmatau28, t4133, tv4rhosigmatau29, tv4rhosigmatau210, tv4rhosigmatau211, tv4rhosigmatau212, tv4rhosigmatau213, tv4rhosigmatau214;
-  double tv4rhosigmatau215, tv4rhosigmatau216, t4143, t4162, t4168, tv4rhosigmatau217, tv4rholapl30, tv4rholapl31;
-  double tv4rholapl32, tv4rholapl33, tv4rholapl34, tv4rholapl35, tv4rholapl36, tv4rholapl37, tv4rholapl2tau0, tv4rholapl2tau1;
-  double tv4rholapl2tau2, tv4rholapl2tau3, tv4rholapl2tau4, tv4rholapl2tau5, tv4rholapl2tau6, tv4rholapl2tau7, tv4rholapl2tau8, tv4rholapl2tau9;
-  double tv4rholapl2tau10, tv4rholapl2tau11, tv4rholapltau20, tv4rholapltau21, tv4rholapltau22, tv4rholapltau23, tv4rholapltau24, tv4rholapltau25;
-  double tv4rholapltau26, tv4rholapltau27, tv4rholapltau28, tv4rholapltau29, tv4rholapltau210, tv4rholapltau211, t4173, t4180;
-  double t4194, t4200, tv4rhotau30, tv4rhotau31, tv4rhotau32, t4205, t4207, tv4rhotau33;
-  double t4212, tv4rhotau34, tv4rhotau35, tv4rhotau36, t4222, t4236, t4242, tv4rhotau37;
-  double t4246, t4260, tv4sigma40, tv4sigma41, tv4sigma42, tv4sigma43, tv4sigma44, tv4sigma45;
-  double tv4sigma46, tv4sigma47, tv4sigma48, tv4sigma49, tv4sigma410, tv4sigma411, tv4sigma412, tv4sigma413;
-  double t4263, t4277, tv4sigma414, tv4sigma3lapl0, tv4sigma3lapl1, tv4sigma3lapl2, tv4sigma3lapl3, tv4sigma3lapl4;
-  double tv4sigma3lapl5, tv4sigma3lapl6, tv4sigma3lapl7, tv4sigma3lapl8, tv4sigma3lapl9, tv4sigma3lapl10, tv4sigma3lapl11, tv4sigma3lapl12;
-  double tv4sigma3lapl13, tv4sigma3lapl14, tv4sigma3lapl15, tv4sigma3lapl16, tv4sigma3lapl17, tv4sigma3lapl18, tv4sigma3lapl19, t4279;
-  double t4295, tv4sigma3tau0, tv4sigma3tau1, tv4sigma3tau2, tv4sigma3tau3, tv4sigma3tau4, tv4sigma3tau5, tv4sigma3tau6;
-  double tv4sigma3tau7, tv4sigma3tau8, tv4sigma3tau9, tv4sigma3tau10, tv4sigma3tau11, tv4sigma3tau12, tv4sigma3tau13, tv4sigma3tau14;
-  double tv4sigma3tau15, tv4sigma3tau16, tv4sigma3tau17, tv4sigma3tau18, t4297, t4313, tv4sigma3tau19, tv4sigma2lapl20;
-  double tv4sigma2lapl21, tv4sigma2lapl22, tv4sigma2lapl23, tv4sigma2lapl24, tv4sigma2lapl25, tv4sigma2lapl26, tv4sigma2lapl27, tv4sigma2lapl28;
-  double tv4sigma2lapl29, tv4sigma2lapl210, tv4sigma2lapl211, tv4sigma2lapl212, tv4sigma2lapl213, tv4sigma2lapl214, tv4sigma2lapl215, tv4sigma2lapl216;
-  double tv4sigma2lapl217, tv4sigma2lapltau0, tv4sigma2lapltau1, tv4sigma2lapltau2, tv4sigma2lapltau3, tv4sigma2lapltau4, tv4sigma2lapltau5, tv4sigma2lapltau6;
-  double tv4sigma2lapltau7, tv4sigma2lapltau8, tv4sigma2lapltau9, tv4sigma2lapltau10, tv4sigma2lapltau11, tv4sigma2lapltau12, tv4sigma2lapltau13, tv4sigma2lapltau14;
-  double tv4sigma2lapltau15, tv4sigma2lapltau16, tv4sigma2lapltau17, tv4sigma2lapltau18, tv4sigma2lapltau19, tv4sigma2lapltau20, tv4sigma2lapltau21, tv4sigma2lapltau22;
-  double tv4sigma2lapltau23, t4315, t4331, tv4sigma2tau20, tv4sigma2tau21, tv4sigma2tau22, tv4sigma2tau23, tv4sigma2tau24;
-  double tv4sigma2tau25, tv4sigma2tau26, tv4sigma2tau27, tv4sigma2tau28, tv4sigma2tau29, tv4sigma2tau210, tv4sigma2tau211, tv4sigma2tau212;
-  double tv4sigma2tau213, tv4sigma2tau214, tv4sigma2tau215, tv4sigma2tau216, t4333, t4349, tv4sigma2tau217, tv4sigmalapl30;
-  double tv4sigmalapl31, tv4sigmalapl32, tv4sigmalapl33, tv4sigmalapl34, tv4sigmalapl35, tv4sigmalapl36, tv4sigmalapl37, tv4sigmalapl38;
-  double tv4sigmalapl39, tv4sigmalapl310, tv4sigmalapl311, tv4sigmalapl2tau0, tv4sigmalapl2tau1, tv4sigmalapl2tau2, tv4sigmalapl2tau3, tv4sigmalapl2tau4;
-  double tv4sigmalapl2tau5, tv4sigmalapl2tau6, tv4sigmalapl2tau7, tv4sigmalapl2tau8, tv4sigmalapl2tau9, tv4sigmalapl2tau10, tv4sigmalapl2tau11, tv4sigmalapl2tau12;
-  double tv4sigmalapl2tau13, tv4sigmalapl2tau14, tv4sigmalapl2tau15, tv4sigmalapl2tau16, tv4sigmalapl2tau17, tv4sigmalapltau20, tv4sigmalapltau21, tv4sigmalapltau22;
-  double tv4sigmalapltau23, tv4sigmalapltau24, tv4sigmalapltau25, tv4sigmalapltau26, tv4sigmalapltau27, tv4sigmalapltau28, tv4sigmalapltau29, tv4sigmalapltau210;
-  double tv4sigmalapltau211, tv4sigmalapltau212, tv4sigmalapltau213, tv4sigmalapltau214, tv4sigmalapltau215, tv4sigmalapltau216, tv4sigmalapltau217, t4351;
-  double t4367, tv4sigmatau30, tv4sigmatau31, tv4sigmatau32, tv4sigmatau33, tv4sigmatau34, tv4sigmatau35, tv4sigmatau36;
-  double tv4sigmatau37, tv4sigmatau38, tv4sigmatau39, tv4sigmatau310, t4369, t4385, tv4sigmatau311, tv4lapl40;
-  double tv4lapl41, tv4lapl42, tv4lapl43, tv4lapl44, tv4lapl3tau0, tv4lapl3tau1, tv4lapl3tau2, tv4lapl3tau3;
-  double tv4lapl3tau4, tv4lapl3tau5, tv4lapl3tau6, tv4lapl3tau7, tv4lapl2tau20, tv4lapl2tau21, tv4lapl2tau22, tv4lapl2tau23;
-  double tv4lapl2tau24, tv4lapl2tau25, tv4lapl2tau26, tv4lapl2tau27, tv4lapl2tau28, tv4lapltau30, tv4lapltau31, tv4lapltau32;
-  double tv4lapltau33, tv4lapltau34, tv4lapltau35, tv4lapltau36, tv4lapltau37, t4399, tv4tau40, tv4tau41;
-  double tv4tau42, tv4tau43, t4413, tv4tau44;
+  double t1695, t1698, t1707, t1708, t1714, t1715, t1717, t1719;
+  double t1722, t1728, t1731, t1734, t1737, t1747, t1754, t1757;
+  double t1762, t1771, t1778, t1791, t1794, t1798, t1811, tv4rho40;
+  double tv4rho41, tv4rho42, tv4rho43, t1825, t1828, t1842, t1843, t1845;
+  double t1847, t1859, t1860, t1865, t1866, t1872, t1875, t1878;
+  double t1881, t1884, t1887, t1892, t1897, t1904, t1923, t1926;
+  double t1930, t1943, tv4rho44, t1954, t1968, t1990, t1999, t2009;
+  double t2017, t2020, t2029, t2032, t2050, t2059, t2063, t2067;
+  double t2077, tv4rho3sigma0, tv4rho3sigma1, tv4rho3sigma2, tv4rho3sigma3, tv4rho3sigma4, tv4rho3sigma5, tv4rho3sigma6;
+  double tv4rho3sigma7, tv4rho3sigma8, tv4rho3sigma9, tv4rho3sigma10, t2088, t2101, t2119, t2136;
+  double t2143, t2147, t2158, t2161, t2171, t2174, t2193, t2197;
+  double t2201, t2211, tv4rho3sigma11, tv4rho3lapl0, tv4rho3lapl1, tv4rho3lapl2, tv4rho3lapl3, tv4rho3lapl4;
+  double tv4rho3lapl5, tv4rho3lapl6, tv4rho3lapl7, t2227, t2230, t2233, t2261, t2270;
+  double t2292, t2297, t2302, t2306, t2310, t2320, tv4rho3tau0, tv4rho3tau1;
+  double tv4rho3tau2, tv4rho3tau3, tv4rho3tau4, tv4rho3tau5, tv4rho3tau6, t2340, t2351, t2354;
+  double t2370, t2381, t2399, t2406, t2411, t2415, t2419, t2429;
+  double tv4rho3tau7, t2464, t2467, t2470, t2479, t2494, t2497, t2501;
+  double t2509, tv4rho2sigma20, tv4rho2sigma21, tv4rho2sigma22, tv4rho2sigma23, tv4rho2sigma24, tv4rho2sigma25, tv4rho2sigma26;
+  double tv4rho2sigma27, tv4rho2sigma28, tv4rho2sigma29, tv4rho2sigma210, tv4rho2sigma211, tv4rho2sigma212, tv4rho2sigma213, tv4rho2sigma214;
+  double tv4rho2sigma215, tv4rho2sigma216, t2526, t2535, t2538, t2545, t2574, t2577;
+  double t2581, t2589, tv4rho2sigma217, tv4rho2sigmalapl0, tv4rho2sigmalapl1, tv4rho2sigmalapl2, tv4rho2sigmalapl3, tv4rho2sigmalapl4;
+  double tv4rho2sigmalapl5, tv4rho2sigmalapl6, tv4rho2sigmalapl7, tv4rho2sigmalapl8, tv4rho2sigmalapl9, tv4rho2sigmalapl10, tv4rho2sigmalapl11, tv4rho2sigmalapl12;
+  double tv4rho2sigmalapl13, tv4rho2sigmalapl14, tv4rho2sigmalapl15, tv4rho2sigmalapl16, tv4rho2sigmalapl17, t2598, t2611, t2629;
+  double t2655, t2658, t2662, t2670, tv4rho2sigmatau0, tv4rho2sigmatau1, tv4rho2sigmatau2, tv4rho2sigmatau3;
+  double tv4rho2sigmatau4, tv4rho2sigmatau5, tv4rho2sigmatau6, tv4rho2sigmatau7, tv4rho2sigmatau8, tv4rho2sigmatau9, tv4rho2sigmatau10, tv4rho2sigmatau11;
+  double tv4rho2sigmatau12, tv4rho2sigmatau13, tv4rho2sigmatau14, tv4rho2sigmatau15, tv4rho2sigmatau16, t2699, t2712, t2713;
+  double t2736, t2739, t2743, t2751, tv4rho2sigmatau17, tv4rho2lapl20, tv4rho2lapl21, tv4rho2lapl22;
+  double tv4rho2lapl23, tv4rho2lapl24, tv4rho2lapl25, tv4rho2lapl26, tv4rho2lapl27, tv4rho2lapl28, tv4rho2lapltau0, tv4rho2lapltau1;
+  double tv4rho2lapltau2, tv4rho2lapltau3, tv4rho2lapltau4, tv4rho2lapltau5, tv4rho2lapltau6, tv4rho2lapltau7, tv4rho2lapltau8, tv4rho2lapltau9;
+  double tv4rho2lapltau10, tv4rho2lapltau11, t2773, t2783, t2792, t2803, t2806, t2810;
+  double t2818, tv4rho2tau20, tv4rho2tau21, tv4rho2tau22, tv4rho2tau23, tv4rho2tau24, tv4rho2tau25, tv4rho2tau26;
+  double tv4rho2tau27, t2840, t2845, t2852, t2870, t2873, t2877, t2885;
+  double tv4rho2tau28, t2893, t2898, t2915, t2917, t2921, t2927, tv4rhosigma30;
+  double tv4rhosigma31, tv4rhosigma32, tv4rhosigma33, tv4rhosigma34, tv4rhosigma35, tv4rhosigma36, tv4rhosigma37, tv4rhosigma38;
+  double tv4rhosigma39, tv4rhosigma310, tv4rhosigma311, tv4rhosigma312, tv4rhosigma313, tv4rhosigma314, tv4rhosigma315, tv4rhosigma316;
+  double tv4rhosigma317, tv4rhosigma318, t2935, t2940, t2957, t2959, t2963, t2969;
+  double tv4rhosigma319, tv4rhosigma2lapl0, tv4rhosigma2lapl1, tv4rhosigma2lapl2, tv4rhosigma2lapl3, tv4rhosigma2lapl4, tv4rhosigma2lapl5, tv4rhosigma2lapl6;
+  double tv4rhosigma2lapl7, tv4rhosigma2lapl8, tv4rhosigma2lapl9, tv4rhosigma2lapl10, tv4rhosigma2lapl11, tv4rhosigma2lapl12, tv4rhosigma2lapl13, tv4rhosigma2lapl14;
+  double tv4rhosigma2lapl15, tv4rhosigma2lapl16, tv4rhosigma2lapl17, tv4rhosigma2lapl18, tv4rhosigma2lapl19, tv4rhosigma2lapl20, tv4rhosigma2lapl21, tv4rhosigma2lapl22;
+  double tv4rhosigma2lapl23, t2980, t3000, t3002, t3006, t3012, tv4rhosigma2tau0, tv4rhosigma2tau1;
+  double tv4rhosigma2tau2, tv4rhosigma2tau3, tv4rhosigma2tau4, tv4rhosigma2tau5, tv4rhosigma2tau6, tv4rhosigma2tau7, tv4rhosigma2tau8, tv4rhosigma2tau9;
+  double tv4rhosigma2tau10, tv4rhosigma2tau11, tv4rhosigma2tau12, tv4rhosigma2tau13, tv4rhosigma2tau14, tv4rhosigma2tau15, tv4rhosigma2tau16, tv4rhosigma2tau17;
+  double tv4rhosigma2tau18, tv4rhosigma2tau19, tv4rhosigma2tau20, tv4rhosigma2tau21, tv4rhosigma2tau22, t3023, t3043, t3045;
+  double t3049, t3055, tv4rhosigma2tau23, tv4rhosigmalapl20, tv4rhosigmalapl21, tv4rhosigmalapl22, tv4rhosigmalapl23, tv4rhosigmalapl24;
+  double tv4rhosigmalapl25, tv4rhosigmalapl26, tv4rhosigmalapl27, tv4rhosigmalapl28, tv4rhosigmalapl29, tv4rhosigmalapl210, tv4rhosigmalapl211, tv4rhosigmalapl212;
+  double tv4rhosigmalapl213, tv4rhosigmalapl214, tv4rhosigmalapl215, tv4rhosigmalapl216, tv4rhosigmalapl217, tv4rhosigmalapltau0, tv4rhosigmalapltau1, tv4rhosigmalapltau2;
+  double tv4rhosigmalapltau3, tv4rhosigmalapltau4, tv4rhosigmalapltau5, tv4rhosigmalapltau6, tv4rhosigmalapltau7, tv4rhosigmalapltau8, tv4rhosigmalapltau9, tv4rhosigmalapltau10;
+  double tv4rhosigmalapltau11, tv4rhosigmalapltau12, tv4rhosigmalapltau13, tv4rhosigmalapltau14, tv4rhosigmalapltau15, tv4rhosigmalapltau16, tv4rhosigmalapltau17, tv4rhosigmalapltau18;
+  double tv4rhosigmalapltau19, tv4rhosigmalapltau20, tv4rhosigmalapltau21, tv4rhosigmalapltau22, tv4rhosigmalapltau23, t3066, t3085, t3087;
+  double t3091, t3097, tv4rhosigmatau20, tv4rhosigmatau21, tv4rhosigmatau22, tv4rhosigmatau23, tv4rhosigmatau24, tv4rhosigmatau25;
+  double tv4rhosigmatau26, tv4rhosigmatau27, tv4rhosigmatau28, tv4rhosigmatau29, tv4rhosigmatau210, tv4rhosigmatau211, tv4rhosigmatau212, tv4rhosigmatau213;
+  double tv4rhosigmatau214, tv4rhosigmatau215, tv4rhosigmatau216, t3108, t3127, t3129, t3133, t3139;
+  double tv4rhosigmatau217, tv4rholapl30, tv4rholapl31, tv4rholapl32, tv4rholapl33, tv4rholapl34, tv4rholapl35, tv4rholapl36;
+  double tv4rholapl37, tv4rholapl2tau0, tv4rholapl2tau1, tv4rholapl2tau2, tv4rholapl2tau3, tv4rholapl2tau4, tv4rholapl2tau5, tv4rholapl2tau6;
+  double tv4rholapl2tau7, tv4rholapl2tau8, tv4rholapl2tau9, tv4rholapl2tau10, tv4rholapl2tau11, tv4rholapltau20, tv4rholapltau21, tv4rholapltau22;
+  double tv4rholapltau23, tv4rholapltau24, tv4rholapltau25, tv4rholapltau26, tv4rholapltau27, tv4rholapltau28, tv4rholapltau29, tv4rholapltau210;
+  double tv4rholapltau211, t3150, t3164, t3166, t3170, t3176, tv4rhotau30, tv4rhotau31;
+  double tv4rhotau32, tv4rhotau33, tv4rhotau34, tv4rhotau35, tv4rhotau36, t3187, t3201, t3203;
+  double t3207, t3213, tv4rhotau37, t3218, t3229, t3232, t3235, tv4sigma40;
+  double tv4sigma41, tv4sigma42, tv4sigma43, tv4sigma44, tv4sigma45, tv4sigma46, tv4sigma47, tv4sigma48;
+  double tv4sigma49, tv4sigma410, tv4sigma411, tv4sigma412, tv4sigma413, t3239, t3250, t3253;
+  double t3256, tv4sigma414, tv4sigma3lapl0, tv4sigma3lapl1, tv4sigma3lapl2, tv4sigma3lapl3, tv4sigma3lapl4, tv4sigma3lapl5;
+  double tv4sigma3lapl6, tv4sigma3lapl7, tv4sigma3lapl8, tv4sigma3lapl9, tv4sigma3lapl10, tv4sigma3lapl11, tv4sigma3lapl12, tv4sigma3lapl13;
+  double tv4sigma3lapl14, tv4sigma3lapl15, tv4sigma3lapl16, tv4sigma3lapl17, tv4sigma3lapl18, tv4sigma3lapl19, t3259, t3272;
+  double t3275, t3278, tv4sigma3tau0, tv4sigma3tau1, tv4sigma3tau2, tv4sigma3tau3, tv4sigma3tau4, tv4sigma3tau5;
+  double tv4sigma3tau6, tv4sigma3tau7, tv4sigma3tau8, tv4sigma3tau9, tv4sigma3tau10, tv4sigma3tau11, tv4sigma3tau12, tv4sigma3tau13;
+  double tv4sigma3tau14, tv4sigma3tau15, tv4sigma3tau16, tv4sigma3tau17, tv4sigma3tau18, t3281, t3294, t3297;
+  double t3300, tv4sigma3tau19, tv4sigma2lapl20, tv4sigma2lapl21, tv4sigma2lapl22, tv4sigma2lapl23, tv4sigma2lapl24, tv4sigma2lapl25;
+  double tv4sigma2lapl26, tv4sigma2lapl27, tv4sigma2lapl28, tv4sigma2lapl29, tv4sigma2lapl210, tv4sigma2lapl211, tv4sigma2lapl212, tv4sigma2lapl213;
+  double tv4sigma2lapl214, tv4sigma2lapl215, tv4sigma2lapl216, tv4sigma2lapl217, tv4sigma2lapltau0, tv4sigma2lapltau1, tv4sigma2lapltau2, tv4sigma2lapltau3;
+  double tv4sigma2lapltau4, tv4sigma2lapltau5, tv4sigma2lapltau6, tv4sigma2lapltau7, tv4sigma2lapltau8, tv4sigma2lapltau9, tv4sigma2lapltau10, tv4sigma2lapltau11;
+  double tv4sigma2lapltau12, tv4sigma2lapltau13, tv4sigma2lapltau14, tv4sigma2lapltau15, tv4sigma2lapltau16, tv4sigma2lapltau17, tv4sigma2lapltau18, tv4sigma2lapltau19;
+  double tv4sigma2lapltau20, tv4sigma2lapltau21, tv4sigma2lapltau22, tv4sigma2lapltau23, t3303, t3316, t3319, t3322;
+  double tv4sigma2tau20, tv4sigma2tau21, tv4sigma2tau22, tv4sigma2tau23, tv4sigma2tau24, tv4sigma2tau25, tv4sigma2tau26, tv4sigma2tau27;
+  double tv4sigma2tau28, tv4sigma2tau29, tv4sigma2tau210, tv4sigma2tau211, tv4sigma2tau212, tv4sigma2tau213, tv4sigma2tau214, tv4sigma2tau215;
+  double tv4sigma2tau216, t3325, t3338, t3341, t3344, tv4sigma2tau217, tv4sigmalapl30, tv4sigmalapl31;
+  double tv4sigmalapl32, tv4sigmalapl33, tv4sigmalapl34, tv4sigmalapl35, tv4sigmalapl36, tv4sigmalapl37, tv4sigmalapl38, tv4sigmalapl39;
+  double tv4sigmalapl310, tv4sigmalapl311, tv4sigmalapl2tau0, tv4sigmalapl2tau1, tv4sigmalapl2tau2, tv4sigmalapl2tau3, tv4sigmalapl2tau4, tv4sigmalapl2tau5;
+  double tv4sigmalapl2tau6, tv4sigmalapl2tau7, tv4sigmalapl2tau8, tv4sigmalapl2tau9, tv4sigmalapl2tau10, tv4sigmalapl2tau11, tv4sigmalapl2tau12, tv4sigmalapl2tau13;
+  double tv4sigmalapl2tau14, tv4sigmalapl2tau15, tv4sigmalapl2tau16, tv4sigmalapl2tau17, tv4sigmalapltau20, tv4sigmalapltau21, tv4sigmalapltau22, tv4sigmalapltau23;
+  double tv4sigmalapltau24, tv4sigmalapltau25, tv4sigmalapltau26, tv4sigmalapltau27, tv4sigmalapltau28, tv4sigmalapltau29, tv4sigmalapltau210, tv4sigmalapltau211;
+  double tv4sigmalapltau212, tv4sigmalapltau213, tv4sigmalapltau214, tv4sigmalapltau215, tv4sigmalapltau216, tv4sigmalapltau217, t3347, t3360;
+  double t3363, t3366, tv4sigmatau30, tv4sigmatau31, tv4sigmatau32, tv4sigmatau33, tv4sigmatau34, tv4sigmatau35;
+  double tv4sigmatau36, tv4sigmatau37, tv4sigmatau38, tv4sigmatau39, tv4sigmatau310, t3369, t3382, t3385;
+  double t3388, tv4sigmatau311, tv4lapl40, tv4lapl41, tv4lapl42, tv4lapl43, tv4lapl44, tv4lapl3tau0;
+  double tv4lapl3tau1, tv4lapl3tau2, tv4lapl3tau3, tv4lapl3tau4, tv4lapl3tau5, tv4lapl3tau6, tv4lapl3tau7, tv4lapl2tau20;
+  double tv4lapl2tau21, tv4lapl2tau22, tv4lapl2tau23, tv4lapl2tau24, tv4lapl2tau25, tv4lapl2tau26, tv4lapl2tau27, tv4lapl2tau28;
+  double tv4lapltau30, tv4lapltau31, tv4lapltau32, tv4lapltau33, tv4lapltau34, tv4lapltau35, tv4lapltau36, tv4lapltau37;
+  double t3400, t3403, t3406, tv4tau40, tv4tau41, tv4tau42, tv4tau43, t3418;
+  double t3421, t3424, tv4tau44;
 
 
-  t2 = rho[0] <= p->dens_threshold;
-  t3 = M_CBRTPI;
-  t4 = 0.1e1 / t3;
-  t5 = rho[0] + rho[1];
-  t6 = 0.1e1 / t5;
-  t9 = 0.2e1 * rho[0] * t6 <= p->zeta_threshold;
-  t10 = p->zeta_threshold - 0.1e1;
-  t13 = 0.2e1 * rho[1] * t6 <= p->zeta_threshold;
-  t14 = -t10;
-  t15 = rho[0] - rho[1];
-  t17 = my_piecewise5(t9, t10, t13, t14, t15 * t6);
-  t18 = 0.1e1 + t17;
-  t19 = t18 <= p->zeta_threshold;
-  t20 = POW_1_3(p->zeta_threshold);
-  t21 = t20 * p->zeta_threshold;
-  t22 = POW_1_3(t18);
-  t24 = my_piecewise3(t19, t21, t22 * t18);
-  t25 = t4 * t24;
-  t26 = POW_1_3(t5);
-  t27 = t25 * t26;
-  t28 = rho[0] * rho[0];
-  t29 = POW_1_3(rho[0]);
+  t1 = rho[0] <= p->dens_threshold;
+  t2 = M_CBRTPI;
+  t3 = 0.1e1 / t2;
+  t4 = 0.2e1 <= p->zeta_threshold;
+  t5 = p->zeta_threshold - 0.1e1;
+  t6 = 0.e0 <= p->zeta_threshold;
+  t7 = -t5;
+  t8 = my_piecewise5(t4, t5, t6, t7, 1);
+  t9 = 0.1e1 + t8;
+  t11 = POW_1_3(p->zeta_threshold);
+  t12 = t11 * p->zeta_threshold;
+  t13 = POW_1_3(t9);
+  t15 = my_piecewise3(t9 <= p->zeta_threshold, t12, t13 * t9);
+  t16 = t3 * t15;
+  t17 = POW_1_3(rho[0]);
+  t18 = t16 * t17;
+  t19 = rho[0] * rho[0];
+  t20 = t17 * t17;
+  t22 = 0.1e1 / t20 / t19;
+  t23 = sigma[0] * t22;
+  t26 = 0.1e1 / t20 / rho[0];
+  t27 = tau[0] * t26;
+  t29 = M_CBRT6;
   t30 = t29 * t29;
-  t32 = 0.1e1 / t30 / t28;
-  t33 = sigma[0] * t32;
-  t36 = 0.1e1 / t30 / rho[0];
-  t37 = tau[0] * t36;
-  t39 = M_CBRT6;
-  t40 = t39 * t39;
-  t41 = M_PI * M_PI;
-  t42 = POW_1_3(t41);
-  t43 = t42 * t42;
-  t44 = t40 * t43;
-  t45 = 0.1120356e-2 * t44;
-  t46 = 0.1e1 + 0.186726e-2 * t33 + 0.373452e-2 * t37 - t45;
-  t51 = 0.37501956e-2 * t44;
-  t52 = -0.3556788e-2 * t33 + 0.12500652e-1 * t37 - t51;
-  t53 = t46 * t46;
-  t54 = 0.1e1 / t53;
-  t56 = sigma[0] * sigma[0];
-  t57 = t28 * t28;
-  t58 = t57 * rho[0];
-  t60 = 0.1e1 / t29 / t58;
-  t64 = 0.3e1 / 0.5e1 * t44;
-  t65 = 0.2e1 * t37 - t64;
-  t68 = t65 * t65;
-  t70 = -0.2354518e-4 * t56 * t60 - 0.1282732e-3 * t33 * t65 + 0.3574822e-3 * t68;
-  t71 = t53 * t46;
-  t72 = 0.1e1 / t71;
-  t76 = POW_1_3(0.1e1 / M_PI);
-  t77 = 0.1e1 / t76;
-  t79 = M_CBRT4;
-  t80 = (-0.9800683e0 / t46 + t52 * t54 + t70 * t72) * t77 * t79;
-  t83 = my_piecewise3(t2, 0, t27 * t80 / 0.4e1);
-  t84 = rho[1] <= p->dens_threshold;
-  t85 = -t15;
-  t87 = my_piecewise5(t13, t10, t9, t14, t85 * t6);
-  t88 = 0.1e1 + t87;
-  t89 = t88 <= p->zeta_threshold;
-  t90 = POW_1_3(t88);
-  t92 = my_piecewise3(t89, t21, t90 * t88);
-  t93 = t4 * t92;
-  t94 = t93 * t26;
-  t95 = rho[1] * rho[1];
-  t96 = POW_1_3(rho[1]);
-  t97 = t96 * t96;
-  t99 = 0.1e1 / t97 / t95;
-  t100 = sigma[2] * t99;
-  t103 = 0.1e1 / t97 / rho[1];
-  t104 = tau[1] * t103;
-  t106 = 0.1e1 + 0.186726e-2 * t100 + 0.373452e-2 * t104 - t45;
-  t111 = -0.3556788e-2 * t100 + 0.12500652e-1 * t104 - t51;
-  t112 = t106 * t106;
-  t113 = 0.1e1 / t112;
-  t115 = sigma[2] * sigma[2];
-  t116 = t95 * t95;
-  t117 = t116 * rho[1];
-  t119 = 0.1e1 / t96 / t117;
-  t123 = 0.2e1 * t104 - t64;
-  t126 = t123 * t123;
-  t128 = -0.2354518e-4 * t115 * t119 - 0.1282732e-3 * t100 * t123 + 0.3574822e-3 * t126;
-  t129 = t112 * t106;
-  t130 = 0.1e1 / t129;
-  t134 = (-0.9800683e0 / t106 + t111 * t113 + t128 * t130) * t77 * t79;
-  t137 = my_piecewise3(t84, 0, t94 * t134 / 0.4e1);
-  tzk0 = t83 + t137;
+  t31 = M_PI * M_PI;
+  t32 = POW_1_3(t31);
+  t33 = t32 * t32;
+  t34 = t30 * t33;
+  t35 = 0.1120356e-2 * t34;
+  t36 = 0.1e1 + 0.186726e-2 * t23 + 0.373452e-2 * t27 - t35;
+  t41 = 0.37501956e-2 * t34;
+  t42 = -0.3556788e-2 * t23 + 0.12500652e-1 * t27 - t41;
+  t43 = t36 * t36;
+  t44 = 0.1e1 / t43;
+  t46 = sigma[0] * sigma[0];
+  t47 = t19 * t19;
+  t48 = t47 * rho[0];
+  t50 = 0.1e1 / t17 / t48;
+  t54 = 0.3e1 / 0.5e1 * t34;
+  t55 = 0.2e1 * t27 - t54;
+  t58 = t55 * t55;
+  t60 = -0.2354518e-4 * t46 * t50 - 0.1282732e-3 * t23 * t55 + 0.3574822e-3 * t58;
+  t61 = t43 * t36;
+  t62 = 0.1e1 / t61;
+  t66 = POW_1_3(0.1e1 / M_PI);
+  t67 = 0.1e1 / t66;
+  t69 = M_CBRT4;
+  t70 = (-0.9800683e0 / t36 + t42 * t44 + t60 * t62) * t67 * t69;
+  t73 = my_piecewise3(t1, 0, t18 * t70 / 0.4e1);
+  t74 = 0.e0 <= p->dens_threshold;
+  t75 = my_piecewise5(t6, t5, t4, t7, -1);
+  t76 = 0.1e1 + t75;
+  t78 = POW_1_3(t76);
+  t80 = my_piecewise3(t76 <= p->zeta_threshold, t12, t78 * t76);
+  t81 = t3 * t80;
+  t82 = t81 * t17;
+  t85 = my_piecewise3(t74, 0, t82 * t70 / 0.4e1);
+  t88 = rho[1] <= p->dens_threshold;
+  t89 = POW_1_3(rho[1]);
+  t90 = t16 * t89;
+  t91 = rho[1] * rho[1];
+  t92 = t89 * t89;
+  t94 = 0.1e1 / t92 / t91;
+  t95 = sigma[2] * t94;
+  t98 = 0.1e1 / t92 / rho[1];
+  t99 = tau[1] * t98;
+  t101 = 0.1e1 + 0.186726e-2 * t95 + 0.373452e-2 * t99 - t35;
+  t106 = -0.3556788e-2 * t95 + 0.12500652e-1 * t99 - t41;
+  t107 = t101 * t101;
+  t108 = 0.1e1 / t107;
+  t110 = sigma[2] * sigma[2];
+  t111 = t91 * t91;
+  t112 = t111 * rho[1];
+  t114 = 0.1e1 / t89 / t112;
+  t118 = 0.2e1 * t99 - t54;
+  t121 = t118 * t118;
+  t123 = -0.2354518e-4 * t110 * t114 - 0.1282732e-3 * t95 * t118 + 0.3574822e-3 * t121;
+  t124 = t107 * t101;
+  t125 = 0.1e1 / t124;
+  t129 = (-0.9800683e0 / t101 + t106 * t108 + t123 * t125) * t67 * t69;
+  t132 = my_piecewise3(t88, 0, t90 * t129 / 0.4e1);
+  t133 = t81 * t89;
+  t136 = my_piecewise3(t74, 0, t133 * t129 / 0.4e1);
+  tzk0 = (rho[0] * (t73 + t85) + rho[1] * (t132 + t136)) / (rho[0] + rho[1]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += tzk0;
 
-  t138 = t5 * t5;
-  t139 = 0.1e1 / t138;
-  t140 = t15 * t139;
-  t142 = my_piecewise5(t9, 0, t13, 0, t6 - t140);
-  t145 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t142);
-  t146 = t4 * t145;
-  t147 = t146 * t26;
-  t150 = t26 * t26;
-  t151 = 0.1e1 / t150;
-  t152 = t25 * t151;
-  t154 = t152 * t80 / 0.12e2;
-  t155 = t28 * rho[0];
-  t157 = 0.1e1 / t30 / t155;
-  t158 = sigma[0] * t157;
-  t160 = tau[0] * t32;
-  t162 = -0.497936e-2 * t158 - 0.62242e-2 * t160;
-  t167 = 0.9484768e-2 * t158 - 0.2083442e-1 * t160;
-  t169 = t52 * t72;
-  t172 = t57 * t28;
-  t174 = 0.1e1 / t29 / t172;
-  t179 = sigma[0] * t60;
-  t182 = t65 * tau[0];
-  t185 = 0.12557429333333333333e-3 * t56 * t174 + 0.34206186666666666667e-3 * t158 * t65 + 0.42757733333333333333e-3 * t179 * tau[0] - 0.23832146666666666667e-2 * t182 * t32;
-  t187 = t53 * t53;
-  t188 = 0.1e1 / t187;
-  t189 = t70 * t188;
-  t194 = (0.9800683e0 * t54 * t162 + t167 * t54 - 0.2e1 * t169 * t162 + t185 * t72 - 0.3e1 * t189 * t162) * t77 * t79;
-  t198 = my_piecewise3(t2, 0, t147 * t80 / 0.4e1 + t154 + t27 * t194 / 0.4e1);
-  t199 = t85 * t139;
-  t201 = my_piecewise5(t13, 0, t9, 0, -t6 - t199);
-  t204 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t201);
-  t205 = t4 * t204;
-  t206 = t205 * t26;
-  t209 = t93 * t151;
-  t211 = t209 * t134 / 0.12e2;
-  t213 = my_piecewise3(t84, 0, t206 * t134 / 0.4e1 + t211);
-  tvrho0 = t83 + t137 + t5 * (t198 + t213);
+  t142 = 0.1e1 / t20;
+  t143 = t16 * t142;
+  t146 = t19 * rho[0];
+  t148 = 0.1e1 / t20 / t146;
+  t149 = sigma[0] * t148;
+  t151 = tau[0] * t22;
+  t153 = -0.497936e-2 * t149 - 0.62242e-2 * t151;
+  t158 = 0.9484768e-2 * t149 - 0.2083442e-1 * t151;
+  t160 = t42 * t62;
+  t163 = t47 * t19;
+  t165 = 0.1e1 / t17 / t163;
+  t170 = sigma[0] * t50;
+  t173 = t55 * tau[0];
+  t176 = 0.12557429333333333333e-3 * t46 * t165 + 0.34206186666666666667e-3 * t149 * t55 + 0.42757733333333333333e-3 * t170 * tau[0] - 0.23832146666666666667e-2 * t173 * t22;
+  t178 = t43 * t43;
+  t179 = 0.1e1 / t178;
+  t180 = t60 * t179;
+  t185 = (0.9800683e0 * t44 * t153 + t158 * t44 - 0.2e1 * t160 * t153 + t176 * t62 - 0.3e1 * t180 * t153) * t67 * t69;
+  t189 = my_piecewise3(t1, 0, t143 * t70 / 0.12e2 + t18 * t185 / 0.4e1);
+  t190 = t81 * t142;
+  t196 = my_piecewise3(t74, 0, t190 * t70 / 0.12e2 + t82 * t185 / 0.4e1);
+  tvrho0 = t73 + t85 + rho[0] * (t189 + t196);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += tvrho0;
 
-  t217 = my_piecewise5(t9, 0, t13, 0, -t6 - t140);
-  t220 = my_piecewise3(t19, 0, 0.4e1 / 0.3e1 * t22 * t217);
-  t221 = t4 * t220;
-  t222 = t221 * t26;
-  t226 = my_piecewise3(t2, 0, t222 * t80 / 0.4e1 + t154);
-  t228 = my_piecewise5(t13, 0, t9, 0, t6 - t199);
-  t231 = my_piecewise3(t89, 0, 0.4e1 / 0.3e1 * t90 * t228);
-  t232 = t4 * t231;
-  t233 = t232 * t26;
-  t236 = t95 * rho[1];
-  t238 = 0.1e1 / t97 / t236;
-  t239 = sigma[2] * t238;
-  t241 = tau[1] * t99;
-  t243 = -0.497936e-2 * t239 - 0.62242e-2 * t241;
-  t248 = 0.9484768e-2 * t239 - 0.2083442e-1 * t241;
-  t250 = t111 * t130;
-  t253 = t116 * t95;
-  t255 = 0.1e1 / t96 / t253;
-  t260 = sigma[2] * t119;
-  t263 = t123 * tau[1];
-  t266 = 0.12557429333333333333e-3 * t115 * t255 + 0.34206186666666666667e-3 * t239 * t123 + 0.42757733333333333333e-3 * t260 * tau[1] - 0.23832146666666666667e-2 * t263 * t99;
-  t268 = t112 * t112;
-  t269 = 0.1e1 / t268;
-  t270 = t128 * t269;
-  t275 = (0.9800683e0 * t113 * t243 + t248 * t113 - 0.2e1 * t250 * t243 + t266 * t130 - 0.3e1 * t270 * t243) * t77 * t79;
-  t279 = my_piecewise3(t84, 0, t233 * t134 / 0.4e1 + t211 + t94 * t275 / 0.4e1);
-  tvrho1 = t83 + t137 + t5 * (t226 + t279);
+  t199 = 0.1e1 / t92;
+  t200 = t16 * t199;
+  t203 = t91 * rho[1];
+  t205 = 0.1e1 / t92 / t203;
+  t206 = sigma[2] * t205;
+  t208 = tau[1] * t94;
+  t210 = -0.497936e-2 * t206 - 0.62242e-2 * t208;
+  t215 = 0.9484768e-2 * t206 - 0.2083442e-1 * t208;
+  t217 = t106 * t125;
+  t220 = t111 * t91;
+  t222 = 0.1e1 / t89 / t220;
+  t227 = sigma[2] * t114;
+  t230 = t118 * tau[1];
+  t233 = 0.12557429333333333333e-3 * t110 * t222 + 0.34206186666666666667e-3 * t206 * t118 + 0.42757733333333333333e-3 * t227 * tau[1] - 0.23832146666666666667e-2 * t230 * t94;
+  t235 = t107 * t107;
+  t236 = 0.1e1 / t235;
+  t237 = t123 * t236;
+  t242 = (0.9800683e0 * t108 * t210 + t215 * t108 - 0.2e1 * t217 * t210 + t233 * t125 - 0.3e1 * t237 * t210) * t67 * t69;
+  t246 = my_piecewise3(t88, 0, t200 * t129 / 0.12e2 + t90 * t242 / 0.4e1);
+  t247 = t81 * t199;
+  t253 = my_piecewise3(t74, 0, t247 * t129 / 0.12e2 + t133 * t242 / 0.4e1);
+  tvrho1 = t132 + t136 + rho[1] * (t246 + t253);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 1] += tvrho1;
 
-  t282 = t54 * t32;
-  t284 = t169 * t32;
-  t287 = t32 * t65;
-  t289 = -0.4709036e-4 * t179 - 0.1282732e-3 * t287;
-  t291 = t189 * t32;
-  t295 = (-0.1726745666142e-2 * t282 - 0.373452e-2 * t284 + t289 * t72 - 0.560178e-2 * t291) * t77 * t79;
-  t298 = my_piecewise3(t2, 0, t27 * t295 / 0.4e1);
-  tvsigma0 = t5 * t298;
+  t256 = t44 * t22;
+  t258 = t160 * t22;
+  t261 = t22 * t55;
+  t263 = -0.4709036e-4 * t170 - 0.1282732e-3 * t261;
+  t265 = t180 * t22;
+  t269 = (-0.1726745666142e-2 * t256 - 0.373452e-2 * t258 + t263 * t62 - 0.560178e-2 * t265) * t67 * t69;
+  t272 = my_piecewise3(t1, 0, t18 * t269 / 0.4e1);
+  t275 = my_piecewise3(t74, 0, t82 * t269 / 0.4e1);
+  tvsigma0 = rho[0] * (t272 + t275);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 0] += tvsigma0;
@@ -5153,14 +5050,15 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 1] += tvsigma1;
 
-  t299 = t113 * t99;
-  t301 = t250 * t99;
-  t304 = t99 * t123;
-  t306 = -0.4709036e-4 * t260 - 0.1282732e-3 * t304;
-  t308 = t270 * t99;
-  t312 = (-0.1726745666142e-2 * t299 - 0.373452e-2 * t301 + t306 * t130 - 0.560178e-2 * t308) * t77 * t79;
-  t315 = my_piecewise3(t84, 0, t94 * t312 / 0.4e1);
-  tvsigma2 = t5 * t315;
+  t277 = t108 * t94;
+  t279 = t217 * t94;
+  t282 = t94 * t118;
+  t284 = -0.4709036e-4 * t227 - 0.1282732e-3 * t282;
+  t286 = t237 * t94;
+  t290 = (-0.1726745666142e-2 * t277 - 0.373452e-2 * t279 + t284 * t125 - 0.560178e-2 * t286) * t67 * t69;
+  t293 = my_piecewise3(t88, 0, t90 * t290 / 0.4e1);
+  t296 = my_piecewise3(t74, 0, t133 * t290 / 0.4e1);
+  tvsigma2 = rho[1] * (t293 + t296);
 
   if(out->vsigma != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vsigma[ip*p->dim.vsigma + 2] += tvsigma2;
@@ -5175,150 +5073,101 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->vlapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vlapl[ip*p->dim.vlapl + 1] += tvlapl1;
 
-  t321 = 0.1e1 / t29 / t57;
-  t326 = -0.2565464e-3 * sigma[0] * t321 + 0.14299288e-2 * t65 * t36;
-  t332 = (0.16160736667716e-1 * t54 * t36 - 0.746904e-2 * t169 * t36 + t326 * t72 - 0.1120356e-1 * t189 * t36) * t77 * t79;
-  t335 = my_piecewise3(t2, 0, t27 * t332 / 0.4e1);
-  tvtau0 = t5 * t335;
+  t303 = 0.1e1 / t17 / t47;
+  t308 = -0.2565464e-3 * sigma[0] * t303 + 0.14299288e-2 * t55 * t26;
+  t314 = (0.16160736667716e-1 * t44 * t26 - 0.746904e-2 * t160 * t26 + t308 * t62 - 0.1120356e-1 * t180 * t26) * t67 * t69;
+  t317 = my_piecewise3(t1, 0, t18 * t314 / 0.4e1);
+  t320 = my_piecewise3(t74, 0, t82 * t314 / 0.4e1);
+  tvtau0 = rho[0] * (t317 + t320);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 0] += tvtau0;
 
-  t341 = 0.1e1 / t96 / t116;
-  t346 = -0.2565464e-3 * sigma[2] * t341 + 0.14299288e-2 * t123 * t103;
-  t352 = (0.16160736667716e-1 * t113 * t103 - 0.746904e-2 * t250 * t103 + t346 * t130 - 0.1120356e-1 * t270 * t103) * t77 * t79;
-  t355 = my_piecewise3(t84, 0, t94 * t352 / 0.4e1);
-  tvtau1 = t5 * t355;
+  t327 = 0.1e1 / t89 / t111;
+  t332 = -0.2565464e-3 * sigma[2] * t327 + 0.14299288e-2 * t118 * t98;
+  t338 = (0.16160736667716e-1 * t108 * t98 - 0.746904e-2 * t217 * t98 + t332 * t125 - 0.1120356e-1 * t237 * t98) * t67 * t69;
+  t341 = my_piecewise3(t88, 0, t90 * t338 / 0.4e1);
+  t344 = my_piecewise3(t74, 0, t133 * t338 / 0.4e1);
+  tvtau1 = rho[1] * (t341 + t344);
 
   if(out->vtau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vtau[ip*p->dim.vtau + 1] += tvtau1;
 
-  t358 = t22 * t22;
-  t359 = 0.1e1 / t358;
-  t360 = t142 * t142;
-  t363 = t138 * t5;
-  t364 = 0.1e1 / t363;
-  t365 = t15 * t364;
-  t368 = my_piecewise5(t9, 0, t13, 0, -0.2e1 * t139 + 0.2e1 * t365);
-  t372 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t360 + 0.4e1 / 0.3e1 * t22 * t368);
-  t373 = t4 * t372;
-  t374 = t373 * t26;
-  t377 = t146 * t151;
-  t378 = t377 * t80;
-  t383 = 0.1e1 / t150 / t5;
-  t384 = t25 * t383;
-  t386 = t384 * t80 / 0.18e2;
-  t387 = t152 * t194;
-  t389 = t162 * t162;
-  t393 = 0.1e1 / t30 / t57;
-  t394 = sigma[0] * t393;
-  t396 = tau[0] * t157;
-  t398 = 0.18257653333333333333e-1 * t394 + 0.16597866666666666667e-1 * t396;
-  t403 = -0.34777482666666666667e-1 * t394 + 0.55558453333333333333e-1 * t396;
-  t405 = t167 * t72;
-  t408 = t52 * t188;
-  t413 = t57 * t155;
-  t415 = 0.1e1 / t29 / t413;
-  t420 = sigma[0] * t174;
-  t423 = tau[0] * tau[0];
-  t428 = -0.79530385777777777776e-3 * t56 * t415 - 0.12542268444444444445e-2 * t394 * t65 - 0.34206186666666666666e-2 * t420 * tau[0] + 0.7944048888888888889e-2 * t423 * t60 + 0.63552391111111111112e-2 * t182 * t157;
-  t430 = t185 * t188;
-  t434 = 0.1e1 / t187 / t46;
-  t435 = t70 * t434;
-  t442 = (-0.19601366e1 * t72 * t389 + 0.9800683e0 * t54 * t398 + t403 * t54 - 0.4e1 * t405 * t162 + 0.6e1 * t408 * t389 - 0.2e1 * t169 * t398 + t428 * t72 - 0.6e1 * t430 * t162 + 0.12e2 * t435 * t389 - 0.3e1 * t189 * t398) * t77 * t79;
-  t446 = my_piecewise3(t2, 0, t374 * t80 / 0.4e1 + t378 / 0.6e1 + t147 * t194 / 0.2e1 - t386 + t387 / 0.6e1 + t27 * t442 / 0.4e1);
-  t447 = t90 * t90;
-  t448 = 0.1e1 / t447;
-  t449 = t201 * t201;
-  t452 = t85 * t364;
-  t455 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t139 + 0.2e1 * t452);
-  t459 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t449 + 0.4e1 / 0.3e1 * t90 * t455);
-  t460 = t4 * t459;
-  t461 = t460 * t26;
-  t464 = t205 * t151;
-  t465 = t464 * t134;
-  t467 = t93 * t383;
-  t469 = t467 * t134 / 0.18e2;
-  t471 = my_piecewise3(t84, 0, t461 * t134 / 0.4e1 + t465 / 0.6e1 - t469);
-  tv2rho20 = 0.2e1 * t198 + 0.2e1 * t213 + t5 * (t446 + t471);
+  t348 = t16 * t26;
+  t353 = t153 * t153;
+  t357 = 0.1e1 / t20 / t47;
+  t358 = sigma[0] * t357;
+  t360 = tau[0] * t148;
+  t362 = 0.18257653333333333333e-1 * t358 + 0.16597866666666666667e-1 * t360;
+  t367 = -0.34777482666666666667e-1 * t358 + 0.55558453333333333333e-1 * t360;
+  t369 = t158 * t62;
+  t372 = t42 * t179;
+  t377 = t47 * t146;
+  t379 = 0.1e1 / t17 / t377;
+  t384 = sigma[0] * t165;
+  t387 = tau[0] * tau[0];
+  t392 = -0.79530385777777777776e-3 * t46 * t379 - 0.12542268444444444445e-2 * t358 * t55 - 0.34206186666666666666e-2 * t384 * tau[0] + 0.7944048888888888889e-2 * t387 * t50 + 0.63552391111111111112e-2 * t173 * t148;
+  t394 = t176 * t179;
+  t398 = 0.1e1 / t178 / t36;
+  t399 = t60 * t398;
+  t406 = (-0.19601366e1 * t62 * t353 + 0.9800683e0 * t44 * t362 + t367 * t44 - 0.4e1 * t369 * t153 + 0.6e1 * t372 * t353 - 0.2e1 * t160 * t362 + t392 * t62 - 0.6e1 * t394 * t153 + 0.12e2 * t399 * t353 - 0.3e1 * t180 * t362) * t67 * t69;
+  t410 = my_piecewise3(t1, 0, -t348 * t70 / 0.18e2 + t143 * t185 / 0.6e1 + t18 * t406 / 0.4e1);
+  t411 = t81 * t26;
+  t419 = my_piecewise3(t74, 0, -t411 * t70 / 0.18e2 + t190 * t185 / 0.6e1 + t82 * t406 / 0.4e1);
+  tv2rho20 = 0.2e1 * t189 + 0.2e1 * t196 + rho[0] * (t410 + t419);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 0] += tv2rho20;
 
-  t474 = t359 * t217;
-  t478 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t365);
-  t482 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t474 * t142 + 0.4e1 / 0.3e1 * t22 * t478);
-  t483 = t4 * t482;
-  t484 = t483 * t26;
-  t487 = t221 * t151;
-  t488 = t487 * t80;
-  t495 = my_piecewise3(t2, 0, t484 * t80 / 0.4e1 + t488 / 0.12e2 + t222 * t194 / 0.4e1 + t378 / 0.12e2 - t386 + t387 / 0.12e2);
-  t496 = t448 * t228;
-  t500 = my_piecewise5(t13, 0, t9, 0, 0.2e1 * t452);
-  t504 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t496 * t201 + 0.4e1 / 0.3e1 * t90 * t500);
-  t505 = t4 * t504;
-  t506 = t505 * t26;
-  t509 = t232 * t151;
-  t510 = t509 * t134;
-  t515 = t209 * t275;
-  t518 = my_piecewise3(t84, 0, t506 * t134 / 0.4e1 + t510 / 0.12e2 + t465 / 0.12e2 - t469 + t206 * t275 / 0.4e1 + t515 / 0.12e2);
-  tv2rho21 = t198 + t213 + t226 + t279 + t5 * (t495 + t518);
+  tv2rho21 = 0.e0;
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 1] += tv2rho21;
 
-  t523 = t217 * t217;
-  t528 = my_piecewise5(t9, 0, t13, 0, 0.2e1 * t139 + 0.2e1 * t365);
-  t532 = my_piecewise3(t19, 0, 0.4e1 / 0.9e1 * t359 * t523 + 0.4e1 / 0.3e1 * t22 * t528);
-  t533 = t4 * t532;
-  t534 = t533 * t26;
-  t539 = my_piecewise3(t2, 0, t534 * t80 / 0.4e1 + t488 / 0.6e1 - t386);
-  t540 = t228 * t228;
-  t545 = my_piecewise5(t13, 0, t9, 0, -0.2e1 * t139 + 0.2e1 * t452);
-  t549 = my_piecewise3(t89, 0, 0.4e1 / 0.9e1 * t448 * t540 + 0.4e1 / 0.3e1 * t90 * t545);
-  t550 = t4 * t549;
-  t551 = t550 * t26;
-  t558 = t243 * t243;
-  t562 = 0.1e1 / t97 / t116;
-  t563 = sigma[2] * t562;
-  t565 = tau[1] * t238;
-  t567 = 0.18257653333333333333e-1 * t563 + 0.16597866666666666667e-1 * t565;
-  t572 = -0.34777482666666666667e-1 * t563 + 0.55558453333333333333e-1 * t565;
-  t574 = t248 * t130;
-  t577 = t111 * t269;
-  t582 = t116 * t236;
-  t584 = 0.1e1 / t96 / t582;
-  t589 = sigma[2] * t255;
-  t592 = tau[1] * tau[1];
-  t597 = -0.79530385777777777776e-3 * t115 * t584 - 0.12542268444444444445e-2 * t563 * t123 - 0.34206186666666666666e-2 * t589 * tau[1] + 0.7944048888888888889e-2 * t592 * t119 + 0.63552391111111111112e-2 * t263 * t238;
-  t599 = t266 * t269;
-  t603 = 0.1e1 / t268 / t106;
-  t604 = t128 * t603;
-  t611 = (-0.19601366e1 * t130 * t558 + 0.9800683e0 * t113 * t567 + t572 * t113 - 0.4e1 * t574 * t243 + 0.6e1 * t577 * t558 - 0.2e1 * t250 * t567 + t597 * t130 - 0.6e1 * t599 * t243 + 0.12e2 * t604 * t558 - 0.3e1 * t270 * t567) * t77 * t79;
-  t615 = my_piecewise3(t84, 0, t551 * t134 / 0.4e1 + t510 / 0.6e1 + t233 * t275 / 0.2e1 - t469 + t515 / 0.6e1 + t94 * t611 / 0.4e1);
-  tv2rho22 = 0.2e1 * t226 + 0.2e1 * t279 + t5 * (t539 + t615);
+  t424 = t16 * t98;
+  t429 = t210 * t210;
+  t433 = 0.1e1 / t92 / t111;
+  t434 = sigma[2] * t433;
+  t436 = tau[1] * t205;
+  t438 = 0.18257653333333333333e-1 * t434 + 0.16597866666666666667e-1 * t436;
+  t443 = -0.34777482666666666667e-1 * t434 + 0.55558453333333333333e-1 * t436;
+  t445 = t215 * t125;
+  t448 = t106 * t236;
+  t453 = t111 * t203;
+  t455 = 0.1e1 / t89 / t453;
+  t460 = sigma[2] * t222;
+  t463 = tau[1] * tau[1];
+  t468 = -0.79530385777777777776e-3 * t110 * t455 - 0.12542268444444444445e-2 * t434 * t118 - 0.34206186666666666666e-2 * t460 * tau[1] + 0.7944048888888888889e-2 * t463 * t114 + 0.63552391111111111112e-2 * t230 * t205;
+  t470 = t233 * t236;
+  t474 = 0.1e1 / t235 / t101;
+  t475 = t123 * t474;
+  t482 = (-0.19601366e1 * t125 * t429 + 0.9800683e0 * t108 * t438 + t443 * t108 - 0.4e1 * t445 * t210 + 0.6e1 * t448 * t429 - 0.2e1 * t217 * t438 + t468 * t125 - 0.6e1 * t470 * t210 + 0.12e2 * t475 * t429 - 0.3e1 * t237 * t438) * t67 * t69;
+  t486 = my_piecewise3(t88, 0, -t424 * t129 / 0.18e2 + t200 * t242 / 0.6e1 + t90 * t482 / 0.4e1);
+  t487 = t81 * t98;
+  t495 = my_piecewise3(t74, 0, -t487 * t129 / 0.18e2 + t247 * t242 / 0.6e1 + t133 * t482 / 0.4e1);
+  tv2rho22 = 0.2e1 * t246 + 0.2e1 * t253 + rho[1] * (t486 + t495);
 
   if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rho2[ip*p->dim.v2rho2 + 2] += tv2rho22;
 
-  t621 = t152 * t295 / 0.12e2;
-  t622 = t72 * t32;
-  t623 = t622 * t162;
-  t625 = t54 * t157;
-  t627 = t405 * t32;
-  t629 = t32 * t162;
-  t630 = t408 * t629;
-  t632 = t169 * t157;
-  t635 = t157 * t65;
-  t637 = t60 * tau[0];
-  t639 = 0.25114858666666666667e-3 * t420 + 0.34206186666666666667e-3 * t635 + 0.42757733333333333333e-3 * t637;
-  t641 = t289 * t188;
-  t644 = t430 * t32;
-  t646 = t435 * t629;
-  t648 = t189 * t157;
-  t652 = (0.3453491332284e-2 * t623 + 0.4604655109712e-2 * t625 - 0.373452e-2 * t627 + 0.1120356e-1 * t630 + 0.995872e-2 * t632 + t639 * t72 - 0.3e1 * t641 * t162 - 0.560178e-2 * t644 + 0.2240712e-1 * t646 + 0.1493808e-1 * t648) * t77 * t79;
-  t656 = my_piecewise3(t2, 0, t147 * t295 / 0.4e1 + t621 + t27 * t652 / 0.4e1);
-  tv2rhosigma0 = t5 * t656 + t298;
+  t500 = t62 * t22;
+  t501 = t500 * t153;
+  t503 = t44 * t148;
+  t505 = t369 * t22;
+  t507 = t22 * t153;
+  t508 = t372 * t507;
+  t510 = t160 * t148;
+  t513 = t148 * t55;
+  t515 = t50 * tau[0];
+  t517 = 0.25114858666666666667e-3 * t384 + 0.34206186666666666667e-3 * t513 + 0.42757733333333333333e-3 * t515;
+  t519 = t263 * t179;
+  t522 = t394 * t22;
+  t524 = t399 * t507;
+  t526 = t180 * t148;
+  t530 = (0.3453491332284e-2 * t501 + 0.4604655109712e-2 * t503 - 0.373452e-2 * t505 + 0.1120356e-1 * t508 + 0.995872e-2 * t510 + t517 * t62 - 0.3e1 * t519 * t153 - 0.560178e-2 * t522 + 0.2240712e-1 * t524 + 0.1493808e-1 * t526) * t67 * t69;
+  t534 = my_piecewise3(t1, 0, t143 * t269 / 0.12e2 + t18 * t530 / 0.4e1);
+  t540 = my_piecewise3(t74, 0, t190 * t269 / 0.12e2 + t82 * t530 / 0.4e1);
+  tv2rhosigma0 = t272 + t275 + rho[0] * (t534 + t540);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += tv2rhosigma0;
@@ -5328,15 +5177,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 1] += tv2rhosigma1;
 
-  t661 = t209 * t312 / 0.12e2;
-  t663 = my_piecewise3(t84, 0, t206 * t312 / 0.4e1 + t661);
-  tv2rhosigma2 = t5 * t663 + t315;
+  tv2rhosigma2 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 2] += tv2rhosigma2;
 
-  t668 = my_piecewise3(t2, 0, t222 * t295 / 0.4e1 + t621);
-  tv2rhosigma3 = t5 * t668 + t298;
+  tv2rhosigma3 = 0.e0;
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 3] += tv2rhosigma3;
@@ -5346,23 +5192,24 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 4] += tv2rhosigma4;
 
-  t672 = t130 * t99;
-  t673 = t672 * t243;
-  t675 = t113 * t238;
-  t677 = t574 * t99;
-  t679 = t99 * t243;
-  t680 = t577 * t679;
-  t682 = t250 * t238;
-  t685 = t238 * t123;
-  t687 = t119 * tau[1];
-  t689 = 0.25114858666666666667e-3 * t589 + 0.34206186666666666667e-3 * t685 + 0.42757733333333333333e-3 * t687;
-  t691 = t306 * t269;
-  t694 = t599 * t99;
-  t696 = t604 * t679;
-  t698 = t270 * t238;
-  t702 = (0.3453491332284e-2 * t673 + 0.4604655109712e-2 * t675 - 0.373452e-2 * t677 + 0.1120356e-1 * t680 + 0.995872e-2 * t682 + t689 * t130 - 0.3e1 * t691 * t243 - 0.560178e-2 * t694 + 0.2240712e-1 * t696 + 0.1493808e-1 * t698) * t77 * t79;
-  t706 = my_piecewise3(t84, 0, t233 * t312 / 0.4e1 + t661 + t94 * t702 / 0.4e1);
-  tv2rhosigma5 = t5 * t706 + t315;
+  t545 = t125 * t94;
+  t546 = t545 * t210;
+  t548 = t108 * t205;
+  t550 = t445 * t94;
+  t552 = t94 * t210;
+  t553 = t448 * t552;
+  t555 = t217 * t205;
+  t558 = t205 * t118;
+  t560 = t114 * tau[1];
+  t562 = 0.25114858666666666667e-3 * t460 + 0.34206186666666666667e-3 * t558 + 0.42757733333333333333e-3 * t560;
+  t564 = t284 * t236;
+  t567 = t470 * t94;
+  t569 = t475 * t552;
+  t571 = t237 * t205;
+  t575 = (0.3453491332284e-2 * t546 + 0.4604655109712e-2 * t548 - 0.373452e-2 * t550 + 0.1120356e-1 * t553 + 0.995872e-2 * t555 + t562 * t125 - 0.3e1 * t564 * t210 - 0.560178e-2 * t567 + 0.2240712e-1 * t569 + 0.1493808e-1 * t571) * t67 * t69;
+  t579 = my_piecewise3(t88, 0, t200 * t290 / 0.12e2 + t90 * t575 / 0.4e1);
+  t585 = my_piecewise3(t74, 0, t247 * t290 / 0.12e2 + t133 * t575 / 0.4e1);
+  tv2rhosigma5 = t293 + t296 + rho[1] * (t579 + t585);
 
   if(out->v2rhosigma != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhosigma[ip*p->dim.v2rhosigma + 5] += tv2rhosigma5;
@@ -5387,49 +5234,48 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2rholapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rholapl[ip*p->dim.v2rholapl + 3] += tv2rholapl3;
 
-  t711 = t152 * t332 / 0.12e2;
-  t712 = t72 * t36;
-  t718 = t36 * t162;
-  t726 = 0.11117010666666666667e-2 * t179 - 0.47664293333333333333e-2 * tau[0] * t321 - 0.23832146666666666667e-2 * t287;
-  t728 = t326 * t188;
-  t738 = (-0.32321473335432e-1 * t712 * t162 - 0.2693456111286e-1 * t282 - 0.746904e-2 * t405 * t36 + 0.2240712e-1 * t408 * t718 + 0.124484e-1 * t284 + t726 * t72 - 0.3e1 * t728 * t162 - 0.1120356e-1 * t430 * t36 + 0.4481424e-1 * t435 * t718 + 0.186726e-1 * t291) * t77 * t79;
-  t742 = my_piecewise3(t2, 0, t147 * t332 / 0.4e1 + t711 + t27 * t738 / 0.4e1);
-  tv2rhotau0 = t5 * t742 + t335;
+  t590 = t62 * t26;
+  t596 = t26 * t153;
+  t604 = 0.11117010666666666667e-2 * t170 - 0.47664293333333333333e-2 * tau[0] * t303 - 0.23832146666666666667e-2 * t261;
+  t606 = t308 * t179;
+  t616 = (-0.32321473335432e-1 * t590 * t153 - 0.2693456111286e-1 * t256 - 0.746904e-2 * t369 * t26 + 0.2240712e-1 * t372 * t596 + 0.124484e-1 * t258 + t604 * t62 - 0.3e1 * t606 * t153 - 0.1120356e-1 * t394 * t26 + 0.4481424e-1 * t399 * t596 + 0.186726e-1 * t265) * t67 * t69;
+  t620 = my_piecewise3(t1, 0, t143 * t314 / 0.12e2 + t18 * t616 / 0.4e1);
+  t626 = my_piecewise3(t74, 0, t190 * t314 / 0.12e2 + t82 * t616 / 0.4e1);
+  tv2rhotau0 = t317 + t320 + rho[0] * (t620 + t626);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 0] += tv2rhotau0;
 
-  t747 = t209 * t352 / 0.12e2;
-  t749 = my_piecewise3(t84, 0, t206 * t352 / 0.4e1 + t747);
-  tv2rhotau1 = t5 * t749 + t355;
+  tv2rhotau1 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 1] += tv2rhotau1;
 
-  t754 = my_piecewise3(t2, 0, t222 * t332 / 0.4e1 + t711);
-  tv2rhotau2 = t5 * t754 + t335;
+  tv2rhotau2 = 0.e0;
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 2] += tv2rhotau2;
 
-  t758 = t130 * t103;
-  t764 = t103 * t243;
-  t772 = 0.11117010666666666667e-2 * t260 - 0.47664293333333333333e-2 * tau[1] * t341 - 0.23832146666666666667e-2 * t304;
-  t774 = t346 * t269;
-  t784 = (-0.32321473335432e-1 * t758 * t243 - 0.2693456111286e-1 * t299 - 0.746904e-2 * t574 * t103 + 0.2240712e-1 * t577 * t764 + 0.124484e-1 * t301 + t772 * t130 - 0.3e1 * t774 * t243 - 0.1120356e-1 * t599 * t103 + 0.4481424e-1 * t604 * t764 + 0.186726e-1 * t308) * t77 * t79;
-  t788 = my_piecewise3(t84, 0, t233 * t352 / 0.4e1 + t747 + t94 * t784 / 0.4e1);
-  tv2rhotau3 = t5 * t788 + t355;
+  t631 = t125 * t98;
+  t637 = t98 * t210;
+  t645 = 0.11117010666666666667e-2 * t227 - 0.47664293333333333333e-2 * tau[1] * t327 - 0.23832146666666666667e-2 * t282;
+  t647 = t332 * t236;
+  t657 = (-0.32321473335432e-1 * t631 * t210 - 0.2693456111286e-1 * t277 - 0.746904e-2 * t445 * t98 + 0.2240712e-1 * t448 * t637 + 0.124484e-1 * t279 + t645 * t125 - 0.3e1 * t647 * t210 - 0.1120356e-1 * t470 * t98 + 0.4481424e-1 * t475 * t637 + 0.186726e-1 * t286) * t67 * t69;
+  t661 = my_piecewise3(t88, 0, t200 * t338 / 0.12e2 + t90 * t657 / 0.4e1);
+  t667 = my_piecewise3(t74, 0, t247 * t338 / 0.12e2 + t133 * t657 / 0.4e1);
+  tv2rhotau3 = t341 + t344 + rho[1] * (t661 + t667);
 
   if(out->v2rhotau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2rhotau[ip*p->dim.v2rhotau + 3] += tv2rhotau3;
 
-  t790 = t72 * t60;
-  t792 = t408 * t60;
-  t794 = t641 * t32;
-  t796 = t435 * t60;
-  t800 = (-0.2735889785311937816e-4 * t790 + 0.209199594456e-4 * t792 - 0.1120356e-1 * t794 + 0.418399188912e-4 * t796) * t77 * t79;
-  t803 = my_piecewise3(t2, 0, t27 * t800 / 0.4e1);
-  tv2sigma20 = t5 * t803;
+  t670 = t62 * t50;
+  t672 = t372 * t50;
+  t674 = t519 * t22;
+  t676 = t399 * t50;
+  t680 = (-0.2735889785311937816e-4 * t670 + 0.209199594456e-4 * t672 - 0.1120356e-1 * t674 + 0.418399188912e-4 * t676) * t67 * t69;
+  t683 = my_piecewise3(t1, 0, t18 * t680 / 0.4e1);
+  t686 = my_piecewise3(t74, 0, t82 * t680 / 0.4e1);
+  tv2sigma20 = rho[0] * (t683 + t686);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 0] += tv2sigma20;
@@ -5454,13 +5300,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 4] += tv2sigma24;
 
-  t804 = t130 * t119;
-  t806 = t577 * t119;
-  t808 = t691 * t99;
-  t810 = t604 * t119;
-  t814 = (-0.2735889785311937816e-4 * t804 + 0.209199594456e-4 * t806 - 0.1120356e-1 * t808 + 0.418399188912e-4 * t810) * t77 * t79;
-  t817 = my_piecewise3(t84, 0, t94 * t814 / 0.4e1);
-  tv2sigma25 = t5 * t817;
+  t688 = t125 * t114;
+  t690 = t448 * t114;
+  t692 = t564 * t94;
+  t694 = t475 * t114;
+  t698 = (-0.2735889785311937816e-4 * t688 + 0.209199594456e-4 * t690 - 0.1120356e-1 * t692 + 0.418399188912e-4 * t694) * t67 * t69;
+  t701 = my_piecewise3(t88, 0, t90 * t698 / 0.4e1);
+  t704 = my_piecewise3(t74, 0, t133 * t698 / 0.4e1);
+  tv2sigma25 = rho[1] * (t701 + t704);
 
   if(out->v2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigma2[ip*p->dim.v2sigma2 + 5] += tv2sigma25;
@@ -5495,13 +5342,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmalapl[ip*p->dim.v2sigmalapl + 5] += tv2sigmalapl5;
 
-  t818 = t72 * t321;
-  t820 = t408 * t321;
-  t822 = t728 * t32;
-  t826 = t435 * t321;
-  t830 = (-0.29033320245679875632e-3 * t818 + 0.418399188912e-4 * t820 - 0.560178e-2 * t822 - 0.1120356e-1 * t641 * t36 + 0.836798377824e-4 * t826) * t77 * t79;
-  t833 = my_piecewise3(t2, 0, t27 * t830 / 0.4e1);
-  tv2sigmatau0 = t5 * t833;
+  t706 = t62 * t303;
+  t708 = t372 * t303;
+  t710 = t606 * t22;
+  t714 = t399 * t303;
+  t718 = (-0.29033320245679875632e-3 * t706 + 0.418399188912e-4 * t708 - 0.560178e-2 * t710 - 0.1120356e-1 * t519 * t26 + 0.836798377824e-4 * t714) * t67 * t69;
+  t721 = my_piecewise3(t1, 0, t18 * t718 / 0.4e1);
+  t724 = my_piecewise3(t74, 0, t82 * t718 / 0.4e1);
+  tv2sigmatau0 = rho[0] * (t721 + t724);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 0] += tv2sigmatau0;
@@ -5526,13 +5374,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 4] += tv2sigmatau4;
 
-  t834 = t130 * t341;
-  t836 = t577 * t341;
-  t838 = t774 * t99;
-  t842 = t604 * t341;
-  t846 = (-0.29033320245679875632e-3 * t834 + 0.418399188912e-4 * t836 - 0.560178e-2 * t838 - 0.1120356e-1 * t691 * t103 + 0.836798377824e-4 * t842) * t77 * t79;
-  t849 = my_piecewise3(t84, 0, t94 * t846 / 0.4e1);
-  tv2sigmatau5 = t5 * t849;
+  t726 = t125 * t327;
+  t728 = t448 * t327;
+  t730 = t647 * t94;
+  t734 = t475 * t327;
+  t738 = (-0.29033320245679875632e-3 * t726 + 0.418399188912e-4 * t728 - 0.560178e-2 * t730 - 0.1120356e-1 * t564 * t98 + 0.836798377824e-4 * t734) * t67 * t69;
+  t741 = my_piecewise3(t88, 0, t90 * t738 / 0.4e1);
+  t744 = my_piecewise3(t74, 0, t133 * t738 / 0.4e1);
+  tv2sigmatau5 = rho[1] * (t741 + t744);
 
   if(out->v2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2sigmatau[ip*p->dim.v2sigmatau + 5] += tv2sigmatau5;
@@ -5572,10 +5421,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2lapltau[ip*p->dim.v2lapltau + 3] += tv2lapltau3;
 
-  t851 = 0.1e1 / t29 / t155;
-  t862 = (0.26457845415852824874e-2 * t72 * t851 + 0.836798377824e-4 * t408 * t851 - 0.2240712e-1 * t728 * t36 + 0.1673596755648e-3 * t435 * t851) * t77 * t79;
-  t865 = my_piecewise3(t2, 0, t27 * t862 / 0.4e1);
-  tv2tau20 = t5 * t865;
+  t747 = 0.1e1 / t17 / t146;
+  t758 = (0.26457845415852824874e-2 * t62 * t747 + 0.836798377824e-4 * t372 * t747 - 0.2240712e-1 * t606 * t26 + 0.1673596755648e-3 * t399 * t747) * t67 * t69;
+  t761 = my_piecewise3(t1, 0, t18 * t758 / 0.4e1);
+  t764 = my_piecewise3(t74, 0, t82 * t758 / 0.4e1);
+  tv2tau20 = rho[0] * (t761 + t764);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 0] += tv2tau20;
@@ -5585,210 +5435,117 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 1] += tv2tau21;
 
-  t867 = 0.1e1 / t96 / t236;
-  t878 = (0.26457845415852824874e-2 * t130 * t867 + 0.836798377824e-4 * t577 * t867 - 0.2240712e-1 * t774 * t103 + 0.1673596755648e-3 * t604 * t867) * t77 * t79;
-  t881 = my_piecewise3(t84, 0, t94 * t878 / 0.4e1);
-  tv2tau22 = t5 * t881;
+  t767 = 0.1e1 / t89 / t203;
+  t778 = (0.26457845415852824874e-2 * t125 * t767 + 0.836798377824e-4 * t448 * t767 - 0.2240712e-1 * t647 * t98 + 0.1673596755648e-3 * t475 * t767) * t67 * t69;
+  t781 = my_piecewise3(t88, 0, t90 * t778 / 0.4e1);
+  t784 = my_piecewise3(t74, 0, t133 * t778 / 0.4e1);
+  tv2tau22 = rho[1] * (t781 + t784);
 
   if(out->v2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_FXC))
     out->v2tau2[ip*p->dim.v2tau2 + 2] += tv2tau22;
 
-  t885 = 0.1e1 / t358 / t18;
-  t886 = t360 * t142;
-  t889 = t359 * t142;
-  t892 = t138 * t138;
-  t893 = 0.1e1 / t892;
-  t894 = t15 * t893;
-  t897 = my_piecewise5(t9, 0, t13, 0, 0.6e1 * t364 - 0.6e1 * t894);
-  t901 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t885 * t886 + 0.4e1 / 0.3e1 * t889 * t368 + 0.4e1 / 0.3e1 * t22 * t897);
-  t902 = t4 * t901;
-  t903 = t902 * t26;
-  t906 = t373 * t151;
-  t907 = t906 * t80;
-  t911 = t146 * t383;
-  t912 = t911 * t80;
-  t914 = t377 * t194;
-  t919 = 0.1e1 / t150 / t138;
-  t920 = t25 * t919;
-  t922 = 0.5e1 / 0.54e2 * t920 * t80;
-  t923 = t384 * t194;
-  t925 = t152 * t442;
-  t927 = t162 * t398;
-  t930 = t185 * t434;
-  t934 = 0.1e1 / t187 / t53;
-  t935 = t70 * t934;
-  t936 = t389 * t162;
-  t941 = t57 * t57;
-  t943 = 0.1e1 / t29 / t941;
-  t947 = 0.1e1 / t30 / t58;
-  t948 = sigma[0] * t947;
-  t951 = sigma[0] * t415;
-  t958 = 0.58322282903703703702e-2 * t56 * t943 + 0.58530586074074074077e-2 * t948 * t65 + 0.2584467437037037037e-1 * t951 * tau[0] - 0.63552391111111111112e-1 * t423 * t174 - 0.23302543407407407408e-1 * t182 * t393;
-  t961 = tau[0] * t393;
-  t963 = -0.85202382222222222221e-1 * t948 - 0.60858844444444444446e-1 * t961;
-  t968 = 0.16229491911111111111e0 * t948 - 0.20371432888888888889e0 * t961;
-  t977 = t403 * t72;
-  t984 = t428 * t188;
-  t989 = t167 * t188;
-  t992 = t52 * t434;
-  t995 = 0.18e2 * t408 * t927 + 0.36e2 * t930 * t389 - 0.6e2 * t935 * t936 + 0.36e2 * t435 * t927 + t958 * t72 + 0.9800683e0 * t54 * t963 + t968 * t54 - 0.3e1 * t189 * t963 + 0.58804098e1 * t188 * t936 - 0.58804098e1 * t72 * t162 * t398 - 0.6e1 * t977 * t162 - 0.6e1 * t405 * t398 - 0.2e1 * t169 * t963 - 0.9e1 * t984 * t162 - 0.9e1 * t430 * t398 + 0.18e2 * t989 * t389 - 0.24e2 * t992 * t936;
-  t997 = t995 * t77 * t79;
-  t1001 = my_piecewise3(t2, 0, t903 * t80 / 0.4e1 + t907 / 0.4e1 + 0.3e1 / 0.4e1 * t374 * t194 - t912 / 0.6e1 + t914 / 0.2e1 + 0.3e1 / 0.4e1 * t147 * t442 + t922 - t923 / 0.6e1 + t925 / 0.4e1 + t27 * t997 / 0.4e1);
-  t1003 = 0.1e1 / t447 / t88;
-  t1004 = t449 * t201;
-  t1007 = t448 * t201;
-  t1010 = t85 * t893;
-  t1013 = my_piecewise5(t13, 0, t9, 0, -0.6e1 * t364 - 0.6e1 * t1010);
-  t1017 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1003 * t1004 + 0.4e1 / 0.3e1 * t1007 * t455 + 0.4e1 / 0.3e1 * t90 * t1013);
-  t1018 = t4 * t1017;
-  t1019 = t1018 * t26;
-  t1022 = t460 * t151;
-  t1023 = t1022 * t134;
-  t1025 = t205 * t383;
-  t1026 = t1025 * t134;
-  t1028 = t93 * t919;
-  t1030 = 0.5e1 / 0.54e2 * t1028 * t134;
-  t1032 = my_piecewise3(t84, 0, t1019 * t134 / 0.4e1 + t1023 / 0.4e1 - t1026 / 0.6e1 + t1030);
-  tv3rho30 = 0.3e1 * t446 + 0.3e1 * t471 + t5 * (t1001 + t1032);
+  t788 = t16 * t22;
+  t795 = t47 * t47;
+  t797 = 0.1e1 / t17 / t795;
+  t801 = 0.1e1 / t20 / t48;
+  t802 = sigma[0] * t801;
+  t805 = sigma[0] * t379;
+  t812 = 0.58322282903703703702e-2 * t46 * t797 + 0.58530586074074074077e-2 * t802 * t55 + 0.2584467437037037037e-1 * t805 * tau[0] - 0.63552391111111111112e-1 * t387 * t165 - 0.23302543407407407408e-1 * t173 * t357;
+  t815 = tau[0] * t357;
+  t817 = -0.85202382222222222221e-1 * t802 - 0.60858844444444444446e-1 * t815;
+  t822 = 0.16229491911111111111e0 * t802 - 0.20371432888888888889e0 * t815;
+  t824 = t158 * t179;
+  t827 = t42 * t398;
+  t828 = t353 * t153;
+  t831 = t153 * t362;
+  t834 = t176 * t398;
+  t838 = 0.1e1 / t178 / t43;
+  t839 = t60 * t838;
+  t853 = t367 * t62;
+  t860 = t392 * t179;
+  t863 = t812 * t62 + 0.9800683e0 * t44 * t817 + t822 * t44 + 0.18e2 * t824 * t353 - 0.24e2 * t827 * t828 + 0.18e2 * t372 * t831 + 0.36e2 * t834 * t353 - 0.6e2 * t839 * t828 + 0.36e2 * t399 * t831 - 0.9e1 * t394 * t362 - 0.3e1 * t180 * t817 + 0.58804098e1 * t179 * t828 - 0.58804098e1 * t62 * t153 * t362 - 0.6e1 * t853 * t153 - 0.6e1 * t369 * t362 - 0.2e1 * t160 * t817 - 0.9e1 * t860 * t153;
+  t865 = t863 * t67 * t69;
+  t869 = my_piecewise3(t1, 0, 0.5e1 / 0.54e2 * t788 * t70 - t348 * t185 / 0.6e1 + t143 * t406 / 0.4e1 + t18 * t865 / 0.4e1);
+  t870 = t81 * t22;
+  t880 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t870 * t70 - t411 * t185 / 0.6e1 + t190 * t406 / 0.4e1 + t82 * t865 / 0.4e1);
+  tv3rho30 = 0.3e1 * t410 + 0.3e1 * t419 + rho[0] * (t869 + t880);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 0] += tv3rho30;
 
-  t1035 = 0.2e1 * t495;
-  t1036 = 0.2e1 * t518;
-  t1037 = t885 * t217;
-  t1040 = t359 * t478;
-  t1045 = 0.2e1 * t364;
-  t1046 = 0.6e1 * t894;
-  t1048 = my_piecewise5(t9, 0, t13, 0, t1045 - t1046);
-  t1052 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t1037 * t360 + 0.8e1 / 0.9e1 * t1040 * t142 + 0.4e1 / 0.9e1 * t474 * t368 + 0.4e1 / 0.3e1 * t22 * t1048);
-  t1053 = t4 * t1052;
-  t1054 = t1053 * t26;
-  t1057 = t483 * t151;
-  t1059 = t1057 * t80 / 0.6e1;
-  t1062 = t221 * t383;
-  t1063 = t1062 * t80;
-  t1066 = t487 * t194 / 0.6e1;
-  t1074 = t1054 * t80 / 0.4e1 + t1059 + t484 * t194 / 0.2e1 - t1063 / 0.18e2 + t1066 + t222 * t442 / 0.4e1 + t907 / 0.12e2 - t912 / 0.9e1 + t914 / 0.6e1 + t922 - t923 / 0.9e1 + t925 / 0.12e2;
-  t1075 = my_piecewise3(t2, 0, t1074);
-  t1076 = t1003 * t228;
-  t1079 = t448 * t500;
-  t1084 = 0.6e1 * t1010;
-  t1086 = my_piecewise5(t13, 0, t9, 0, -t1045 - t1084);
-  t1090 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1076 * t449 + 0.8e1 / 0.9e1 * t1079 * t201 + 0.4e1 / 0.9e1 * t496 * t455 + 0.4e1 / 0.3e1 * t90 * t1086);
-  t1091 = t4 * t1090;
-  t1092 = t1091 * t26;
-  t1095 = t505 * t151;
-  t1097 = t1095 * t134 / 0.6e1;
-  t1098 = t232 * t383;
-  t1099 = t1098 * t134;
-  t1106 = t464 * t275 / 0.6e1;
-  t1107 = t467 * t275;
-  t1110 = my_piecewise3(t84, 0, t1092 * t134 / 0.4e1 + t1097 - t1099 / 0.18e2 + t1023 / 0.12e2 - t1026 / 0.9e1 + t1030 + t461 * t275 / 0.4e1 + t1106 - t1107 / 0.18e2);
-  tv3rho31 = t446 + t471 + t1035 + t1036 + t5 * (t1075 + t1110);
+  tv3rho31 = 0.e0;
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 1] += tv3rho31;
 
-  t1113 = t885 * t523;
-  t1118 = t359 * t528;
-  t1122 = my_piecewise5(t9, 0, t13, 0, -t1045 - t1046);
-  t1126 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t1113 * t142 + 0.8e1 / 0.9e1 * t474 * t478 + 0.4e1 / 0.9e1 * t1118 * t142 + 0.4e1 / 0.3e1 * t22 * t1122);
-  t1127 = t4 * t1126;
-  t1128 = t1127 * t26;
-  t1131 = t533 * t151;
-  t1132 = t1131 * t80;
-  t1140 = my_piecewise3(t2, 0, t1128 * t80 / 0.4e1 + t1132 / 0.12e2 + t534 * t194 / 0.4e1 + t1059 - t1063 / 0.9e1 + t1066 - t912 / 0.18e2 + t922 - t923 / 0.18e2);
-  t1141 = t1003 * t540;
-  t1146 = t448 * t545;
-  t1150 = my_piecewise5(t13, 0, t9, 0, t1045 - t1084);
-  t1154 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1141 * t201 + 0.8e1 / 0.9e1 * t496 * t500 + 0.4e1 / 0.9e1 * t1146 * t201 + 0.4e1 / 0.3e1 * t90 * t1150);
-  t1155 = t4 * t1154;
-  t1156 = t1155 * t26;
-  t1159 = t550 * t151;
-  t1160 = t1159 * t134;
-  t1165 = t509 * t275;
-  t1171 = t209 * t611;
-  t1173 = t1156 * t134 / 0.4e1 + t1160 / 0.12e2 + t1097 - t1099 / 0.9e1 + t506 * t275 / 0.2e1 + t1165 / 0.6e1 - t1026 / 0.18e2 + t1030 + t1106 - t1107 / 0.9e1 + t206 * t611 / 0.4e1 + t1171 / 0.12e2;
-  t1174 = my_piecewise3(t84, 0, t1173);
-  tv3rho32 = t1035 + t1036 + t539 + t615 + t5 * (t1140 + t1174);
+  tv3rho32 = 0.e0;
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 2] += tv3rho32;
 
-  t1179 = t523 * t217;
-  t1186 = my_piecewise5(t9, 0, t13, 0, -0.6e1 * t364 - 0.6e1 * t894);
-  t1190 = my_piecewise3(t19, 0, -0.8e1 / 0.27e2 * t885 * t1179 + 0.4e1 / 0.3e1 * t474 * t528 + 0.4e1 / 0.3e1 * t22 * t1186);
-  t1191 = t4 * t1190;
-  t1192 = t1191 * t26;
-  t1198 = my_piecewise3(t2, 0, t1192 * t80 / 0.4e1 + t1132 / 0.4e1 - t1063 / 0.6e1 + t922);
-  t1199 = t540 * t228;
-  t1206 = my_piecewise5(t13, 0, t9, 0, 0.6e1 * t364 - 0.6e1 * t1010);
-  t1210 = my_piecewise3(t89, 0, -0.8e1 / 0.27e2 * t1003 * t1199 + 0.4e1 / 0.3e1 * t496 * t545 + 0.4e1 / 0.3e1 * t90 * t1206);
-  t1211 = t4 * t1210;
-  t1212 = t1211 * t26;
-  t1224 = t116 * t116;
-  t1226 = 0.1e1 / t96 / t1224;
-  t1230 = 0.1e1 / t97 / t117;
-  t1231 = sigma[2] * t1230;
-  t1234 = sigma[2] * t584;
-  t1241 = 0.58322282903703703702e-2 * t115 * t1226 + 0.58530586074074074077e-2 * t1231 * t123 + 0.2584467437037037037e-1 * t1234 * tau[1] - 0.63552391111111111112e-1 * t592 * t255 - 0.23302543407407407408e-1 * t263 * t562;
-  t1244 = tau[1] * t562;
-  t1246 = -0.85202382222222222221e-1 * t1231 - 0.60858844444444444446e-1 * t1244;
-  t1251 = 0.16229491911111111111e0 * t1231 - 0.20371432888888888889e0 * t1244;
-  t1253 = t597 * t269;
-  t1260 = t558 * t243;
-  t1266 = t572 * t130;
-  t1273 = t248 * t269;
-  t1276 = t111 * t603;
-  t1279 = t243 * t567;
-  t1282 = t266 * t603;
-  t1286 = 0.1e1 / t268 / t112;
-  t1287 = t128 * t1286;
-  t1292 = t1241 * t130 + 0.9800683e0 * t113 * t1246 + t1251 * t113 - 0.9e1 * t1253 * t243 - 0.9e1 * t599 * t567 - 0.3e1 * t270 * t1246 + 0.58804098e1 * t269 * t1260 - 0.58804098e1 * t130 * t243 * t567 - 0.6e1 * t1266 * t243 - 0.6e1 * t574 * t567 - 0.2e1 * t250 * t1246 + 0.18e2 * t1273 * t558 - 0.24e2 * t1276 * t1260 + 0.18e2 * t577 * t1279 + 0.36e2 * t1282 * t558 - 0.6e2 * t1287 * t1260 + 0.36e2 * t604 * t1279;
-  t1294 = t1292 * t77 * t79;
-  t1298 = my_piecewise3(t84, 0, t1212 * t134 / 0.4e1 + t1160 / 0.4e1 + 0.3e1 / 0.4e1 * t551 * t275 - t1099 / 0.6e1 + t1165 / 0.2e1 + 0.3e1 / 0.4e1 * t233 * t611 + t1030 - t1107 / 0.6e1 + t1171 / 0.4e1 + t94 * t1294 / 0.4e1);
-  tv3rho33 = 0.3e1 * t539 + 0.3e1 * t615 + t5 * (t1198 + t1298);
+  t885 = t16 * t94;
+  t892 = t111 * t111;
+  t894 = 0.1e1 / t89 / t892;
+  t898 = 0.1e1 / t92 / t112;
+  t899 = sigma[2] * t898;
+  t902 = sigma[2] * t455;
+  t909 = 0.58322282903703703702e-2 * t110 * t894 + 0.58530586074074074077e-2 * t899 * t118 + 0.2584467437037037037e-1 * t902 * tau[1] - 0.63552391111111111112e-1 * t463 * t222 - 0.23302543407407407408e-1 * t230 * t433;
+  t912 = tau[1] * t433;
+  t914 = -0.85202382222222222221e-1 * t899 - 0.60858844444444444446e-1 * t912;
+  t919 = 0.16229491911111111111e0 * t899 - 0.20371432888888888889e0 * t912;
+  t923 = t429 * t210;
+  t929 = t443 * t125;
+  t936 = t468 * t236;
+  t941 = t215 * t236;
+  t944 = t106 * t474;
+  t947 = t210 * t438;
+  t950 = t233 * t474;
+  t954 = 0.1e1 / t235 / t107;
+  t955 = t123 * t954;
+  t960 = t909 * t125 + 0.9800683e0 * t108 * t914 + t919 * t108 - 0.3e1 * t237 * t914 + 0.58804098e1 * t236 * t923 - 0.58804098e1 * t125 * t210 * t438 - 0.6e1 * t929 * t210 - 0.6e1 * t445 * t438 - 0.2e1 * t217 * t914 - 0.9e1 * t936 * t210 - 0.9e1 * t470 * t438 + 0.18e2 * t941 * t429 - 0.24e2 * t944 * t923 + 0.18e2 * t448 * t947 + 0.36e2 * t950 * t429 - 0.6e2 * t955 * t923 + 0.36e2 * t475 * t947;
+  t962 = t960 * t67 * t69;
+  t966 = my_piecewise3(t88, 0, 0.5e1 / 0.54e2 * t885 * t129 - t424 * t242 / 0.6e1 + t200 * t482 / 0.4e1 + t90 * t962 / 0.4e1);
+  t967 = t81 * t94;
+  t977 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t967 * t129 - t487 * t242 / 0.6e1 + t247 * t482 / 0.4e1 + t133 * t962 / 0.4e1);
+  tv3rho33 = 0.3e1 * t486 + 0.3e1 * t495 + rho[1] * (t966 + t977);
 
   if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho3[ip*p->dim.v3rho3 + 3] += tv3rho33;
 
-  t1304 = t377 * t295;
-  t1309 = t384 * t295 / 0.18e2;
-  t1310 = t152 * t652;
-  t1313 = t393 * t65;
-  t1315 = t174 * tau[0];
-  t1317 = -0.15906077155555555556e-2 * t951 - 0.12542268444444444445e-2 * t1313 - 0.34206186666666666666e-2 * t1315;
-  t1319 = t622 * t398;
-  t1321 = t54 * t393;
-  t1323 = t977 * t32;
-  t1325 = t639 * t188;
-  t1330 = t984 * t32;
-  t1332 = t189 * t393;
-  t1334 = t188 * t32;
-  t1335 = t1334 * t389;
-  t1337 = t72 * t157;
-  t1338 = t1337 * t162;
-  t1340 = t989 * t629;
-  t1342 = t1317 * t72 + 0.3453491332284e-2 * t1319 - 0.16883735402277333333e-1 * t1321 - 0.373452e-2 * t1323 - 0.6e1 * t1325 * t162 - 0.3e1 * t641 * t398 - 0.560178e-2 * t1330 - 0.5477296e-1 * t1332 - 0.10360473996852e-1 * t1335 - 0.18418620438848e-1 * t1338 + 0.2240712e-1 * t1340;
-  t1343 = t405 * t157;
-  t1345 = t32 * t398;
-  t1346 = t408 * t1345;
-  t1348 = t169 * t393;
-  t1350 = t289 * t434;
-  t1353 = t930 * t629;
-  t1355 = t430 * t157;
-  t1357 = t435 * t1345;
-  t1359 = t32 * t389;
-  t1360 = t992 * t1359;
-  t1362 = t157 * t162;
-  t1363 = t408 * t1362;
-  t1365 = t935 * t1359;
-  t1367 = t435 * t1362;
-  t1369 = 0.1991744e-1 * t1343 + 0.1120356e-1 * t1346 - 0.36515306666666666667e-1 * t1348 + 0.12e2 * t1350 * t389 + 0.4481424e-1 * t1353 + 0.2987616e-1 * t1355 + 0.2240712e-1 * t1357 - 0.4481424e-1 * t1360 - 0.5975232e-1 * t1363 - 0.1120356e0 * t1365 - 0.11950464e0 * t1367;
-  t1372 = (t1342 + t1369) * t77 * t79;
-  t1376 = my_piecewise3(t2, 0, t374 * t295 / 0.4e1 + t1304 / 0.6e1 + t147 * t652 / 0.2e1 - t1309 + t1310 / 0.6e1 + t27 * t1372 / 0.4e1);
-  tv3rho2sigma0 = t5 * t1376 + 0.2e1 * t656;
+  t987 = t357 * t55;
+  t989 = t165 * tau[0];
+  t991 = -0.15906077155555555556e-2 * t805 - 0.12542268444444444445e-2 * t987 - 0.34206186666666666666e-2 * t989;
+  t993 = t500 * t362;
+  t995 = t44 * t357;
+  t997 = t853 * t22;
+  t999 = t517 * t179;
+  t1004 = t860 * t22;
+  t1006 = t824 * t507;
+  t1008 = t369 * t148;
+  t1010 = t22 * t362;
+  t1011 = t372 * t1010;
+  t1013 = t160 * t357;
+  t1015 = t991 * t62 + 0.3453491332284e-2 * t993 - 0.16883735402277333333e-1 * t995 - 0.373452e-2 * t997 - 0.6e1 * t999 * t153 - 0.3e1 * t519 * t362 - 0.560178e-2 * t1004 + 0.2240712e-1 * t1006 + 0.1991744e-1 * t1008 + 0.1120356e-1 * t1011 - 0.36515306666666666667e-1 * t1013;
+  t1016 = t263 * t398;
+  t1019 = t834 * t507;
+  t1021 = t394 * t148;
+  t1023 = t399 * t1010;
+  t1025 = t180 * t357;
+  t1027 = t179 * t22;
+  t1028 = t1027 * t353;
+  t1030 = t62 * t148;
+  t1031 = t1030 * t153;
+  t1033 = t22 * t353;
+  t1034 = t827 * t1033;
+  t1036 = t148 * t153;
+  t1037 = t372 * t1036;
+  t1039 = t839 * t1033;
+  t1041 = t399 * t1036;
+  t1043 = 0.12e2 * t1016 * t353 + 0.4481424e-1 * t1019 + 0.2987616e-1 * t1021 + 0.2240712e-1 * t1023 - 0.5477296e-1 * t1025 - 0.10360473996852e-1 * t1028 - 0.18418620438848e-1 * t1031 - 0.4481424e-1 * t1034 - 0.5975232e-1 * t1037 - 0.1120356e0 * t1039 - 0.11950464e0 * t1041;
+  t1046 = (t1015 + t1043) * t67 * t69;
+  t1050 = my_piecewise3(t1, 0, -t348 * t269 / 0.18e2 + t143 * t530 / 0.6e1 + t18 * t1046 / 0.4e1);
+  t1058 = my_piecewise3(t74, 0, -t411 * t269 / 0.18e2 + t190 * t530 / 0.6e1 + t82 * t1046 / 0.4e1);
+  tv3rho2sigma0 = 0.2e1 * t534 + 0.2e1 * t540 + rho[0] * (t1050 + t1058);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += tv3rho2sigma0;
@@ -5798,17 +5555,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 1] += tv3rho2sigma1;
 
-  t1381 = t464 * t312;
-  t1384 = t467 * t312 / 0.18e2;
-  t1386 = my_piecewise3(t84, 0, t461 * t312 / 0.4e1 + t1381 / 0.6e1 - t1384);
-  tv3rho2sigma2 = t5 * t1386 + 0.2e1 * t663;
+  tv3rho2sigma2 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 2] += tv3rho2sigma2;
 
-  t1390 = t487 * t295;
-  t1397 = my_piecewise3(t2, 0, t484 * t295 / 0.4e1 + t1390 / 0.12e2 + t222 * t652 / 0.4e1 + t1304 / 0.12e2 - t1309 + t1310 / 0.12e2);
-  tv3rho2sigma3 = t5 * t1397 + t656 + t668;
+  tv3rho2sigma3 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 3] += tv3rho2sigma3;
@@ -5818,16 +5570,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 4] += tv3rho2sigma4;
 
-  t1401 = t509 * t312;
-  t1406 = t209 * t702;
-  t1409 = my_piecewise3(t84, 0, t506 * t312 / 0.4e1 + t1401 / 0.12e2 + t1381 / 0.12e2 - t1384 + t206 * t702 / 0.4e1 + t1406 / 0.12e2);
-  tv3rho2sigma5 = t5 * t1409 + t663 + t706;
+  tv3rho2sigma5 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 5] += tv3rho2sigma5;
 
-  t1416 = my_piecewise3(t2, 0, t534 * t295 / 0.4e1 + t1390 / 0.6e1 - t1309);
-  tv3rho2sigma6 = t5 * t1416 + 0.2e1 * t668;
+  tv3rho2sigma6 = 0.e0;
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 6] += tv3rho2sigma6;
@@ -5837,39 +5585,40 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 7] += tv3rho2sigma7;
 
-  t1426 = t562 * t123;
-  t1428 = t255 * tau[1];
-  t1430 = -0.15906077155555555556e-2 * t1234 - 0.12542268444444444445e-2 * t1426 - 0.34206186666666666666e-2 * t1428;
-  t1432 = t1266 * t99;
-  t1434 = t689 * t269;
-  t1439 = t1253 * t99;
-  t1441 = t672 * t567;
-  t1443 = t113 * t562;
-  t1445 = t269 * t99;
-  t1446 = t1445 * t558;
-  t1448 = t130 * t238;
-  t1449 = t1448 * t243;
-  t1451 = t1273 * t679;
-  t1453 = t574 * t238;
-  t1455 = t1430 * t130 - 0.373452e-2 * t1432 - 0.6e1 * t1434 * t243 - 0.3e1 * t691 * t567 - 0.560178e-2 * t1439 + 0.3453491332284e-2 * t1441 - 0.16883735402277333333e-1 * t1443 - 0.10360473996852e-1 * t1446 - 0.18418620438848e-1 * t1449 + 0.2240712e-1 * t1451 + 0.1991744e-1 * t1453;
-  t1456 = t99 * t567;
-  t1457 = t577 * t1456;
-  t1459 = t250 * t562;
-  t1461 = t306 * t603;
-  t1464 = t1282 * t679;
-  t1466 = t599 * t238;
-  t1468 = t604 * t1456;
-  t1470 = t270 * t562;
-  t1472 = t99 * t558;
-  t1473 = t1287 * t1472;
-  t1475 = t238 * t243;
-  t1476 = t604 * t1475;
-  t1478 = t1276 * t1472;
-  t1480 = t577 * t1475;
-  t1482 = 0.1120356e-1 * t1457 - 0.36515306666666666667e-1 * t1459 + 0.12e2 * t1461 * t558 + 0.4481424e-1 * t1464 + 0.2987616e-1 * t1466 + 0.2240712e-1 * t1468 - 0.5477296e-1 * t1470 - 0.1120356e0 * t1473 - 0.11950464e0 * t1476 - 0.4481424e-1 * t1478 - 0.5975232e-1 * t1480;
-  t1485 = (t1455 + t1482) * t77 * t79;
-  t1489 = my_piecewise3(t84, 0, t551 * t312 / 0.4e1 + t1401 / 0.6e1 + t233 * t702 / 0.2e1 - t1384 + t1406 / 0.6e1 + t94 * t1485 / 0.4e1);
-  tv3rho2sigma8 = t5 * t1489 + 0.2e1 * t706;
+  t1068 = t433 * t118;
+  t1070 = t222 * tau[1];
+  t1072 = -0.15906077155555555556e-2 * t902 - 0.12542268444444444445e-2 * t1068 - 0.34206186666666666666e-2 * t1070;
+  t1074 = t108 * t433;
+  t1076 = t929 * t94;
+  t1078 = t562 * t236;
+  t1083 = t936 * t94;
+  t1085 = t545 * t438;
+  t1087 = t470 * t205;
+  t1089 = t94 * t438;
+  t1090 = t475 * t1089;
+  t1092 = t237 * t433;
+  t1094 = t236 * t94;
+  t1095 = t1094 * t429;
+  t1097 = t1072 * t125 - 0.16883735402277333333e-1 * t1074 - 0.373452e-2 * t1076 - 0.6e1 * t1078 * t210 - 0.3e1 * t564 * t438 - 0.560178e-2 * t1083 + 0.3453491332284e-2 * t1085 + 0.2987616e-1 * t1087 + 0.2240712e-1 * t1090 - 0.5477296e-1 * t1092 - 0.10360473996852e-1 * t1095;
+  t1098 = t125 * t205;
+  t1099 = t1098 * t210;
+  t1101 = t941 * t552;
+  t1103 = t445 * t205;
+  t1105 = t448 * t1089;
+  t1107 = t217 * t433;
+  t1109 = t284 * t474;
+  t1112 = t950 * t552;
+  t1114 = t94 * t429;
+  t1115 = t944 * t1114;
+  t1117 = t205 * t210;
+  t1118 = t448 * t1117;
+  t1120 = t955 * t1114;
+  t1122 = t475 * t1117;
+  t1124 = -0.18418620438848e-1 * t1099 + 0.2240712e-1 * t1101 + 0.1991744e-1 * t1103 + 0.1120356e-1 * t1105 - 0.36515306666666666667e-1 * t1107 + 0.12e2 * t1109 * t429 + 0.4481424e-1 * t1112 - 0.4481424e-1 * t1115 - 0.5975232e-1 * t1118 - 0.1120356e0 * t1120 - 0.11950464e0 * t1122;
+  t1127 = (t1097 + t1124) * t67 * t69;
+  t1131 = my_piecewise3(t88, 0, -t424 * t290 / 0.18e2 + t200 * t575 / 0.6e1 + t90 * t1127 / 0.4e1);
+  t1139 = my_piecewise3(t74, 0, -t487 * t290 / 0.18e2 + t247 * t575 / 0.6e1 + t133 * t1127 / 0.4e1);
+  tv3rho2sigma8 = 0.2e1 * t579 + 0.2e1 * t585 + rho[1] * (t1131 + t1139);
 
   if(out->v3rho2sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2sigma[ip*p->dim.v3rho2sigma + 8] += tv3rho2sigma8;
@@ -5904,86 +5653,76 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rho2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2lapl[ip*p->dim.v3rho2lapl + 5] += tv3rho2lapl5;
 
-  t1494 = t377 * t332;
-  t1499 = t384 * t332 / 0.18e2;
-  t1500 = t152 * t738;
-  t1502 = t188 * t36;
-  t1507 = t36 * t398;
-  t1510 = t326 * t434;
-  t1521 = t726 * t188;
-  t1528 = 0.96964420006296e-1 * t1502 * t389 + 0.4481424e-1 * t989 * t718 + 0.2240712e-1 * t408 * t1507 + 0.12e2 * t1510 * t389 + 0.8962848e-1 * t930 * t718 + 0.4481424e-1 * t435 * t1507 - 0.32321473335432e-1 * t712 * t398 - 0.746904e-2 * t977 * t36 - 0.6e1 * t1521 * t162 - 0.3e1 * t728 * t398 - 0.1120356e-1 * t984 * t36;
-  t1532 = -0.59290723555555555557e-2 * t420 + 0.28598576e-1 * t637 + 0.63552391111111111112e-2 * t635;
-  t1534 = t36 * t389;
-  t1547 = t1532 * t72 - 0.8962848e-1 * t992 * t1534 - 0.2240712e0 * t935 * t1534 - 0.746904e-1 * t630 - 0.33195733333333333333e-1 * t632 - 0.1493808e0 * t646 - 0.497936e-1 * t648 + 0.7182549630096e-1 * t625 + 0.248968e-1 * t627 + 0.373452e-1 * t644 + 0.10773824445144e0 * t623;
-  t1550 = (t1528 + t1547) * t77 * t79;
-  t1554 = my_piecewise3(t2, 0, t374 * t332 / 0.4e1 + t1494 / 0.6e1 + t147 * t738 / 0.2e1 - t1499 + t1500 / 0.6e1 + t27 * t1550 / 0.4e1);
-  tv3rho2tau0 = t5 * t1554 + 0.2e1 * t742;
+  t1151 = -0.59290723555555555557e-2 * t384 + 0.28598576e-1 * t515 + 0.63552391111111111112e-2 * t513;
+  t1153 = t26 * t353;
+  t1162 = t604 * t179;
+  t1171 = t26 * t362;
+  t1174 = t179 * t26;
+  t1177 = t1151 * t62 - 0.8962848e-1 * t827 * t1153 - 0.2240712e0 * t839 * t1153 - 0.32321473335432e-1 * t590 * t362 - 0.746904e-2 * t853 * t26 - 0.6e1 * t1162 * t153 - 0.3e1 * t606 * t362 - 0.1120356e-1 * t860 * t26 + 0.8962848e-1 * t834 * t596 + 0.4481424e-1 * t399 * t1171 + 0.96964420006296e-1 * t1174 * t353;
+  t1182 = t308 * t398;
+  t1193 = 0.4481424e-1 * t824 * t596 + 0.2240712e-1 * t372 * t1171 + 0.12e2 * t1182 * t353 - 0.746904e-1 * t508 - 0.33195733333333333333e-1 * t510 - 0.1493808e0 * t524 - 0.497936e-1 * t526 + 0.10773824445144e0 * t501 + 0.7182549630096e-1 * t503 + 0.248968e-1 * t505 + 0.373452e-1 * t522;
+  t1196 = (t1177 + t1193) * t67 * t69;
+  t1200 = my_piecewise3(t1, 0, -t348 * t314 / 0.18e2 + t143 * t616 / 0.6e1 + t18 * t1196 / 0.4e1);
+  t1208 = my_piecewise3(t74, 0, -t411 * t314 / 0.18e2 + t190 * t616 / 0.6e1 + t82 * t1196 / 0.4e1);
+  tv3rho2tau0 = 0.2e1 * t620 + 0.2e1 * t626 + rho[0] * (t1200 + t1208);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 0] += tv3rho2tau0;
 
-  t1559 = t464 * t352;
-  t1562 = t467 * t352 / 0.18e2;
-  t1564 = my_piecewise3(t84, 0, t461 * t352 / 0.4e1 + t1559 / 0.6e1 - t1562);
-  tv3rho2tau1 = t5 * t1564 + 0.2e1 * t749;
+  tv3rho2tau1 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 1] += tv3rho2tau1;
 
-  t1568 = t487 * t332;
-  t1575 = my_piecewise3(t2, 0, t484 * t332 / 0.4e1 + t1568 / 0.12e2 + t222 * t738 / 0.4e1 + t1494 / 0.12e2 - t1499 + t1500 / 0.12e2);
-  tv3rho2tau2 = t5 * t1575 + t742 + t754;
+  tv3rho2tau2 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 2] += tv3rho2tau2;
 
-  t1579 = t509 * t352;
-  t1584 = t209 * t784;
-  t1587 = my_piecewise3(t84, 0, t506 * t352 / 0.4e1 + t1579 / 0.12e2 + t1559 / 0.12e2 - t1562 + t206 * t784 / 0.4e1 + t1584 / 0.12e2);
-  tv3rho2tau3 = t5 * t1587 + t749 + t788;
+  tv3rho2tau3 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 3] += tv3rho2tau3;
 
-  t1594 = my_piecewise3(t2, 0, t534 * t332 / 0.4e1 + t1568 / 0.6e1 - t1499);
-  tv3rho2tau4 = t5 * t1594 + 0.2e1 * t754;
+  tv3rho2tau4 = 0.e0;
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 4] += tv3rho2tau4;
 
-  t1606 = -0.59290723555555555557e-2 * t589 + 0.28598576e-1 * t687 + 0.63552391111111111112e-2 * t685;
-  t1608 = t346 * t603;
-  t1613 = t103 * t567;
-  t1616 = t269 * t103;
-  t1623 = t772 * t269;
-  t1632 = t1606 * t130 + 0.12e2 * t1608 * t558 + 0.8962848e-1 * t1282 * t764 + 0.4481424e-1 * t604 * t1613 + 0.96964420006296e-1 * t1616 * t558 + 0.4481424e-1 * t1273 * t764 + 0.2240712e-1 * t577 * t1613 - 0.6e1 * t1623 * t243 - 0.3e1 * t774 * t567 - 0.1120356e-1 * t1253 * t103 - 0.32321473335432e-1 * t758 * t567;
-  t1635 = t103 * t558;
-  t1648 = -0.746904e-2 * t1266 * t103 - 0.8962848e-1 * t1276 * t1635 - 0.2240712e0 * t1287 * t1635 - 0.746904e-1 * t680 - 0.33195733333333333333e-1 * t682 - 0.1493808e0 * t696 - 0.497936e-1 * t698 + 0.10773824445144e0 * t673 + 0.7182549630096e-1 * t675 + 0.248968e-1 * t677 + 0.373452e-1 * t694;
-  t1651 = (t1632 + t1648) * t77 * t79;
-  t1655 = my_piecewise3(t84, 0, t551 * t352 / 0.4e1 + t1579 / 0.6e1 + t233 * t784 / 0.2e1 - t1562 + t1584 / 0.6e1 + t94 * t1651 / 0.4e1);
-  tv3rho2tau5 = t5 * t1655 + 0.2e1 * t788;
+  t1217 = t98 * t438;
+  t1220 = t236 * t98;
+  t1227 = t332 * t474;
+  t1235 = -0.59290723555555555557e-2 * t460 + 0.28598576e-1 * t560 + 0.63552391111111111112e-2 * t558;
+  t1241 = t645 * t236;
+  t1246 = 0.4481424e-1 * t475 * t1217 + 0.96964420006296e-1 * t1220 * t429 + 0.4481424e-1 * t941 * t637 + 0.2240712e-1 * t448 * t1217 + 0.12e2 * t1227 * t429 + 0.8962848e-1 * t950 * t637 + t1235 * t125 - 0.32321473335432e-1 * t631 * t438 - 0.746904e-2 * t929 * t98 - 0.6e1 * t1241 * t210 - 0.3e1 * t647 * t438;
+  t1249 = t98 * t429;
+  t1262 = -0.1120356e-1 * t936 * t98 - 0.8962848e-1 * t944 * t1249 - 0.2240712e0 * t955 * t1249 - 0.746904e-1 * t553 - 0.33195733333333333333e-1 * t555 - 0.1493808e0 * t569 - 0.497936e-1 * t571 + 0.10773824445144e0 * t546 + 0.7182549630096e-1 * t548 + 0.248968e-1 * t550 + 0.373452e-1 * t567;
+  t1265 = (t1246 + t1262) * t67 * t69;
+  t1269 = my_piecewise3(t88, 0, -t424 * t338 / 0.18e2 + t200 * t657 / 0.6e1 + t90 * t1265 / 0.4e1);
+  t1277 = my_piecewise3(t74, 0, -t487 * t338 / 0.18e2 + t247 * t657 / 0.6e1 + t133 * t1265 / 0.4e1);
+  tv3rho2tau5 = 0.2e1 * t661 + 0.2e1 * t667 + rho[1] * (t1269 + t1277);
 
   if(out->v3rho2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rho2tau[ip*p->dim.v3rho2tau + 5] += tv3rho2tau5;
 
-  t1660 = t152 * t800 / 0.12e2;
-  t1661 = t188 * t60;
-  t1662 = t1661 * t162;
-  t1664 = t72 * t174;
-  t1666 = t989 * t60;
-  t1668 = t60 * t162;
-  t1669 = t992 * t1668;
-  t1671 = t408 * t174;
-  t1673 = t1325 * t32;
-  t1675 = t1350 * t629;
-  t1677 = t641 * t157;
-  t1679 = t930 * t60;
-  t1681 = t935 * t1668;
-  t1683 = t435 * t174;
-  t1685 = 0.8207669355935813448e-4 * t1662 + 0.14591412188330335019e-3 * t1664 + 0.209199594456e-4 * t1666 - 0.836798377824e-4 * t1669 - 0.1115731170432e-3 * t1671 - 0.1120356e-1 * t1673 + 0.4481424e-1 * t1675 + 0.2987616e-1 * t1677 + 0.418399188912e-4 * t1679 - 0.209199594456e-3 * t1681 - 0.2231462340864e-3 * t1683;
-  t1687 = t1685 * t77 * t79;
-  t1691 = my_piecewise3(t2, 0, t147 * t800 / 0.4e1 + t1660 + t27 * t1687 / 0.4e1);
-  tv3rhosigma20 = t5 * t1691 + t803;
+  t1282 = t179 * t50;
+  t1283 = t1282 * t153;
+  t1285 = t62 * t165;
+  t1287 = t824 * t50;
+  t1289 = t50 * t153;
+  t1290 = t827 * t1289;
+  t1292 = t372 * t165;
+  t1294 = t999 * t22;
+  t1296 = t1016 * t507;
+  t1298 = t519 * t148;
+  t1300 = t834 * t50;
+  t1302 = t839 * t1289;
+  t1304 = t399 * t165;
+  t1306 = 0.8207669355935813448e-4 * t1283 + 0.14591412188330335019e-3 * t1285 + 0.209199594456e-4 * t1287 - 0.836798377824e-4 * t1290 - 0.1115731170432e-3 * t1292 - 0.1120356e-1 * t1294 + 0.4481424e-1 * t1296 + 0.2987616e-1 * t1298 + 0.418399188912e-4 * t1300 - 0.209199594456e-3 * t1302 - 0.2231462340864e-3 * t1304;
+  t1308 = t1306 * t67 * t69;
+  t1312 = my_piecewise3(t1, 0, t143 * t680 / 0.12e2 + t18 * t1308 / 0.4e1);
+  t1318 = my_piecewise3(t74, 0, t190 * t680 / 0.12e2 + t82 * t1308 / 0.4e1);
+  tv3rhosigma20 = t683 + t686 + rho[0] * (t1312 + t1318);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 0] += tv3rhosigma20;
@@ -6008,15 +5747,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 4] += tv3rhosigma24;
 
-  t1696 = t209 * t814 / 0.12e2;
-  t1698 = my_piecewise3(t84, 0, t206 * t814 / 0.4e1 + t1696);
-  tv3rhosigma25 = t5 * t1698 + t817;
+  tv3rhosigma25 = 0.e0;
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 5] += tv3rhosigma25;
 
-  t1703 = my_piecewise3(t2, 0, t222 * t800 / 0.4e1 + t1660);
-  tv3rhosigma26 = t5 * t1703 + t803;
+  tv3rhosigma26 = 0.e0;
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 6] += tv3rhosigma26;
@@ -6041,23 +5777,24 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 10] += tv3rhosigma210;
 
-  t1707 = t269 * t119;
-  t1708 = t1707 * t243;
-  t1710 = t130 * t255;
-  t1712 = t1273 * t119;
-  t1714 = t119 * t243;
-  t1715 = t1276 * t1714;
-  t1717 = t577 * t255;
-  t1719 = t1434 * t99;
-  t1721 = t1461 * t679;
-  t1723 = t691 * t238;
-  t1725 = t1282 * t119;
-  t1727 = t1287 * t1714;
-  t1729 = t604 * t255;
-  t1731 = 0.8207669355935813448e-4 * t1708 + 0.14591412188330335019e-3 * t1710 + 0.209199594456e-4 * t1712 - 0.836798377824e-4 * t1715 - 0.1115731170432e-3 * t1717 - 0.1120356e-1 * t1719 + 0.4481424e-1 * t1721 + 0.2987616e-1 * t1723 + 0.418399188912e-4 * t1725 - 0.209199594456e-3 * t1727 - 0.2231462340864e-3 * t1729;
-  t1733 = t1731 * t77 * t79;
-  t1737 = my_piecewise3(t84, 0, t233 * t814 / 0.4e1 + t1696 + t94 * t1733 / 0.4e1);
-  tv3rhosigma211 = t5 * t1737 + t817;
+  t1323 = t236 * t114;
+  t1324 = t1323 * t210;
+  t1326 = t125 * t222;
+  t1328 = t941 * t114;
+  t1330 = t114 * t210;
+  t1331 = t944 * t1330;
+  t1333 = t448 * t222;
+  t1335 = t1078 * t94;
+  t1337 = t1109 * t552;
+  t1339 = t564 * t205;
+  t1341 = t950 * t114;
+  t1343 = t955 * t1330;
+  t1345 = t475 * t222;
+  t1347 = 0.8207669355935813448e-4 * t1324 + 0.14591412188330335019e-3 * t1326 + 0.209199594456e-4 * t1328 - 0.836798377824e-4 * t1331 - 0.1115731170432e-3 * t1333 - 0.1120356e-1 * t1335 + 0.4481424e-1 * t1337 + 0.2987616e-1 * t1339 + 0.418399188912e-4 * t1341 - 0.209199594456e-3 * t1343 - 0.2231462340864e-3 * t1345;
+  t1349 = t1347 * t67 * t69;
+  t1353 = my_piecewise3(t88, 0, t200 * t698 / 0.12e2 + t90 * t1349 / 0.4e1);
+  t1359 = my_piecewise3(t74, 0, t247 * t698 / 0.12e2 + t133 * t1349 / 0.4e1);
+  tv3rhosigma211 = t701 + t704 + rho[1] * (t1353 + t1359);
 
   if(out->v3rhosigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 11] += tv3rhosigma211;
@@ -6122,21 +5859,21 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmalapl[ip*p->dim.v3rhosigmalapl + 11] += tv3rhosigmalapl11;
 
-  t1742 = t152 * t830 / 0.12e2;
-  t1743 = t188 * t321;
-  t1744 = t1743 * t162;
-  t1747 = t989 * t321;
-  t1749 = t321 * t162;
-  t1750 = t992 * t1749;
-  t1753 = t1521 * t32;
-  t1755 = t1510 * t629;
-  t1757 = t728 * t157;
-  t1764 = t930 * t321;
-  t1766 = t935 * t1749;
-  t1769 = 0.87099960737039626896e-3 * t1744 + 0.12581105439794612774e-2 * t790 + 0.418399188912e-4 * t1747 - 0.1673596755648e-3 * t1750 - 0.1813063151952e-3 * t792 - 0.560178e-2 * t1753 + 0.2240712e-1 * t1755 + 0.1493808e-1 * t1757 - 0.1120356e-1 * t1325 * t36 + 0.4481424e-1 * t1350 * t718 + 0.186726e-1 * t794 + 0.836798377824e-4 * t1764 - 0.418399188912e-3 * t1766 - 0.3626126303904e-3 * t796;
-  t1771 = t1769 * t77 * t79;
-  t1775 = my_piecewise3(t2, 0, t147 * t830 / 0.4e1 + t1742 + t27 * t1771 / 0.4e1);
-  tv3rhosigmatau0 = t5 * t1775 + t833;
+  t1364 = t179 * t303;
+  t1365 = t1364 * t153;
+  t1368 = t824 * t303;
+  t1370 = t303 * t153;
+  t1371 = t827 * t1370;
+  t1374 = t1162 * t22;
+  t1376 = t1182 * t507;
+  t1378 = t606 * t148;
+  t1385 = t834 * t303;
+  t1387 = t839 * t1370;
+  t1390 = 0.87099960737039626896e-3 * t1365 + 0.12581105439794612774e-2 * t670 + 0.418399188912e-4 * t1368 - 0.1673596755648e-3 * t1371 - 0.1813063151952e-3 * t672 - 0.560178e-2 * t1374 + 0.2240712e-1 * t1376 + 0.1493808e-1 * t1378 - 0.1120356e-1 * t999 * t26 + 0.4481424e-1 * t1016 * t596 + 0.186726e-1 * t674 + 0.836798377824e-4 * t1385 - 0.418399188912e-3 * t1387 - 0.3626126303904e-3 * t676;
+  t1392 = t1390 * t67 * t69;
+  t1396 = my_piecewise3(t1, 0, t143 * t718 / 0.12e2 + t18 * t1392 / 0.4e1);
+  t1402 = my_piecewise3(t74, 0, t190 * t718 / 0.12e2 + t82 * t1392 / 0.4e1);
+  tv3rhosigmatau0 = t721 + t724 + rho[0] * (t1396 + t1402);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 0] += tv3rhosigmatau0;
@@ -6161,15 +5898,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 4] += tv3rhosigmatau4;
 
-  t1780 = t209 * t846 / 0.12e2;
-  t1782 = my_piecewise3(t84, 0, t206 * t846 / 0.4e1 + t1780);
-  tv3rhosigmatau5 = t5 * t1782 + t849;
+  tv3rhosigmatau5 = 0.e0;
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 5] += tv3rhosigmatau5;
 
-  t1787 = my_piecewise3(t2, 0, t222 * t830 / 0.4e1 + t1742);
-  tv3rhosigmatau6 = t5 * t1787 + t833;
+  tv3rhosigmatau6 = 0.e0;
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 6] += tv3rhosigmatau6;
@@ -6194,20 +5928,21 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 10] += tv3rhosigmatau10;
 
-  t1791 = t269 * t341;
-  t1792 = t1791 * t243;
-  t1795 = t1273 * t341;
-  t1797 = t341 * t243;
-  t1798 = t1276 * t1797;
-  t1801 = t1623 * t99;
-  t1803 = t1608 * t679;
-  t1805 = t774 * t238;
-  t1812 = t1282 * t341;
-  t1814 = t1287 * t1797;
-  t1817 = 0.87099960737039626896e-3 * t1792 + 0.12581105439794612774e-2 * t804 + 0.418399188912e-4 * t1795 - 0.1673596755648e-3 * t1798 - 0.1813063151952e-3 * t806 - 0.560178e-2 * t1801 + 0.2240712e-1 * t1803 + 0.1493808e-1 * t1805 - 0.1120356e-1 * t1434 * t103 + 0.4481424e-1 * t1461 * t764 + 0.186726e-1 * t808 + 0.836798377824e-4 * t1812 - 0.418399188912e-3 * t1814 - 0.3626126303904e-3 * t810;
-  t1819 = t1817 * t77 * t79;
-  t1823 = my_piecewise3(t84, 0, t233 * t846 / 0.4e1 + t1780 + t94 * t1819 / 0.4e1);
-  tv3rhosigmatau11 = t5 * t1823 + t849;
+  t1407 = t236 * t327;
+  t1408 = t1407 * t210;
+  t1411 = t941 * t327;
+  t1413 = t327 * t210;
+  t1414 = t944 * t1413;
+  t1417 = t1241 * t94;
+  t1419 = t1227 * t552;
+  t1421 = t647 * t205;
+  t1428 = t950 * t327;
+  t1430 = t955 * t1413;
+  t1433 = 0.87099960737039626896e-3 * t1408 + 0.12581105439794612774e-2 * t688 + 0.418399188912e-4 * t1411 - 0.1673596755648e-3 * t1414 - 0.1813063151952e-3 * t690 - 0.560178e-2 * t1417 + 0.2240712e-1 * t1419 + 0.1493808e-1 * t1421 - 0.1120356e-1 * t1078 * t98 + 0.4481424e-1 * t1109 * t637 + 0.186726e-1 * t692 + 0.836798377824e-4 * t1428 - 0.418399188912e-3 * t1430 - 0.3626126303904e-3 * t694;
+  t1435 = t1433 * t67 * t69;
+  t1439 = my_piecewise3(t88, 0, t200 * t738 / 0.12e2 + t90 * t1435 / 0.4e1);
+  t1445 = my_piecewise3(t74, 0, t247 * t738 / 0.12e2 + t133 * t1435 / 0.4e1);
+  tv3rhosigmatau11 = t741 + t744 + rho[1] * (t1439 + t1445);
 
   if(out->v3rhosigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhosigmatau[ip*p->dim.v3rhosigmatau + 11] += tv3rhosigmatau11;
@@ -6282,13 +6017,13 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rholapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rholapltau[ip*p->dim.v3rholapltau + 7] += tv3rholapltau7;
 
-  t1828 = t152 * t862 / 0.12e2;
-  t1829 = t188 * t851;
-  t1835 = t851 * t162;
-  t1849 = -0.79373536247558474622e-2 * t1829 * t162 - 0.8819281805284274958e-2 * t818 + 0.836798377824e-4 * t989 * t851 - 0.3347193511296e-3 * t992 * t1835 - 0.278932792608e-3 * t820 - 0.2240712e-1 * t1521 * t36 + 0.8962848e-1 * t1510 * t718 + 0.373452e-1 * t822 + 0.1673596755648e-3 * t930 * t851 - 0.836798377824e-3 * t935 * t1835 - 0.557865585216e-3 * t826;
-  t1851 = t1849 * t77 * t79;
-  t1855 = my_piecewise3(t2, 0, t147 * t862 / 0.4e1 + t1828 + t27 * t1851 / 0.4e1);
-  tv3rhotau20 = t5 * t1855 + t865;
+  t1450 = t179 * t747;
+  t1456 = t747 * t153;
+  t1470 = -0.79373536247558474622e-2 * t1450 * t153 - 0.8819281805284274958e-2 * t706 + 0.836798377824e-4 * t824 * t747 - 0.3347193511296e-3 * t827 * t1456 - 0.278932792608e-3 * t708 - 0.2240712e-1 * t1162 * t26 + 0.8962848e-1 * t1182 * t596 + 0.373452e-1 * t710 + 0.1673596755648e-3 * t834 * t747 - 0.836798377824e-3 * t839 * t1456 - 0.557865585216e-3 * t714;
+  t1472 = t1470 * t67 * t69;
+  t1476 = my_piecewise3(t1, 0, t143 * t758 / 0.12e2 + t18 * t1472 / 0.4e1);
+  t1482 = my_piecewise3(t74, 0, t190 * t758 / 0.12e2 + t82 * t1472 / 0.4e1);
+  tv3rhotau20 = t761 + t764 + rho[0] * (t1476 + t1482);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 0] += tv3rhotau20;
@@ -6298,15 +6033,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 1] += tv3rhotau21;
 
-  t1860 = t209 * t878 / 0.12e2;
-  t1862 = my_piecewise3(t84, 0, t206 * t878 / 0.4e1 + t1860);
-  tv3rhotau22 = t5 * t1862 + t881;
+  tv3rhotau22 = 0.e0;
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 2] += tv3rhotau22;
 
-  t1867 = my_piecewise3(t2, 0, t222 * t862 / 0.4e1 + t1828);
-  tv3rhotau23 = t5 * t1867 + t865;
+  tv3rhotau23 = 0.e0;
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 3] += tv3rhotau23;
@@ -6316,24 +6048,26 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 4] += tv3rhotau24;
 
-  t1871 = t269 * t867;
-  t1877 = t867 * t243;
-  t1891 = -0.79373536247558474622e-2 * t1871 * t243 - 0.8819281805284274958e-2 * t834 + 0.836798377824e-4 * t1273 * t867 - 0.3347193511296e-3 * t1276 * t1877 - 0.278932792608e-3 * t836 - 0.2240712e-1 * t1623 * t103 + 0.8962848e-1 * t1608 * t764 + 0.373452e-1 * t838 + 0.1673596755648e-3 * t1282 * t867 - 0.836798377824e-3 * t1287 * t1877 - 0.557865585216e-3 * t842;
-  t1893 = t1891 * t77 * t79;
-  t1897 = my_piecewise3(t84, 0, t233 * t878 / 0.4e1 + t1860 + t94 * t1893 / 0.4e1);
-  tv3rhotau25 = t5 * t1897 + t881;
+  t1487 = t236 * t767;
+  t1493 = t767 * t210;
+  t1507 = -0.79373536247558474622e-2 * t1487 * t210 - 0.8819281805284274958e-2 * t726 + 0.836798377824e-4 * t941 * t767 - 0.3347193511296e-3 * t944 * t1493 - 0.278932792608e-3 * t728 - 0.2240712e-1 * t1241 * t98 + 0.8962848e-1 * t1227 * t637 + 0.373452e-1 * t730 + 0.1673596755648e-3 * t950 * t767 - 0.836798377824e-3 * t955 * t1493 - 0.557865585216e-3 * t734;
+  t1509 = t1507 * t67 * t69;
+  t1513 = my_piecewise3(t88, 0, t200 * t778 / 0.12e2 + t90 * t1509 / 0.4e1);
+  t1519 = my_piecewise3(t74, 0, t247 * t778 / 0.12e2 + t133 * t1509 / 0.4e1);
+  tv3rhotau25 = t781 + t784 + rho[1] * (t1513 + t1519);
 
   if(out->v3rhotau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3rhotau2[ip*p->dim.v3rhotau2 + 5] += tv3rhotau25;
 
-  t1899 = 0.1e1 / t941;
-  t1900 = t188 * t1899;
-  t1902 = t992 * t1899;
-  t1904 = t1350 * t60;
-  t1906 = t935 * t1899;
-  t1910 = (0.60643033978065033739e-6 * t1900 - 0.156252013897564224e-6 * t1902 + 0.1255197566736e-3 * t1904 - 0.39063003474391056e-6 * t1906) * t77 * t79;
-  t1913 = my_piecewise3(t2, 0, t27 * t1910 / 0.4e1);
-  tv3sigma30 = t5 * t1913;
+  t1522 = 0.1e1 / t795;
+  t1523 = t179 * t1522;
+  t1525 = t827 * t1522;
+  t1527 = t1016 * t50;
+  t1529 = t839 * t1522;
+  t1533 = (0.60643033978065033739e-6 * t1523 - 0.156252013897564224e-6 * t1525 + 0.1255197566736e-3 * t1527 - 0.39063003474391056e-6 * t1529) * t67 * t69;
+  t1536 = my_piecewise3(t1, 0, t18 * t1533 / 0.4e1);
+  t1539 = my_piecewise3(t74, 0, t82 * t1533 / 0.4e1);
+  tv3sigma30 = rho[0] * (t1536 + t1539);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 0] += tv3sigma30;
@@ -6378,14 +6112,15 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 8] += tv3sigma38;
 
-  t1914 = 0.1e1 / t1224;
-  t1915 = t269 * t1914;
-  t1917 = t1276 * t1914;
-  t1919 = t1461 * t119;
-  t1921 = t1287 * t1914;
-  t1925 = (0.60643033978065033739e-6 * t1915 - 0.156252013897564224e-6 * t1917 + 0.1255197566736e-3 * t1919 - 0.39063003474391056e-6 * t1921) * t77 * t79;
-  t1928 = my_piecewise3(t84, 0, t94 * t1925 / 0.4e1);
-  tv3sigma39 = t5 * t1928;
+  t1541 = 0.1e1 / t892;
+  t1542 = t236 * t1541;
+  t1544 = t944 * t1541;
+  t1546 = t1109 * t114;
+  t1548 = t955 * t1541;
+  t1552 = (0.60643033978065033739e-6 * t1542 - 0.156252013897564224e-6 * t1544 + 0.1255197566736e-3 * t1546 - 0.39063003474391056e-6 * t1548) * t67 * t69;
+  t1555 = my_piecewise3(t88, 0, t90 * t1552 / 0.4e1);
+  t1558 = my_piecewise3(t74, 0, t133 * t1552 / 0.4e1);
+  tv3sigma39 = rho[1] * (t1555 + t1558);
 
   if(out->v3sigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma3[ip*p->dim.v3sigma3 + 9] += tv3sigma39;
@@ -6450,15 +6185,16 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2lapl[ip*p->dim.v3sigma2lapl + 11] += tv3sigma2lapl11;
 
-  t1929 = 0.1e1 / t413;
-  t1930 = t188 * t1929;
-  t1932 = t992 * t1929;
-  t1934 = t1510 * t60;
-  t1936 = t1350 * t321;
-  t1938 = t935 * t1929;
-  t1942 = (0.34422631716988526716e-5 * t1930 - 0.312504027795128448e-6 * t1932 + 0.418399188912e-4 * t1934 + 0.1673596755648e-3 * t1936 - 0.78126006948782112e-6 * t1938) * t77 * t79;
-  t1945 = my_piecewise3(t2, 0, t27 * t1942 / 0.4e1);
-  tv3sigma2tau0 = t5 * t1945;
+  t1560 = 0.1e1 / t377;
+  t1561 = t179 * t1560;
+  t1563 = t827 * t1560;
+  t1565 = t1182 * t50;
+  t1567 = t1016 * t303;
+  t1569 = t839 * t1560;
+  t1573 = (0.34422631716988526716e-5 * t1561 - 0.312504027795128448e-6 * t1563 + 0.418399188912e-4 * t1565 + 0.1673596755648e-3 * t1567 - 0.78126006948782112e-6 * t1569) * t67 * t69;
+  t1576 = my_piecewise3(t1, 0, t18 * t1573 / 0.4e1);
+  t1579 = my_piecewise3(t74, 0, t82 * t1573 / 0.4e1);
+  tv3sigma2tau0 = rho[0] * (t1576 + t1579);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 0] += tv3sigma2tau0;
@@ -6513,15 +6249,16 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 10] += tv3sigma2tau10;
 
-  t1946 = 0.1e1 / t582;
-  t1947 = t269 * t1946;
-  t1949 = t1276 * t1946;
-  t1951 = t1608 * t119;
-  t1953 = t1461 * t341;
-  t1955 = t1287 * t1946;
-  t1959 = (0.34422631716988526716e-5 * t1947 - 0.312504027795128448e-6 * t1949 + 0.418399188912e-4 * t1951 + 0.1673596755648e-3 * t1953 - 0.78126006948782112e-6 * t1955) * t77 * t79;
-  t1962 = my_piecewise3(t84, 0, t94 * t1959 / 0.4e1);
-  tv3sigma2tau11 = t5 * t1962;
+  t1581 = 0.1e1 / t453;
+  t1582 = t236 * t1581;
+  t1584 = t944 * t1581;
+  t1586 = t1227 * t114;
+  t1588 = t1109 * t327;
+  t1590 = t955 * t1581;
+  t1594 = (0.34422631716988526716e-5 * t1582 - 0.312504027795128448e-6 * t1584 + 0.418399188912e-4 * t1586 + 0.1673596755648e-3 * t1588 - 0.78126006948782112e-6 * t1590) * t67 * t69;
+  t1597 = my_piecewise3(t88, 0, t90 * t1594 / 0.4e1);
+  t1600 = my_piecewise3(t74, 0, t133 * t1594 / 0.4e1);
+  tv3sigma2tau11 = rho[1] * (t1597 + t1600);
 
   if(out->v3sigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigma2tau[ip*p->dim.v3sigma2tau + 11] += tv3sigma2tau11;
@@ -6631,14 +6368,15 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmalapltau[ip*p->dim.v3sigmalapltau + 11] += tv3sigmalapltau11;
 
-  t1963 = 0.1e1 / t172;
-  t1964 = t188 * t1963;
-  t1966 = t992 * t1963;
-  t1968 = t1510 * t321;
-  t1972 = t935 * t1963;
-  t1976 = (-0.93702684018599906632e-5 * t1964 - 0.625008055590256896e-6 * t1966 + 0.1673596755648e-3 * t1968 + 0.1673596755648e-3 * t1350 * t851 - 0.156252013897564224e-5 * t1972) * t77 * t79;
-  t1979 = my_piecewise3(t2, 0, t27 * t1976 / 0.4e1);
-  tv3sigmatau20 = t5 * t1979;
+  t1602 = 0.1e1 / t163;
+  t1603 = t179 * t1602;
+  t1605 = t827 * t1602;
+  t1607 = t1182 * t303;
+  t1611 = t839 * t1602;
+  t1615 = (-0.93702684018599906632e-5 * t1603 - 0.625008055590256896e-6 * t1605 + 0.1673596755648e-3 * t1607 + 0.1673596755648e-3 * t1016 * t747 - 0.156252013897564224e-5 * t1611) * t67 * t69;
+  t1618 = my_piecewise3(t1, 0, t18 * t1615 / 0.4e1);
+  t1621 = my_piecewise3(t74, 0, t82 * t1615 / 0.4e1);
+  tv3sigmatau20 = rho[0] * (t1618 + t1621);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 0] += tv3sigmatau20;
@@ -6678,14 +6416,15 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 7] += tv3sigmatau27;
 
-  t1980 = 0.1e1 / t253;
-  t1981 = t269 * t1980;
-  t1983 = t1276 * t1980;
-  t1985 = t1608 * t341;
-  t1989 = t1287 * t1980;
-  t1993 = (-0.93702684018599906632e-5 * t1981 - 0.625008055590256896e-6 * t1983 + 0.1673596755648e-3 * t1985 + 0.1673596755648e-3 * t1461 * t867 - 0.156252013897564224e-5 * t1989) * t77 * t79;
-  t1996 = my_piecewise3(t84, 0, t94 * t1993 / 0.4e1);
-  tv3sigmatau28 = t5 * t1996;
+  t1623 = 0.1e1 / t220;
+  t1624 = t236 * t1623;
+  t1626 = t944 * t1623;
+  t1628 = t1227 * t327;
+  t1632 = t955 * t1623;
+  t1636 = (-0.93702684018599906632e-5 * t1624 - 0.625008055590256896e-6 * t1626 + 0.1673596755648e-3 * t1628 + 0.1673596755648e-3 * t1109 * t767 - 0.156252013897564224e-5 * t1632) * t67 * t69;
+  t1639 = my_piecewise3(t88, 0, t90 * t1636 / 0.4e1);
+  t1642 = my_piecewise3(t74, 0, t133 * t1636 / 0.4e1);
+  tv3sigmatau28 = rho[1] * (t1639 + t1642);
 
   if(out->v3sigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3sigmatau2[ip*p->dim.v3sigmatau2 + 8] += tv3sigmatau28;
@@ -6770,10 +6509,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3lapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3lapltau2[ip*p->dim.v3lapltau2 + 5] += tv3lapltau25;
 
-  t1997 = 0.1e1 / t58;
-  t2008 = (-0.9267732575330097334e-4 * t188 * t1997 - 0.1250016111180513792e-5 * t992 * t1997 + 0.5020790266944e-3 * t1510 * t851 - 0.312504027795128448e-5 * t935 * t1997) * t77 * t79;
-  t2011 = my_piecewise3(t2, 0, t27 * t2008 / 0.4e1);
-  tv3tau30 = t5 * t2011;
+  t1644 = 0.1e1 / t48;
+  t1655 = (-0.9267732575330097334e-4 * t179 * t1644 - 0.1250016111180513792e-5 * t827 * t1644 + 0.5020790266944e-3 * t1182 * t747 - 0.312504027795128448e-5 * t839 * t1644) * t67 * t69;
+  t1658 = my_piecewise3(t1, 0, t18 * t1655 / 0.4e1);
+  t1661 = my_piecewise3(t74, 0, t82 * t1655 / 0.4e1);
+  tv3tau30 = rho[0] * (t1658 + t1661);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 0] += tv3tau30;
@@ -6788,201 +6528,101 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 2] += tv3tau32;
 
-  t2012 = 0.1e1 / t117;
-  t2023 = (-0.9267732575330097334e-4 * t269 * t2012 - 0.1250016111180513792e-5 * t1276 * t2012 + 0.5020790266944e-3 * t1608 * t867 - 0.312504027795128448e-5 * t1287 * t2012) * t77 * t79;
-  t2026 = my_piecewise3(t84, 0, t94 * t2023 / 0.4e1);
-  tv3tau33 = t5 * t2026;
+  t1663 = 0.1e1 / t112;
+  t1674 = (-0.9267732575330097334e-4 * t236 * t1663 - 0.1250016111180513792e-5 * t944 * t1663 + 0.5020790266944e-3 * t1227 * t767 - 0.312504027795128448e-5 * t955 * t1663) * t67 * t69;
+  t1677 = my_piecewise3(t88, 0, t90 * t1674 / 0.4e1);
+  t1680 = my_piecewise3(t74, 0, t133 * t1674 / 0.4e1);
+  tv3tau33 = rho[1] * (t1677 + t1680);
 
   if(out->v3tau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_KXC))
     out->v3tau3[ip*p->dim.v3tau3 + 3] += tv3tau33;
 
-  t2029 = t152 * t997;
-  t2031 = t185 * t934;
-  t2036 = t428 * t434;
-  t2039 = t398 * t398;
-  t2045 = 0.1e1 / t30 / t172;
-  t2046 = sigma[0] * t2045;
-  t2048 = tau[0] * t947;
-  t2050 = 0.48281349925925925925e0 * t2046 + 0.28400794074074074075e0 * t2048;
-  t2062 = t52 * t934;
-  t2063 = t389 * t389;
-  t2066 = t958 * t188;
-  t2072 = t968 * t72;
-  t2075 = -0.24e3 * t2031 * t936 - 0.18e2 * t984 * t398 + 0.72e2 * t2036 * t389 + 0.18e2 * t408 * t2039 - 0.12e2 * t430 * t963 - 0.3e1 * t189 * t2050 + 0.352824588e2 * t188 * t389 * t398 - 0.12e2 * t977 * t398 - 0.8e1 * t405 * t963 - 0.2e1 * t169 * t2050 + 0.12e3 * t2062 * t2063 - 0.12e2 * t2066 * t162 - 0.78405464e1 * t72 * t963 * t162 - 0.8e1 * t2072 * t162;
-  t2078 = t70 / t187 / t71;
-  t2083 = t403 * t188;
-  t2086 = t167 * t434;
-  t2099 = t941 * rho[0];
-  t2106 = sigma[0] * t943;
-  t2117 = t389 * t398;
-  t2122 = t162 * t963;
-  t2129 = 0.36e3 * t2078 * t2063 + 0.36e2 * t435 * t2039 + 0.36e2 * t2083 * t389 - 0.96e2 * t2086 * t936 - 0.58804098e1 * t72 * t2039 + 0.9800683e0 * t54 * t2050 + (-0.91967120829629629629e0 * t2046 + 0.95066686814814814815e0 * t2048) * t54 - 0.235216392e2 * t434 * t2063 + (-0.48601902419753086418e-1 * t56 / t29 / t2099 - 0.3316733210864197531e-1 * t2046 * t65 - 0.20903780740740740741e0 * t2106 * tau[0] + 0.48017362172839506173e0 * t423 * t415 + 0.10874520256790123457e0 * t182 * t947) * t72 + 0.144e3 * t930 * t927 - 0.144e3 * t992 * t2117 + 0.72e2 * t989 * t927 + 0.24e2 * t408 * t2122 - 0.36e3 * t935 * t2117 + 0.48e2 * t435 * t2122;
-  t2135 = t18 * t18;
-  t2137 = 0.1e1 / t358 / t2135;
-  t2138 = t360 * t360;
-  t2144 = t368 * t368;
-  t2150 = 0.1e1 / t892 / t5;
-  t2151 = t15 * t2150;
-  t2154 = my_piecewise5(t9, 0, t13, 0, -0.24e2 * t893 + 0.24e2 * t2151);
-  t2158 = my_piecewise3(t19, 0, 0.4e2 / 0.81e2 * t2137 * t2138 - 0.16e2 / 0.9e1 * t885 * t360 * t368 + 0.4e1 / 0.3e1 * t359 * t2144 + 0.16e2 / 0.9e1 * t889 * t897 + 0.4e1 / 0.3e1 * t22 * t2154);
-  t2164 = t906 * t194;
-  t2167 = t911 * t194;
-  t2169 = t377 * t442;
-  t2171 = t920 * t194;
-  t2173 = t384 * t442;
-  t2176 = t902 * t151 * t80;
-  t2179 = t373 * t383 * t80;
-  t2182 = t146 * t919 * t80;
-  t2185 = 0.1e1 / t150 / t363;
-  t2188 = 0.2e2 / 0.81e2 * t25 * t2185 * t80;
-  t2189 = t2029 / 0.3e1 + t27 * (t2075 + t2129) * t77 * t79 / 0.4e1 + t4 * t2158 * t26 * t80 / 0.4e1 + t903 * t194 + t2164 + 0.3e1 / 0.2e1 * t374 * t442 - 0.2e1 / 0.3e1 * t2167 + t2169 + t147 * t997 + 0.1e2 / 0.27e2 * t2171 - t2173 / 0.3e1 + t2176 / 0.3e1 - t2179 / 0.3e1 + 0.1e2 / 0.27e2 * t2182 - t2188;
-  t2190 = my_piecewise3(t2, 0, t2189);
-  t2191 = t88 * t88;
-  t2193 = 0.1e1 / t447 / t2191;
-  t2194 = t449 * t449;
-  t2200 = t455 * t455;
-  t2205 = t85 * t2150;
-  t2208 = my_piecewise5(t13, 0, t9, 0, 0.24e2 * t893 + 0.24e2 * t2205);
-  t2212 = my_piecewise3(t89, 0, 0.4e2 / 0.81e2 * t2193 * t2194 - 0.16e2 / 0.9e1 * t1003 * t449 * t455 + 0.4e1 / 0.3e1 * t448 * t2200 + 0.16e2 / 0.9e1 * t1007 * t1013 + 0.4e1 / 0.3e1 * t90 * t2208);
-  t2218 = t1018 * t151 * t134;
-  t2221 = t460 * t383 * t134;
-  t2224 = t205 * t919 * t134;
-  t2228 = 0.2e2 / 0.81e2 * t93 * t2185 * t134;
-  t2230 = my_piecewise3(t84, 0, t4 * t2212 * t26 * t134 / 0.4e1 + t2218 / 0.3e1 - t2221 / 0.3e1 + 0.1e2 / 0.27e2 * t2224 - t2228);
-  tv4rho40 = 0.4e1 * t1001 + 0.4e1 * t1032 + t5 * (t2190 + t2230);
+  t1695 = t353 * t362;
+  t1698 = t153 * t817;
+  t1707 = t42 * t838;
+  t1708 = t353 * t353;
+  t1714 = 0.1e1 / t20 / t163;
+  t1715 = sigma[0] * t1714;
+  t1717 = tau[0] * t801;
+  t1719 = 0.48281349925925925925e0 * t1715 + 0.28400794074074074075e0 * t1717;
+  t1722 = t812 * t179;
+  t1728 = t822 * t62;
+  t1731 = t367 * t179;
+  t1734 = t158 * t398;
+  t1737 = 0.72e2 * t824 * t831 - 0.144e3 * t827 * t1695 + 0.24e2 * t372 * t1698 + 0.144e3 * t834 * t831 - 0.36e3 * t839 * t1695 + 0.48e2 * t399 * t1698 + 0.12e3 * t1707 * t1708 - 0.12e2 * t394 * t817 - 0.3e1 * t180 * t1719 - 0.12e2 * t1722 * t153 - 0.78405464e1 * t62 * t817 * t153 - 0.8e1 * t1728 * t153 + 0.36e2 * t1731 * t353 - 0.96e2 * t1734 * t828;
+  t1747 = t392 * t398;
+  t1754 = t60 / t178 / t61;
+  t1757 = t362 * t362;
+  t1762 = t176 * t838;
+  t1771 = t795 * rho[0];
+  t1778 = sigma[0] * t797;
+  t1791 = 0.352824588e2 * t179 * t353 * t362 - 0.12e2 * t853 * t362 - 0.8e1 * t369 * t817 - 0.2e1 * t160 * t1719 + 0.72e2 * t1747 * t353 - 0.18e2 * t860 * t362 + 0.36e3 * t1754 * t1708 + 0.36e2 * t399 * t1757 + 0.18e2 * t372 * t1757 - 0.24e3 * t1762 * t828 + 0.9800683e0 * t44 * t1719 + (-0.91967120829629629629e0 * t1715 + 0.95066686814814814815e0 * t1717) * t44 + (-0.48601902419753086418e-1 * t46 / t17 / t1771 - 0.3316733210864197531e-1 * t1715 * t55 - 0.20903780740740740741e0 * t1778 * tau[0] + 0.48017362172839506173e0 * t387 * t379 + 0.10874520256790123457e0 * t173 * t801) * t62 - 0.235216392e2 * t398 * t1708 - 0.58804098e1 * t62 * t1757;
+  t1794 = (t1737 + t1791) * t67 * t69;
+  t1798 = my_piecewise3(t1, 0, -0.2e2 / 0.81e2 * t16 * t148 * t70 + 0.1e2 / 0.27e2 * t788 * t185 - t348 * t406 / 0.3e1 + t143 * t865 / 0.3e1 + t18 * t1794 / 0.4e1);
+  t1811 = my_piecewise3(t74, 0, -0.2e2 / 0.81e2 * t81 * t148 * t70 + 0.1e2 / 0.27e2 * t870 * t185 - t411 * t406 / 0.3e1 + t190 * t865 / 0.3e1 + t82 * t1794 / 0.4e1);
+  tv4rho40 = 0.4e1 * t869 + 0.4e1 * t880 + rho[0] * (t1798 + t1811);
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 0] += tv4rho40;
 
-  t2251 = 0.12e2 * t893;
-  t2252 = 0.24e2 * t2151;
-  t2254 = my_piecewise5(t9, 0, t13, 0, -t2251 + t2252);
-  t2258 = my_piecewise3(t19, 0, 0.4e2 / 0.81e2 * t2137 * t217 * t886 - 0.8e1 / 0.9e1 * t885 * t478 * t360 - 0.8e1 / 0.9e1 * t1037 * t142 * t368 + 0.4e1 / 0.3e1 * t359 * t1048 * t142 + 0.4e1 / 0.3e1 * t1040 * t368 + 0.4e1 / 0.9e1 * t474 * t897 + 0.4e1 / 0.3e1 * t22 * t2254);
-  t2265 = t1057 * t194;
-  t2269 = t1062 * t194;
-  t2270 = t2269 / 0.6e1;
-  t2271 = t487 * t442;
-  t2282 = t1053 * t151 * t80;
-  t2285 = t483 * t383 * t80;
-  t2286 = t2285 / 0.6e1;
-  t2288 = t221 * t919 * t80;
-  t2293 = t4 * t2258 * t26 * t80 / 0.4e1 + 0.3e1 / 0.4e1 * t1054 * t194 + t2265 / 0.2e1 + 0.3e1 / 0.4e1 * t484 * t442 - t2270 + t2271 / 0.4e1 + t222 * t997 / 0.4e1 + t2029 / 0.12e2 + t2164 / 0.4e1 - t2167 / 0.3e1 + t2169 / 0.4e1 + 0.5e1 / 0.18e2 * t2171 - t2173 / 0.6e1 + t2282 / 0.4e1 - t2286 + 0.5e1 / 0.54e2 * t2288 + t2176 / 0.12e2 - t2179 / 0.6e1 + 0.5e1 / 0.18e2 * t2182 - t2188;
-  t2294 = my_piecewise3(t2, 0, t2293);
-  t2311 = 0.24e2 * t2205;
-  t2313 = my_piecewise5(t13, 0, t9, 0, t2251 + t2311);
-  t2317 = my_piecewise3(t89, 0, 0.4e2 / 0.81e2 * t2193 * t228 * t1004 - 0.8e1 / 0.9e1 * t1003 * t500 * t449 - 0.8e1 / 0.9e1 * t1076 * t201 * t455 + 0.4e1 / 0.3e1 * t448 * t1086 * t201 + 0.4e1 / 0.3e1 * t1079 * t455 + 0.4e1 / 0.9e1 * t496 * t1013 + 0.4e1 / 0.3e1 * t90 * t2313);
-  t2323 = t1091 * t151 * t134;
-  t2326 = t505 * t383 * t134;
-  t2327 = t2326 / 0.6e1;
-  t2329 = t232 * t919 * t134;
-  t2336 = t1022 * t275;
-  t2338 = t1025 * t275;
-  t2339 = t2338 / 0.6e1;
-  t2340 = t1028 * t275;
-  t2342 = t4 * t2317 * t26 * t134 / 0.4e1 + t2323 / 0.4e1 - t2327 + 0.5e1 / 0.54e2 * t2329 + t2218 / 0.12e2 - t2221 / 0.6e1 + 0.5e1 / 0.18e2 * t2224 - t2228 + t1019 * t275 / 0.4e1 + t2336 / 0.4e1 - t2339 + 0.5e1 / 0.54e2 * t2340;
-  t2343 = my_piecewise3(t84, 0, t2342);
-  tv4rho41 = t1001 + t1032 + 0.3e1 * t1075 + 0.3e1 * t1110 + t5 * (t2294 + t2343);
+  tv4rho41 = 0.e0;
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 1] += tv4rho41;
 
-  t2351 = t533 * t383 * t80;
-  t2354 = t1127 * t151 * t80;
-  t2364 = t478 * t478;
-  t2377 = my_piecewise5(t9, 0, t13, 0, t2252);
-  t2381 = my_piecewise3(t19, 0, 0.4e2 / 0.81e2 * t2137 * t523 * t360 - 0.32e2 / 0.27e2 * t1037 * t142 * t478 - 0.8e1 / 0.27e2 * t1113 * t368 + 0.8e1 / 0.9e1 * t359 * t2364 + 0.8e1 / 0.9e1 * t474 * t1048 - 0.8e1 / 0.27e2 * t885 * t528 * t360 + 0.8e1 / 0.9e1 * t359 * t1122 * t142 + 0.4e1 / 0.9e1 * t1118 * t368 + 0.4e1 / 0.3e1 * t22 * t2377);
-  t2388 = t1131 * t194;
-  t2403 = -t2351 / 0.18e2 + t2354 / 0.6e1 + t4 * t2381 * t26 * t80 / 0.4e1 + t1128 * t194 / 0.2e1 + t2388 / 0.6e1 + t534 * t442 / 0.4e1 + t2265 / 0.3e1 - 0.2e1 / 0.9e1 * t2269 + t2271 / 0.6e1 - t2167 / 0.9e1 + 0.5e1 / 0.27e2 * t2171 - t2173 / 0.18e2 + t2282 / 0.6e1 - 0.2e1 / 0.9e1 * t2285 + 0.5e1 / 0.27e2 * t2288 - t2179 / 0.18e2 + 0.5e1 / 0.27e2 * t2182 - t2188;
-  t2404 = my_piecewise3(t2, 0, t2403);
-  t2413 = t500 * t500;
-  t2426 = my_piecewise5(t13, 0, t9, 0, t2311);
-  t2430 = my_piecewise3(t89, 0, 0.4e2 / 0.81e2 * t2193 * t540 * t449 - 0.32e2 / 0.27e2 * t1076 * t201 * t500 - 0.8e1 / 0.27e2 * t1141 * t455 + 0.8e1 / 0.9e1 * t448 * t2413 + 0.8e1 / 0.9e1 * t496 * t1086 - 0.8e1 / 0.27e2 * t1003 * t545 * t449 + 0.8e1 / 0.9e1 * t448 * t1150 * t201 + 0.4e1 / 0.9e1 * t1146 * t455 + 0.4e1 / 0.3e1 * t90 * t2426);
-  t2436 = t1155 * t151 * t134;
-  t2439 = t550 * t383 * t134;
-  t2446 = t1095 * t275;
-  t2448 = t1098 * t275;
-  t2457 = t464 * t611;
-  t2459 = t467 * t611;
-  t2461 = t4 * t2430 * t26 * t134 / 0.4e1 + t2436 / 0.6e1 - t2439 / 0.18e2 + t2323 / 0.6e1 - 0.2e1 / 0.9e1 * t2326 + 0.5e1 / 0.27e2 * t2329 + t1092 * t275 / 0.2e1 + t2446 / 0.3e1 - t2448 / 0.9e1 - t2221 / 0.18e2 + 0.5e1 / 0.27e2 * t2224 - t2228 + t2336 / 0.6e1 - 0.2e1 / 0.9e1 * t2338 + 0.5e1 / 0.27e2 * t2340 + t461 * t611 / 0.4e1 + t2457 / 0.6e1 - t2459 / 0.18e2;
-  t2462 = my_piecewise3(t84, 0, t2461);
-  tv4rho42 = 0.2e1 * t1075 + 0.2e1 * t1110 + 0.2e1 * t1140 + 0.2e1 * t1174 + t5 * (t2404 + t2462);
+  tv4rho42 = 0.e0;
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 2] += tv4rho42;
 
-  t2483 = my_piecewise5(t9, 0, t13, 0, t2251 + t2252);
-  t2487 = my_piecewise3(t19, 0, 0.4e2 / 0.81e2 * t2137 * t1179 * t142 - 0.8e1 / 0.9e1 * t1113 * t478 - 0.8e1 / 0.9e1 * t1037 * t528 * t142 + 0.4e1 / 0.3e1 * t1040 * t528 + 0.4e1 / 0.3e1 * t474 * t1122 + 0.4e1 / 0.9e1 * t359 * t1186 * t142 + 0.4e1 / 0.3e1 * t22 * t2483);
-  t2493 = t1191 * t151 * t80;
-  t2503 = t4 * t2487 * t26 * t80 / 0.4e1 + t2493 / 0.12e2 + t1192 * t194 / 0.4e1 + t2354 / 0.4e1 - t2351 / 0.6e1 + t2388 / 0.4e1 - t2286 + 0.5e1 / 0.18e2 * t2288 - t2270 + 0.5e1 / 0.54e2 * t2182 - t2188 + 0.5e1 / 0.54e2 * t2171;
-  t2504 = my_piecewise3(t2, 0, t2503);
-  t2521 = my_piecewise5(t13, 0, t9, 0, -t2251 + t2311);
-  t2525 = my_piecewise3(t89, 0, 0.4e2 / 0.81e2 * t2193 * t1199 * t201 - 0.8e1 / 0.9e1 * t1141 * t500 - 0.8e1 / 0.9e1 * t1076 * t545 * t201 + 0.4e1 / 0.3e1 * t1079 * t545 + 0.4e1 / 0.3e1 * t496 * t1150 + 0.4e1 / 0.9e1 * t448 * t1206 * t201 + 0.4e1 / 0.3e1 * t90 * t2521);
-  t2531 = t1211 * t151 * t134;
-  t2537 = t1159 * t275;
-  t2544 = t509 * t611;
-  t2552 = t209 * t1294;
-  t2554 = t4 * t2525 * t26 * t134 / 0.4e1 + t2531 / 0.12e2 + t2436 / 0.4e1 - t2439 / 0.6e1 + 0.3e1 / 0.4e1 * t1156 * t275 + t2537 / 0.4e1 - t2327 + 0.5e1 / 0.18e2 * t2329 + t2446 / 0.2e1 - t2448 / 0.3e1 + 0.3e1 / 0.4e1 * t506 * t611 + t2544 / 0.4e1 + 0.5e1 / 0.54e2 * t2224 - t2228 - t2339 + 0.5e1 / 0.18e2 * t2340 + t2457 / 0.4e1 - t2459 / 0.6e1 + t206 * t1294 / 0.4e1 + t2552 / 0.12e2;
-  t2555 = my_piecewise3(t84, 0, t2554);
-  tv4rho43 = 0.3e1 * t1140 + 0.3e1 * t1174 + t1198 + t1298 + t5 * (t2504 + t2555);
+  tv4rho43 = 0.e0;
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 3] += tv4rho43;
 
-  t2560 = t523 * t523;
-  t2565 = t528 * t528;
-  t2572 = my_piecewise5(t9, 0, t13, 0, 0.24e2 * t893 + 0.24e2 * t2151);
-  t2576 = my_piecewise3(t19, 0, 0.4e2 / 0.81e2 * t2137 * t2560 - 0.16e2 / 0.9e1 * t1113 * t528 + 0.4e1 / 0.3e1 * t359 * t2565 + 0.16e2 / 0.9e1 * t474 * t1186 + 0.4e1 / 0.3e1 * t22 * t2572);
-  t2585 = my_piecewise3(t2, 0, t4 * t2576 * t26 * t80 / 0.4e1 + t2493 / 0.3e1 - t2351 / 0.3e1 + 0.1e2 / 0.27e2 * t2288 - t2188);
-  t2586 = t1246 * t243;
-  t2593 = t558 * t567;
-  t2600 = t558 * t558;
-  t2603 = t567 * t567;
-  t2607 = 0.1e1 / t97 / t253;
-  t2608 = sigma[2] * t2607;
-  t2610 = tau[1] * t1230;
-  t2614 = t1224 * rho[1];
-  t2621 = sigma[2] * t1226;
-  t2632 = 0.48281349925925925925e0 * t2608 + 0.28400794074074074075e0 * t2610;
-  t2637 = t266 * t1286;
-  t2642 = t128 / t268 / t129;
-  t2645 = 0.48e2 * t604 * t2586 + 0.72e2 * t1273 * t1279 + 0.24e2 * t577 * t2586 - 0.144e3 * t1276 * t2593 - 0.36e3 * t1287 * t2593 + 0.144e3 * t1282 * t1279 - 0.235216392e2 * t603 * t2600 - 0.58804098e1 * t130 * t2603 + (-0.91967120829629629629e0 * t2608 + 0.95066686814814814815e0 * t2610) * t113 + (-0.48601902419753086418e-1 * t115 / t96 / t2614 - 0.3316733210864197531e-1 * t2608 * t123 - 0.20903780740740740741e0 * t2621 * tau[1] + 0.48017362172839506173e0 * t592 * t584 + 0.10874520256790123457e0 * t263 * t1230) * t130 + 0.9800683e0 * t113 * t2632 + 0.18e2 * t577 * t2603 - 0.24e3 * t2637 * t1260 + 0.36e3 * t2642 * t2600;
-  t2646 = t572 * t269;
-  t2649 = t248 * t603;
-  t2652 = t111 * t1286;
-  t2655 = t1241 * t269;
-  t2661 = t1251 * t130;
-  t2666 = t597 * t603;
-  t2684 = 0.36e2 * t2646 * t558 - 0.96e2 * t2649 * t1260 + 0.12e3 * t2652 * t2600 - 0.12e2 * t2655 * t243 - 0.78405464e1 * t130 * t1246 * t243 - 0.8e1 * t2661 * t243 + 0.36e2 * t604 * t2603 + 0.72e2 * t2666 * t558 - 0.12e2 * t599 * t1246 - 0.3e1 * t270 * t2632 + 0.352824588e2 * t269 * t558 * t567 - 0.12e2 * t1266 * t567 - 0.8e1 * t574 * t1246 - 0.2e1 * t250 * t2632 - 0.18e2 * t1253 * t567;
-  t2690 = t540 * t540;
-  t2695 = t545 * t545;
-  t2702 = my_piecewise5(t13, 0, t9, 0, -0.24e2 * t893 + 0.24e2 * t2205);
-  t2706 = my_piecewise3(t89, 0, 0.4e2 / 0.81e2 * t2193 * t2690 - 0.16e2 / 0.9e1 * t1141 * t545 + 0.4e1 / 0.3e1 * t448 * t2695 + 0.16e2 / 0.9e1 * t496 * t1206 + 0.4e1 / 0.3e1 * t90 * t2702);
-  t2722 = t94 * (t2645 + t2684) * t77 * t79 / 0.4e1 + t4 * t2706 * t26 * t134 / 0.4e1 + t1212 * t275 + 0.3e1 / 0.2e1 * t551 * t611 + t233 * t1294 + t2537 + t2544 + t2552 / 0.3e1 + t2531 / 0.3e1 - t2459 / 0.3e1 - t2439 / 0.3e1 - 0.2e1 / 0.3e1 * t2448 + 0.1e2 / 0.27e2 * t2340 + 0.1e2 / 0.27e2 * t2329 - t2228;
-  t2723 = my_piecewise3(t84, 0, t2722);
-  tv4rho44 = 0.4e1 * t1198 + 0.4e1 * t1298 + t5 * (t2585 + t2723);
+  t1825 = t429 * t438;
+  t1828 = t914 * t210;
+  t1842 = 0.1e1 / t92 / t220;
+  t1843 = sigma[2] * t1842;
+  t1845 = tau[1] * t898;
+  t1847 = 0.48281349925925925925e0 * t1843 + 0.28400794074074074075e0 * t1845;
+  t1859 = t106 * t954;
+  t1860 = t429 * t429;
+  t1865 = -0.36e3 * t955 * t1825 + 0.48e2 * t475 * t1828 + 0.72e2 * t941 * t947 + 0.24e2 * t448 * t1828 + 0.144e3 * t950 * t947 - 0.144e3 * t944 * t1825 - 0.12e2 * t470 * t914 - 0.3e1 * t237 * t1847 + 0.352824588e2 * t236 * t429 * t438 - 0.12e2 * t929 * t438 - 0.8e1 * t445 * t914 - 0.2e1 * t217 * t1847 + 0.12e3 * t1859 * t1860 - 0.18e2 * t936 * t438;
+  t1866 = t909 * t236;
+  t1872 = t919 * t125;
+  t1875 = t443 * t236;
+  t1878 = t468 * t474;
+  t1881 = t215 * t474;
+  t1884 = t438 * t438;
+  t1887 = t233 * t954;
+  t1892 = t123 / t235 / t124;
+  t1897 = t892 * rho[1];
+  t1904 = sigma[2] * t894;
+  t1923 = -0.12e2 * t1866 * t210 - 0.78405464e1 * t125 * t914 * t210 - 0.8e1 * t1872 * t210 + 0.36e2 * t1875 * t429 + 0.72e2 * t1878 * t429 - 0.96e2 * t1881 * t923 + 0.18e2 * t448 * t1884 - 0.24e3 * t1887 * t923 + 0.36e3 * t1892 * t1860 + 0.36e2 * t475 * t1884 + (-0.48601902419753086418e-1 * t110 / t89 / t1897 - 0.3316733210864197531e-1 * t1843 * t118 - 0.20903780740740740741e0 * t1904 * tau[1] + 0.48017362172839506173e0 * t463 * t455 + 0.10874520256790123457e0 * t230 * t898) * t125 + 0.9800683e0 * t108 * t1847 + (-0.91967120829629629629e0 * t1843 + 0.95066686814814814815e0 * t1845) * t108 - 0.235216392e2 * t474 * t1860 - 0.58804098e1 * t125 * t1884;
+  t1926 = (t1865 + t1923) * t67 * t69;
+  t1930 = my_piecewise3(t88, 0, -0.2e2 / 0.81e2 * t16 * t205 * t129 + 0.1e2 / 0.27e2 * t885 * t242 - t424 * t482 / 0.3e1 + t200 * t962 / 0.3e1 + t90 * t1926 / 0.4e1);
+  t1943 = my_piecewise3(t74, 0, -0.2e2 / 0.81e2 * t81 * t205 * t129 + 0.1e2 / 0.27e2 * t967 * t242 - t487 * t482 / 0.3e1 + t247 * t962 / 0.3e1 + t133 * t1926 / 0.4e1);
+  tv4rho44 = 0.4e1 * t966 + 0.4e1 * t977 + rho[1] * (t1930 + t1943);
 
   if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho4[ip*p->dim.v4rho4 + 4] += tv4rho44;
 
-  t2729 = t906 * t295;
-  t2733 = t911 * t295;
-  t2735 = t377 * t652;
-  t2740 = 0.5e1 / 0.54e2 * t920 * t295;
-  t2741 = t384 * t652;
-  t2743 = t152 * t1372;
-  t2749 = t157 * t398;
-  t2758 = t32 * t936;
-  t2761 = t157 * t389;
-  t2780 = t32 * t963;
-  t2783 = t393 * t162;
-  t2798 = (0.11664456580740740741e-1 * t2106 + 0.58530586074074074077e-2 * t947 * t65 + 0.2584467437037037037e-1 * t415 * tau[0]) * t72 + 0.78790765210627555554e-1 * t54 * t947 + 0.3361068e-1 * t989 * t1345 + 0.1120356e-1 * t408 * t2780 + 0.32863776e0 * t408 * t2783 + 0.6722136e-1 * t930 * t1345 - 0.31081421990556e-1 * t1334 * t927 + 0.3361068e-1 * t2083 * t629 + 0.36e2 * t1350 * t927 + 0.2240712e-1 * t435 * t2780 + 0.6722136e-1 * t2036 * t629;
-  t2802 = t1345 * t162;
-  t2821 = t289 * t934;
-  t2829 = t639 * t434;
-  t2832 = t1317 * t188;
-  t2850 = -0.27627930658272e-1 * t1337 * t398 + 0.2987616e-1 * t977 * t157 + 0.36e2 * t2829 * t389 - 0.9e1 * t2832 * t162 + 0.3453491332284e-2 * t622 * t963 + 0.101302412413664e0 * t72 * t393 * t162 - 0.373452e-2 * t2072 * t32 - 0.9e1 * t1325 * t398 - 0.3e1 * t641 * t963 - 0.560178e-2 * t2066 * t32 - 0.16431888e0 * t430 * t393;
-  t2858 = my_piecewise3(t2, 0, t903 * t295 / 0.4e1 + t2729 / 0.4e1 + 0.3e1 / 0.4e1 * t374 * t652 - t2733 / 0.6e1 + t2735 / 0.2e1 + 0.3e1 / 0.4e1 * t147 * t1372 + t2740 - t2741 / 0.6e1 + t2743 / 0.4e1 + t27 * (-0.13444272e0 * t2086 * t1359 - 0.17925696e0 * t989 * t1362 - 0.8962848e-1 * t408 * t2749 - 0.3361068e0 * t2031 * t1359 - 0.35851392e0 * t930 * t1362 - 0.17925696e0 * t435 * t2749 + 0.2240712e0 * t2062 * t2758 + 0.35851392e0 * t992 * t2761 + 0.6722136e0 * t2078 * t2758 + 0.8962848e0 * t935 * t2761 + t2798 + 0.65727552e0 * t435 * t2783 - 0.13444272e0 * t992 * t2802 - 0.3361068e0 * t935 * t2802 + 0.4481424e-1 * t984 * t157 + 0.25560714666666666667e0 * t189 * t947 + 0.41441895987408e-1 * t434 * t32 * t936 + 0.82883791974816e-1 * t188 * t157 * t389 - 0.10954592e0 * t405 * t393 + 0.17040476444444444445e0 * t169 * t947 - 0.6e2 * t2821 * t936 + t2850) * t77 * t79 / 0.4e1);
-  tv4rho3sigma0 = t5 * t2858 + 0.3e1 * t1376;
+  t1954 = t1010 * t153;
+  t1968 = t517 * t398;
+  t1990 = t263 * t838;
+  t1999 = t991 * t179;
+  t2009 = 0.2987616e-1 * t853 * t148 - 0.10954592e0 * t369 * t357 + 0.17040476444444444445e0 * t160 * t801 - 0.6e2 * t1990 * t828 - 0.16431888e0 * t394 * t357 - 0.3e1 * t519 * t817 - 0.560178e-2 * t1722 * t22 - 0.9e1 * t1999 * t153 + 0.3453491332284e-2 * t500 * t817 + 0.101302412413664e0 * t62 * t357 * t153 - 0.373452e-2 * t1728 * t22;
+  t2017 = t22 * t828;
+  t2020 = t148 * t353;
+  t2029 = t22 * t817;
+  t2032 = t357 * t153;
+  t2050 = t148 * t362;
+  t2059 = 0.6722136e-1 * t834 * t1010 + 0.2240712e-1 * t399 * t2029 + 0.65727552e0 * t399 * t2032 - 0.31081421990556e-1 * t1027 * t831 + 0.3361068e-1 * t1731 * t507 - 0.13444272e0 * t1734 * t1033 - 0.17925696e0 * t824 * t1036 - 0.8962848e-1 * t372 * t2050 - 0.3361068e0 * t1762 * t1033 - 0.35851392e0 * t834 * t1036 - 0.17925696e0 * t399 * t2050;
+  t2063 = (-0.13444272e0 * t827 * t1954 - 0.3361068e0 * t839 * t1954 + (0.11664456580740740741e-1 * t1778 + 0.58530586074074074077e-2 * t801 * t55 + 0.2584467437037037037e-1 * t379 * tau[0]) * t62 + 0.78790765210627555554e-1 * t44 * t801 + 0.36e2 * t1968 * t353 + 0.4481424e-1 * t860 * t148 + 0.25560714666666666667e0 * t180 * t801 + 0.41441895987408e-1 * t398 * t22 * t828 + 0.82883791974816e-1 * t179 * t148 * t353 - 0.27627930658272e-1 * t1030 * t362 + t2009 - 0.9e1 * t999 * t362 + 0.36e2 * t1016 * t831 + 0.6722136e-1 * t1747 * t507 + 0.2240712e0 * t1707 * t2017 + 0.35851392e0 * t827 * t2020 + 0.6722136e0 * t1754 * t2017 + 0.8962848e0 * t839 * t2020 + 0.3361068e-1 * t824 * t1010 + 0.1120356e-1 * t372 * t2029 + 0.32863776e0 * t372 * t2032 + t2059) * t67 * t69;
+  t2067 = my_piecewise3(t1, 0, 0.5e1 / 0.54e2 * t788 * t269 - t348 * t530 / 0.6e1 + t143 * t1046 / 0.4e1 + t18 * t2063 / 0.4e1);
+  t2077 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t870 * t269 - t411 * t530 / 0.6e1 + t190 * t1046 / 0.4e1 + t82 * t2063 / 0.4e1);
+  tv4rho3sigma0 = 0.3e1 * t1050 + 0.3e1 * t1058 + rho[0] * (t2067 + t2077);
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 0] += tv4rho3sigma0;
@@ -6992,22 +6632,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 1] += tv4rho3sigma1;
 
-  t2863 = t1022 * t312;
-  t2865 = t1025 * t312;
-  t2868 = 0.5e1 / 0.54e2 * t1028 * t312;
-  t2870 = my_piecewise3(t84, 0, t1019 * t312 / 0.4e1 + t2863 / 0.4e1 - t2865 / 0.6e1 + t2868);
-  tv4rho3sigma2 = t5 * t2870 + 0.3e1 * t1386;
+  tv4rho3sigma2 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 2] += tv4rho3sigma2;
 
-  t2872 = 0.2e1 * t1397;
-  t2876 = t1057 * t295 / 0.6e1;
-  t2879 = t1062 * t295;
-  t2882 = t487 * t652 / 0.6e1;
-  t2890 = t1054 * t295 / 0.4e1 + t2876 + t484 * t652 / 0.2e1 - t2879 / 0.18e2 + t2882 + t222 * t1372 / 0.4e1 + t2729 / 0.12e2 - t2733 / 0.9e1 + t2735 / 0.6e1 + t2740 - t2741 / 0.9e1 + t2743 / 0.12e2;
-  t2891 = my_piecewise3(t2, 0, t2890);
-  tv4rho3sigma3 = t5 * t2891 + t1376 + t2872;
+  tv4rho3sigma3 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 3] += tv4rho3sigma3;
@@ -7017,20 +6647,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 4] += tv4rho3sigma4;
 
-  t2893 = 0.2e1 * t1409;
-  t2897 = t1095 * t312 / 0.6e1;
-  t2898 = t1098 * t312;
-  t2905 = t464 * t702 / 0.6e1;
-  t2906 = t467 * t702;
-  t2909 = my_piecewise3(t84, 0, t1092 * t312 / 0.4e1 + t2897 - t2898 / 0.18e2 + t2863 / 0.12e2 - t2865 / 0.9e1 + t2868 + t461 * t702 / 0.4e1 + t2905 - t2906 / 0.18e2);
-  tv4rho3sigma5 = t5 * t2909 + t1386 + t2893;
+  tv4rho3sigma5 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 5] += tv4rho3sigma5;
 
-  t2913 = t1131 * t295;
-  t2921 = my_piecewise3(t2, 0, t1128 * t295 / 0.4e1 + t2913 / 0.12e2 + t534 * t652 / 0.4e1 + t2876 - t2879 / 0.9e1 + t2882 - t2733 / 0.18e2 + t2740 - t2741 / 0.18e2);
-  tv4rho3sigma6 = t5 * t2921 + t1416 + t2872;
+  tv4rho3sigma6 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 6] += tv4rho3sigma6;
@@ -7040,18 +6662,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 7] += tv4rho3sigma7;
 
-  t2925 = t1159 * t312;
-  t2930 = t509 * t702;
-  t2936 = t209 * t1485;
-  t2938 = t1156 * t312 / 0.4e1 + t2925 / 0.12e2 + t2897 - t2898 / 0.9e1 + t506 * t702 / 0.2e1 + t2930 / 0.6e1 - t2865 / 0.18e2 + t2868 + t2905 - t2906 / 0.9e1 + t206 * t1485 / 0.4e1 + t2936 / 0.12e2;
-  t2939 = my_piecewise3(t84, 0, t2938);
-  tv4rho3sigma8 = t5 * t2939 + t1489 + t2893;
+  tv4rho3sigma8 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 8] += tv4rho3sigma8;
 
-  t2947 = my_piecewise3(t2, 0, t1192 * t295 / 0.4e1 + t2913 / 0.4e1 - t2879 / 0.6e1 + t2740);
-  tv4rho3sigma9 = t5 * t2947 + 0.3e1 * t1416;
+  tv4rho3sigma9 = 0.e0;
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 9] += tv4rho3sigma9;
@@ -7061,19 +6677,21 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 10] += tv4rho3sigma10;
 
-  t2961 = t99 * t1246;
-  t2964 = t562 * t243;
-  t2993 = t99 * t1260;
-  t2996 = t238 * t558;
-  t3003 = t238 * t567;
-  t3014 = 0.78790765210627555554e-1 * t113 * t1230 + (0.11664456580740740741e-1 * t2621 + 0.58530586074074074077e-2 * t1230 * t123 + 0.2584467437037037037e-1 * t584 * tau[1]) * t130 + 0.2240712e0 * t2652 * t2993 + 0.35851392e0 * t1276 * t2996 - 0.13444272e0 * t2649 * t1472 - 0.17925696e0 * t1273 * t1475 - 0.8962848e-1 * t577 * t3003 - 0.3361068e0 * t2637 * t1472 - 0.35851392e0 * t1282 * t1475 - 0.17925696e0 * t604 * t3003 + 0.6722136e0 * t2642 * t2993;
-  t3018 = t1456 * t243;
-  t3023 = t1430 * t269;
-  t3039 = t306 * t1286;
-  t3061 = t689 * t603;
-  t3066 = -0.6e2 * t3039 * t1260 + 0.3453491332284e-2 * t672 * t1246 + 0.101302412413664e0 * t130 * t562 * t243 + 0.4481424e-1 * t1253 * t238 - 0.27627930658272e-1 * t1448 * t567 + 0.41441895987408e-1 * t603 * t99 * t1260 + 0.82883791974816e-1 * t269 * t238 * t558 + 0.25560714666666666667e0 * t270 * t1230 + 0.2987616e-1 * t1266 * t238 + 0.36e2 * t3061 * t558 - 0.16431888e0 * t599 * t562;
-  t3074 = my_piecewise3(t84, 0, t1212 * t312 / 0.4e1 + t2925 / 0.4e1 + 0.3e1 / 0.4e1 * t551 * t702 - t2898 / 0.6e1 + t2930 / 0.2e1 + 0.3e1 / 0.4e1 * t233 * t1485 + t2868 - t2906 / 0.6e1 + t2936 / 0.4e1 + t94 * (0.2240712e-1 * t604 * t2961 + 0.65727552e0 * t604 * t2964 + 0.3361068e-1 * t2646 * t679 + 0.36e2 * t1461 * t1279 + 0.6722136e-1 * t2666 * t679 - 0.31081421990556e-1 * t1445 * t1279 + 0.3361068e-1 * t1273 * t1456 + 0.1120356e-1 * t577 * t2961 + 0.32863776e0 * t577 * t2964 + 0.6722136e-1 * t1282 * t1456 + t3014 + 0.8962848e0 * t1287 * t2996 - 0.3361068e0 * t1287 * t3018 - 0.13444272e0 * t1276 * t3018 - 0.9e1 * t3023 * t243 - 0.373452e-2 * t2661 * t99 - 0.9e1 * t1434 * t567 - 0.3e1 * t691 * t1246 - 0.560178e-2 * t2655 * t99 - 0.10954592e0 * t574 * t562 + 0.17040476444444444445e0 * t250 * t1230 + t3066) * t77 * t79 / 0.4e1);
-  tv4rho3sigma11 = t5 * t3074 + 0.3e1 * t1489;
+  t2088 = t1089 * t210;
+  t2101 = t1072 * t236;
+  t2119 = t562 * t474;
+  t2136 = t284 * t954;
+  t2143 = (0.11664456580740740741e-1 * t1904 + 0.58530586074074074077e-2 * t898 * t118 + 0.2584467437037037037e-1 * t455 * tau[1]) * t125 + 0.36e2 * t2119 * t429 + 0.4481424e-1 * t936 * t205 - 0.27627930658272e-1 * t1098 * t438 + 0.41441895987408e-1 * t474 * t94 * t923 + 0.82883791974816e-1 * t236 * t205 * t429 - 0.10954592e0 * t445 * t433 + 0.17040476444444444445e0 * t217 * t898 - 0.6e2 * t2136 * t923 + 0.2987616e-1 * t929 * t205 - 0.16431888e0 * t470 * t433;
+  t2147 = t205 * t438;
+  t2158 = t94 * t923;
+  t2161 = t205 * t429;
+  t2171 = t94 * t914;
+  t2174 = t433 * t210;
+  t2193 = 0.3361068e-1 * t941 * t1089 + 0.1120356e-1 * t448 * t2171 + 0.32863776e0 * t448 * t2174 + 0.3361068e-1 * t1875 * t552 + 0.36e2 * t1109 * t947 + 0.6722136e-1 * t1878 * t552 - 0.31081421990556e-1 * t1094 * t947 - 0.35851392e0 * t950 * t1117 + 0.6722136e-1 * t950 * t1089 + 0.2240712e-1 * t475 * t2171 + 0.65727552e0 * t475 * t2174;
+  t2197 = (-0.3361068e0 * t955 * t2088 - 0.13444272e0 * t944 * t2088 - 0.9e1 * t1078 * t438 - 0.3e1 * t564 * t914 - 0.560178e-2 * t1866 * t94 + 0.3453491332284e-2 * t545 * t914 - 0.9e1 * t2101 * t210 + 0.101302412413664e0 * t125 * t433 * t210 - 0.373452e-2 * t1872 * t94 + 0.78790765210627555554e-1 * t108 * t898 + t2143 + 0.25560714666666666667e0 * t237 * t898 - 0.17925696e0 * t475 * t2147 - 0.13444272e0 * t1881 * t1114 - 0.17925696e0 * t941 * t1117 - 0.8962848e-1 * t448 * t2147 - 0.3361068e0 * t1887 * t1114 + 0.2240712e0 * t1859 * t2158 + 0.35851392e0 * t944 * t2161 + 0.6722136e0 * t1892 * t2158 + 0.8962848e0 * t955 * t2161 + t2193) * t67 * t69;
+  t2201 = my_piecewise3(t88, 0, 0.5e1 / 0.54e2 * t885 * t290 - t424 * t575 / 0.6e1 + t200 * t1127 / 0.4e1 + t90 * t2197 / 0.4e1);
+  t2211 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t967 * t290 - t487 * t575 / 0.6e1 + t247 * t1127 / 0.4e1 + t133 * t2197 / 0.4e1);
+  tv4rho3sigma11 = 0.3e1 * t1131 + 0.3e1 * t1139 + rho[1] * (t2201 + t2211);
 
   if(out->v4rho3sigma != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3sigma[ip*p->dim.v4rho3sigma + 11] += tv4rho3sigma11;
@@ -7118,104 +6736,77 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho3lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3lapl[ip*p->dim.v4rho3lapl + 7] += tv4rho3lapl7;
 
-  t3079 = t906 * t332;
-  t3083 = t911 * t332;
-  t3085 = t377 * t738;
-  t3090 = 0.5e1 / 0.54e2 * t920 * t332;
-  t3091 = t384 * t738;
-  t3093 = t152 * t1550;
-  t3103 = t36 * t963;
-  t3114 = t36 * t936;
-  t3127 = t1507 * t162;
-  t3135 = t326 * t934;
-  t3138 = t726 * t434;
-  t3145 = t1532 * t188;
-  t3148 = 0.13444272e1 * t2078 * t3114 - 0.26888544e0 * t2086 * t1534 + (0.37550791585185185186e-1 * t951 - 0.17370986903703703704e0 * t1315 - 0.23302543407407407408e-1 * t1313) * t72 - 0.26888544e0 * t992 * t3127 - 0.6722136e0 * t935 * t3127 - 0.387857680025184e0 * t434 * t36 * t936 - 0.6e2 * t3135 * t936 + 0.36e2 * t3138 * t389 - 0.32321473335432e-1 * t712 * t963 - 0.746904e-2 * t2072 * t36 - 0.9e1 * t3145 * t162;
-  t3175 = 0.5975232e0 * t1367 - 0.26336015310352e0 * t1321 - 0.1493808e0 * t1355 - 0.995872e-1 * t1343 + 0.12171768888888888889e0 * t1348 + 0.560178e-1 * t1330 + 0.18257653333333333333e0 * t1332 - 0.48482210003148e0 * t1335 - 0.43095297780576e0 * t1338 + 0.373452e-1 * t1323 + 0.16160736667716e0 * t1319;
-  t3183 = my_piecewise3(t2, 0, t903 * t332 / 0.4e1 + t3079 / 0.4e1 + 0.3e1 / 0.4e1 * t374 * t738 - t3083 / 0.6e1 + t3085 / 0.2e1 + 0.3e1 / 0.4e1 * t147 * t1550 + t3090 - t3091 / 0.6e1 + t3093 / 0.4e1 + t27 * (-0.6722136e0 * t2031 * t1534 + 0.290893260018888e0 * t1502 * t927 + 0.6722136e-1 * t2083 * t718 + 0.6722136e-1 * t989 * t1507 + 0.2240712e-1 * t408 * t3103 + 0.36e2 * t1510 * t927 + 0.13444272e0 * t2036 * t718 + 0.13444272e0 * t930 * t1507 + 0.4481424e-1 * t435 * t3103 + 0.4481424e0 * t2062 * t3114 + t3148 - 0.9e1 * t1521 * t398 - 0.3e1 * t728 * t963 - 0.1120356e-1 * t2066 * t36 - 0.2240712e0 * t1340 - 0.1120356e0 * t1346 - 0.4481424e0 * t1353 - 0.2240712e0 * t1357 + 0.4481424e0 * t1360 + 0.2987616e0 * t1363 + 0.1120356e1 * t1365 + t3175) * t77 * t79 / 0.4e1);
-  tv4rho3tau0 = t5 * t3183 + 0.3e1 * t1554;
+  t2227 = t604 * t398;
+  t2230 = t308 * t838;
+  t2233 = t1151 * t179;
+  t2261 = 0.18257653333333333333e0 * t1025 - 0.48482210003148e0 * t1028 - 0.43095297780576e0 * t1031 - 0.995872e-1 * t1008 + 0.12171768888888888889e0 * t1013 - 0.1493808e0 * t1021 + 0.16160736667716e0 * t993 + 0.373452e-1 * t997 + 0.560178e-1 * t1004 + (0.37550791585185185186e-1 * t805 - 0.17370986903703703704e0 * t989 - 0.23302543407407407408e-1 * t987) * t62 - 0.2240712e0 * t1023;
+  t2270 = t26 * t817;
+  t2292 = t26 * t828;
+  t2297 = t596 * t362;
+  t2302 = -0.26888544e0 * t1734 * t1153 - 0.6722136e0 * t1762 * t1153 + 0.290893260018888e0 * t1174 * t831 + 0.6722136e-1 * t1731 * t596 + 0.36e2 * t1182 * t831 + 0.13444272e0 * t1747 * t596 + 0.13444272e0 * t834 * t1171 + 0.4481424e0 * t1707 * t2292 + 0.13444272e1 * t1754 * t2292 - 0.26888544e0 * t827 * t2297 - 0.6722136e0 * t839 * t2297;
+  t2306 = (-0.26336015310352e0 * t995 - 0.3e1 * t606 * t817 - 0.1120356e-1 * t1722 * t26 + 0.36e2 * t2227 * t353 - 0.6e2 * t2230 * t828 - 0.9e1 * t2233 * t153 - 0.32321473335432e-1 * t590 * t817 - 0.746904e-2 * t1728 * t26 - 0.9e1 * t1162 * t362 - 0.387857680025184e0 * t398 * t26 * t828 + t2261 + 0.4481424e0 * t1034 + 0.2987616e0 * t1037 + 0.1120356e1 * t1039 + 0.5975232e0 * t1041 - 0.2240712e0 * t1006 - 0.1120356e0 * t1011 - 0.4481424e0 * t1019 + 0.4481424e-1 * t399 * t2270 + 0.6722136e-1 * t824 * t1171 + 0.2240712e-1 * t372 * t2270 + t2302) * t67 * t69;
+  t2310 = my_piecewise3(t1, 0, 0.5e1 / 0.54e2 * t788 * t314 - t348 * t616 / 0.6e1 + t143 * t1196 / 0.4e1 + t18 * t2306 / 0.4e1);
+  t2320 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t870 * t314 - t411 * t616 / 0.6e1 + t190 * t1196 / 0.4e1 + t82 * t2306 / 0.4e1);
+  tv4rho3tau0 = 0.3e1 * t1200 + 0.3e1 * t1208 + rho[0] * (t2310 + t2320);
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 0] += tv4rho3tau0;
 
-  t3188 = t1022 * t352;
-  t3190 = t1025 * t352;
-  t3193 = 0.5e1 / 0.54e2 * t1028 * t352;
-  t3195 = my_piecewise3(t84, 0, t1019 * t352 / 0.4e1 + t3188 / 0.4e1 - t3190 / 0.6e1 + t3193);
-  tv4rho3tau1 = t5 * t3195 + 0.3e1 * t1564;
+  tv4rho3tau1 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 1] += tv4rho3tau1;
 
-  t3197 = 0.2e1 * t1575;
-  t3201 = t1057 * t332 / 0.6e1;
-  t3204 = t1062 * t332;
-  t3207 = t487 * t738 / 0.6e1;
-  t3215 = t1054 * t332 / 0.4e1 + t3201 + t484 * t738 / 0.2e1 - t3204 / 0.18e2 + t3207 + t222 * t1550 / 0.4e1 + t3079 / 0.12e2 - t3083 / 0.9e1 + t3085 / 0.6e1 + t3090 - t3091 / 0.9e1 + t3093 / 0.12e2;
-  t3216 = my_piecewise3(t2, 0, t3215);
-  tv4rho3tau2 = t5 * t3216 + t1554 + t3197;
+  tv4rho3tau2 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 2] += tv4rho3tau2;
 
-  t3218 = 0.2e1 * t1587;
-  t3222 = t1095 * t352 / 0.6e1;
-  t3223 = t1098 * t352;
-  t3230 = t464 * t784 / 0.6e1;
-  t3231 = t467 * t784;
-  t3234 = my_piecewise3(t84, 0, t1092 * t352 / 0.4e1 + t3222 - t3223 / 0.18e2 + t3188 / 0.12e2 - t3190 / 0.9e1 + t3193 + t461 * t784 / 0.4e1 + t3230 - t3231 / 0.18e2);
-  tv4rho3tau3 = t5 * t3234 + t1564 + t3218;
+  tv4rho3tau3 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 3] += tv4rho3tau3;
 
-  t3238 = t1131 * t332;
-  t3246 = my_piecewise3(t2, 0, t1128 * t332 / 0.4e1 + t3238 / 0.12e2 + t534 * t738 / 0.4e1 + t3201 - t3204 / 0.9e1 + t3207 - t3083 / 0.18e2 + t3090 - t3091 / 0.18e2);
-  tv4rho3tau4 = t5 * t3246 + t1594 + t3197;
+  tv4rho3tau4 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 4] += tv4rho3tau4;
 
-  t3250 = t1159 * t352;
-  t3255 = t509 * t784;
-  t3261 = t209 * t1651;
-  t3263 = t1156 * t352 / 0.4e1 + t3250 / 0.12e2 + t3222 - t3223 / 0.9e1 + t506 * t784 / 0.2e1 + t3255 / 0.6e1 - t3190 / 0.18e2 + t3193 + t3230 - t3231 / 0.9e1 + t206 * t1651 / 0.4e1 + t3261 / 0.12e2;
-  t3264 = my_piecewise3(t84, 0, t3263);
-  tv4rho3tau5 = t5 * t3264 + t1655 + t3218;
+  tv4rho3tau5 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 5] += tv4rho3tau5;
 
-  t3272 = my_piecewise3(t2, 0, t1192 * t332 / 0.4e1 + t3238 / 0.4e1 - t3204 / 0.6e1 + t3090);
-  tv4rho3tau6 = t5 * t3272 + 0.3e1 * t1594;
+  tv4rho3tau6 = 0.e0;
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 6] += tv4rho3tau6;
 
-  t3289 = t1606 * t269;
-  t3292 = t772 * t603;
-  t3295 = t346 * t1286;
-  t3315 = t103 * t1246;
-  t3318 = t103 * t1260;
-  t3335 = 0.6722136e-1 * t2646 * t764 + 0.6722136e-1 * t1273 * t1613 + 0.2240712e-1 * t577 * t3315 + 0.13444272e1 * t2642 * t3318 - 0.6722136e0 * t2637 * t1635 - 0.26888544e0 * t2649 * t1635 + 0.4481424e0 * t2652 * t3318 + 0.36e2 * t1608 * t1279 + 0.13444272e0 * t2666 * t764 + 0.13444272e0 * t1282 * t1613 + 0.4481424e-1 * t604 * t3315;
-  t3361 = t1613 * t243;
-  t3366 = (0.37550791585185185186e-1 * t1234 - 0.17370986903703703704e0 * t1428 - 0.23302543407407407408e-1 * t1426) * t130 - 0.2240712e0 * t1451 - 0.1120356e0 * t1457 - 0.4481424e0 * t1464 - 0.2240712e0 * t1468 + 0.1120356e1 * t1473 + 0.5975232e0 * t1476 + 0.4481424e0 * t1478 + 0.2987616e0 * t1480 - 0.6722136e0 * t1287 * t3361 - 0.26888544e0 * t1276 * t3361;
-  t3374 = my_piecewise3(t84, 0, t1212 * t352 / 0.4e1 + t3250 / 0.4e1 + 0.3e1 / 0.4e1 * t551 * t784 - t3223 / 0.6e1 + t3255 / 0.2e1 + 0.3e1 / 0.4e1 * t233 * t1651 + t3193 - t3231 / 0.6e1 + t3261 / 0.4e1 + t94 * (-0.387857680025184e0 * t603 * t103 * t1260 - 0.9e1 * t3289 * t243 + 0.36e2 * t3292 * t558 - 0.6e2 * t3295 * t1260 - 0.9e1 * t1623 * t567 - 0.3e1 * t774 * t1246 - 0.1120356e-1 * t2655 * t103 - 0.32321473335432e-1 * t758 * t1246 - 0.746904e-2 * t2661 * t103 + 0.290893260018888e0 * t1616 * t1279 + t3335 - 0.26336015310352e0 * t1443 + 0.18257653333333333333e0 * t1470 + 0.12171768888888888889e0 * t1459 - 0.1493808e0 * t1466 + 0.560178e-1 * t1439 + 0.16160736667716e0 * t1441 - 0.48482210003148e0 * t1446 - 0.43095297780576e0 * t1449 - 0.995872e-1 * t1453 + 0.373452e-1 * t1432 + t3366) * t77 * t79 / 0.4e1);
-  tv4rho3tau7 = t5 * t3374 + 0.3e1 * t1655;
+  t2340 = t332 * t954;
+  t2351 = t645 * t474;
+  t2354 = t1235 * t236;
+  t2370 = -0.32321473335432e-1 * t631 * t914 - 0.2240712e0 * t1090 - 0.2240712e0 * t1101 - 0.1120356e0 * t1105 - 0.4481424e0 * t1112 + 0.4481424e0 * t1115 + 0.2987616e0 * t1118 + 0.1120356e1 * t1120 + 0.5975232e0 * t1122 + 0.18257653333333333333e0 * t1092 - 0.48482210003148e0 * t1095;
+  t2381 = t98 * t914;
+  t2399 = t98 * t923;
+  t2406 = t1217 * t210;
+  t2411 = 0.6722136e-1 * t1875 * t637 + 0.6722136e-1 * t941 * t1217 + 0.2240712e-1 * t448 * t2381 + 0.36e2 * t1227 * t947 + 0.13444272e0 * t1878 * t637 - 0.6722136e0 * t1887 * t1249 + 0.4481424e0 * t1859 * t2399 + 0.13444272e1 * t1892 * t2399 - 0.26888544e0 * t1881 * t1249 - 0.26888544e0 * t944 * t2406 - 0.6722136e0 * t955 * t2406;
+  t2415 = (-0.26336015310352e0 * t1074 + (0.37550791585185185186e-1 * t902 - 0.17370986903703703704e0 * t1070 - 0.23302543407407407408e-1 * t1068) * t125 - 0.387857680025184e0 * t474 * t98 * t923 - 0.6e2 * t2340 * t923 - 0.746904e-2 * t1872 * t98 - 0.9e1 * t1241 * t438 - 0.3e1 * t647 * t914 - 0.1120356e-1 * t1866 * t98 + 0.36e2 * t2351 * t429 - 0.9e1 * t2354 * t210 + t2370 - 0.43095297780576e0 * t1099 - 0.995872e-1 * t1103 + 0.12171768888888888889e0 * t1107 + 0.373452e-1 * t1076 + 0.560178e-1 * t1083 + 0.16160736667716e0 * t1085 - 0.1493808e0 * t1087 + 0.13444272e0 * t950 * t1217 + 0.4481424e-1 * t475 * t2381 + 0.290893260018888e0 * t1220 * t947 + t2411) * t67 * t69;
+  t2419 = my_piecewise3(t88, 0, 0.5e1 / 0.54e2 * t885 * t338 - t424 * t657 / 0.6e1 + t200 * t1265 / 0.4e1 + t90 * t2415 / 0.4e1);
+  t2429 = my_piecewise3(t74, 0, 0.5e1 / 0.54e2 * t967 * t338 - t487 * t657 / 0.6e1 + t247 * t1265 / 0.4e1 + t133 * t2415 / 0.4e1);
+  tv4rho3tau7 = 0.3e1 * t1269 + 0.3e1 * t1277 + rho[1] * (t2419 + t2429);
 
   if(out->v4rho3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho3tau[ip*p->dim.v4rho3tau + 7] += tv4rho3tau7;
 
-  t3379 = t377 * t800;
-  t3384 = t384 * t800 / 0.18e2;
-  t3385 = t152 * t1687;
-  t3413 = 0.209199594456e-4 * t2083 * t60 - 0.1120356e-1 * t2832 * t32 + 0.7066297412736e-3 * t408 * t415 + 0.5975232e-1 * t1325 * t157 - 0.10954592e0 * t641 * t393 + 0.418399188912e-4 * t2036 * t60 + 0.8207669355935813448e-4 * t1661 * t398 - 0.4462924681728e-3 * t930 * t174 + 0.14132594825472e-2 * t435 * t415 - 0.32830677423743253792e-3 * t434 * t60 * t389 - 0.87548473129982010113e-3 * t188 * t174 * t162 - 0.2231462340864e-3 * t989 * t174;
-  t3414 = t60 * t389;
-  t3417 = t174 * t162;
-  t3430 = t60 * t398;
-  t3443 = 0.418399188912e-3 * t2062 * t3414 + 0.8925849363456e-3 * t992 * t3417 - 0.2240712e0 * t2821 * t1359 - 0.23900928e0 * t1350 * t1362 + 0.1255197566736e-2 * t2078 * t3414 + 0.2231462340864e-2 * t935 * t3417 - 0.418399188912e-3 * t2031 * t1668 - 0.209199594456e-3 * t935 * t3430 - 0.1673596755648e-3 * t2086 * t1668 - 0.836798377824e-4 * t992 * t3430 + 0.8962848e-1 * t2829 * t629 + 0.4481424e-1 * t1350 * t1345 - 0.92412277192758788454e-3 * t72 * t415;
-  t3450 = my_piecewise3(t2, 0, t374 * t800 / 0.4e1 + t3379 / 0.6e1 + t147 * t1687 / 0.2e1 - t3384 + t3385 / 0.6e1 + t27 * (t3413 + t3443) * t77 * t79 / 0.4e1);
-  tv4rho2sigma20 = t5 * t3450 + 0.2e1 * t1691;
+  t2464 = -0.4462924681728e-3 * t834 * t165 + 0.7066297412736e-3 * t372 * t379 + 0.5975232e-1 * t999 * t148 - 0.10954592e0 * t519 * t357 - 0.1120356e-1 * t1999 * t22 + 0.418399188912e-4 * t1747 * t50 + 0.14132594825472e-2 * t399 * t379 - 0.32830677423743253792e-3 * t398 * t50 * t353 - 0.87548473129982010113e-3 * t179 * t165 * t153 - 0.2231462340864e-3 * t824 * t165 + 0.8207669355935813448e-4 * t1282 * t362 + 0.209199594456e-4 * t1731 * t50;
+  t2467 = t50 * t353;
+  t2470 = t165 * t153;
+  t2479 = t50 * t362;
+  t2494 = -0.23900928e0 * t1016 * t1036 + 0.1255197566736e-2 * t1754 * t2467 + 0.2231462340864e-2 * t839 * t2470 + 0.418399188912e-3 * t1707 * t2467 + 0.8925849363456e-3 * t827 * t2470 - 0.2240712e0 * t1990 * t1033 - 0.209199594456e-3 * t839 * t2479 - 0.1673596755648e-3 * t1734 * t1289 - 0.836798377824e-4 * t827 * t2479 + 0.8962848e-1 * t1968 * t507 + 0.4481424e-1 * t1016 * t1010 - 0.418399188912e-3 * t1762 * t1289 - 0.92412277192758788454e-3 * t62 * t379;
+  t2497 = (t2464 + t2494) * t67 * t69;
+  t2501 = my_piecewise3(t1, 0, -t348 * t680 / 0.18e2 + t143 * t1308 / 0.6e1 + t18 * t2497 / 0.4e1);
+  t2509 = my_piecewise3(t74, 0, -t411 * t680 / 0.18e2 + t190 * t1308 / 0.6e1 + t82 * t2497 / 0.4e1);
+  tv4rho2sigma20 = 0.2e1 * t1312 + 0.2e1 * t1318 + rho[0] * (t2501 + t2509);
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 0] += tv4rho2sigma20;
@@ -7240,17 +6831,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 4] += tv4rho2sigma24;
 
-  t3455 = t464 * t814;
-  t3458 = t467 * t814 / 0.18e2;
-  t3460 = my_piecewise3(t84, 0, t461 * t814 / 0.4e1 + t3455 / 0.6e1 - t3458);
-  tv4rho2sigma25 = t5 * t3460 + 0.2e1 * t1698;
+  tv4rho2sigma25 = 0.e0;
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 5] += tv4rho2sigma25;
 
-  t3464 = t487 * t800;
-  t3471 = my_piecewise3(t2, 0, t484 * t800 / 0.4e1 + t3464 / 0.12e2 + t222 * t1687 / 0.4e1 + t3379 / 0.12e2 - t3384 + t3385 / 0.12e2);
-  tv4rho2sigma26 = t5 * t3471 + t1691 + t1703;
+  tv4rho2sigma26 = 0.e0;
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 6] += tv4rho2sigma26;
@@ -7275,16 +6861,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 10] += tv4rho2sigma210;
 
-  t3475 = t509 * t814;
-  t3480 = t209 * t1733;
-  t3483 = my_piecewise3(t84, 0, t506 * t814 / 0.4e1 + t3475 / 0.12e2 + t3455 / 0.12e2 - t3458 + t206 * t1733 / 0.4e1 + t3480 / 0.12e2);
-  tv4rho2sigma211 = t5 * t3483 + t1698 + t1737;
+  tv4rho2sigma211 = 0.e0;
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 11] += tv4rho2sigma211;
 
-  t3490 = my_piecewise3(t2, 0, t534 * t800 / 0.4e1 + t3464 / 0.6e1 - t3384);
-  tv4rho2sigma212 = t5 * t3490 + 0.2e1 * t1703;
+  tv4rho2sigma212 = 0.e0;
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 12] += tv4rho2sigma212;
@@ -7309,13 +6891,15 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 16] += tv4rho2sigma216;
 
-  t3509 = t119 * t567;
-  t3512 = t255 * t243;
-  t3519 = t119 * t558;
-  t3526 = 0.418399188912e-4 * t2666 * t119 + 0.8207669355935813448e-4 * t1707 * t567 + 0.209199594456e-4 * t2646 * t119 - 0.1120356e-1 * t3023 * t99 - 0.418399188912e-3 * t2637 * t1714 - 0.209199594456e-3 * t1287 * t3509 + 0.8925849363456e-3 * t1276 * t3512 - 0.2240712e0 * t3039 * t1472 - 0.23900928e0 * t1461 * t1475 + 0.1255197566736e-2 * t2642 * t3519 + 0.2231462340864e-2 * t1287 * t3512 + 0.418399188912e-3 * t2652 * t3519;
-  t3555 = -0.1673596755648e-3 * t2649 * t1714 - 0.836798377824e-4 * t1276 * t3509 + 0.8962848e-1 * t3061 * t679 + 0.4481424e-1 * t1461 * t1456 - 0.92412277192758788454e-3 * t130 * t584 - 0.4462924681728e-3 * t1282 * t255 + 0.5975232e-1 * t1434 * t238 - 0.10954592e0 * t691 * t562 + 0.7066297412736e-3 * t577 * t584 - 0.2231462340864e-3 * t1273 * t255 + 0.14132594825472e-2 * t604 * t584 - 0.32830677423743253792e-3 * t603 * t119 * t558 - 0.87548473129982010113e-3 * t269 * t255 * t243;
-  t3562 = my_piecewise3(t84, 0, t551 * t814 / 0.4e1 + t3475 / 0.6e1 + t233 * t1733 / 0.2e1 - t3458 + t3480 / 0.6e1 + t94 * (t3526 + t3555) * t77 * t79 / 0.4e1);
-  tv4rho2sigma217 = t5 * t3562 + 0.2e1 * t1737;
+  t2526 = t114 * t438;
+  t2535 = t114 * t429;
+  t2538 = t222 * t210;
+  t2545 = 0.418399188912e-4 * t1878 * t114 + 0.8207669355935813448e-4 * t1323 * t438 + 0.209199594456e-4 * t1875 * t114 - 0.1673596755648e-3 * t1881 * t1330 - 0.836798377824e-4 * t944 * t2526 + 0.8962848e-1 * t2119 * t552 + 0.4481424e-1 * t1109 * t1089 - 0.418399188912e-3 * t1887 * t1330 + 0.418399188912e-3 * t1859 * t2535 + 0.8925849363456e-3 * t944 * t2538 - 0.2240712e0 * t2136 * t1114 - 0.23900928e0 * t1109 * t1117;
+  t2574 = 0.1255197566736e-2 * t1892 * t2535 + 0.2231462340864e-2 * t955 * t2538 - 0.209199594456e-3 * t955 * t2526 + 0.5975232e-1 * t1078 * t205 - 0.10954592e0 * t564 * t433 - 0.4462924681728e-3 * t950 * t222 - 0.1120356e-1 * t2101 * t94 + 0.14132594825472e-2 * t475 * t455 - 0.32830677423743253792e-3 * t474 * t114 * t429 - 0.87548473129982010113e-3 * t236 * t222 * t210 - 0.2231462340864e-3 * t941 * t222 + 0.7066297412736e-3 * t448 * t455 - 0.92412277192758788454e-3 * t125 * t455;
+  t2577 = (t2545 + t2574) * t67 * t69;
+  t2581 = my_piecewise3(t88, 0, -t424 * t698 / 0.18e2 + t200 * t1349 / 0.6e1 + t90 * t2577 / 0.4e1);
+  t2589 = my_piecewise3(t74, 0, -t487 * t698 / 0.18e2 + t247 * t1349 / 0.6e1 + t133 * t2577 / 0.4e1);
+  tv4rho2sigma217 = 0.2e1 * t1353 + 0.2e1 * t1359 + rho[1] * (t2581 + t2589);
 
   if(out->v4rho2sigma2 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 17] += tv4rho2sigma217;
@@ -7410,15 +6994,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigmalapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmalapl[ip*p->dim.v4rho2sigmalapl + 17] += tv4rho2sigmalapl17;
 
-  t3567 = t377 * t830;
-  t3572 = t384 * t830 / 0.18e2;
-  t3573 = t152 * t1771;
-  t3581 = t321 * t398;
-  t3592 = t321 * t389;
-  t3606 = 0.8962848e-1 * t2829 * t718 + 0.4481424e-1 * t1350 * t1507 - 0.836798377824e-3 * t2031 * t1749 - 0.418399188912e-3 * t935 * t3581 - 0.3347193511296e-3 * t2086 * t1749 - 0.1673596755648e-3 * t992 * t3581 + 0.4481424e-1 * t3138 * t629 + 0.2240712e-1 * t1510 * t1345 + 0.836798377824e-3 * t2062 * t3592 - 0.1120356e0 * t3135 * t1359 - 0.11950464e0 * t1510 * t1362 - 0.2240712e0 * t2821 * t1534 + 0.2510395133472e-2 * t2078 * t3592 + 0.19339340287488e-2 * t1683 + 0.9669670143744e-3 * t1671 + 0.373452e-1 * t1673;
-  t3632 = -0.497936e-1 * t1677 - 0.7252252607808e-3 * t1679 - 0.75486632638767676644e-2 * t1662 - 0.3626126303904e-3 * t1666 + 0.14504505215616e-2 * t1669 - 0.1493808e0 * t1675 + 0.3626126303904e-2 * t1681 - 0.67099229012237934795e-2 * t1664 - 0.34839984294815850758e-2 * t434 * t321 * t389 + 0.2987616e-1 * t1521 * t157 - 0.5477296e-1 * t728 * t393 + 0.87099960737039626896e-3 * t1743 * t398 + 0.418399188912e-4 * t2083 * t321 - 0.560178e-2 * t3145 * t32 - 0.1120356e-1 * t2832 * t36 + 0.836798377824e-4 * t2036 * t321;
-  t3639 = my_piecewise3(t2, 0, t374 * t830 / 0.4e1 + t3567 / 0.6e1 + t147 * t1771 / 0.2e1 - t3572 + t3573 / 0.6e1 + t27 * (t3606 + t3632) * t77 * t79 / 0.4e1);
-  tv4rho2sigmatau0 = t5 * t3639 + 0.2e1 * t1775;
+  t2598 = t303 * t353;
+  t2611 = t303 * t362;
+  t2629 = 0.836798377824e-3 * t1707 * t2598 - 0.1120356e0 * t2230 * t1033 - 0.11950464e0 * t1182 * t1036 - 0.2240712e0 * t1990 * t1153 + 0.2510395133472e-2 * t1754 * t2598 - 0.836798377824e-3 * t1762 * t1370 - 0.418399188912e-3 * t839 * t2611 - 0.3347193511296e-3 * t1734 * t1370 - 0.1673596755648e-3 * t827 * t2611 + 0.4481424e-1 * t2227 * t507 + 0.2240712e-1 * t1182 * t1010 + 0.8962848e-1 * t1968 * t596 + 0.4481424e-1 * t1016 * t1171 - 0.497936e-1 * t1298 - 0.7252252607808e-3 * t1300 + 0.19339340287488e-2 * t1304;
+  t2655 = -0.75486632638767676644e-2 * t1283 - 0.3626126303904e-3 * t1287 + 0.9669670143744e-3 * t1292 + 0.373452e-1 * t1294 + 0.836798377824e-4 * t1747 * t303 + 0.87099960737039626896e-3 * t1364 * t362 + 0.418399188912e-4 * t1731 * t303 - 0.560178e-2 * t2233 * t22 - 0.1120356e-1 * t1999 * t26 - 0.34839984294815850758e-2 * t398 * t303 * t353 + 0.2987616e-1 * t1162 * t148 - 0.5477296e-1 * t606 * t357 + 0.3626126303904e-2 * t1302 + 0.14504505215616e-2 * t1290 - 0.1493808e0 * t1296 - 0.67099229012237934795e-2 * t1285;
+  t2658 = (t2629 + t2655) * t67 * t69;
+  t2662 = my_piecewise3(t1, 0, -t348 * t718 / 0.18e2 + t143 * t1392 / 0.6e1 + t18 * t2658 / 0.4e1);
+  t2670 = my_piecewise3(t74, 0, -t411 * t718 / 0.18e2 + t190 * t1392 / 0.6e1 + t82 * t2658 / 0.4e1);
+  tv4rho2sigmatau0 = 0.2e1 * t1396 + 0.2e1 * t1402 + rho[0] * (t2662 + t2670);
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 0] += tv4rho2sigmatau0;
@@ -7443,17 +7026,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 4] += tv4rho2sigmatau4;
 
-  t3644 = t464 * t846;
-  t3647 = t467 * t846 / 0.18e2;
-  t3649 = my_piecewise3(t84, 0, t461 * t846 / 0.4e1 + t3644 / 0.6e1 - t3647);
-  tv4rho2sigmatau5 = t5 * t3649 + 0.2e1 * t1782;
+  tv4rho2sigmatau5 = 0.e0;
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 5] += tv4rho2sigmatau5;
 
-  t3653 = t487 * t830;
-  t3660 = my_piecewise3(t2, 0, t484 * t830 / 0.4e1 + t3653 / 0.12e2 + t222 * t1771 / 0.4e1 + t3567 / 0.12e2 - t3572 + t3573 / 0.12e2);
-  tv4rho2sigmatau6 = t5 * t3660 + t1775 + t1787;
+  tv4rho2sigmatau6 = 0.e0;
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 6] += tv4rho2sigmatau6;
@@ -7478,16 +7056,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 10] += tv4rho2sigmatau10;
 
-  t3664 = t509 * t846;
-  t3669 = t209 * t1819;
-  t3672 = my_piecewise3(t84, 0, t506 * t846 / 0.4e1 + t3664 / 0.12e2 + t3644 / 0.12e2 - t3647 + t206 * t1819 / 0.4e1 + t3669 / 0.12e2);
-  tv4rho2sigmatau11 = t5 * t3672 + t1782 + t1823;
+  tv4rho2sigmatau11 = 0.e0;
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 11] += tv4rho2sigmatau11;
 
-  t3679 = my_piecewise3(t2, 0, t534 * t830 / 0.4e1 + t3653 / 0.6e1 - t3572);
-  tv4rho2sigmatau12 = t5 * t3679 + 0.2e1 * t1787;
+  tv4rho2sigmatau12 = 0.e0;
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 12] += tv4rho2sigmatau12;
@@ -7512,12 +7086,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 16] += tv4rho2sigmatau16;
 
-  t3694 = t341 * t567;
-  t3699 = t341 * t558;
-  t3719 = 0.8962848e-1 * t3061 * t764 + 0.4481424e-1 * t1461 * t1613 - 0.836798377824e-3 * t2637 * t1797 - 0.418399188912e-3 * t1287 * t3694 - 0.3347193511296e-3 * t2649 * t1797 + 0.836798377824e-3 * t2652 * t3699 - 0.1120356e0 * t3295 * t1472 - 0.11950464e0 * t1608 * t1475 - 0.2240712e0 * t3039 * t1635 + 0.2510395133472e-2 * t2642 * t3699 - 0.1673596755648e-3 * t1276 * t3694 + 0.4481424e-1 * t3292 * t679 + 0.2240712e-1 * t1608 * t1456 + 0.19339340287488e-2 * t1729 - 0.75486632638767676644e-2 * t1708 - 0.3626126303904e-3 * t1712;
-  t3745 = 0.9669670143744e-3 * t1717 + 0.373452e-1 * t1719 - 0.497936e-1 * t1723 - 0.7252252607808e-3 * t1725 - 0.67099229012237934795e-2 * t1710 + 0.14504505215616e-2 * t1715 - 0.1493808e0 * t1721 + 0.3626126303904e-2 * t1727 - 0.34839984294815850758e-2 * t603 * t341 * t558 + 0.2987616e-1 * t1623 * t238 - 0.5477296e-1 * t774 * t562 + 0.418399188912e-4 * t2646 * t341 - 0.560178e-2 * t3289 * t99 - 0.1120356e-1 * t3023 * t103 + 0.836798377824e-4 * t2666 * t341 + 0.87099960737039626896e-3 * t1791 * t567;
-  t3752 = my_piecewise3(t84, 0, t551 * t846 / 0.4e1 + t3664 / 0.6e1 + t233 * t1819 / 0.2e1 - t3647 + t3669 / 0.6e1 + t94 * (t3719 + t3745) * t77 * t79 / 0.4e1);
-  tv4rho2sigmatau17 = t5 * t3752 + 0.2e1 * t1823;
+  t2699 = t327 * t438;
+  t2712 = -0.5477296e-1 * t647 * t433 - 0.34839984294815850758e-2 * t474 * t327 * t429 + 0.2987616e-1 * t1241 * t205 + 0.87099960737039626896e-3 * t1407 * t438 + 0.418399188912e-4 * t1875 * t327 - 0.560178e-2 * t2354 * t94 - 0.1120356e-1 * t2101 * t98 + 0.836798377824e-4 * t1878 * t327 - 0.67099229012237934795e-2 * t1326 - 0.836798377824e-3 * t1887 * t1413 - 0.418399188912e-3 * t955 * t2699 - 0.3347193511296e-3 * t1881 * t1413 - 0.1673596755648e-3 * t944 * t2699 + 0.4481424e-1 * t2351 * t552 + 0.2240712e-1 * t1227 * t1089 + 0.8962848e-1 * t2119 * t637;
+  t2713 = t327 * t429;
+  t2736 = 0.836798377824e-3 * t1859 * t2713 - 0.1120356e0 * t2340 * t1114 - 0.11950464e0 * t1227 * t1117 - 0.2240712e0 * t2136 * t1249 + 0.2510395133472e-2 * t1892 * t2713 + 0.4481424e-1 * t1109 * t1217 + 0.19339340287488e-2 * t1345 - 0.75486632638767676644e-2 * t1324 - 0.3626126303904e-3 * t1328 + 0.9669670143744e-3 * t1333 + 0.373452e-1 * t1335 - 0.497936e-1 * t1339 - 0.7252252607808e-3 * t1341 + 0.14504505215616e-2 * t1331 - 0.1493808e0 * t1337 + 0.3626126303904e-2 * t1343;
+  t2739 = (t2712 + t2736) * t67 * t69;
+  t2743 = my_piecewise3(t88, 0, -t424 * t738 / 0.18e2 + t200 * t1435 / 0.6e1 + t90 * t2739 / 0.4e1);
+  t2751 = my_piecewise3(t74, 0, -t487 * t738 / 0.18e2 + t247 * t1435 / 0.6e1 + t133 * t2739 / 0.4e1);
+  tv4rho2sigmatau17 = 0.2e1 * t1439 + 0.2e1 * t1445 + rho[1] * (t2743 + t2751);
 
   if(out->v4rho2sigmatau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2sigmatau[ip*p->dim.v4rho2sigmatau + 17] += tv4rho2sigmatau17;
@@ -7627,15 +7203,14 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2lapltau[ip*p->dim.v4rho2lapltau + 11] += tv4rho2lapltau11;
 
-  t3757 = t377 * t862;
-  t3762 = t384 * t862 / 0.18e2;
-  t3763 = t152 * t1851;
-  t3767 = t851 * t389;
-  t3776 = t851 * t398;
-  t3788 = 0.8962848e-1 * t1510 * t1507 + 0.1673596755648e-2 * t2062 * t3767 - 0.4481424e0 * t3135 * t1534 + 0.5020790266944e-2 * t2078 * t3767 - 0.1673596755648e-2 * t2031 * t1835 - 0.836798377824e-3 * t935 * t3776 - 0.6694387022592e-3 * t2086 * t1835 - 0.3347193511296e-3 * t992 * t3776 + 0.17925696e0 * t3138 * t718 + 0.38216887822898524818e-1 * t790 + 0.1208708767968e-2 * t792 + 0.2417417535936e-2 * t796;
-  t3808 = 0.746904e-1 * t1753 - 0.995872e-1 * t1757 - 0.1115731170432e-2 * t1764 + 0.52915690831705649748e-1 * t1744 - 0.557865585216e-3 * t1747 + 0.2231462340864e-2 * t1750 - 0.2987616e0 * t1755 + 0.557865585216e-2 * t1766 + 0.1673596755648e-3 * t2036 * t851 - 0.79373536247558474622e-2 * t1829 * t398 - 0.2240712e-1 * t3145 * t36 + 0.836798377824e-4 * t2083 * t851 + 0.31749414499023389849e-1 * t434 * t851 * t389;
-  t3815 = my_piecewise3(t2, 0, t374 * t862 / 0.4e1 + t3757 / 0.6e1 + t147 * t1851 / 0.2e1 - t3762 + t3763 / 0.6e1 + t27 * (t3788 + t3808) * t77 * t79 / 0.4e1);
-  tv4rho2tau20 = t5 * t3815 + 0.2e1 * t1855;
+  t2773 = 0.38216887822898524818e-1 * t670 + 0.1208708767968e-2 * t672 + 0.2417417535936e-2 * t676 + 0.2231462340864e-2 * t1371 - 0.2987616e0 * t1376 + 0.557865585216e-2 * t1387 - 0.1115731170432e-2 * t1385 + 0.746904e-1 * t1374 - 0.995872e-1 * t1378 + 0.52915690831705649748e-1 * t1365 - 0.557865585216e-3 * t1368 - 0.79373536247558474622e-2 * t1450 * t362;
+  t2783 = t747 * t353;
+  t2792 = t747 * t362;
+  t2803 = 0.836798377824e-4 * t1731 * t747 - 0.2240712e-1 * t2233 * t26 + 0.1673596755648e-3 * t1747 * t747 + 0.31749414499023389849e-1 * t398 * t747 * t353 + 0.1673596755648e-2 * t1707 * t2783 - 0.4481424e0 * t2230 * t1153 + 0.5020790266944e-2 * t1754 * t2783 - 0.6694387022592e-3 * t1734 * t1456 - 0.3347193511296e-3 * t827 * t2792 + 0.17925696e0 * t2227 * t596 + 0.8962848e-1 * t1182 * t1171 - 0.1673596755648e-2 * t1762 * t1456 - 0.836798377824e-3 * t839 * t2792;
+  t2806 = (t2773 + t2803) * t67 * t69;
+  t2810 = my_piecewise3(t1, 0, -t348 * t758 / 0.18e2 + t143 * t1472 / 0.6e1 + t18 * t2806 / 0.4e1);
+  t2818 = my_piecewise3(t74, 0, -t411 * t758 / 0.18e2 + t190 * t1472 / 0.6e1 + t82 * t2806 / 0.4e1);
+  tv4rho2tau20 = 0.2e1 * t1476 + 0.2e1 * t1482 + rho[0] * (t2810 + t2818);
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 0] += tv4rho2tau20;
@@ -7645,17 +7220,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 1] += tv4rho2tau21;
 
-  t3820 = t464 * t878;
-  t3823 = t467 * t878 / 0.18e2;
-  t3825 = my_piecewise3(t84, 0, t461 * t878 / 0.4e1 + t3820 / 0.6e1 - t3823);
-  tv4rho2tau22 = t5 * t3825 + 0.2e1 * t1862;
+  tv4rho2tau22 = 0.e0;
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 2] += tv4rho2tau22;
 
-  t3829 = t487 * t862;
-  t3836 = my_piecewise3(t2, 0, t484 * t862 / 0.4e1 + t3829 / 0.12e2 + t222 * t1851 / 0.4e1 + t3757 / 0.12e2 - t3762 + t3763 / 0.12e2);
-  tv4rho2tau23 = t5 * t3836 + t1855 + t1867;
+  tv4rho2tau23 = 0.e0;
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 3] += tv4rho2tau23;
@@ -7665,16 +7235,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 4] += tv4rho2tau24;
 
-  t3840 = t509 * t878;
-  t3845 = t209 * t1893;
-  t3848 = my_piecewise3(t84, 0, t506 * t878 / 0.4e1 + t3840 / 0.12e2 + t3820 / 0.12e2 - t3823 + t206 * t1893 / 0.4e1 + t3845 / 0.12e2);
-  tv4rho2tau25 = t5 * t3848 + t1862 + t1897;
+  tv4rho2tau25 = 0.e0;
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 5] += tv4rho2tau25;
 
-  t3855 = my_piecewise3(t2, 0, t534 * t862 / 0.4e1 + t3829 / 0.6e1 - t3762);
-  tv4rho2tau26 = t5 * t3855 + 0.2e1 * t1867;
+  tv4rho2tau26 = 0.e0;
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 6] += tv4rho2tau26;
@@ -7684,22 +7250,25 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 7] += tv4rho2tau27;
 
-  t3877 = 0.38216887822898524818e-1 * t804 + 0.2417417535936e-2 * t810 + 0.1208708767968e-2 * t806 - 0.1115731170432e-2 * t1812 + 0.746904e-1 * t1801 - 0.995872e-1 * t1805 + 0.52915690831705649748e-1 * t1792 - 0.557865585216e-3 * t1795 + 0.2231462340864e-2 * t1798 - 0.2987616e0 * t1803 + 0.557865585216e-2 * t1814 - 0.79373536247558474622e-2 * t1871 * t567;
-  t3887 = t867 * t558;
-  t3896 = t867 * t567;
-  t3907 = 0.836798377824e-4 * t2646 * t867 + 0.31749414499023389849e-1 * t603 * t867 * t558 - 0.2240712e-1 * t3289 * t103 + 0.1673596755648e-3 * t2666 * t867 + 0.1673596755648e-2 * t2652 * t3887 - 0.4481424e0 * t3295 * t1635 + 0.5020790266944e-2 * t2642 * t3887 - 0.1673596755648e-2 * t2637 * t1877 - 0.836798377824e-3 * t1287 * t3896 - 0.6694387022592e-3 * t2649 * t1877 - 0.3347193511296e-3 * t1276 * t3896 + 0.17925696e0 * t3292 * t764 + 0.8962848e-1 * t1608 * t1613;
-  t3914 = my_piecewise3(t84, 0, t551 * t878 / 0.4e1 + t3840 / 0.6e1 + t233 * t1893 / 0.2e1 - t3823 + t3845 / 0.6e1 + t94 * (t3877 + t3907) * t77 * t79 / 0.4e1);
-  tv4rho2tau28 = t5 * t3914 + 0.2e1 * t1897;
+  t2840 = 0.38216887822898524818e-1 * t688 + 0.2417417535936e-2 * t694 + 0.1208708767968e-2 * t690 - 0.2987616e0 * t1419 + 0.557865585216e-2 * t1430 + 0.2231462340864e-2 * t1414 - 0.1115731170432e-2 * t1428 + 0.52915690831705649748e-1 * t1408 - 0.557865585216e-3 * t1411 + 0.746904e-1 * t1417 - 0.995872e-1 * t1421 + 0.17925696e0 * t2351 * t637;
+  t2845 = t767 * t438;
+  t2852 = t767 * t429;
+  t2870 = 0.8962848e-1 * t1227 * t1217 - 0.1673596755648e-2 * t1887 * t1493 - 0.836798377824e-3 * t955 * t2845 - 0.6694387022592e-3 * t1881 * t1493 - 0.3347193511296e-3 * t944 * t2845 + 0.1673596755648e-2 * t1859 * t2852 - 0.4481424e0 * t2340 * t1249 + 0.5020790266944e-2 * t1892 * t2852 - 0.79373536247558474622e-2 * t1487 * t438 + 0.836798377824e-4 * t1875 * t767 - 0.2240712e-1 * t2354 * t98 + 0.1673596755648e-3 * t1878 * t767 + 0.31749414499023389849e-1 * t474 * t767 * t429;
+  t2873 = (t2840 + t2870) * t67 * t69;
+  t2877 = my_piecewise3(t88, 0, -t424 * t778 / 0.18e2 + t200 * t1509 / 0.6e1 + t90 * t2873 / 0.4e1);
+  t2885 = my_piecewise3(t74, 0, -t487 * t778 / 0.18e2 + t247 * t1509 / 0.6e1 + t133 * t2873 / 0.4e1);
+  tv4rho2tau28 = 0.2e1 * t1513 + 0.2e1 * t1519 + rho[1] * (t2877 + t2885);
 
   if(out->v4rho2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rho2tau2[ip*p->dim.v4rho2tau2 + 8] += tv4rho2tau28;
 
-  t3919 = t152 * t1910 / 0.12e2;
-  t3923 = 0.1e1 / t2099;
-  t3928 = t1899 * t162;
-  t3945 = -0.24257213591226013496e-5 * t434 * t1899 * t162 - 0.48514427182452026991e-5 * t188 * t3923 - 0.156252013897564224e-6 * t2086 * t1899 + 0.78126006948782112e-6 * t2062 * t3928 + 0.1250016111180513792e-5 * t992 * t3923 + 0.1255197566736e-3 * t2829 * t60 - 0.627598783368e-3 * t2821 * t1668 - 0.6694387022592e-3 * t1350 * t174 - 0.39063003474391056e-6 * t2031 * t1899 + 0.234378020846346336e-5 * t2078 * t3928 + 0.312504027795128448e-5 * t935 * t3923;
-  t3951 = my_piecewise3(t2, 0, t147 * t1910 / 0.4e1 + t3919 + t27 * t3945 * t77 * t79 / 0.4e1);
-  tv4rhosigma30 = t5 * t3951 + t1913;
+  t2893 = 0.1e1 / t1771;
+  t2898 = t1522 * t153;
+  t2915 = -0.24257213591226013496e-5 * t398 * t1522 * t153 - 0.48514427182452026991e-5 * t179 * t2893 - 0.156252013897564224e-6 * t1734 * t1522 + 0.78126006948782112e-6 * t1707 * t2898 + 0.1250016111180513792e-5 * t827 * t2893 + 0.1255197566736e-3 * t1968 * t50 - 0.627598783368e-3 * t1990 * t1289 - 0.6694387022592e-3 * t1016 * t165 - 0.39063003474391056e-6 * t1762 * t1522 + 0.234378020846346336e-5 * t1754 * t2898 + 0.312504027795128448e-5 * t839 * t2893;
+  t2917 = t2915 * t67 * t69;
+  t2921 = my_piecewise3(t1, 0, t143 * t1533 / 0.12e2 + t18 * t2917 / 0.4e1);
+  t2927 = my_piecewise3(t74, 0, t190 * t1533 / 0.12e2 + t82 * t2917 / 0.4e1);
+  tv4rhosigma30 = t1536 + t1539 + rho[0] * (t2921 + t2927);
 
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 0] += tv4rhosigma30;
@@ -7744,15 +7313,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 8] += tv4rhosigma38;
 
-  t3956 = t209 * t1925 / 0.12e2;
-  t3958 = my_piecewise3(t84, 0, t206 * t1925 / 0.4e1 + t3956);
-  tv4rhosigma39 = t5 * t3958 + t1928;
+  tv4rhosigma39 = 0.e0;
 
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 9] += tv4rhosigma39;
 
-  t3963 = my_piecewise3(t2, 0, t222 * t1910 / 0.4e1 + t3919);
-  tv4rhosigma310 = t5 * t3963 + t1913;
+  tv4rhosigma310 = 0.e0;
 
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 10] += tv4rhosigma310;
@@ -7797,11 +7363,13 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 18] += tv4rhosigma318;
 
-  t3970 = 0.1e1 / t2614;
-  t3975 = t1914 * t243;
-  t3992 = -0.24257213591226013496e-5 * t603 * t1914 * t243 - 0.48514427182452026991e-5 * t269 * t3970 - 0.156252013897564224e-6 * t2649 * t1914 + 0.78126006948782112e-6 * t2652 * t3975 + 0.1250016111180513792e-5 * t1276 * t3970 + 0.1255197566736e-3 * t3061 * t119 - 0.627598783368e-3 * t3039 * t1714 - 0.6694387022592e-3 * t1461 * t255 - 0.39063003474391056e-6 * t2637 * t1914 + 0.234378020846346336e-5 * t2642 * t3975 + 0.312504027795128448e-5 * t1287 * t3970;
-  t3998 = my_piecewise3(t84, 0, t233 * t1925 / 0.4e1 + t3956 + t94 * t3992 * t77 * t79 / 0.4e1);
-  tv4rhosigma319 = t5 * t3998 + t1928;
+  t2935 = 0.1e1 / t1897;
+  t2940 = t1541 * t210;
+  t2957 = -0.24257213591226013496e-5 * t474 * t1541 * t210 - 0.48514427182452026991e-5 * t236 * t2935 - 0.156252013897564224e-6 * t1881 * t1541 + 0.78126006948782112e-6 * t1859 * t2940 + 0.1250016111180513792e-5 * t944 * t2935 + 0.1255197566736e-3 * t2119 * t114 - 0.627598783368e-3 * t2136 * t1330 - 0.6694387022592e-3 * t1109 * t222 - 0.39063003474391056e-6 * t1887 * t1541 + 0.234378020846346336e-5 * t1892 * t2940 + 0.312504027795128448e-5 * t955 * t2935;
+  t2959 = t2957 * t67 * t69;
+  t2963 = my_piecewise3(t88, 0, t200 * t1552 / 0.12e2 + t90 * t2959 / 0.4e1);
+  t2969 = my_piecewise3(t74, 0, t247 * t1552 / 0.12e2 + t133 * t2959 / 0.4e1);
+  tv4rhosigma319 = t1555 + t1558 + rho[1] * (t2963 + t2969);
 
   if(out->v4rhosigma3 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma3[ip*p->dim.v4rhosigma3 + 19] += tv4rhosigma319;
@@ -7926,11 +7494,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigma2lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2lapl[ip*p->dim.v4rhosigma2lapl + 23] += tv4rhosigma2lapl23;
 
-  t4003 = t152 * t1942 / 0.12e2;
-  t4010 = t1929 * t162;
-  t4030 = -0.13769052686795410686e-4 * t434 * t1929 * t162 - 0.24095842201891968701e-4 * t1900 - 0.312504027795128448e-6 * t2086 * t1929 + 0.156252013897564224e-5 * t2062 * t4010 + 0.2187528194565899136e-5 * t1902 + 0.418399188912e-4 * t3138 * t60 - 0.209199594456e-3 * t3135 * t1668 - 0.2231462340864e-3 * t1510 * t174 + 0.1673596755648e-3 * t2829 * t321 - 0.836798377824e-3 * t2821 * t1749 - 0.7252252607808e-3 * t1904 - 0.78126006948782112e-6 * t2031 * t1929 + 0.468756041692692672e-5 * t2078 * t4010 + 0.546882048641474784e-5 * t1906;
-  t4036 = my_piecewise3(t2, 0, t147 * t1942 / 0.4e1 + t4003 + t27 * t4030 * t77 * t79 / 0.4e1);
-  tv4rhosigma2tau0 = t5 * t4036 + t1945;
+  t2980 = t1560 * t153;
+  t3000 = -0.13769052686795410686e-4 * t398 * t1560 * t153 - 0.24095842201891968701e-4 * t1523 - 0.312504027795128448e-6 * t1734 * t1560 + 0.156252013897564224e-5 * t1707 * t2980 + 0.2187528194565899136e-5 * t1525 + 0.418399188912e-4 * t2227 * t50 - 0.209199594456e-3 * t2230 * t1289 - 0.2231462340864e-3 * t1182 * t165 + 0.1673596755648e-3 * t1968 * t303 - 0.836798377824e-3 * t1990 * t1370 - 0.7252252607808e-3 * t1527 - 0.78126006948782112e-6 * t1762 * t1560 + 0.468756041692692672e-5 * t1754 * t2980 + 0.546882048641474784e-5 * t1529;
+  t3002 = t3000 * t67 * t69;
+  t3006 = my_piecewise3(t1, 0, t143 * t1573 / 0.12e2 + t18 * t3002 / 0.4e1);
+  t3012 = my_piecewise3(t74, 0, t190 * t1573 / 0.12e2 + t82 * t3002 / 0.4e1);
+  tv4rhosigma2tau0 = t1576 + t1579 + rho[0] * (t3006 + t3012);
 
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 0] += tv4rhosigma2tau0;
@@ -7985,15 +7554,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 10] += tv4rhosigma2tau10;
 
-  t4041 = t209 * t1959 / 0.12e2;
-  t4043 = my_piecewise3(t84, 0, t206 * t1959 / 0.4e1 + t4041);
-  tv4rhosigma2tau11 = t5 * t4043 + t1962;
+  tv4rhosigma2tau11 = 0.e0;
 
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 11] += tv4rhosigma2tau11;
 
-  t4048 = my_piecewise3(t2, 0, t222 * t1942 / 0.4e1 + t4003);
-  tv4rhosigma2tau12 = t5 * t4048 + t1945;
+  tv4rhosigma2tau12 = 0.e0;
 
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 12] += tv4rhosigma2tau12;
@@ -8048,10 +7614,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 22] += tv4rhosigma2tau22;
 
-  t4058 = t1946 * t243;
-  t4078 = -0.13769052686795410686e-4 * t603 * t1946 * t243 - 0.24095842201891968701e-4 * t1915 - 0.312504027795128448e-6 * t2649 * t1946 + 0.156252013897564224e-5 * t2652 * t4058 + 0.2187528194565899136e-5 * t1917 + 0.418399188912e-4 * t3292 * t119 - 0.209199594456e-3 * t3295 * t1714 - 0.2231462340864e-3 * t1608 * t255 + 0.1673596755648e-3 * t3061 * t341 - 0.836798377824e-3 * t3039 * t1797 - 0.7252252607808e-3 * t1919 - 0.78126006948782112e-6 * t2637 * t1946 + 0.468756041692692672e-5 * t2642 * t4058 + 0.546882048641474784e-5 * t1921;
-  t4084 = my_piecewise3(t84, 0, t233 * t1959 / 0.4e1 + t4041 + t94 * t4078 * t77 * t79 / 0.4e1);
-  tv4rhosigma2tau23 = t5 * t4084 + t1962;
+  t3023 = t1581 * t210;
+  t3043 = -0.13769052686795410686e-4 * t474 * t1581 * t210 - 0.24095842201891968701e-4 * t1542 - 0.312504027795128448e-6 * t1881 * t1581 + 0.156252013897564224e-5 * t1859 * t3023 + 0.2187528194565899136e-5 * t1544 + 0.418399188912e-4 * t2351 * t114 - 0.209199594456e-3 * t2340 * t1330 - 0.2231462340864e-3 * t1227 * t222 + 0.1673596755648e-3 * t2119 * t327 - 0.836798377824e-3 * t2136 * t1413 - 0.7252252607808e-3 * t1546 - 0.78126006948782112e-6 * t1887 * t1581 + 0.468756041692692672e-5 * t1892 * t3023 + 0.546882048641474784e-5 * t1548;
+  t3045 = t3043 * t67 * t69;
+  t3049 = my_piecewise3(t88, 0, t200 * t1594 / 0.12e2 + t90 * t3045 / 0.4e1);
+  t3055 = my_piecewise3(t74, 0, t247 * t1594 / 0.12e2 + t133 * t3045 / 0.4e1);
+  tv4rhosigma2tau23 = t1597 + t1600 + rho[1] * (t3049 + t3055);
 
   if(out->v4rhosigma2tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigma2tau[ip*p->dim.v4rhosigma2tau + 23] += tv4rhosigma2tau23;
@@ -8266,11 +7834,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigmalapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmalapltau[ip*p->dim.v4rhosigmalapltau + 23] += tv4rhosigmalapltau23;
 
-  t4089 = t152 * t1976 / 0.12e2;
-  t4096 = t1963 * t162;
-  t4115 = 0.37481073607439962653e-4 * t434 * t1963 * t162 + 0.56221610411159943979e-4 * t1930 - 0.625008055590256896e-6 * t2086 * t1963 + 0.312504027795128448e-5 * t2062 * t4096 + 0.3750048333541541376e-5 * t1932 + 0.1673596755648e-3 * t3138 * t321 - 0.836798377824e-3 * t3135 * t1749 - 0.7252252607808e-3 * t1934 + 0.1673596755648e-3 * t2829 * t851 - 0.836798377824e-3 * t2821 * t1835 - 0.557865585216e-3 * t1936 - 0.156252013897564224e-5 * t2031 * t1963 + 0.937512083385385344e-5 * t2078 * t4096 + 0.937512083385385344e-5 * t1938;
-  t4121 = my_piecewise3(t2, 0, t147 * t1976 / 0.4e1 + t4089 + t27 * t4115 * t77 * t79 / 0.4e1);
-  tv4rhosigmatau20 = t5 * t4121 + t1979;
+  t3066 = t1602 * t153;
+  t3085 = 0.37481073607439962653e-4 * t398 * t1602 * t153 + 0.56221610411159943979e-4 * t1561 - 0.625008055590256896e-6 * t1734 * t1602 + 0.312504027795128448e-5 * t1707 * t3066 + 0.3750048333541541376e-5 * t1563 + 0.1673596755648e-3 * t2227 * t303 - 0.836798377824e-3 * t2230 * t1370 - 0.7252252607808e-3 * t1565 + 0.1673596755648e-3 * t1968 * t747 - 0.836798377824e-3 * t1990 * t1456 - 0.557865585216e-3 * t1567 - 0.156252013897564224e-5 * t1762 * t1602 + 0.937512083385385344e-5 * t1754 * t3066 + 0.937512083385385344e-5 * t1569;
+  t3087 = t3085 * t67 * t69;
+  t3091 = my_piecewise3(t1, 0, t143 * t1615 / 0.12e2 + t18 * t3087 / 0.4e1);
+  t3097 = my_piecewise3(t74, 0, t190 * t1615 / 0.12e2 + t82 * t3087 / 0.4e1);
+  tv4rhosigmatau20 = t1618 + t1621 + rho[0] * (t3091 + t3097);
 
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 0] += tv4rhosigmatau20;
@@ -8310,15 +7879,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 7] += tv4rhosigmatau27;
 
-  t4126 = t209 * t1993 / 0.12e2;
-  t4128 = my_piecewise3(t84, 0, t206 * t1993 / 0.4e1 + t4126);
-  tv4rhosigmatau28 = t5 * t4128 + t1996;
+  tv4rhosigmatau28 = 0.e0;
 
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 8] += tv4rhosigmatau28;
 
-  t4133 = my_piecewise3(t2, 0, t222 * t1976 / 0.4e1 + t4089);
-  tv4rhosigmatau29 = t5 * t4133 + t1979;
+  tv4rhosigmatau29 = 0.e0;
 
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 9] += tv4rhosigmatau29;
@@ -8358,10 +7924,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 16] += tv4rhosigmatau216;
 
-  t4143 = t1980 * t243;
-  t4162 = 0.37481073607439962653e-4 * t603 * t1980 * t243 + 0.56221610411159943979e-4 * t1947 - 0.625008055590256896e-6 * t2649 * t1980 + 0.312504027795128448e-5 * t2652 * t4143 + 0.3750048333541541376e-5 * t1949 + 0.1673596755648e-3 * t3292 * t341 - 0.836798377824e-3 * t3295 * t1797 - 0.7252252607808e-3 * t1951 + 0.1673596755648e-3 * t3061 * t867 - 0.836798377824e-3 * t3039 * t1877 - 0.557865585216e-3 * t1953 - 0.156252013897564224e-5 * t2637 * t1980 + 0.937512083385385344e-5 * t2642 * t4143 + 0.937512083385385344e-5 * t1955;
-  t4168 = my_piecewise3(t84, 0, t233 * t1993 / 0.4e1 + t4126 + t94 * t4162 * t77 * t79 / 0.4e1);
-  tv4rhosigmatau217 = t5 * t4168 + t1996;
+  t3108 = t1623 * t210;
+  t3127 = 0.37481073607439962653e-4 * t474 * t1623 * t210 + 0.56221610411159943979e-4 * t1582 - 0.625008055590256896e-6 * t1881 * t1623 + 0.312504027795128448e-5 * t1859 * t3108 + 0.3750048333541541376e-5 * t1584 + 0.1673596755648e-3 * t2351 * t327 - 0.836798377824e-3 * t2340 * t1413 - 0.7252252607808e-3 * t1586 + 0.1673596755648e-3 * t2119 * t767 - 0.836798377824e-3 * t2136 * t1493 - 0.557865585216e-3 * t1588 - 0.156252013897564224e-5 * t1887 * t1623 + 0.937512083385385344e-5 * t1892 * t3108 + 0.937512083385385344e-5 * t1590;
+  t3129 = t3127 * t67 * t69;
+  t3133 = my_piecewise3(t88, 0, t200 * t1636 / 0.12e2 + t90 * t3129 / 0.4e1);
+  t3139 = my_piecewise3(t74, 0, t247 * t1636 / 0.12e2 + t133 * t3129 / 0.4e1);
+  tv4rhosigmatau217 = t1639 + t1642 + rho[1] * (t3133 + t3139);
 
   if(out->v4rhosigmatau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhosigmatau2[ip*p->dim.v4rhosigmatau2 + 17] += tv4rhosigmatau217;
@@ -8526,11 +8094,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rholapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rholapltau2[ip*p->dim.v4rholapltau2 + 11] += tv4rholapltau211;
 
-  t4173 = t152 * t2008 / 0.12e2;
-  t4180 = t1997 * t162;
-  t4194 = 0.37070930301320389336e-3 * t434 * t1997 * t162 + 0.4633866287665048667e-3 * t1964 - 0.1250016111180513792e-5 * t2086 * t1997 + 0.625008055590256896e-5 * t2062 * t4180 + 0.625008055590256896e-5 * t1966 + 0.5020790266944e-3 * t3138 * t851 - 0.2510395133472e-2 * t3135 * t1835 - 0.1673596755648e-2 * t1968 - 0.312504027795128448e-5 * t2031 * t1997 + 0.1875024166770770688e-4 * t2078 * t4180 + 0.156252013897564224e-4 * t1972;
-  t4200 = my_piecewise3(t2, 0, t147 * t2008 / 0.4e1 + t4173 + t27 * t4194 * t77 * t79 / 0.4e1);
-  tv4rhotau30 = t5 * t4200 + t2011;
+  t3150 = t1644 * t153;
+  t3164 = 0.37070930301320389336e-3 * t398 * t1644 * t153 + 0.4633866287665048667e-3 * t1603 - 0.1250016111180513792e-5 * t1734 * t1644 + 0.625008055590256896e-5 * t1707 * t3150 + 0.625008055590256896e-5 * t1605 + 0.5020790266944e-3 * t2227 * t747 - 0.2510395133472e-2 * t2230 * t1456 - 0.1673596755648e-2 * t1607 - 0.312504027795128448e-5 * t1762 * t1644 + 0.1875024166770770688e-4 * t1754 * t3150 + 0.156252013897564224e-4 * t1611;
+  t3166 = t3164 * t67 * t69;
+  t3170 = my_piecewise3(t1, 0, t143 * t1655 / 0.12e2 + t18 * t3166 / 0.4e1);
+  t3176 = my_piecewise3(t74, 0, t190 * t1655 / 0.12e2 + t82 * t3166 / 0.4e1);
+  tv4rhotau30 = t1658 + t1661 + rho[0] * (t3170 + t3176);
 
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 0] += tv4rhotau30;
@@ -8545,15 +8114,12 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 2] += tv4rhotau32;
 
-  t4205 = t209 * t2023 / 0.12e2;
-  t4207 = my_piecewise3(t84, 0, t206 * t2023 / 0.4e1 + t4205);
-  tv4rhotau33 = t5 * t4207 + t2026;
+  tv4rhotau33 = 0.e0;
 
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 3] += tv4rhotau33;
 
-  t4212 = my_piecewise3(t2, 0, t222 * t2008 / 0.4e1 + t4173);
-  tv4rhotau34 = t5 * t4212 + t2011;
+  tv4rhotau34 = 0.e0;
 
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 4] += tv4rhotau34;
@@ -8568,17 +8134,21 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 6] += tv4rhotau36;
 
-  t4222 = t2012 * t243;
-  t4236 = 0.37070930301320389336e-3 * t603 * t2012 * t243 + 0.4633866287665048667e-3 * t1981 - 0.1250016111180513792e-5 * t2649 * t2012 + 0.625008055590256896e-5 * t2652 * t4222 + 0.625008055590256896e-5 * t1983 + 0.5020790266944e-3 * t3292 * t867 - 0.2510395133472e-2 * t3295 * t1877 - 0.1673596755648e-2 * t1985 - 0.312504027795128448e-5 * t2637 * t2012 + 0.1875024166770770688e-4 * t2642 * t4222 + 0.156252013897564224e-4 * t1989;
-  t4242 = my_piecewise3(t84, 0, t233 * t2023 / 0.4e1 + t4205 + t94 * t4236 * t77 * t79 / 0.4e1);
-  tv4rhotau37 = t5 * t4242 + t2026;
+  t3187 = t1663 * t210;
+  t3201 = 0.37070930301320389336e-3 * t474 * t1663 * t210 + 0.4633866287665048667e-3 * t1624 - 0.1250016111180513792e-5 * t1881 * t1663 + 0.625008055590256896e-5 * t1859 * t3187 + 0.625008055590256896e-5 * t1626 + 0.5020790266944e-3 * t2351 * t767 - 0.2510395133472e-2 * t2340 * t1493 - 0.1673596755648e-2 * t1628 - 0.312504027795128448e-5 * t1887 * t1663 + 0.1875024166770770688e-4 * t1892 * t3187 + 0.156252013897564224e-4 * t1632;
+  t3203 = t3201 * t67 * t69;
+  t3207 = my_piecewise3(t88, 0, t200 * t1674 / 0.12e2 + t90 * t3203 / 0.4e1);
+  t3213 = my_piecewise3(t74, 0, t247 * t1674 / 0.12e2 + t133 * t3203 / 0.4e1);
+  tv4rhotau37 = t1677 + t1680 + rho[1] * (t3207 + t3213);
 
   if(out->v4rhotau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4rhotau3[ip*p->dim.v4rhotau3 + 7] += tv4rhotau37;
 
-  t4246 = 0.1e1 / t30 / t941 / t28;
-  t4260 = my_piecewise3(t2, 0, t27 * (-0.98844677059008054308e-8 * t434 * t4246 + 0.14588156773518288645e-8 * t2062 * t4246 - 0.156252013897564224e-5 * t2821 * t1899 + 0.43764470320554865936e-8 * t2078 * t4246) * t77 * t79 / 0.4e1);
-  tv4sigma40 = t5 * t4260;
+  t3218 = 0.1e1 / t20 / t795 / t19;
+  t3229 = (-0.98844677059008054308e-8 * t398 * t3218 + 0.14588156773518288645e-8 * t1707 * t3218 - 0.156252013897564224e-5 * t1990 * t1522 + 0.43764470320554865936e-8 * t1754 * t3218) * t67 * t69;
+  t3232 = my_piecewise3(t1, 0, t18 * t3229 / 0.4e1);
+  t3235 = my_piecewise3(t74, 0, t82 * t3229 / 0.4e1);
+  tv4sigma40 = rho[0] * (t3232 + t3235);
 
   if(out->v4sigma4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma4[ip*p->dim.v4sigma4 + 0] += tv4sigma40;
@@ -8648,9 +8218,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigma4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma4[ip*p->dim.v4sigma4 + 13] += tv4sigma413;
 
-  t4263 = 0.1e1 / t97 / t1224 / t95;
-  t4277 = my_piecewise3(t84, 0, t94 * (-0.98844677059008054308e-8 * t603 * t4263 + 0.14588156773518288645e-8 * t2652 * t4263 - 0.156252013897564224e-5 * t3039 * t1914 + 0.43764470320554865936e-8 * t2642 * t4263) * t77 * t79 / 0.4e1);
-  tv4sigma414 = t5 * t4277;
+  t3239 = 0.1e1 / t92 / t892 / t91;
+  t3250 = (-0.98844677059008054308e-8 * t474 * t3239 + 0.14588156773518288645e-8 * t1859 * t3239 - 0.156252013897564224e-5 * t2136 * t1541 + 0.43764470320554865936e-8 * t1892 * t3239) * t67 * t69;
+  t3253 = my_piecewise3(t88, 0, t90 * t3250 / 0.4e1);
+  t3256 = my_piecewise3(t74, 0, t133 * t3250 / 0.4e1);
+  tv4sigma414 = rho[1] * (t3253 + t3256);
 
   if(out->v4sigma4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma4[ip*p->dim.v4sigma4 + 14] += tv4sigma414;
@@ -8755,9 +8327,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigma3lapl != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3lapl[ip*p->dim.v4sigma3lapl + 19] += tv4sigma3lapl19;
 
-  t4279 = 0.1e1 / t30 / t2099;
-  t4295 = my_piecewise3(t2, 0, t27 * (-0.43213798683591206244e-7 * t434 * t4279 + 0.29176313547036577291e-8 * t2062 * t4279 - 0.39063003474391056e-6 * t3135 * t1899 - 0.234378020846346336e-5 * t2821 * t1929 + 0.87528940641109731872e-8 * t2078 * t4279) * t77 * t79 / 0.4e1);
-  tv4sigma3tau0 = t5 * t4295;
+  t3259 = 0.1e1 / t20 / t1771;
+  t3272 = (-0.43213798683591206244e-7 * t398 * t3259 + 0.29176313547036577291e-8 * t1707 * t3259 - 0.39063003474391056e-6 * t2230 * t1522 - 0.234378020846346336e-5 * t1990 * t1560 + 0.87528940641109731872e-8 * t1754 * t3259) * t67 * t69;
+  t3275 = my_piecewise3(t1, 0, t18 * t3272 / 0.4e1);
+  t3278 = my_piecewise3(t74, 0, t82 * t3272 / 0.4e1);
+  tv4sigma3tau0 = rho[0] * (t3275 + t3278);
 
   if(out->v4sigma3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3tau[ip*p->dim.v4sigma3tau + 0] += tv4sigma3tau0;
@@ -8852,9 +8426,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigma3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3tau[ip*p->dim.v4sigma3tau + 18] += tv4sigma3tau18;
 
-  t4297 = 0.1e1 / t97 / t2614;
-  t4313 = my_piecewise3(t84, 0, t94 * (-0.43213798683591206244e-7 * t603 * t4297 + 0.29176313547036577291e-8 * t2652 * t4297 - 0.39063003474391056e-6 * t3295 * t1914 - 0.234378020846346336e-5 * t3039 * t1946 + 0.87528940641109731872e-8 * t2642 * t4297) * t77 * t79 / 0.4e1);
-  tv4sigma3tau19 = t5 * t4313;
+  t3281 = 0.1e1 / t92 / t1897;
+  t3294 = (-0.43213798683591206244e-7 * t474 * t3281 + 0.29176313547036577291e-8 * t1859 * t3281 - 0.39063003474391056e-6 * t2340 * t1541 - 0.234378020846346336e-5 * t2136 * t1581 + 0.87528940641109731872e-8 * t1892 * t3281) * t67 * t69;
+  t3297 = my_piecewise3(t88, 0, t90 * t3294 / 0.4e1);
+  t3300 = my_piecewise3(t74, 0, t133 * t3294 / 0.4e1);
+  tv4sigma3tau19 = rho[1] * (t3297 + t3300);
 
   if(out->v4sigma3tau != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma3tau[ip*p->dim.v4sigma3tau + 19] += tv4sigma3tau19;
@@ -9069,9 +8645,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigma2lapltau != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2lapltau[ip*p->dim.v4sigma2lapltau + 23] += tv4sigma2lapltau23;
 
-  t4315 = 0.1e1 / t30 / t941;
-  t4331 = my_piecewise3(t2, 0, t27 * (0.2139338101310806126e-7 * t434 * t4315 + 0.58352627094073154581e-8 * t2062 * t4315 - 0.156252013897564224e-5 * t3135 * t1929 - 0.312504027795128448e-5 * t2821 * t1963 + 0.17505788128221946374e-7 * t2078 * t4315) * t77 * t79 / 0.4e1);
-  tv4sigma2tau20 = t5 * t4331;
+  t3303 = 0.1e1 / t20 / t795;
+  t3316 = (0.2139338101310806126e-7 * t398 * t3303 + 0.58352627094073154581e-8 * t1707 * t3303 - 0.156252013897564224e-5 * t2230 * t1560 - 0.312504027795128448e-5 * t1990 * t1602 + 0.17505788128221946374e-7 * t1754 * t3303) * t67 * t69;
+  t3319 = my_piecewise3(t1, 0, t18 * t3316 / 0.4e1);
+  t3322 = my_piecewise3(t74, 0, t82 * t3316 / 0.4e1);
+  tv4sigma2tau20 = rho[0] * (t3319 + t3322);
 
   if(out->v4sigma2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2tau2[ip*p->dim.v4sigma2tau2 + 0] += tv4sigma2tau20;
@@ -9156,9 +8734,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigma2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2tau2[ip*p->dim.v4sigma2tau2 + 16] += tv4sigma2tau216;
 
-  t4333 = 0.1e1 / t97 / t1224;
-  t4349 = my_piecewise3(t84, 0, t94 * (0.2139338101310806126e-7 * t603 * t4333 + 0.58352627094073154581e-8 * t2652 * t4333 - 0.156252013897564224e-5 * t3295 * t1946 - 0.312504027795128448e-5 * t3039 * t1980 + 0.17505788128221946374e-7 * t2642 * t4333) * t77 * t79 / 0.4e1);
-  tv4sigma2tau217 = t5 * t4349;
+  t3325 = 0.1e1 / t92 / t892;
+  t3338 = (0.2139338101310806126e-7 * t474 * t3325 + 0.58352627094073154581e-8 * t1859 * t3325 - 0.156252013897564224e-5 * t2340 * t1581 - 0.312504027795128448e-5 * t2136 * t1623 + 0.17505788128221946374e-7 * t1892 * t3325) * t67 * t69;
+  t3341 = my_piecewise3(t88, 0, t90 * t3338 / 0.4e1);
+  t3344 = my_piecewise3(t74, 0, t133 * t3338 / 0.4e1);
+  tv4sigma2tau217 = rho[1] * (t3341 + t3344);
 
   if(out->v4sigma2tau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigma2tau2[ip*p->dim.v4sigma2tau2 + 17] += tv4sigma2tau217;
@@ -9403,9 +8983,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigmalapltau2 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmalapltau2[ip*p->dim.v4sigmalapltau2 + 17] += tv4sigmalapltau217;
 
-  t4351 = 0.1e1 / t30 / t413;
-  t4367 = my_piecewise3(t2, 0, t27 * (0.56785012863453639905e-6 * t434 * t4351 + 0.11670525418814630916e-7 * t2062 * t4351 - 0.468756041692692672e-5 * t3135 * t1963 - 0.312504027795128448e-5 * t2821 * t1997 + 0.35011576256443892749e-7 * t2078 * t4351) * t77 * t79 / 0.4e1);
-  tv4sigmatau30 = t5 * t4367;
+  t3347 = 0.1e1 / t20 / t377;
+  t3360 = (0.56785012863453639905e-6 * t398 * t3347 + 0.11670525418814630916e-7 * t1707 * t3347 - 0.468756041692692672e-5 * t2230 * t1602 - 0.312504027795128448e-5 * t1990 * t1644 + 0.35011576256443892749e-7 * t1754 * t3347) * t67 * t69;
+  t3363 = my_piecewise3(t1, 0, t18 * t3360 / 0.4e1);
+  t3366 = my_piecewise3(t74, 0, t82 * t3360 / 0.4e1);
+  tv4sigmatau30 = rho[0] * (t3363 + t3366);
 
   if(out->v4sigmatau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmatau3[ip*p->dim.v4sigmatau3 + 0] += tv4sigmatau30;
@@ -9460,9 +9042,11 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4sigmatau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmatau3[ip*p->dim.v4sigmatau3 + 10] += tv4sigmatau310;
 
-  t4369 = 0.1e1 / t97 / t582;
-  t4385 = my_piecewise3(t84, 0, t94 * (0.56785012863453639905e-6 * t603 * t4369 + 0.11670525418814630916e-7 * t2652 * t4369 - 0.468756041692692672e-5 * t3295 * t1980 - 0.312504027795128448e-5 * t3039 * t2012 + 0.35011576256443892749e-7 * t2642 * t4369) * t77 * t79 / 0.4e1);
-  tv4sigmatau311 = t5 * t4385;
+  t3369 = 0.1e1 / t92 / t453;
+  t3382 = (0.56785012863453639905e-6 * t474 * t3369 + 0.11670525418814630916e-7 * t1859 * t3369 - 0.468756041692692672e-5 * t2340 * t1623 - 0.312504027795128448e-5 * t2136 * t1663 + 0.35011576256443892749e-7 * t1892 * t3369) * t67 * t69;
+  t3385 = my_piecewise3(t88, 0, t90 * t3382 / 0.4e1);
+  t3388 = my_piecewise3(t74, 0, t133 * t3382 / 0.4e1);
+  tv4sigmatau311 = rho[1] * (t3385 + t3388);
 
   if(out->v4sigmatau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4sigmatau3[ip*p->dim.v4sigmatau3 + 11] += tv4sigmatau311;
@@ -9617,8 +9201,10 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4lapltau3 != NULL && (p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4lapltau3[ip*p->dim.v4lapltau3 + 7] += tv4lapltau37;
 
-  t4399 = my_piecewise3(t2, 0, t27 * (0.28046698101811920091e-5 * t434 * t2045 + 0.23341050837629261832e-7 * t2062 * t2045 - 0.1250016111180513792e-4 * t3135 * t1997 + 0.70023152512887785497e-7 * t2078 * t2045) * t77 * t79 / 0.4e1);
-  tv4tau40 = t5 * t4399;
+  t3400 = (0.28046698101811920091e-5 * t398 * t1714 + 0.23341050837629261832e-7 * t1707 * t1714 - 0.1250016111180513792e-4 * t2230 * t1644 + 0.70023152512887785497e-7 * t1754 * t1714) * t67 * t69;
+  t3403 = my_piecewise3(t1, 0, t18 * t3400 / 0.4e1);
+  t3406 = my_piecewise3(t74, 0, t82 * t3400 / 0.4e1);
+  tv4tau40 = rho[0] * (t3403 + t3406);
 
   if(out->v4tau4 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4tau4[ip*p->dim.v4tau4 + 0] += tv4tau40;
@@ -9638,8 +9224,10 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   if(out->v4tau4 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4tau4[ip*p->dim.v4tau4 + 3] += tv4tau43;
 
-  t4413 = my_piecewise3(t84, 0, t94 * (0.28046698101811920091e-5 * t603 * t2607 + 0.23341050837629261832e-7 * t2652 * t2607 - 0.1250016111180513792e-4 * t3295 * t2012 + 0.70023152512887785497e-7 * t2642 * t2607) * t77 * t79 / 0.4e1);
-  tv4tau44 = t5 * t4413;
+  t3418 = (0.28046698101811920091e-5 * t474 * t1842 + 0.23341050837629261832e-7 * t1859 * t1842 - 0.1250016111180513792e-4 * t2340 * t1663 + 0.70023152512887785497e-7 * t1892 * t1842) * t67 * t69;
+  t3421 = my_piecewise3(t88, 0, t90 * t3418 / 0.4e1);
+  t3424 = my_piecewise3(t74, 0, t133 * t3418 / 0.4e1);
+  tv4tau44 = rho[1] * (t3421 + t3424);
 
   if(out->v4tau4 != NULL && (p->info->flags & XC_FLAGS_NEEDS_TAU) && (p->info->flags & XC_FLAGS_HAVE_LXC))
     out->v4tau4[ip*p->dim.v4tau4 + 4] += tv4tau44;
