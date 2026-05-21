@@ -19,6 +19,17 @@ from libxc_codegen import *  # noqa: F401, F403
 
 params_a_beta = param("beta")
 
+fd_beta = params_a_beta
+
+fd_csi = Integer(2)**(Integer(1)/Integer(3))
+
+@helper
+def fd_f_inter(n, t):
+    return (
+        -Integer(3)/Integer(4) * fd_beta*fd_csi*log(t)**n /
+        (Integer(1) + Integer(3)*fd_beta*fd_csi*t*log(fd_csi*t + sqrt((fd_csi*t)**Integer(2) + Integer(1))))
+    )
+
 class fd_int0(Function):
     def fdiff(self, argindex=1):
         g, = self.args
@@ -32,17 +43,6 @@ class fd_int1(Function):
         if argindex == 1:
             return Integer(1) * fd_f_inter(Integer(1), g)
         return 0
-
-fd_beta = params_a_beta
-
-fd_csi = Integer(2)**(Integer(1)/Integer(3))
-
-@helper
-def fd_f_inter(n, t):
-    return (
-        -Integer(3)/Integer(4) * fd_beta*fd_csi*log(t)**n /
-        (Integer(1) + Integer(3)*fd_beta*fd_csi*t*log(fd_csi*t + sqrt((fd_csi*t)**Integer(2) + Integer(1))))
-    )
 
 @helper
 def fd_f(x):

@@ -32,10 +32,6 @@ def ft98_f1(xi):
 
 # eq. 24a
 
-@helper
-def ft98_f2(xi, chi):
-    return (Integer(1) + params_a_a2*ft98_q1(xi, chi)) * (Integer(1) + ft98_q2(xi, chi)) / (Integer(1) + (Integer(2)**(Integer(1)/Integer(3)) - Integer(1)) * ft98_q2(xi, chi))**Integer(3)
-
 # eq. 24b
 
 @helper
@@ -110,15 +106,19 @@ def ft98_q20(q3):
         )
     )
 
-@helper
-def ft98_q2(xi, chi):
-    return ((params_a_b2**Integer(2)+Integer(1))**(Integer(1)/Integer(2)) - params_a_b2)*ft98_q20(ft98_q3(xi, chi))
-
 # eq. 24d
 
 @helper
 def ft98_q3(xi, chi):
     return xi**Integer(2) - chi**Integer(2) - params_a_b2
+
+@helper
+def ft98_q2(xi, chi):
+    return ((params_a_b2**Integer(2)+Integer(1))**(Integer(1)/Integer(2)) - params_a_b2)*ft98_q20(ft98_q3(xi, chi))
+
+@helper
+def ft98_f2(xi, chi):
+    return (Integer(1) + params_a_a2*ft98_q1(xi, chi)) * (Integer(1) + ft98_q2(xi, chi)) / (Integer(1) + (Integer(2)**(Integer(1)/Integer(3)) - Integer(1)) * ft98_q2(xi, chi))**Integer(3)
 
 # eq. 12
 

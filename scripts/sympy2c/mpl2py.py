@@ -44,6 +44,7 @@ _TRIG_MAP = {
     "arcsin": "asin", "arccos": "acos", "arctan": "atan",
     "Zeta": "zeta",
     "ChebyshevT": "chebyshevt", "ChebyshevU": "chebyshevu",
+    "ln": "log",
 }
 
 
@@ -648,6 +649,56 @@ def _translate_block_body(blk_lines):
   return out, warnings
 
 
+def _def_name(chunk):
+  """The identifier a def chunk binds (def/class NAME, or NAME = ...)."""
+  for line in chunk.splitlines():
+    s = line.strip()
+    if not s or s.startswith("#") or s.startswith("@"):
+      continue
+    m = re.match(r'(?:def|class)\s+(\w+)', s)
+    if m:
+      return m.group(1)
+    m = re.match(r'(\w+)\s*=(?!=)', s)
+    if m:
+      return m.group(1)
+    return None
+  return None
+
+
+def _topo_sort_defs(defs):
+  """Reorder def chunks so each one follows the chunks it references.
+  Maple resolves names lazily; Python module-level code does not, so a
+  constant defined after one that uses it (lda_c_pw_erf's bc := d - ...)
+  would raise. A stable topological sort keeps source order except where
+  a forward reference forces a move; a dependency cycle is left in
+  source order (the @helper inline fallback copes)."""
+  names = {}
+  for idx, ch in enumerate(defs):
+    nm = _def_name(ch)
+    if nm and nm not in names:
+      names[nm] = idx
+  ident = re.compile(r'\b[A-Za-z_]\w*\b')
+  deps = []
+  for idx, ch in enumerate(defs):
+    if _def_name(ch) is None:
+      deps.append(set())             # a comment chunk: no dependencies
+      continue
+    deps.append({names[u] for u in ident.findall(ch)
+                 if u in names and names[u] != idx})
+  order, emitted, remaining = [], set(), list(range(len(defs)))
+  while remaining:
+    for idx in remaining:
+      if deps[idx] <= emitted:
+        order.append(idx)
+        emitted.add(idx)
+        remaining.remove(idx)
+        break
+    else:                            # cycle: emit the rest as-is
+      order.extend(remaining)
+      break
+  return [defs[i] for i in order]
+
+
 def translate(mpl_text):
   """Translate Maple functional source to a SymPy .py module.
 
@@ -999,7 +1050,7 @@ def translate(mpl_text):
   if preamble:
     out.append("")
 
-  for chunk in defs:
+  for chunk in _topo_sort_defs(defs):
     out.append(chunk)
     out.append("")
 

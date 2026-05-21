@@ -33,10 +33,6 @@ def csk_z(p, q):
 
 # Equation (22)
 
-@helper
-def csk_f0(p, q, z):
-    return Integer(1) + Integer(5)*p/Integer(3) + z*csk_I(z)
-
 #
 
 # The function I(z) contains exp(-1/|z|^a) which is numerically
@@ -64,6 +60,10 @@ def csk_I(z):
         csk_I_negz(m_max(m_min(z, -csk_I_cutoff_small), -csk_I_cutoff_large))
         )
     )
+
+@helper
+def csk_f0(p, q, z):
+    return Integer(1) + Integer(5)*p/Integer(3) + z*csk_I(z)
 
 @helper
 def csk_f(x, u):

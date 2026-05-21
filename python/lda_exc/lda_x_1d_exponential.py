@@ -21,6 +21,10 @@ define('xc_dimensions_1d')
 
 params_a_beta = param("beta")
 
+@helper
+def x1d_inter(x):
+    return xc_E1_scaled(x**Integer(2))
+
 class int1(Function):
     def fdiff(self, argindex=1):
         g, = self.args
@@ -34,10 +38,6 @@ class int2(Function):
         if argindex == 1:
             return Integer(1) * x1d_inter(g)*g
         return 0
-
-@helper
-def x1d_inter(x):
-    return xc_E1_scaled(x**Integer(2))
 
 @helper
 def x1d_R(rs):

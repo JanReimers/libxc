@@ -60,15 +60,15 @@ def Cpp(ff):
 
 # eq 59
 
-@helper
-def r4scan_dF(ff, p, a):
-    return (C2(ff) * ((Integer(1)-a)-Cn*p) + Caa(ff)*(Integer(1)-a)**Integer(2) + Cpa(ff)*p*(Integer(1)-a) + Cpp(ff)*p**Integer(2))*r4scan_dFdamp(p,a)
-
 # eq 60
 
 @helper
 def r4scan_dFdamp(p, a):
     return Integer(2)*a**Integer(2)/(Integer(1)+a**Integer(4)) * exp(-(Integer(1)-a)**Integer(2)/params_a_da4**Integer(2) - p**Integer(2)/params_a_dp4**Integer(4))
+
+@helper
+def r4scan_dF(ff, p, a):
+    return (C2(ff) * ((Integer(1)-a)-Cn*p) + Caa(ff)*(Integer(1)-a)**Integer(2) + Cpa(ff)*p*(Integer(1)-a) + Cpp(ff)*p**Integer(2))*r4scan_dFdamp(p,a)
 
 @helper
 def r4scan_f(x, u, t):

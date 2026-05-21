@@ -27,15 +27,7 @@ def np53(rs):
 
 # First regularization: tau^u -> tau^u + tau^r
 
-@helper
-def rscan_alpha0(rs, z, xt, ts0, ts1):
-    return (np53(rs)*m_max(t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8), Integer(0)))/((K_FACTOR_C*np53(rs) + Integer(2)**(Integer(2)/Integer(3))*params_a_taur)*t_total(z, Integer(1), Integer(1)))
-
 # Second regularization: alpha -> alpha^3/(alpha^2 + alpha_r)
-
-@helper
-def rscan_alpha(rs, z, xt, ts0, ts1):
-    return rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(3)/(rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(2) + params_a_alphar)
 
 # f(alpha) replaced with a polynomial for alpha in [0, 2.5]
 
@@ -56,6 +48,14 @@ def rscan_f_alpha(a, ff):
 params_a_alphar = Float('1e-3')
 
 params_a_taur = Float('1e-4')
+
+@helper
+def rscan_alpha0(rs, z, xt, ts0, ts1):
+    return (np53(rs)*m_max(t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8), Integer(0)))/((K_FACTOR_C*np53(rs) + Integer(2)**(Integer(2)/Integer(3))*params_a_taur)*t_total(z, Integer(1), Integer(1)))
+
+@helper
+def rscan_alpha(rs, z, xt, ts0, ts1):
+    return rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(3)/(rscan_alpha0(rs, z, xt, ts0, ts1)**Integer(2) + params_a_alphar)
 
 @helper
 def rscan_f(rs, z, xt, xs0, xs1, ts0, ts1):

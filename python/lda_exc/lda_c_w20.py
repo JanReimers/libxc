@@ -49,10 +49,6 @@ def w20_cx(z):
 
 # eq 8
 
-@helper
-def w20_ec(rs, z):
-    return -w20_a0(z)/Integer(2) * log(Integer(1) + w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(Integer(3)/Integer(2)) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**Integer(2)) + w20_G(rs,z)
-
 # eqs 9 and 11 only differ by the f_i - c_j(z) term
 
 @helper
@@ -70,6 +66,10 @@ def w20_E(rs, z):
 @helper
 def w20_G(rs, z):
     return rs*exp(-(rs/Integer(100))**Integer(2)) / (exp(-(rs/Integer(100))**Integer(2)) + Integer(10)*rs**(Integer(5)/Integer(4))) * ( -w20_a1(z)*log(Integer(1) + Integer(1)/rs) + w20_b1(z) )
+
+@helper
+def w20_ec(rs, z):
+    return -w20_a0(z)/Integer(2) * log(Integer(1) + w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(Integer(3)/Integer(2)) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**Integer(2)) + w20_G(rs,z)
 
 # eq 17
 

@@ -35,17 +35,17 @@ lda_c_pw_erf_alpha = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))
 
 lda_c_pw_erf_ac = Float('5.84605')
 
-lda_c_pw_erf_bc = lda_c_pw_erf_d - Integer(3)*pi*lda_c_pw_erf_alpha/(Integer(4)*ln(Integer(2))-Integer(4))
-
 lda_c_pw_erf_c = Float('3.91744')
 
 lda_c_pw_erf_d = Float('3.44851')
+
+lda_c_pw_erf_bc = lda_c_pw_erf_d - Integer(3)*pi*lda_c_pw_erf_alpha/(Integer(4)*log(Integer(2))-Integer(4))
 
 # eq. (22)
 
 @helper
 def lda_c_pw_erf_Q(x):
-    return (Integer(2)*ln(Integer(2))-Integer(2))*ln((Integer(1)+lda_c_pw_erf_ac*x+lda_c_pw_erf_bc*x**Integer(2)+lda_c_pw_erf_c*x**Integer(3))/(Integer(1)+lda_c_pw_erf_ac*x+lda_c_pw_erf_d*x**Integer(2)))/pi**Integer(2)
+    return (Integer(2)*log(Integer(2))-Integer(2))*log((Integer(1)+lda_c_pw_erf_ac*x+lda_c_pw_erf_bc*x**Integer(2)+lda_c_pw_erf_c*x**Integer(3))/(Integer(1)+lda_c_pw_erf_ac*x+lda_c_pw_erf_d*x**Integer(2)))/pi**Integer(2)
 
 # eq. (14)
 
@@ -93,25 +93,25 @@ def lda_c_pw_erf_C2(rs, z):
 def lda_c_pw_erf_C3(rs, z):
     return -(Integer(1)-z**Integer(2))*lda_c_pw_erf_g0(rs)/(sqrt(Integer(2)*pi)*rs**Integer(3))
 
-@helper
-def lda_c_pw_erf_C4(rs, z):
-    return -Integer(9)*lda_c_pw_erf_c4_l(rs,z)/(Integer(64)*rs**Integer(3))
-
-@helper
-def lda_c_pw_erf_C5(rs, z):
-    return -Integer(9)*lda_c_pw_erf_c5_l(rs,z)/(Integer(40)*sqrt(Integer(2)*pi)*rs**Integer(3))
-
 # eq. (28)
 
 @helper
 def lda_c_pw_erf_c4_l(rs, z):
     return ((Integer(1)+z)/Integer(2))**Integer(2) * lda_c_pw_erf_g1(rs*(Integer(2)/(Integer(1)+z))**(Integer(1)/Integer(3))) + ((Integer(1)-z)/Integer(2))**Integer(2) * lda_c_pw_erf_g1(rs*(Integer(2)/(Integer(1)-z))**(Integer(1)/Integer(3))) + (Integer(1)-z**Integer(2))*lda_c_pw_erf_D2(rs)-lda_c_pw_erf_phin(Integer(8),z)/(Integer(5)*lda_c_pw_erf_alpha**Integer(2)*rs**Integer(2))
 
+@helper
+def lda_c_pw_erf_C4(rs, z):
+    return -Integer(9)*lda_c_pw_erf_c4_l(rs,z)/(Integer(64)*rs**Integer(3))
+
 # eq. (29)
 
 @helper
 def lda_c_pw_erf_c5_l(rs, z):
     return ((Integer(1)+z)/Integer(2))**Integer(2) * lda_c_pw_erf_g1(rs*(Integer(2)/(Integer(1)+z))**(Integer(1)/Integer(3))) + ((Integer(1)-z)/Integer(2))**Integer(2) * lda_c_pw_erf_g1(rs*(Integer(2)/(Integer(1)-z))**(Integer(1)/Integer(3))) + (Integer(1)-z**Integer(2))*lda_c_pw_erf_D3(rs)
+
+@helper
+def lda_c_pw_erf_C5(rs, z):
+    return -Integer(9)*lda_c_pw_erf_c5_l(rs,z)/(Integer(40)*sqrt(Integer(2)*pi)*rs**Integer(3))
 
 # params below eq. 29
 

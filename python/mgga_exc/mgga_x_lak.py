@@ -32,10 +32,6 @@ lak_anum = Integer(5)
 
 # SI eq 2
 
-@helper
-def lak_fsa(s, a):
-    return lak_h0x*lak_gx(s) + (Integer(1)-lak_fx(a))*(lak_h1x(s)-lak_h0x)*lak_gnum(s)
-
 # SI eq 4
 
 @helper
@@ -43,6 +39,14 @@ def lak_gx(s):
     return Integer(1) - m_recexp(sqrt(s)/lak_bx)
 
 # SI eq 5. This term has poor behavior around a=0, so we have to do a series expansion
+
+# SI eq 6
+
+lak_c1 = lak_mu_ax/(lak_h0x-Integer(1))
+
+# SI eq 7
+
+lak_c2 = (lak_mu_ax + lak_nu_a)/(lak_h0x-Integer(1))
 
 @helper
 def lak_fx0(a):
@@ -56,19 +60,7 @@ def lak_fx_taylor(a):
 def lak_fx(a):
     return my_piecewise3(a <= DBL_EPSILON, lak_fx_taylor(a), lak_fx0(m_max(a,DBL_EPSILON)))
 
-# SI eq 6
-
-lak_c1 = lak_mu_ax/(lak_h0x-Integer(1))
-
-# SI eq 7
-
-lak_c2 = (lak_mu_ax + lak_nu_a)/(lak_h0x-Integer(1))
-
 # SI eq 8
-
-@helper
-def lak_h1x(s):
-    return lak_hx_ge4(s) + lak_kx(s)*(lak_ax - lak_hx_ge4(s))
 
 # SI eq 9
 
@@ -82,11 +74,19 @@ def lak_hx_ge4(s):
 def lak_kx(s):
     return m_recexp((s/lak_ax)**Integer(2) * (Integer(1)+s**Integer(2)))
 
+@helper
+def lak_h1x(s):
+    return lak_hx_ge4(s) + lak_kx(s)*(lak_ax - lak_hx_ge4(s))
+
 # SI eq 11
 
 @helper
 def lak_gnum(s):
     return Integer(1) - m_recexp((s/lak_anum)**Integer(2))
+
+@helper
+def lak_fsa(s, a):
+    return lak_h0x*lak_gx(s) + (Integer(1)-lak_fx(a))*(lak_h1x(s)-lak_h0x)*lak_gnum(s)
 
 # Build the functional
 
