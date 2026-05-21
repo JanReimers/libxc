@@ -31,11 +31,11 @@ def task_gx(x):
 
 @helper
 def task_hx1(r):
-    return simplify(sum((params_a_task_anu[i+Integer(1)]*ChebyshevT(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(2)) + Integer(1))))
+    return simplify(sum((params_a_task_anu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(2)) + Integer(1))))
 
 @helper
 def task_fx(r):
-    return simplify(sum((params_a_task_bnu[i+Integer(1)]*ChebyshevT(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(4)) + Integer(1))))
+    return simplify(sum((params_a_task_bnu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(4)) + Integer(1))))
 
 @helper
 def task_f0(s, a):

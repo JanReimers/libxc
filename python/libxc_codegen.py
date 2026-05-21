@@ -26,7 +26,7 @@ import sympy as sp
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, atan2, sinh, cosh, tanh,
     asinh, acosh, atanh, erf, erfc, legendre, sech, csch, coth,
-    LambertW,
+    chebyshevt, chebyshevu, LambertW,
     Eq, Ne, And, Or, Not, Integer, Float, Rational,
 )
 
@@ -448,6 +448,13 @@ class xc_erfcx(sp.Function):
 
 
 zeta = sp.zeta                    # Maple's Riemann Zeta
+
+
+def simplify(expr, *_options):
+    """Mirror Maple's simplify: a form-only transformation. The
+    generated code's value is unchanged and CSE handles the form, so
+    for codegen this is the identity."""
+    return expr
 
 
 def evalf(x):
@@ -1399,6 +1406,7 @@ __all__ = [
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "atan2", "erf", "erfc", "LambertW", "legendre",
+    "chebyshevt", "chebyshevu", "simplify",
     "sech", "csch", "coth",
     "helper", "param", "include", "define", "defined",
     "compile_module",

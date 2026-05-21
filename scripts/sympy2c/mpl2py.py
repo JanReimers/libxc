@@ -43,6 +43,7 @@ _TRIG_MAP = {
     "arcsinh": "asinh", "arccosh": "acosh", "arctanh": "atanh",
     "arcsin": "asin", "arccos": "acos", "arctan": "atan",
     "Zeta": "zeta",
+    "ChebyshevT": "chebyshevt", "ChebyshevU": "chebyshevu",
 }
 
 
