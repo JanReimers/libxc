@@ -25,13 +25,7 @@ op_b2 = Float('0.3183')
 
 @helper
 def op_b88_zab(f_x, rs, z, xs0, xs1):
-    return (
-        my_piecewise3(
-        b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1) = Integer(0),
-        DBL_EPSILON,
-        b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1)
-        )
-    )
+    return my_piecewise3(Eq(b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1), Integer(0)), DBL_EPSILON, b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1))
 
 @helper
 def op_beta(rs, z, xs0, xs1):
@@ -47,10 +41,7 @@ def op_f_s(rs, z, xt, xs0, xs1):
 
 @helper
 def op_f(rs, z, xt, xs0, xs1):
-    return (
-        my_piecewise3(Integer(1) - abs(z) <= p_a_zeta_threshold or (screen_dens(rs,z) and screen_dens(rs,-z)), Integer(0),
-        op_f_s(rs, z_thr(z), xt, xs0, xs1))
-    )
+    return my_piecewise3(Or(Integer(1) - abs(z) <= p_a_zeta_threshold, (And(screen_dens(rs,z), screen_dens(rs,-z)))), Integer(0), op_f_s(rs, z_thr(z), xt, xs0, xs1))
 
 def f(rs, z, xt, xs0, xs1):
     return op_f(rs, z, xt, xs0, xs1)

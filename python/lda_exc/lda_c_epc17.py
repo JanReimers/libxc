@@ -29,10 +29,7 @@ def epc17_E(rho_ep):
 
 @helper
 def f_epc17(rs, zeta):
-    return (
-        my_piecewise3(screen_dens(rs,zeta) and screen_dens(rs,-zeta), Integer(0),
-        epc17_E(n_spin(rs, z_thr(zeta)) * n_spin(rs, z_thr(-zeta))) / n_total(rs))
-    )
+    return my_piecewise3(And(screen_dens(rs,zeta), screen_dens(rs,-zeta)), Integer(0), epc17_E(n_spin(rs, z_thr(zeta)) * n_spin(rs, z_thr(-zeta))) / n_total(rs))
 
 def f(rs, zeta):
     return f_epc17(rs, zeta)

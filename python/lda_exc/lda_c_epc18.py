@@ -35,10 +35,7 @@ def epc18_E(rho_e, rho_p):
 
 @helper
 def f_epc18(rs, zeta):
-    return (
-        my_piecewise3(screen_dens(rs,zeta) and screen_dens(rs,-zeta), Integer(0),
-        epc18_E(n_spin(rs, z_thr(zeta)), n_spin(rs, z_thr(-zeta))) / n_total(rs))
-    )
+    return my_piecewise3(And(screen_dens(rs,zeta), screen_dens(rs,-zeta)), Integer(0), epc18_E(n_spin(rs, z_thr(zeta)), n_spin(rs, z_thr(-zeta))) / n_total(rs))
 
 def f(rs, zeta):
     return f_epc18(rs, zeta)

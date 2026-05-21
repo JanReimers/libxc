@@ -288,6 +288,112 @@ def _wrap_numbers(expr):
   return "\n".join(lines)
 
 
+def _balanced(s):
+  """True if parentheses/brackets in s are balanced."""
+  d = 0
+  for c in s:
+    if c in "([":
+      d += 1
+    elif c in ")]":
+      d -= 1
+      if d < 0:
+        return False
+  return d == 0
+
+
+def _split_top(s, sep):
+  """Split s on each occurrence of sep sitting at bracket depth 0."""
+  parts, depth, last, i = [], 0, 0, 0
+  while i < len(s):
+    c = s[i]
+    if c in "([":
+      depth += 1
+    elif c in ")]":
+      depth -= 1
+    if depth == 0 and s[i:i + len(sep)] == sep:
+      parts.append(s[last:i])
+      i += len(sep)
+      last = i
+      continue
+    i += 1
+  parts.append(s[last:])
+  return parts
+
+
+def _eqify(cond):
+  """Translate a Maple boolean used as a my_piecewise condition into a
+  symbolic SymPy boolean: `a = b` -> Eq(a, b), `a <> b` -> Ne(a, b),
+  `a and b` -> And(a, b), `a or b` -> Or(a, b), `not a` -> Not(a).
+  Python's `and`/`or` cannot be used -- they eagerly evaluate the truth
+  value of a SymPy Relational, which raises. Comparisons valid in Python
+  (<=, <, ...) and bare predicate calls are returned unchanged."""
+  cond = " ".join(cond.split())
+  for kw, fn in ((" or ", "Or"), (" and ", "And")):
+    parts = _split_top(cond, kw)
+    if len(parts) > 1:
+      return fn + "(" + ", ".join(_eqify(p) for p in parts) + ")"
+  c = cond.strip()
+  m = re.match(r'not\b\s*(.*)', c, re.S)
+  if m:
+    return "Not(" + _eqify(m.group(1)) + ")"
+  if c.startswith("(") and c.endswith(")") and _balanced(c[1:-1]):
+    return "(" + _eqify(c[1:-1]) + ")"
+  depth = 0
+  for i, ch in enumerate(c):
+    if ch in "([":
+      depth += 1
+    elif ch in ")]":
+      depth -= 1
+    elif depth == 0:
+      for op in ("<=", ">=", "<>", "==", "=", "<", ">"):
+        if c[i:i + len(op)] == op:
+          lhs, rhs = c[:i].strip(), c[i + len(op):].strip()
+          if op == "=":
+            return "Eq({}, {})".format(lhs, rhs)
+          if op == "<>":
+            return "Ne({}, {})".format(lhs, rhs)
+          return c              # <=, >=, ==, <, > are valid Python
+  return c                      # no comparison: a bare predicate call
+
+
+def _translate_piecewise_conds(expr):
+  """Maple `=` is equality, but in a my_piecewise condition slot the
+  translator would otherwise emit Python `=` (assignment). Rewrite the
+  condition arguments -- my_piecewise3's 1st, my_piecewise5's 1st/3rd."""
+  for kw, slots in (("my_piecewise3", (0,)), ("my_piecewise5", (0, 2))):
+    pat = re.compile(r'\b' + kw + r'\(')
+    pos = 0
+    while True:
+      m = pat.search(expr, pos)
+      if not m:
+        break
+      start = m.end() - 1
+      depth, end = 0, -1
+      for k in range(start, len(expr)):
+        if expr[k] == "(":
+          depth += 1
+        elif expr[k] == ")":
+          depth -= 1
+          if depth == 0:
+            end = k
+            break
+      if end < 0:
+        break
+      args = _split_args(expr[start + 1:end])
+      changed = False
+      for ci in slots:
+        if ci < len(args):
+          new = _eqify(args[ci])
+          if new != " ".join(args[ci].split()):
+            args[ci] = new
+            changed = True
+      if changed:
+        expr = (expr[:start + 1]
+                + ", ".join(a.strip() for a in args) + expr[end:])
+      pos = m.end()
+  return expr
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
@@ -306,6 +412,7 @@ def _translate_expr(expr):
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   expr = _translate_iterators(expr)
+  expr = _translate_piecewise_conds(expr)
   expr = _wrap_numbers(expr)
   return expr
 
