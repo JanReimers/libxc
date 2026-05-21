@@ -132,6 +132,13 @@ func_reference_type xc_ref_Baltin1972_1176 = {
   "Baltin1972_1176"
 };
 
+func_reference_type xc_ref_Barbiellini1989_8865 = {
+  "B. Barbiellini and T. Jarlborg,  J. Phys.: Condens. Matter 1, 8865 (1989)",
+  "10.1088/0953-8984/1/45/012",
+  "@article{Barbiellini1989_8865,\n  author = {Barbiellini, B. and Jarlborg, T.},\n  title = {A simple approach towards non-local potentials: theory and applications},\n  journal = {J. Phys.: Condens. Matter},\n  volume = {1},\n  number = {45},\n  pages = {8865},\n  year = {1989},\n  doi = {10.1088/0953-8984/1/45/012},\n  url = {https://doi.org/10.1088/0953-8984/1/45/012}\n}\n",
+  "Barbiellini1989_8865"
+};
+
 func_reference_type xc_ref_Bartok2019_161101 = {
   "A. P. Bartók and J. R. Yates,  J. Chem. Phys. 150, 161101 (2019)",
   "10.1063/1.5094646",

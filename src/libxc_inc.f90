@@ -1039,6 +1039,9 @@
  ! Becke 86 reoptimized by Chakraborty et al for use with vdW functional
  integer(c_int), parameter, public :: XC_GGA_X_DF3_OPT2  =    347
 
+ ! Barbiellini & Jarlborg 89
+ integer(c_int), parameter, public :: XC_LDA_C_BJ89  =    349
+
  ! Lee, Lee & Parr reparametrization of B88
  integer(c_int), parameter, public :: XC_GGA_X_LLP  =    350
 

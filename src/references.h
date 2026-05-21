@@ -30,6 +30,7 @@ extern func_reference_type xc_ref_Attaccalite2002_256601;
 extern func_reference_type xc_ref_Austin2012_4989;
 extern func_reference_type xc_ref_Baer2005_043002;
 extern func_reference_type xc_ref_Baltin1972_1176;
+extern func_reference_type xc_ref_Barbiellini1989_8865;
 extern func_reference_type xc_ref_Bartok2019_161101;
 extern func_reference_type xc_ref_Becke1986_4524;
 extern func_reference_type xc_ref_Becke1986_7184;
