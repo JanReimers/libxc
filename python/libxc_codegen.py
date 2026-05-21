@@ -574,10 +574,37 @@ def helper(func):
     return _call
 
 
+class _Param(sp.Symbol):
+    """A per-functional parameter.
+
+    Usable directly as a scalar -- the C printer renders it
+    `params->NAME` -- and also subscriptable: Maple indexes parameter
+    arrays from 1, so `param[i]` yields the symbol the printer renders
+    as `params->NAME[i-1]`. Whether a parameter is scalar or a tabulated
+    coefficient list is thus decided at *use*, as in maple2c, not at
+    declaration -- so a table indexed only inside an $include'd helper
+    still works (every loop is unrolled, so the index is concrete)."""
+
+    def __getitem__(self, i):
+        return sp.Symbol(f"{self.name}[{int(i) - 1}]", real=True)
+
+    def __iter__(self):
+        # __getitem__ alone makes Python treat the object as iterable
+        # (the old [0],[1],... protocol); since __getitem__ never raises
+        # IndexError that iteration is infinite. A parameter is a scalar
+        # symbol -- declare it explicitly non-iterable.
+        raise TypeError(f"{self.name} is not iterable")
+
+    @classmethod
+    def class_key(cls):
+        # Sort exactly like a plain Symbol, so SymPy's canonical term
+        # ordering -- and thus the generated C -- is unchanged.
+        return sp.Symbol.class_key()
+
+
 def param(name):
-    """Declare a per-functional parameter. Returns a sympy Symbol named
-    `params_a_<name>` that the C printer maps to `params-><name>`."""
-    return sp.Symbol(f"params_a_{name}", real=True)
+    """Declare a per-functional parameter (scalar or array-valued)."""
+    return _Param(f"params_a_{name}", real=True)
 
 
 def _find_include(name):
@@ -618,27 +645,10 @@ def include(name):
         exec(compile(fh.read(), path, "exec"), caller)
 
 
-class _ParamArray:
-    """An array-valued per-functional parameter (a tabulated coefficient
-    list).
-
-    Maple indexes parameter arrays from 1, while C -- and libxc's params
-    struct -- index from 0. Subscripting with a Maple 1-based index
-    therefore yields a symbol that the C printer renders as
-    `params->NAME[index-1]`. The codegen unrolls every loop, so the index
-    is always a concrete integer here."""
-
-    def __init__(self, name):
-        self._name = name
-
-    def __getitem__(self, i):
-        return sp.Symbol(f"params_a_{self._name}[{int(i) - 1}]", real=True)
-
-
-def param_array(name):
-    """Declare an array-valued per-functional parameter. Subscript the
-    result with Maple 1-based indices."""
-    return _ParamArray(name)
+# Maple's `params_a_X` parameters and `params_a_X[i]` coefficient tables
+# are the same object here -- a _Param is both scalar and subscriptable
+# -- so param_array is just a translator-facing alias of param.
+param_array = param
 
 
 class _MapleList:
