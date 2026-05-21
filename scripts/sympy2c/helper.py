@@ -128,12 +128,12 @@ class HelperCPrinter(LibxcCPrinter):
             cname = getattr(cls, "cname", cls.helper.name)
             args = ", ".join(["p"] + [self._print(a) for a in expr.args])
             return f"{cname}({args})"
-        if cls.__name__ == "BesselI":
+        if cls.__name__ in ("BesselI", "BesselK"):
             # The order argument must print as a plain 0 / 1 so the
-            # functional's `replace:` headers (BesselI(0, / BesselI(1, )
+            # functional's `replace:` headers (BesselI(0, / BesselK(1, )
             # match -- the default printer would emit Maple-style 0.1e1.
             n, y = expr.args
-            return f"BesselI({int(n)}, {self._print(y)})"
+            return f"{cls.__name__}({int(n)}, {self._print(y)})"
         try:
             return super()._print_Function(expr)
         except Exception:

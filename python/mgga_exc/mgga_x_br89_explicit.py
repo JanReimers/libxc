@@ -54,7 +54,7 @@ def pgk_x_lower(y):
 @helper
 def pgk_x_upper(y):
     return (
-        (arccsch(pgk_UB*y) + Integer(2)) *
+        (acsch(pgk_UB*y) + Integer(2)) *
         sum((pgk_d[i]*y**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))/sum((pgk_e[i]*y**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))
     )
 

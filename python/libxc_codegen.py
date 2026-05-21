@@ -25,7 +25,8 @@ import sympy as sp
 # use the Maple spellings) resolve them via `from libxc_codegen import *`.
 from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, atan2, sinh, cosh, tanh,
-    asinh, acosh, atanh, erf, erfc, legendre, sech, csch, coth,
+    asinh, acosh, atanh, acsch, asech, acoth,
+    erf, erfc, legendre, sech, csch, coth,
     chebyshevt, chebyshevu, LambertW,
     Eq, Ne, And, Or, Not, Integer, Float, Rational,
 )
@@ -463,6 +464,21 @@ class BesselI(sp.Function):
                 return BesselI(1, y)
             if n == 1:
                 return BesselI(0, y) - BesselI(1, y) / y
+        return sp.S.Zero                # order argument is not differentiated
+
+
+class BesselK(sp.Function):
+    """Modified Bessel function K_n(y), second kind. Backed by libxc's
+    xc_bessel_K0 / xc_bessel_K1 (via the functional's `replace:`
+    headers); derivatives use the recurrence K0' = -K1,
+    K1' = -K0 - K1/y, staying within n=0,1."""
+    def fdiff(self, argindex=1):
+        n, y = self.args
+        if argindex == 2:               # d/dy
+            if n == 0:
+                return -BesselK(1, y)
+            if n == 1:
+                return -BesselK(0, y) - BesselK(1, y) / y
         return sp.S.Zero                # order argument is not differentiated
 
 
@@ -1503,7 +1519,7 @@ __all__ = [
     "p_a_cam_alpha", "p_a_cam_beta", "params",
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
-    "xc_E1_scaled", "xc_erfcx", "BesselI", "zeta", "evalf",
+    "xc_E1_scaled", "xc_erfcx", "BesselI", "BesselK", "zeta", "evalf",
     "Eq", "Ne", "And", "Or", "Not",
     "Integer", "Float", "Rational",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
@@ -1511,7 +1527,7 @@ __all__ = [
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "atan2", "erf", "erfc", "LambertW", "legendre",
     "chebyshevt", "chebyshevu", "simplify",
-    "sech", "csch", "coth",
+    "sech", "csch", "coth", "acsch", "asech", "acoth",
     "helper", "param", "include", "define", "defined",
     "compile_module",
 ]

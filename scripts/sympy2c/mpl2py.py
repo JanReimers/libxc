@@ -47,6 +47,7 @@ def _strip_block_comment(text):
 # Maple name -> SymPy name rewrites
 _TRIG_MAP = {
     "arcsinh": "asinh", "arccosh": "acosh", "arctanh": "atanh",
+    "arccsch": "acsch", "arcsech": "asech", "arccoth": "acoth",
     "arcsin": "asin", "arccos": "acos", "arctan": "atan",
     "Zeta": "zeta",
     "ChebyshevT": "chebyshevt", "ChebyshevU": "chebyshevu",
