@@ -394,6 +394,30 @@ def _translate_piecewise_conds(expr):
   return expr
 
 
+def _fix_atan2(expr):
+  """Maple's 2-argument arctan(y, x) is atan2; the 1-argument form is
+  plain atan. The blind arctan -> atan trig rename cannot tell them
+  apart, so resolve it from the call's arity first."""
+  while True:
+    m = re.search(r'\barctan\(', expr)
+    if not m:
+      return expr
+    paren = m.end() - 1
+    depth, end = 0, -1
+    for k in range(paren, len(expr)):
+      if expr[k] == "(":
+        depth += 1
+      elif expr[k] == ")":
+        depth -= 1
+        if depth == 0:
+          end = k
+          break
+    if end < 0:
+      return expr
+    name = "atan2" if len(_split_args(expr[paren + 1:end])) == 2 else "atan"
+    expr = expr[:m.start()] + name + expr[paren:]
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
@@ -409,6 +433,7 @@ def _translate_expr(expr):
   expr = re.sub(r'\bPi\b', 'pi', expr)
   if _ORTHOPOLY[0]:                       # Maple orthopoly P -> legendre
     expr = re.sub(r'\bP\(', 'legendre(', expr)
+  expr = _fix_atan2(expr)                 # 2-arg arctan -> atan2
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   expr = _translate_iterators(expr)

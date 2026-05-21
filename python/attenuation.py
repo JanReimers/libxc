@@ -102,7 +102,7 @@ def attenuation_gau(a):
 
 @helper
 def att_yuk_aux1(a):
-    return atan(Integer(1), a)
+    return atan2(Integer(1), a)
 
 @helper
 def att_yuk_aux2(a):

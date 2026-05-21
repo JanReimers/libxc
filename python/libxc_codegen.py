@@ -24,7 +24,7 @@ import sympy as sp
 # Plain math functions re-exported so translated functional files (which
 # use the Maple spellings) resolve them via `from libxc_codegen import *`.
 from sympy import (  # noqa: F401
-    exp, log, sqrt, sin, cos, tan, atan, sinh, cosh, tanh,
+    exp, log, sqrt, sin, cos, tan, atan, atan2, sinh, cosh, tanh,
     asinh, acosh, atanh, erf, legendre, sech, csch, coth,
     Eq, Ne, And, Or, Not, Integer, Float, Rational,
 )
@@ -1397,7 +1397,7 @@ __all__ = [
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
     "enforce_smooth_lr",
     "exp", "log", "sqrt", "sin", "cos", "tan", "atan",
-    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "erf", "legendre",
+    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "atan2", "erf", "legendre",
     "sech", "csch", "coth",
     "helper", "param", "include", "define", "defined",
     "compile_module",
