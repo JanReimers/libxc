@@ -36,6 +36,23 @@ class my_piecewise3(sp.Function):
 
     nargs = 3
 
+    @classmethod
+    def eval(cls, c, t, e):
+        # A condition that has collapsed to a constant selects one branch
+        # outright. Folding it keeps the result an ordinary (real)
+        # expression instead of an opaque Function that SymPy refuses to
+        # compare ("Invalid comparison of non-real ...").
+        if c is sp.true:
+            return t
+        if c is sp.false:
+            return e
+
+    def _eval_is_real(self):
+        # Both branches are real-valued physical quantities, so the
+        # selector is real too. Declaring it lets SymPy compare
+        # expressions that contain a my_piecewise3.
+        return True
+
     def _eval_derivative(self, s):
         c, t, e = self.args
         return my_piecewise3(c, sp.diff(t, s), sp.diff(e, s))
@@ -48,6 +65,17 @@ class my_piecewise5(sp.Function):
     """
 
     nargs = 5
+
+    @classmethod
+    def eval(cls, c1, t1, c2, t2, e):
+        # Fold a constant first condition (see my_piecewise3.eval).
+        if c1 is sp.true:
+            return t1
+        if c1 is sp.false:
+            return my_piecewise3(c2, t2, e)
+
+    def _eval_is_real(self):
+        return True
 
     def _eval_derivative(self, s):
         c1, t1, c2, t2, e = self.args
