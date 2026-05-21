@@ -36,7 +36,9 @@ class Helper:
         self.expr = expr
         self.max_order = max_order
         self._sym_func = self._make_sym_func()
-        self._derivs = self._compute_all_derivs()
+        self._derivs = {(0,) * len(self.args): expr}
+        self._computed_order = 0
+        self.ensure_order(max_order)
 
     # -- symbolic call construction --------------------------------------
 
@@ -95,22 +97,25 @@ class Helper:
 
     # -- derivative computation ------------------------------------------
 
-    def _compute_all_derivs(self):
-        derivs = {}
-        derivs[(0,) * len(self.args)] = self.expr
-        for order in range(1, self.max_order + 1):
-            for idx in combinations_with_replacement(range(len(self.args)), order):
+    def ensure_order(self, order):
+        """Make sure _derivs holds every partial derivative up to total
+        `order`. Computed incrementally -- a helper nested inside another
+        can be needed beyond the generation order, so the depth is not
+        known until the dependency fixpoint has run."""
+        for o in range(self._computed_order + 1, order + 1):
+            for idx in combinations_with_replacement(
+                    range(len(self.args)), o):
                 mi = [0] * len(self.args)
                 for i in idx:
                     mi[i] += 1
                 mi = tuple(mi)
-                if mi in derivs:
+                if mi in self._derivs:
                     continue
                 e = self.expr
                 for i in idx:
                     e = sp.diff(e, self.args[i])
-                derivs[mi] = e
-        return derivs
+                self._derivs[mi] = e
+        self._computed_order = max(self._computed_order, order)
 
 
 class HelperCPrinter(LibxcCPrinter):

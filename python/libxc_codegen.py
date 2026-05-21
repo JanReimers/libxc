@@ -762,15 +762,51 @@ def _deriv_name(diff_vars, value_name="zk", base="F"):
     return prefix + "".join(parts)
 
 
-def _helper_slots(helper, max_order):
-    """Ordered multi-indices a helper exposes when generating to
-    `max_order`: value first, then every partial of total order <=
-    max_order. Both the helper emission and the call sites index `out`
+def _helper_order_map(helpers, max_order):
+    """Highest derivative order each helper must be emitted to.
+
+    A helper appearing in a kernel is needed at the generation
+    max_order; a helper nested inside another can be needed deeper,
+    because the enclosing helper's value may already reference it
+    differentiated (Leibniz/chain rule). Propagate to a fixpoint and
+    extend each helper's derivative table to the result."""
+    kmap = {id(h): max_order for h in helpers}
+    comp = {}                          # helper id -> {sub id: max pre-order}
+    for h in helpers:
+        m = {}
+        for a in h.expr.atoms(sp.Function):
+            cls = type(a)
+            if hasattr(cls, "helper"):
+                sid = id(cls.helper)
+                m[sid] = max(m.get(sid, 0), sum(cls.multiindex))
+        comp[id(h)] = m
+    cap = max_order + 8                # guard a helper-composition cycle
+    changed = True
+    while changed:
+        changed = False
+        for hid, subs in comp.items():
+            for sid, p in subs.items():
+                if sid not in kmap:
+                    continue
+                new = min(kmap[hid] + p, cap)
+                if new > kmap[sid]:
+                    kmap[sid] = new
+                    changed = True
+    for h in helpers:
+        h.ensure_order(kmap[id(h)])
+    return kmap
+
+
+def _helper_slots(helper, kmap):
+    """Ordered multi-indices a helper exposes -- value first, then every
+    partial up to the order the dependency fixpoint (kmap) found it is
+    needed at. The helper emission and every call site index `out`
     through this list, so they agree on slot numbers."""
-    return [mi for mi in sorted(helper._derivs) if sum(mi) <= max_order]
+    return [mi for mi in sorted(helper._derivs)
+            if sum(mi) <= kmap[id(helper)]]
 
 
-def _consolidate_helpers(exprs, max_order):
+def _consolidate_helpers(exprs, kmap):
     """Replace every helper-function application in `exprs` with an
     array-slot symbol, so each (helper, arguments) pair is evaluated by a
     single call that returns the value and all derivatives at once.
@@ -811,7 +847,7 @@ def _consolidate_helpers(exprs, max_order):
                     counter[0] += 1
                     groups[key] = arr
                     calls.append((arr, helper, args))
-                slot = _helper_slots(helper, max_order).index(cls.multiindex)
+                slot = _helper_slots(helper, kmap).index(cls.multiindex)
                 res = sp.Symbol(f"{arr}_{slot}")
         elif e.args:
             res = e.func(*[rw(a) for a in e.args])
@@ -823,13 +859,13 @@ def _consolidate_helpers(exprs, max_order):
     return calls, [rw(e) for e in exprs]
 
 
-def _emit_with_helpers(exprs, printer, max_order):
+def _emit_with_helpers(exprs, printer, kmap):
     """CSE `exprs` (which may contain helper applications) and return
     (lines, strs): C body lines declaring the CSE temporaries and the
     consolidated helper calls -- scheduled in dependency order so each
     call's arguments are ready -- and the printed C for each input
     expression."""
-    calls, exprs2 = _consolidate_helpers(exprs, max_order)
+    calls, exprs2 = _consolidate_helpers(exprs, kmap)
     flat_args = [a for (_, _, args) in calls for a in args]
     repl, reduced = sp.cse(flat_args + list(exprs2),
                            symbols=sp.numbered_symbols("t", start=1),
@@ -859,7 +895,7 @@ def _emit_with_helpers(exprs, printer, max_order):
             need = set().union(*(deps(a) for a in rargs)) if rargs else set()
             if not need <= done:
                 break
-            size = len(_helper_slots(helper, max_order))
+            size = len(_helper_slots(helper, kmap))
             argc = ", ".join(["p"] + [printer.doprint(a) for a in rargs])
             lines.append(f"  double {arr}[{size}];")
             lines.append(f"  {helper.name}({argc}, {arr});")
@@ -882,18 +918,18 @@ def _emit_with_helpers(exprs, printer, max_order):
     return lines, [printer.doprint(e) for e in red_body]
 
 
-def _emit_helper_c(h, printer, max_order):
+def _emit_helper_c(h, printer, kmap):
     """Emit a helper as one inline C routine that computes its value and
     every derivative up to `max_order` into the `out` array."""
     argnames = [a.name for a in h.args]
     vname = "f" if "f" not in argnames else "fval"
-    slots = _helper_slots(h, max_order)
+    slots = _helper_slots(h, kmap)
     names = []
     for mi in slots:
         dv = [argnames[j] for j, c in enumerate(mi) for _ in range(c)]
         names.append(_deriv_name(dv, value_name=vname, base=vname))
     decl, strs = _emit_with_helpers([h._derivs[mi] for mi in slots],
-                                    printer, max_order)
+                                    printer, kmap)
     arg_list = ", ".join(
         ["const xc_func_type *p"]
         + [f"double {a}" for a in argnames]
@@ -914,12 +950,12 @@ def _emit_helper_c(h, printer, max_order):
     return "\n".join(out)
 
 
-def _emit_outputs(outputs, printer, max_order):
+def _emit_outputs(outputs, printer, kmap):
     """Common kernel tail: emit the CSE temporaries and helper calls, the
     named derivative locals, and the guarded writes into the out struct.
     `outputs` is a list of (name, field, k, order, expr)."""
     decl, strs = _emit_with_helpers([e for _, _, _, _, e in outputs],
-                                    printer, max_order)
+                                    printer, kmap)
     lines = list(decl)
     lines.append("")
     for (name, _, _, _, _), s in zip(outputs, strs):
@@ -945,7 +981,7 @@ def _gga_partials(order_rho, order_sigma, n_rho, n_sigma):
     return [(r, s) for r in rho_combos for s in sigma_combos]
 
 
-def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
+def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
@@ -1013,7 +1049,7 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(rho_syms):
                 lines.append(f"  const double {s.name} = rho[{i}];")
             lines.append("")
-            lines += _emit_outputs(outputs, printer, max_order)
+            lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -1021,7 +1057,7 @@ def _emit_lda(f_func, max_order, params_struct, printer, spin_scaled=False):
     return bodies
 
 
-def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
+def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
@@ -1114,7 +1150,7 @@ def _emit_gga(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(sigma_syms):
                 lines.append(f"  const double {s.name} = sigma[{i}];")
             lines.append("")
-            lines += _emit_outputs(outputs, printer, max_order)
+            lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -1136,7 +1172,7 @@ def _mgga_partials(orders, nvars):
     return out
 
 
-def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
+def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
@@ -1257,7 +1293,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, spin_scaled=False):
             for i, s in enumerate(tau_syms):
                 lines.append(f"  const double {s.name} = tau[{i}];")
             lines.append("")
-            lines += _emit_outputs(outputs, printer, max_order)
+            lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -1337,10 +1373,15 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
 
     printer = _ParamPrefixPrinter()
 
+    # Highest derivative order each helper must be emitted to (a helper
+    # nested inside another can be needed beyond the generation order).
+    kmap = _helper_order_map(_LIBRARY_HELPERS + per_functional_helpers,
+                             max_order)
+
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
     bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
-                                        printer, spin_scaled)
+                                        printer, kmap, spin_scaled)
 
     family = type_str.split("_")[0] + "_exc"
     name = mod.__name__.split(".")[-1]
@@ -1358,9 +1399,9 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     out.append("/* ---- helpers ---- */")
     out.append("")
     for h in _LIBRARY_HELPERS:
-        out.append(_emit_helper_c(h, printer, max_order))
+        out.append(_emit_helper_c(h, printer, kmap))
     for h in per_functional_helpers:
-        out.append(_emit_helper_c(h, printer, max_order))
+        out.append(_emit_helper_c(h, printer, kmap))
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
     out.extend(bodies)
