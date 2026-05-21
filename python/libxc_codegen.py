@@ -571,39 +571,72 @@ def enforce_smooth_lr(f, a, a_cutoff, expansion_order):
 def helper(func):
     """Decorator: turn a Python function into a per-functional helper.
 
-    The decorated function is invoked once with sympy Symbols matching its
-    parameter names; its return value becomes the helper's symbolic
-    expression, from which all derivatives up to maple2c order are computed.
-    The decorator returns a callable that, when invoked, produces a sympy
-    Function call (so the helper can appear inside larger expressions and be
-    differentiated symbolically through fdiff).
+    Wrapping is *lazy*. The helper's symbolic expression is not built
+    when the decorator runs but on first use -- by which point the whole
+    math module, and every file it $includes, has finished loading. This
+    mirrors Maple, which resolves names at evaluation time: a functional
+    that $includes a fragment and then redefines one of its helpers
+    (e.g. gga_c_acgga overrides PBE's `tp`) then has the override take
+    effect everywhere, including inside the included fragment's own
+    helpers. Building eagerly at decoration time would instead bake in
+    whichever definition happened to be visible right then.
+
+    The decorator returns a proxy callable. Calling it resolves the
+    helper once (memoised) and yields either a sympy Function call -- so
+    the helper can appear unexpanded in larger expressions and be
+    differentiated through fdiff -- or, when it cannot be wrapped as a
+    standalone helper, the inlined expression.
     """
     sig = inspect.signature(func)
     # functional arguments (densities, reduced gradients, ...) are
     # real; declaring so lets SymPy differentiate e.g. Abs() cleanly.
     arg_syms = [sp.Symbol(name, real=True) for name in sig.parameters]
-    try:
-        expr = func(*arg_syms)
-    except (TypeError, AttributeError, IndexError, NameError):
-        # Cannot wrap this as a standalone helper, for one of:
-        #  - it takes a callable or array-valued argument (a higher-order
-        #    helper, or one indexing a param_array); the builder only
-        #    feeds plain scalar Symbols;
-        #  - it references a helper defined later in the file (Maple
-        #    resolves names lazily, the @helper builder eagerly).
-        # Fall back to inlining it: return the undecorated function,
-        # which works once called with real args.
-        return func
-    h = Helper(func.__name__, arg_syms, expr, max_order=4)
-    h._needs_params = any(
-        isinstance(s, sp.Symbol) and s.name.startswith("params_a_")
-        for s in expr.free_symbols
-    )
+    state = {"resolved": False}
+
+    def _resolve():
+        """Build the helper's expression (idempotent). Runs after the
+        module is fully loaded, so every name the body references binds
+        to its final, possibly overridden, definition."""
+        if state["resolved"]:
+            return
+        state["resolved"] = True
+        try:
+            expr = func(*arg_syms)
+        except (TypeError, AttributeError, IndexError, NameError):
+            # Cannot be wrapped as a standalone helper: it takes a
+            # callable or array-valued argument (a higher-order helper,
+            # or one indexing a param_array), and the builder only feeds
+            # plain scalar Symbols. Leaving _helper None makes the proxy
+            # inline the call instead.
+            return
+        h = Helper(func.__name__, arg_syms, expr, max_order=4)
+        h._needs_params = any(
+            isinstance(s, sp.Symbol) and s.name.startswith("params_a_")
+            for s in expr.free_symbols
+        )
+        _call._helper = h
 
     def _call(*args):
-        return h.call(*args)
+        _resolve()
+        # Maple `->` procedures silently drop surplus arguments; match
+        # that, so a helper called with extra args does not build a
+        # sympy Function of the wrong arity (which then breaks fdiff).
+        args = args[:len(arg_syms)]
+        if _call._helper is not None and any(
+                callable(a) or isinstance(a, _MapleList) for a in args):
+            # Called with a callable or list-valued argument -- a
+            # higher-order helper (e.g. op.py's op_b88_zab, which takes
+            # an exchange enhancement) or one taking a coefficient
+            # table. It cannot be a standalone C function; inline it.
+            _call._helper = None
+        if _call._helper is None:
+            return func(*args)
+        return _call._helper.call(*args)
+
     _call.__name__ = func.__name__
-    _call._helper = h
+    _call._is_helper_proxy = True
+    _call._resolve = _resolve
+    _call._helper = None
     return _call
 
 
@@ -1381,14 +1414,23 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     params_struct = getattr(mod, "PARAMS_STRUCT", None)
     spin_scaled = spin_density and _is_spin_scaled(mod)
 
-    # Per-functional helpers (collected from module namespace, in order).
+    # Per-functional helpers. Resolve every helper now that the module
+    # and all its $includes have finished loading, so each name in a
+    # helper body binds to its final (possibly overridden) definition.
+    for obj in list(vars(mod).values()):
+        if getattr(obj, "_is_helper_proxy", False):
+            obj._resolve()
+    # Collect the resolved helpers from the module namespace, in order.
     per_functional_helpers = []
-    for name, obj in vars(mod).items():
-        if callable(obj) and hasattr(obj, "_helper"):
-            h = obj._helper
-            if getattr(h, "_needs_params", False) and params_struct:
-                h.params_struct = params_struct
-            per_functional_helpers.append(h)
+    for name, obj in list(vars(mod).items()):
+        if not getattr(obj, "_is_helper_proxy", False):
+            continue
+        h = obj._helper
+        if h is None:                  # resolved to an inlined fallback
+            continue
+        if getattr(h, "_needs_params", False) and params_struct:
+            h.params_struct = params_struct
+        per_functional_helpers.append(h)
 
     printer = _ParamPrefixPrinter()
 
