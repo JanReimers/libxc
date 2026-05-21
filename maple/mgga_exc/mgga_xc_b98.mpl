@@ -31,9 +31,9 @@ b98_f := (rs, z, xs0, xs1, us0, us1, ts0, ts1) ->
     * b98_g( b98_gamma_x, params_a_c_x, b98_q(xs0, us0, ts0))
   + lda_x_spin(rs, -z)
     * b98_g( b98_gamma_x, params_a_c_x, b98_q(xs1, us1, ts1))
-  + lda_stoll_par(f_pw, rs,  z,  1)
+  + lda_stoll_par(f_pw, rs,  z)
     * b98_g(b98_gamma_ss, params_a_c_ss, b98_q(xs0, us0, ts0)) * Fermi_D(xs0, ts0)
-  + lda_stoll_par(f_pw, rs, -z, -1)
+  + lda_stoll_par(f_pw, rs, -z)
     * b98_g(b98_gamma_ss, params_a_c_ss, b98_q(xs1, us1, ts1)) * Fermi_D(xs1, ts1)
   + lda_stoll_perp(f_pw, rs, z)
     * b98_g(b98_gamma_ab, params_a_c_ab, (b98_q(xs0, us0, ts0) + b98_q(xs1, us1, ts1))/2):
