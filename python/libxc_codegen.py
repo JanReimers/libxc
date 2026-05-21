@@ -117,7 +117,7 @@ def _build_library_helper(name, args, expr, max_order=4):
 
 
 # opz_pow_n at exponent 4/3 (the only one the LDA/GGA-exchange path needs).
-_z = sp.Symbol("z")
+_z = sp.Symbol("z", real=True)
 _opz_pow_n_4_3_helper = _build_library_helper(
     "opz_pow_n_4_3", [_z],
     my_piecewise3(
@@ -141,7 +141,7 @@ def opz_pow_n(z, n):
 
 
 # z_thr -- zeta clamping helper.
-_zz = sp.Symbol("z")
+_zz = sp.Symbol("z", real=True)
 _z_thr_helper = _build_library_helper(
     "z_thr", [_zz],
     my_piecewise5(
@@ -158,7 +158,7 @@ def z_thr(z):
 
 # lda_x_spin -- 3D Slater per-spin exchange.
 _rs = sp.Symbol("rs", positive=True)
-_zs = sp.Symbol("z")
+_zs = sp.Symbol("z", real=True)
 _lda_x_spin_helper = _build_library_helper(
     "lda_x_spin", [_rs, _zs],
     LDA_X_FACTOR
@@ -560,7 +560,9 @@ def helper(func):
     differentiated symbolically through fdiff).
     """
     sig = inspect.signature(func)
-    arg_syms = [sp.Symbol(name) for name in sig.parameters]
+    # functional arguments (densities, reduced gradients, ...) are
+    # real; declaring so lets SymPy differentiate e.g. Abs() cleanly.
+    arg_syms = [sp.Symbol(name, real=True) for name in sig.parameters]
     try:
         expr = func(*arg_syms)
     except (TypeError, AttributeError, IndexError, NameError):
