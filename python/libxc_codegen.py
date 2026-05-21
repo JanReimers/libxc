@@ -57,6 +57,9 @@ p_a_dens_threshold = dens_threshold
 p_a_cam_omega = cam_omega          # range-separation parameter omega
 p_a_cam_alpha = cam_alpha          # CAM short-range mixing
 p_a_cam_beta = cam_beta            # CAM long-range mixing
+# the bare parameter struct pointer (passed to external
+# routines such as case21's xbspline); prints as `params`.
+params = sp.Symbol("params")
 
 DIMENSIONS = 3
 RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
@@ -447,6 +450,20 @@ class xc_erfcx(sp.Function):
     def fdiff(self, argindex=1):
         (y,) = self.args
         return 2 * y * xc_erfcx(y) - 2 / sp.sqrt(sp.pi)
+
+
+class BesselI(sp.Function):
+    """Modified Bessel function I_n(y). Backed by libxc's xc_bessel_I0 /
+    xc_bessel_I1 (via the functional's `replace:` headers); derivatives
+    use the recurrence I0' = I1, I1' = I0 - I1/y, staying within n=0,1."""
+    def fdiff(self, argindex=1):
+        n, y = self.args
+        if argindex == 2:               # d/dy
+            if n == 0:
+                return BesselI(1, y)
+            if n == 1:
+                return BesselI(0, y) - BesselI(1, y) / y
+        return sp.S.Zero                # order argument is not differentiated
 
 
 zeta = sp.zeta                    # Maple's Riemann Zeta
@@ -1441,10 +1458,10 @@ __all__ = [
     "b88_R_F", "b88_zss", "b88_zab",
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
-    "p_a_cam_alpha", "p_a_cam_beta",
+    "p_a_cam_alpha", "p_a_cam_beta", "params",
     "param_array", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
-    "xc_E1_scaled", "xc_erfcx", "zeta", "evalf",
+    "xc_E1_scaled", "xc_erfcx", "BesselI", "zeta", "evalf",
     "Eq", "Ne", "And", "Or", "Not",
     "Integer", "Float", "Rational",
     "maple_taylor", "maple_series", "convert", "diff", "maple_eval",
