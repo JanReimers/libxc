@@ -27,7 +27,7 @@ params_a_c_ab = param("c_ab")
 
 def f(rs, z, xt, xs0, xs1):
     return (
-        + b97_f(f_lda_x, Float('0.004'), params_a_c_x, Integer(0), [Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)],
+        + b97_f(f_lda_x, Float('0.004'), params_a_c_x, Integer(0), maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)]),
         rs, z, xs0, xs1)
         + b97_f(f_pw, Float('0.2'), params_a_c_ss, Float('0.006'), params_a_c_ab,
         rs, z, xs0, xs1)

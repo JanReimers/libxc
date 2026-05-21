@@ -57,7 +57,7 @@ def br89_mx(Q):
 def br89_f(x, u, t):
     return (
         - br89_v(br89_mx(br89_cQ(br89_Q(x, u, t))))/Integer(2) *
-        (Integer(1) + params_a_at*mgga_series_w([Integer(0), Integer(1), Integer(0), -Integer(2), Integer(0), Integer(1)], Integer(6), t))
+        (Integer(1) + params_a_at*mgga_series_w(maple_list([Integer(0), Integer(1), Integer(0), -Integer(2), Integer(0), Integer(1)]), Integer(6), t))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

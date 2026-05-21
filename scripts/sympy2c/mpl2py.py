@@ -418,6 +418,44 @@ def _fix_atan2(expr):
     expr = expr[:m.start()] + name + expr[paren:]
 
 
+def _wrap_lists(expr):
+  """Wrap Maple list literals [...] as maple_list([...]) so they keep
+  Maple's 1-based subscripting wherever they appear (a list passed as a
+  call argument is indexed 1-based inside the callee, e.g. b97.mpl's
+  b97_g). A '[' following an identifier, ')' or ']' is a subscript and
+  is left alone; an already-wrapped list is skipped."""
+  i = 0
+  while i < len(expr):
+    if expr[i] != "[":
+      i += 1
+      continue
+    j = i - 1
+    while j >= 0 and expr[j] in " \t\n":
+      j -= 1
+    if j >= 0 and (expr[j].isalnum() or expr[j] in "_)]"):
+      i += 1                              # subscript, not a literal
+      continue
+    if expr[:i].rstrip().endswith("maple_list("):
+      i += 1                              # already wrapped
+      continue
+    depth, end = 0, -1
+    for k in range(i, len(expr)):
+      if expr[k] in "([":
+        depth += 1
+      elif expr[k] in ")]":
+        depth -= 1
+        if depth == 0:
+          end = k
+          break
+    if end < 0:
+      break
+    expr = expr[:i] + "maple_list(" + expr[i:end + 1] + ")" + expr[end + 1:]
+    # advance only past the inserted `maple_list(`, so nested list rows
+    # of a matrix literal are wrapped too on the next iterations.
+    i += len("maple_list(")
+  return expr
+
+
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
@@ -437,6 +475,7 @@ def _translate_expr(expr):
   for maple_name, sympy_name in _TRIG_MAP.items():
     expr = re.sub(r'\b' + maple_name + r'\b', sympy_name, expr)
   expr = _translate_iterators(expr)
+  expr = _wrap_lists(expr)
   expr = _translate_piecewise_conds(expr)
   expr = _wrap_numbers(expr)
   return expr
