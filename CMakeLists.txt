@@ -52,7 +52,7 @@ option_with_print(DISABLE_FXC "Don't compile second derivative code" OFF)
 option_with_print(DISABLE_KXC "Don't compile third derivative code" ON)
 option_with_print(DISABLE_LXC "Don't compile fourth derivative code" ON)
 option_with_print(DISABLE_FHC "Disable enforcement of Fermi hole curvature?" OFF)
-option_with_print(XC_DEBUG "Add additional debugging code" OFF)
+option_with_print(XC_CHECK_NUMERICS "Check functional outputs for NaN/Inf and (where supported) trap FPEs during evaluation" OFF)
 option_with_print(XC_PROFILING "Enable additional profiling code" OFF)
 
 ######################### Process & Validate Options ###########################
@@ -75,6 +75,21 @@ int main() {
 if (HAVE_CBRT)
   add_definitions (-DHAVE_CBRT)
 endif (HAVE_CBRT)
+
+# check if feenableexcept exists (GNU extension, used by optional FPE
+# trapping in work_*_inc.c) and declare HAVE_FEENABLEEXCEPT if it does
+set(CMAKE_REQUIRED_LIBRARIES_BACKUP "${CMAKE_REQUIRED_LIBRARIES}")
+list(APPEND CMAKE_REQUIRED_LIBRARIES ${STANDARD_MATH_LIBRARY})
+check_c_source_compiles (
+  "#define _GNU_SOURCE 1
+#include <fenv.h>
+int main() {
+  return feenableexcept(0);
+}" HAVE_FEENABLEEXCEPT)
+set(CMAKE_REQUIRED_LIBRARIES "${CMAKE_REQUIRED_LIBRARIES_BACKUP}")
+if (HAVE_FEENABLEEXCEPT)
+  add_definitions (-DHAVE_FEENABLEEXCEPT)
+endif (HAVE_FEENABLEEXCEPT)
 
 # <<<  Build  >>>
 

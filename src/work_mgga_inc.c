@@ -12,9 +12,12 @@
  * @brief This file is to be included in MGGA functionals.
  */
 
-#ifdef XC_DEBUG
-#define __USE_GNU 1
+#if defined(XC_CHECK_NUMERICS) && defined(HAVE_FEENABLEEXCEPT)
 #include <fenv.h>
+/* feenableexcept is GNU-only and its declaration in <fenv.h> is gated
+   on _GNU_SOURCE, which we can't reliably set late from inside an
+   include file. Declare it manually instead. */
+extern int feenableexcept(int);
 #endif
 
 /* macro to simpligy accessing the variables */
@@ -107,9 +110,12 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
  xc_mgga_out_params *out)
 {
   traceRangePush(__func__);
-#ifdef XC_DEBUG
-    /* This throws an exception when floating point errors are encountered */
-    //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+#if defined(XC_CHECK_NUMERICS) && defined(HAVE_FEENABLEEXCEPT)
+    /* Trap floating-point errors so divisions by zero, invalid ops, and
+       overflow in the functional evaluation raise SIGFPE immediately.
+       Platforms without feenableexcept (macOS, Windows, ...) still get
+       the post-loop NaN/Inf scan below. */
+    feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 #endif
   if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
@@ -150,8 +156,9 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
     abort();
   }
 
-  /* check for NaNs */
-#ifdef XC_DEBUG
+  /* check for NaNs / Infs that survived the FPE trap (or the platform
+     lacks feenableexcept, e.g. macOS) and print a reproducer line */
+#ifdef XC_CHECK_NUMERICS
   for(size_t ip = 0; ip < np; ip++){
     const xc_dimensions *dim = &(p->dim);
     int ii, is_OK = 1;

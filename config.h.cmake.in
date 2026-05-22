@@ -18,7 +18,7 @@
 #define HAVE_CUDA 1
 #endif
 
-#cmakedefine XC_DEBUG
+#cmakedefine XC_CHECK_NUMERICS
 #cmakedefine XC_PROFILING
 
 #include <stdio.h>
