@@ -261,6 +261,26 @@ endif()
 
 add_subdirectory(examples)
 
+# Developer targets to regenerate bookkeeping files from the Maple sources
+# and BibTeX bibliography. These write into the source tree and are not
+# part of the default build; invoke explicitly with e.g. `make funcs` /
+# `make references`. Mirrors the Autotools targets in src/Makefile.am
+# and Makefile.am. Only created if a Python 3 interpreter is found.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_custom_target(funcs
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/get_functional_info.py --srcdir=${PROJECT_SOURCE_DIR}/src
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/src
+    COMMENT "Regenerating functional registry files from Maple sources"
+    VERBATIM)
+
+  add_custom_target(references
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/get_references.py ${PROJECT_SOURCE_DIR}/libxc.bib
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/src
+    COMMENT "Regenerating references.c/references.h from libxc.bib"
+    VERBATIM)
+endif()
+
 # <<<  Install  >>>
 
 # by default, headers NOT namespace protected
