@@ -207,6 +207,7 @@ XT2S = _R3(1, 2) * (sp.Integer(3) * sp.pi**2) ** _R3(-1, 3)
 X2S_2D = _R3(1, 2) * (sp.Integer(4) * sp.pi) ** _R3(-1, 2)
 X_FACTOR_2D_C = sp.Integer(8) / (3 * sp.sqrt(sp.pi))
 DBL_EPSILON = sp.Symbol("DBL_EPSILON", positive=True)
+DBL_MIN = sp.Symbol("DBL_MIN", positive=True)
 
 
 # --- differentiable min / max / abs (mirror m_min, m_max, m_abs) ---
@@ -501,8 +502,15 @@ def evalf(x):
 def maple_taylor(expr, var, point, order):
     """Maple taylor()/series(): the series of `expr` about var=point,
     carried to `order`. The O() term is kept; convert(..., polynom)
-    drops it."""
-    return sp.series(expr, var, point, n=order)
+    drops it.
+
+    Helper applications are inlined to their concrete bodies first.
+    SymPy cannot asymptotically expand an opaque @helper application at
+    an infinite point ("Asymptotic expansion of <helper> ... is not
+    implemented"); and even at a finite point Maple's taylor() expands
+    the actual formula, not the formal series of an undefined function.
+    Inlining makes both cases see the concrete expression."""
+    return sp.series(_deep_inline(expr), var, point, n=order)
 
 
 maple_series = maple_taylor
@@ -1683,7 +1691,7 @@ __all__ = [
     "my_piecewise3", "my_piecewise5",
     "X2S", "XT2S", "X2S_2D", "X_FACTOR_C", "X_FACTOR_2D_C",
     "LDA_X_FACTOR", "K_FACTOR_C", "M_C",
-    "RS_FACTOR", "DIMENSIONS", "pi", "DBL_EPSILON",
+    "RS_FACTOR", "DIMENSIONS", "pi", "DBL_EPSILON", "DBL_MIN",
     "MU_GE", "MU_PBE", "KAPPA_PBE",
     "p_a_zeta_threshold", "p_a_dens_threshold",
     "r_ws", "n_total", "n_spin", "sigma_spin", "screen_dens",
