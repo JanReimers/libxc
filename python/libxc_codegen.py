@@ -17,7 +17,8 @@ import inspect
 import os
 import re
 import sys
-from itertools import combinations_with_replacement
+from functools import partial
+from itertools import combinations_with_replacement, product
 
 import sympy as sp
 
@@ -1240,6 +1241,16 @@ def _mgga_partials(orders, nvars):
     return out
 
 
+def _mixed_partials(orders, nvars):
+    """Every mixed-partial index combination across a set of variable
+    groups: pick orders[g] derivatives (with repetition) from the
+    nvars[g] variables of group g. Returns a list of tuples, each a
+    per-group tuple of chosen 0-based indices, in the component order
+    libxc's xc_*_out_params arrays use."""
+    groups = [_comb_with_repl(nv, o) for nv, o in zip(nvars, orders)]
+    return [tuple(combo) for combo in product(*groups)]
+
+
 def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
     bodies = []
     for spinmode in ("unpol", "pol"):
@@ -1369,10 +1380,171 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
     return bodies
 
 
+# Per-family configuration for the *_vxc emitter: the libxc kernel
+# signature and the (field-name, per-group derivative-count) table at
+# each derivative order. The group order is (rho, sigma, lapl, tau);
+# only the leading rho count is consulted, to skip rho-free outputs.
+_VXC_CONFIG = {
+    "lda": dict(
+        sig=("const xc_func_type *p, size_t ip, const double *rho, "
+             "xc_lda_out_params *out"),
+        fields={o: [(LDA_FIELDS[o][0], (o,))] for o in range(1, 5)},
+    ),
+    "gga": dict(
+        sig=("const xc_func_type *p, size_t ip, const double *rho, "
+             "const double *sigma, xc_gga_out_params *out"),
+        fields={o: [(f, (oR, oS)) for f, oR, oS in GGA_FIELDS[o]]
+                for o in range(1, 5)},
+    ),
+    "mgga": dict(
+        sig=("const xc_func_type *p, size_t ip, const double *rho, "
+             "const double *sigma, const double *lapl, const double *tau, "
+             "xc_mgga_out_params *out"),
+        fields={o: [(f, tuple(c)) for f, *c in MGGA_FIELDS[o]]
+                for o in range(1, 5)},
+    ),
+}
+
+
+def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
+              spin_scaled=False):
+    """Generate C for a *_vxc functional, whose math file defines f(...)
+    as the exchange-correlation potential itself, not the energy.
+
+    Such functionals (model potentials like LB94, BJ06/TB09) have no
+    energy density. The lowest output is the potential vrho; the higher
+    ones -- v2rho2, v2rhosigma, ... -- are its derivatives, so a libxc
+    output of derivative order K is the (K-1)-th derivative of f. The
+    spin-down potential is f evaluated with the two spin channels
+    exchanged.
+
+    Outputs with no rho derivative (vsigma, vtau, ...) have no meaning
+    for a potential-valued f and are skipped, mirroring maple2c's
+    work_*_vxc. spin_scaled never applies here -- a model potential
+    does not route through the spin-scaling wrappers -- and is accepted
+    only for a uniform dispatch signature."""
+    cfg = _VXC_CONFIG[family]
+    # f is already a first-order quantity, so VXC is the lowest order;
+    # clamp to the [VXC, LXC] range libxc's out-params can hold.
+    top = min(max(max_order, 1), 4)
+    bodies = []
+    for spinmode in ("unpol", "pol"):
+        unpol = spinmode == "unpol"
+        na = sp.Symbol("na", positive=True)
+        nb = sp.Symbol("nb", positive=True)
+        rho_syms = [na] if unpol else [na, nb]
+        n_tot = na if unpol else na + nb
+        rs = RS_FACTOR / n_tot ** sp.Rational(1, 3)
+        z = sp.S.Zero if unpol else (na - nb) / n_tot
+        groups = [rho_syms]
+        input_lines = [f"  const double {s.name} = rho[{i}];"
+                       for i, s in enumerate(rho_syms)]
+
+        if family == "lda":
+            pot_up = f_func(rs, z)
+            pot_dn = None if unpol else f_func(rs, -z)
+        else:
+            gaa = sp.Symbol("gaa", positive=True)
+            gab = sp.Symbol("gab")
+            gbb = sp.Symbol("gbb", positive=True)
+            sigma_syms = [gaa] if unpol else [gaa, gab, gbb]
+            groups.append(sigma_syms)
+            input_lines += [f"  const double {s.name} = sigma[{i}];"
+                            for i, s in enumerate(sigma_syms)]
+            if unpol:
+                xt = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs0 = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
+                xs1 = xs0
+            else:
+                xt = (sp.sqrt(gaa + 2 * gab + gbb)
+                      / n_tot ** sp.Rational(4, 3))
+                xs0 = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
+                xs1 = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
+
+            if family == "gga":
+                pot_up = f_func(rs, z, xt, xs0, xs1)
+                pot_dn = None if unpol else f_func(rs, -z, xt, xs1, xs0)
+            else:  # mgga
+                la = sp.Symbol("la")
+                lb = sp.Symbol("lb")
+                ta = sp.Symbol("ta", positive=True)
+                tb = sp.Symbol("tb", positive=True)
+                lapl_syms = [la] if unpol else [la, lb]
+                tau_syms = [ta] if unpol else [ta, tb]
+                groups += [lapl_syms, tau_syms]
+                input_lines += [f"  const double {s.name} = lapl[{i}];"
+                                for i, s in enumerate(lapl_syms)]
+                input_lines += [f"  const double {s.name} = tau[{i}];"
+                                for i, s in enumerate(tau_syms)]
+                if unpol:
+                    u0 = (la / 2) / (na / 2) ** sp.Rational(5, 3)
+                    t0 = (ta / 2) / (na / 2) ** sp.Rational(5, 3)
+                    u1, t1 = u0, t0
+                else:
+                    u0 = la / na ** sp.Rational(5, 3)
+                    u1 = lb / nb ** sp.Rational(5, 3)
+                    t0 = ta / na ** sp.Rational(5, 3)
+                    t1 = tb / nb ** sp.Rational(5, 3)
+                pot_up = f_func(rs, z, xt, xs0, xs1, u0, u1, t0, t1)
+                pot_dn = (None if unpol else
+                          f_func(rs, -z, xt, xs1, xs0, u1, u0, t1, t0))
+
+        pot_up = simplify_conditions(pot_up)
+        if pot_dn is not None:
+            pot_dn = simplify_conditions(pot_dn)
+        nvars = tuple(len(g) for g in groups)
+
+        for top_order in range(1, top + 1):
+            order_name = ORDER_NAMES[top_order]
+
+            outputs = []
+            for o in range(1, top_order + 1):
+                for field, counts in cfg["fields"][o]:
+                    if counts[0] < 1:      # rho-free output: no vxc form
+                        continue
+                    for k, idxs in enumerate(
+                            _mixed_partials(counts, nvars)):
+                        ridx = idxs[0]
+                        # Spend one rho derivative to descend onto the
+                        # potential; its spin channel selects vrho_0/1.
+                        expr = pot_up if ridx[0] == 0 else pot_dn
+                        rest = (ridx[1:],) + idxs[1:]
+                        for grp, gidx in zip(groups, rest):
+                            for i in gidx:
+                                expr = sp.diff(expr, grp[i])
+                        outputs.append((f"{field}_{k}", field, k, o, expr))
+
+            lines = [
+                f"#ifndef XC_DONT_COMPILE_{order_name}",
+                "GPU_DEVICE_FUNCTION static inline void",
+                f"func_{order_name.lower()}_{spinmode}({cfg['sig']})",
+                "{",
+            ]
+            if params_struct:
+                lines += [
+                    f"  {params_struct} *params;",
+                    "",
+                    "  assert(p->params != NULL);",
+                    f"  params = ({params_struct} *)(p->params);",
+                    "",
+                ]
+            lines += input_lines
+            lines.append("")
+            lines += _emit_outputs(outputs, printer, kmap)
+            lines.append("}")
+            lines.append("#endif")
+            lines.append("")
+            bodies.append("\n".join(lines))
+    return bodies
+
+
 _FAMILY_DISPATCH = {
     "lda_exc": _emit_lda,
     "gga_exc": _emit_gga,
     "mgga_exc": _emit_mgga,
+    "lda_vxc": partial(_emit_vxc, "lda"),
+    "gga_vxc": partial(_emit_vxc, "gga"),
+    "mgga_vxc": partial(_emit_vxc, "mgga"),
 }
 
 
@@ -1460,7 +1632,7 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
                                         printer, kmap, spin_scaled)
 
-    family = type_str.split("_")[0] + "_exc"
+    family = type_str          # the python/<family>/ dir matches TYPE
     name = mod.__name__.split(".")[-1]
 
     out = []
@@ -1470,8 +1642,19 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     out.append(f"  scripts/sympy2c/compile.py {name}")
     out.append("*/")
     out.append("")
-    out.append(f"#define maple2c_order {max_order}")
-    out.append(f"#define MAPLE2C_FLAGS ({HAVE_FLAGS})")
+    # A *_vxc functional defines the potential directly: it has no
+    # energy (EXC) output, and its potential is already a first-order
+    # quantity, so the generated orders run VXC..LXC rather than
+    # EXC..LXC.
+    if type_str.endswith("_vxc"):
+        mc_order = min(max(max_order, 1), 4)
+        have_flags = " | ".join(f"XC_FLAGS_I_HAVE_{o}"
+                                for o in ORDER_NAMES[1:])
+    else:
+        mc_order = max_order
+        have_flags = HAVE_FLAGS
+    out.append(f"#define maple2c_order {mc_order}")
+    out.append(f"#define MAPLE2C_FLAGS ({have_flags})")
     out.append("")
     out.append("/* ---- helpers ---- */")
     out.append("")
