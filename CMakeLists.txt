@@ -27,6 +27,10 @@ if(ENABLE_HIP)
   enable_language(HIP)
 endif()
 
+# Loaded early so install-directory variables (CMAKE_INSTALL_INCLUDEDIR
+# etc.) are available when option defaults are computed below.
+include(GNUInstallDirs)
+
 ################################### Options ####################################
 include(psi4OptionsTools)
 option_with_default(CMAKE_BUILD_TYPE "Build type" Release)
@@ -43,6 +47,7 @@ if((${BUILD_SHARED_LIBS}) AND NOT ${BUILD_FPIC})
 endif()
 option_with_default(NAMESPACE_INSTALL_INCLUDEDIR "Location within CMAKE_INSTALL_INCLUDEDIR to which headers are installed (e.g., /libxc)" /)
 option_with_print(ENABLE_FORTRAN "Build Fortran 2003 interface" OFF)
+option_with_default(FORTRAN_MODULE_INSTALL_DIR "Install location for Fortran .mod files (defaults to the header install dir, matching --with-custom-fmoddir from Autotools)" "${CMAKE_INSTALL_INCLUDEDIR}${NAMESPACE_INSTALL_INCLUDEDIR}")
 option_with_print(ENABLE_PYTHON "Install Python API interface" OFF)
 if(${ENABLE_PYTHON} AND NOT ${BUILD_SHARED_LIBS})
   message(FATAL_ERROR "ENABLE_PYTHON ON requires BUILD_SHARED_LIBS ON because only shared libraries can be dynamically loaded")
@@ -59,7 +64,6 @@ option_with_print(XC_PROFILING "Enable additional profiling code" OFF)
 include(autocmake_safeguards)
 
 ################################# Main Project #################################
-include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
 set(PN ${PROJECT_NAME})
@@ -344,7 +348,7 @@ if(ENABLE_FORTRAN)
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}${NAMESPACE_INSTALL_INCLUDEDIR})
   install(FILES "${PROJECT_BINARY_DIR}/xc_f03_lib_m.mod" "${PROJECT_BINARY_DIR}/xc_f03_funcs_m.mod"
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}${NAMESPACE_INSTALL_INCLUDEDIR})
+    DESTINATION ${FORTRAN_MODULE_INSTALL_DIR})
   if(NOT MSVC)
     install(FILES ${PROJECT_BINARY_DIR}/libxcf03.pc
       DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig/)
