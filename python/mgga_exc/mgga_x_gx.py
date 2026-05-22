@@ -44,12 +44,11 @@ def gx_gx0(a):
 def gx_gx1(a):
     return Integer(1) + (Integer(1) - params_a_alphainf)*(Integer(1) - a)/(Integer(1) + a)
 
+# gx_gx0 and gx_gx1 both equal 1 at a = 1, so this switch is C0
+
 @helper
 def gx_f_a(a):
-    return (
-        + gx_gx0(a)*Heaviside(Integer(1) - a)
-        + gx_gx1(a)*Heaviside(a - Integer(1))
-    )
+    return my_piecewise3(a < Integer(1), gx_gx0(a), gx_gx1(a))
 
 @helper
 def gx_f(x, u, t):
