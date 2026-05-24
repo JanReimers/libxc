@@ -15,16 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_T = param("T")
-params_a_thetaParam = param("thetaParam")
-params_a_b_0_ = param("b_0_")
-params_a_c_0_ = param("c_0_")
-params_a_d_0_ = param("d_0_")
-params_a_e_0_ = param("e_0_")
-params_a_b_1_ = param("b_1_")
-params_a_c_1_ = param("c_1_")
-params_a_d_1_ = param("d_1_")
-params_a_e_1_ = param("e_1_")
+params_a_T = param_default("T")
+params_a_thetaParam = param_default("thetaParam")
+params_a_b_0_ = param_default("b_0_")
+params_a_c_0_ = param_default("c_0_")
+params_a_d_0_ = param_default("d_0_")
+params_a_e_0_ = param_default("e_0_")
+params_a_b_1_ = param_default("b_1_")
+params_a_c_1_ = param_default("c_1_")
+params_a_d_1_ = param_default("d_1_")
+params_a_e_1_ = param_default("e_1_")
 
 g = maple_list([Integer(2)/Integer(3), -Float('0.0139261'), Float('0.183208')])
 

@@ -11,9 +11,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_tca')
-
 y = Symbol("y")
+
+include('gga_c_tca')
 
 # 4th order Taylor expansion of sinc(x) at x=0
 

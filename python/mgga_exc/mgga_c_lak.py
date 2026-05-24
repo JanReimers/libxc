@@ -10,12 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+y = Symbol("y")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
 include('mgga_x_lak')
-
-y = Symbol("y")
 
 # parameters from page 4 of SI
 

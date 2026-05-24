@@ -9,12 +9,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_n = param("n")
-params_a_omega = param_array("omega")
-params_a_a = param_array("a")
-params_a_b = param_array("b")
-params_a_c = param_array("c")
-params_a_d = param_array("d")
+params_a_n = param_default("n")
+params_a_omega = param_default("omega")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+params_a_c = param_default("c")
+params_a_d = param_default("d")
 
 @helper
 def XX(z, xs):

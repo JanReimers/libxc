@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_cx_local = param_array("cx_local")
-params_a_cx_nlocal = param_array("cx_nlocal")
+params_a_cx_local = param_default("cx_local")
+params_a_cx_nlocal = param_default("cx_nlocal")
 
 hcth_coeff_a = maple_list([Integer(0), Integer(1), Integer(0), -Integer(2), Integer(0), Integer(1)])
 

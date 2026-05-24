@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_k_csk')
+params_a_csk_cp = param_default("csk_cp")
+params_a_csk_cq = param_default("csk_cq")
 
-params_a_csk_cp = param("csk_cp")
-params_a_csk_cq = param("csk_cq")
+include('mgga_k_csk')
 
 # Equation (21)
 

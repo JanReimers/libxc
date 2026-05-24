@@ -78,8 +78,10 @@ kss0_r1 = Float('1.089338848')
 
 kss0_r2 = Float('0.655638823')
 
+# gr is unused -- kss0 depends only on rs
+
 @helper
-def kss0(rs, gr):
+def kss0(rs):
     return (
         + kss0_k0
         + kss0_k1*(Integer(1) - exp(-kss0_r1*sqrt(rs)))

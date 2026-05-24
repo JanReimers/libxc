@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_c1 = param("c1")
-params_a_c2 = param("c2")
-params_a_c3 = param("c3")
-params_a_c4 = param("c4")
-params_a_c5 = param("c5")
+params_a_c1 = param_default("c1")
+params_a_c2 = param_default("c2")
+params_a_c3 = param_default("c3")
+params_a_c4 = param_default("c4")
+params_a_c5 = param_default("c5")
 
 # Equation (26)
 

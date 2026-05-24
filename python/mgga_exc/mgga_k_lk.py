@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_kappa = param("kappa")
+params_a_kappa = param_default("kappa")
 
 @helper
 def lk_p(x):

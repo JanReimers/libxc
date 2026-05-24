@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
-params_a_omega = param("omega")
+params_a_beta = param_default("beta")
+params_a_gamma = param_default("gamma")
+params_a_omega = param_default("omega")
 
 if defined('gga_x_b86_mgc_params'):
   params_a_beta = Float('0.00375')/X_FACTOR_C

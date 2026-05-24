@@ -11,11 +11,19 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_scan')
+params_a_c1 = param_default("c1")
+params_a_c2 = param_default("c2")
+params_a_d = param_default("d")
 
-params_a_c1 = param("c1")
-params_a_c2 = param("c2")
-params_a_d = param("d")
+# revSCAN f_alpha parameters: bake before $include "mgga_c_scan.mpl"
+# so the scan helpers see these values, and $define the sentinel
+# that suppresses mgga_c_scan's own bake of the SCAN defaults.
+params_a_c1 = Float('1.131')
+params_a_c2 = Float('1.7')
+params_a_d = Float('1.37')
+define('_mgga_c_scan_f_alpha_baked')
+
+include('mgga_c_scan')
 
 # we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan
 # eq 1
@@ -43,13 +51,5 @@ scan_b1c = Float('0.030197')
 scan_b2c = Float('0.06623')
 
 scan_b3c = Float('0.16672')
-
-# and the parameters of f_alpha
-
-params_a_c1 = Float('1.131')
-
-params_a_c2 = Float('1.7')
-
-params_a_d = Float('1.37')
 
 TYPE = "mgga_exc"

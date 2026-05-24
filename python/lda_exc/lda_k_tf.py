@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_ax = param("ax")
+params_a_ax = param_default("ax")
 
 @helper
 def f_zeta_k(z):

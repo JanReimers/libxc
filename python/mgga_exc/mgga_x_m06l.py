@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_d = param_default("d")
+params_a_a = param_default("a")
+
 define('gga_x_pbe_params')
 include('gga_x_pbe')
 include('gvt4')
-
-params_a_d = param("d")
-params_a_a = param("a")
 
 m06_alpha = Float('0.00186726')
 

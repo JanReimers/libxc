@@ -20,14 +20,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_x_erf')
-include('lda_x_erf')
-
-params_a_kappa = param("kappa")
-params_a_b_PBE = param("b_PBE")
-params_a_ax = param("ax")
+params_a_kappa = param_default("kappa")
+params_a_b_PBE = param_default("b_PBE")
+params_a_ax = param_default("ax")
 
 # short-range LDA is the basis of short-range PBE
+include('lda_x_erf')
 
 #
 # in short-range PBE, the constant b is now mu-dependent.
@@ -102,6 +100,8 @@ def nu_2(rs, z):
 @helper
 def pbe_x_erf_gws_Fx(rs, z, s):
     return Integer(1) + pbe_x_erf_gws_kappa_fx(rs,z)*(Integer(1) - pbe_x_erf_gws_kappa_fx(rs,z)/(pbe_x_erf_gws_kappa_fx(rs,z) + pbe_x_erf_gws_b_mod(nu_2(rs,z))*s**Integer(2)))
+
+include('lda_x_erf')
 
 # first part of eq. (3)
 

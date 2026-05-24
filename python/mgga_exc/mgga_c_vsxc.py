@@ -15,20 +15,21 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_alpha_ss = param_default("alpha_ss")
+params_a_dss = param_default("dss")
+params_a_alpha_ab = param_default("alpha_ab")
+params_a_dab = param_default("dab")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-include('gvt4')
 
-params_a_alpha_ss = param("alpha_ss")
-params_a_dss = param("dss")
-params_a_alpha_ab = param("alpha_ab")
-params_a_dab = param("dab")
+include('gvt4')
 
 @helper
 def vsxc_comp(rs, z, spin, xs, ts):
     return (
-        + lda_stoll_par(f_pw, rs,  z,  Integer(1))
+        + lda_stoll_par(f_pw, rs,  z)
         * gtv4(params_a_alpha_ss, params_a_dss, xs, Integer(2)*(ts - K_FACTOR_C))
         * Fermi_D(xs, ts)
     )

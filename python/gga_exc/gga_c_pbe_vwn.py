@@ -16,12 +16,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_beta = param_default("beta")
+params_a_gamma = param_default("gamma")
+params_a_BB = param_default("BB")
+
 include('lda_c_vwn')
-
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
-params_a_BB = param("BB")
-
 if defined('gga_c_pbe_params'):
   params_a_beta = Float('0.06672455060314922')
   params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)

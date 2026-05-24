@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_csi_HF = param_default("csi_HF")
+params_a_a = param_default("a")
+
 define('gga_x_pbe_params')
 include('gga_x_pbe')
-
-params_a_csi_HF = param("csi_HF")
-params_a_a = param("a")
 
 @helper
 def m05_f(x, u, t):

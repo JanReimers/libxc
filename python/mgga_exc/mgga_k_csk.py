@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_csk_a = param("csk_a")
+params_a_csk_a = param_default("csk_a")
 
 @helper
 def csk_p(x):
@@ -45,7 +45,7 @@ def csk_z(p, q):
 
 @helper
 def csk_I_negz(z):
-    return (Integer(1) - exp(-Integer(1)/abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
+    return (Integer(1) - exp(-Integer(1)/m_abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
 
 csk_I_cutoff_small = (-log(DBL_EPSILON))**(-Integer(1)/params_a_csk_a)
 

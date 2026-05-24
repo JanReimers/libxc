@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_pgslb_mu = param("pgslb_mu")
-params_a_pgslb_beta = param("pgslb_beta")
+params_a_pgslb_mu = param_default("pgslb_mu")
+params_a_pgslb_beta = param_default("pgslb_beta")
 
 # Equation (4) and (8)
 

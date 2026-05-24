@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_fc = param("fc")
-params_a_q = param("q")
+params_a_fc = param_default("fc")
+params_a_q = param_default("q")
 
 ml1_C = Float('6.187335')
 
@@ -73,7 +73,7 @@ def ml1_Q(rs, z):
 def ml1_f(rs, z):
     return (
         n_total(rs) *
-        my_piecewise3(Integer(1) - abs(z) <= p_a_zeta_threshold, Integer(0), (Integer(1) - z**Integer(2))/Integer(4) * ml1_Q(rs, z_thr(z)))
+        my_piecewise3(Integer(1) - m_abs(z) <= p_a_zeta_threshold, Integer(0), (Integer(1) - z**Integer(2))/Integer(4) * ml1_Q(rs, z_thr(z)))
     )
 
 def f(rs, z):

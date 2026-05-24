@@ -16,12 +16,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_alpha = param_default("alpha")
+params_a_gamma = param_default("gamma")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-
-params_a_alpha = param("alpha")
-params_a_gamma = param("gamma")
 
 @helper
 def XX(s):

@@ -16,12 +16,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_ap = param("ap")
-params_a_bp = param("bp")
-params_a_cp = param("cp")
-params_a_af = param("af")
-params_a_bf = param("bf")
-params_a_cf = param("cf")
+params_a_ap = param_default("ap")
+params_a_bp = param_default("bp")
+params_a_cp = param_default("cp")
+params_a_af = param_default("af")
+params_a_bf = param_default("bf")
+params_a_cf = param_default("cf")
 
 @helper
 def e0(rs):

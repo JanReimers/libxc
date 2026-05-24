@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_sogga11_a = param_default("sogga11_a")
+params_a_sogga11_b = param_default("sogga11_b")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-
-params_a_sogga11_a = param_array("sogga11_a")
-params_a_sogga11_b = param_array("sogga11_b")
 
 mbeta = Float('15.75592')*Float('0.004235')
 

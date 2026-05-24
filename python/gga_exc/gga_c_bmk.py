@@ -15,12 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_c_ss = param_default("c_ss")
+params_a_c_ab = param_default("c_ab")
+
 define('lda_c_pw_params')
 include('lda_c_pw')
-include('b97')
 
-params_a_c_ss = param("c_ss")
-params_a_c_ab = param("c_ab")
+include('b97')
 
 def f(rs, z, xt, xs0, xs1):
     return (

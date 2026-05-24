@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_aa = param("aa")
-params_a_bb = param("bb")
-params_a_cc = param("cc")
+params_a_aa = param_default("aa")
+params_a_bb = param_default("bb")
+params_a_cc = param_default("cc")
 
 if defined('gga_x_rpw86_params'):
   params_a_aa = Integer(15)*Float('0.1234')

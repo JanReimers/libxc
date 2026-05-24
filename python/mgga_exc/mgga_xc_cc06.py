@@ -12,6 +12,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 define('lda_c_pw_params')
 include('lda_c_pw')
+
 define('lda_x_params')
 include('lda_x')
 

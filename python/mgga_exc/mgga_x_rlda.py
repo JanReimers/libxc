@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_prefactor = param("prefactor")
+params_a_prefactor = param_default("prefactor")
 
 # the extra factor of 1/2 comes from the spin sum rule
 

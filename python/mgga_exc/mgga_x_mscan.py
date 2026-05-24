@@ -15,6 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+# mscan depends on the total reduced gradient xt, so it does not obey
+# exact spin scaling; keep it off the spin-density evaluation path.
+# spin_scaled: false
+
 include('mgga_x_scan')
 
 # compute sigma1 from xs0, xs1 and xt

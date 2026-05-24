@@ -15,13 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_gamma = param_array("gamma")
-params_a_beta1 = param_array("beta1")
-params_a_beta2 = param_array("beta2")
-params_a_a = param_array("a")
-params_a_b = param_array("b")
-params_a_c = param_array("c")
-params_a_d = param_array("d")
+params_a_gamma = param_default("gamma")
+params_a_beta1 = param_default("beta1")
+params_a_beta2 = param_default("beta2")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+params_a_c = param_default("c")
+params_a_d = param_default("d")
 
 if defined('lda_c_pz_params'):
   params_a_gamma = maple_list([-Float('0.1423'), -Float('0.0843')])

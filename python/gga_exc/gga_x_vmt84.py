@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_vmt')
+params_a_alpha = param_default("alpha")
 
-params_a_alpha = param("alpha")
+include('gga_x_vmt')
 
 @helper
 def vmt84_f0(s):

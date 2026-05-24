@@ -16,8 +16,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_c = param("c")
-params_a_alpha = param("alpha")
+params_a_c = param_default("c")
+params_a_alpha = param_default("alpha")
 
 am05_d = Float('28.23705740248932030511071641312341561894')
 

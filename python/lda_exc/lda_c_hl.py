@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_hl_r = param_array("hl_r")
-params_a_hl_c = param_array("hl_c")
+params_a_hl_r = param_default("hl_r")
+params_a_hl_c = param_default("hl_c")
 
 if defined('lda_c_vbh_params'):
   params_a_hl_r = maple_list([Integer(30), Float('75.0')])

@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a = param("a")
-params_a_c1 = param("c1")
-params_a_c2 = param("c2")
-params_a_c3 = param("c3")
+params_a_a = param_default("a")
+params_a_c1 = param_default("c1")
+params_a_c2 = param_default("c2")
+params_a_c3 = param_default("c3")
 
 @helper
 def mpbe_f0(s):

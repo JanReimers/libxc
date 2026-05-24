@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_pg_mu = param("pg_mu")
+params_a_pg_mu = param_default("pg_mu")
 
 @helper
 def pg_f0(s):

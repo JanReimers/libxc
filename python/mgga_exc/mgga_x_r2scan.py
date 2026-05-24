@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_eta = param_default("eta")
+params_a_c1 = param_default("c1")
+params_a_dp2 = param_default("dp2")
+
 include('mgga_x_rscan')
 include('mgga_x_scan')
-
-params_a_eta = param("eta")
-params_a_c1 = param("c1")
-params_a_dp2 = param("dp2")
 
 # eqn S6
 

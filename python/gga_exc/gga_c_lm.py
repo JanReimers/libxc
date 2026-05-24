@@ -16,10 +16,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_lm_f = param_default("lm_f")
+
 define('lda_c_vbh_params')
 include('lda_c_hl')
-
-params_a_lm_f = param("lm_f")
 
 # Constant after equation (2.25) in Hu-Langreth. It is equal to the
 # numerical constant in equation (12) of the Langreth-Mehl paper,

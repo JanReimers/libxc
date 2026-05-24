@@ -10,12 +10,23 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_c1 = param_default("c1")
+params_a_c2 = param_default("c2")
+params_a_d = param_default("d")
+
+# SCAN f_alpha parameters. mgga_c_scan has no params struct, so these
+# bakes must be in scope when the includes below are evaluated (Python
+# is eager, unlike Maple). The $ifndef guard lets an includer such as
+# mgga_c_revscan override these values: set its own first, then
+# $define the sentinel before $include "mgga_c_scan.mpl".
+if not defined('_mgga_c_scan_f_alpha_baked'):
+  define('_mgga_c_scan_f_alpha_baked')
+  params_a_c1 = Float('0.64')
+  params_a_c2 = Float('1.5')
+  params_a_d = Float('0.7')
+
 include('gga_c_scan_e0')
 include('mgga_x_scan')
-
-params_a_c1 = param("c1")
-params_a_c2 = param("c2")
-params_a_d = param("d")
 
 scan_b1c = Float('0.0285764')
 
@@ -53,13 +64,7 @@ def scan_e0(rs, z, s):
 def scan_alpha(z, xt, ts0, ts1):
     return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C*t_total(z, Integer(1), Integer(1)))
 
-# set parameters of f_alpha
-
-params_a_c1 = Float('0.64')
-
-params_a_c2 = Float('1.5')
-
-params_a_d = Float('0.7')
+# parameters of f_alpha are baked above, before the $include's
 
 @helper
 def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):

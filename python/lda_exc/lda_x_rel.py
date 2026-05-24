@@ -10,11 +10,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_x')
-
-params_a_alpha = param("alpha")
+params_a_alpha = param_default("alpha")
 
 params_a_alpha = Integer(1)
+include('lda_x')
 
 @helper
 def beta(rs):

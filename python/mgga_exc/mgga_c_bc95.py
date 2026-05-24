@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_css = param_default("css")
+params_a_copp = param_default("copp")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-
-params_a_css = param("css")
-params_a_copp = param("copp")
 
 # The B97 function g
 
@@ -37,8 +37,8 @@ def bc95_gperp(xs0, xs1):
 @helper
 def bc95_fpar(rs, z, xs0, xs1, ts0, ts1):
     return (
-        + lda_stoll_par(f_pw, rs,  z,  Integer(1)) * bc95_gpar(xs0, ts0)
-        + lda_stoll_par(f_pw, rs, -z, -Integer(1)) * bc95_gpar(xs1, ts1)
+        + lda_stoll_par(f_pw, rs,  z) * bc95_gpar(xs0, ts0)
+        + lda_stoll_par(f_pw, rs, -z) * bc95_gpar(xs1, ts1)
     )
 
 @helper

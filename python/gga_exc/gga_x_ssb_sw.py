@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_A = param("A")
-params_a_B = param("B")
-params_a_C = param("C")
-params_a_D = param("D")
-params_a_E = param("E")
+params_a_A = param_default("A")
+params_a_B = param_default("B")
+params_a_C = param_default("C")
+params_a_D = param_default("D")
+params_a_E = param_default("E")
 
 @helper
 def ssb_sw_f0(s):

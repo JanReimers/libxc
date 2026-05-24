@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-define('xc_dimensions_1d')
+params_a_a1 = param_default("a1")
+params_a_a2 = param_default("a2")
+params_a_a3 = param_default("a3")
+params_a_alpha = param_default("alpha")
 
-params_a_a1 = param("a1")
-params_a_a2 = param("a2")
-params_a_a3 = param("a3")
-params_a_alpha = param("alpha")
+define('xc_dimensions_1d')
 
 def f(rs, zeta):
     return (

@@ -10,8 +10,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_C0_c = param("C0_c")
-params_a_d = param("d")
+params_a_C0_c = param_default("C0_c")
+params_a_d = param_default("d")
 
 # Equation 28 squared with Equation 25 built in
 

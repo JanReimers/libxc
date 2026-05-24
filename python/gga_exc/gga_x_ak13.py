@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_B1 = param("B1")
-params_a_B2 = param("B2")
+params_a_B1 = param_default("B1")
+params_a_B2 = param_default("B2")
 
 @helper
 def ak13_f0(s):

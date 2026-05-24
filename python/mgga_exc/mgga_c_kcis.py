@@ -10,9 +10,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_gapc')
-
 # Equations are from the Appendix of Kurth1999_889
+
+include('gga_c_gapc')
 
 gap_par0[10] = Float('0.06483')*((Integer(9)*pi)/Integer(4))**(Integer(2)/Integer(3))
 

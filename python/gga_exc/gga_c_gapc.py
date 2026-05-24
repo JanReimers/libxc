@@ -11,10 +11,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_a = param_default("a")
+
 define('lda_c_pw_params')
 include('lda_c_pw')
-
-params_a_a = param("a")
 
 # Parameters from Table 6
 # a1, a2, a3

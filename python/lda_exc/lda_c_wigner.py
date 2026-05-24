@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a = param("a")
-params_a_b = param("b")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
 
 def f(rs, z):
     return (Integer(1) - z**Integer(2))*params_a_a/(params_a_b + rs)

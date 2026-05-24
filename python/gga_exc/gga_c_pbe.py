@@ -15,14 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_beta = param_default("beta")
+params_a_gamma = param_default("gamma")
+params_a_BB = param_default("BB")
+params_a_tscale = param_default("tscale")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
-params_a_BB = param("BB")
-params_a_tscale = param("tscale")
 
 if defined('gga_c_pbe_params'):
   params_a_beta = Float('0.06672455060314922')

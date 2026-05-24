@@ -15,14 +15,15 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_m08_a = param_default("m08_a")
+params_a_m08_b = param_default("m08_b")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
+
 define('gga_c_pbe_params')
 include('gga_c_pbe')
-
-params_a_m08_a = param("m08_a")
-params_a_m08_b = param("m08_b")
 
 # the prefactor of t was chosen to get the right K_FACTOR_C in mgga_series_w
 

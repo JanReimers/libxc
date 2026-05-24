@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_br89')
+params_a_at = param_default("at")
 
-params_a_at = param("at")
+include('mgga_x_br89')
 
 # This is only used in B00
 params_a_at = Integer(0)

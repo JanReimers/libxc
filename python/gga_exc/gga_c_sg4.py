@@ -10,15 +10,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_zpbeint')
-
-params_a_tscale = param("tscale")
-params_a_beta = param("beta")
-params_a_alpha = param("alpha")
+params_a_tscale = param_default("tscale")
+params_a_beta = param_default("beta")
+params_a_alpha = param_default("alpha")
 
 params_a_tscale = Integer(1)
 params_a_beta = Integer(0)
 params_a_alpha = Float('0.8')
+include('gga_c_zpbeint')
 
 # parameters for beta of SG4, b0 = 3 mu^MGE2/pi^2, mu^MGE2 = 0.26
 # The first author (L. Constantin) suggested to use mu^MGE2 = 0.260

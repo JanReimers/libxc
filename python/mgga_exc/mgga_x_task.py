@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_task_c = param("task_c")
-params_a_task_h0x = param("task_h0x")
-params_a_task_d = param("task_d")
-params_a_task_anu = param_array("task_anu")
-params_a_task_bnu = param_array("task_bnu")
+params_a_task_c = param_default("task_c")
+params_a_task_h0x = param_default("task_h0x")
+params_a_task_d = param_default("task_d")
+params_a_task_anu = param_default("task_anu")
+params_a_task_bnu = param_default("task_bnu")
 
 @helper
 def task_alpha(x, t):

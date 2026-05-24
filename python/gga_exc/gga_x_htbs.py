@@ -10,10 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-define('gga_x_rpbe_params')
-include('gga_x_rpbe')
-include('gga_x_wc')
-
 htbs_s1 = Float('0.6')
 
 htbs_s2 = Float('2.6')
@@ -43,6 +39,12 @@ htbs_cc3 = -Integer(10)*(htbs_s1**Integer(2) + Integer(4)*htbs_s1*htbs_s2 + htbs
 htbs_cc4 = Integer(15)*(htbs_s1 + htbs_s2)/(htbs_s1 - htbs_s2)**Integer(5)
 
 htbs_cc5 = -Integer(6)/(htbs_s1 - htbs_s2)**Integer(5)
+
+define('gga_x_rpbe_params')
+
+include('gga_x_rpbe')
+
+include('gga_x_wc')
 
 @helper
 def htbs_g(s):

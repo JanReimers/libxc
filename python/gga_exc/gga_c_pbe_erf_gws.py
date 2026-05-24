@@ -19,13 +19,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_beta = param_default("beta")
+params_a_gamma = param_default("gamma")
+params_a_a_c = param_default("a_c")
+
 define('lda_c_pw_params')
 include('lda_c_pw_erf')
 include('lda_c_pw')
-
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
-params_a_a_c = param("a_c")
 
 # default parameters
 if defined('gga_c_pbe_erf_gws_params'):

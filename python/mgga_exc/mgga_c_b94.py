@@ -16,12 +16,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_at = param_default("at")
+params_a_css = param_default("css")
+params_a_cab = param_default("cab")
+
 define('mgga_x_br89_params')
 include('mgga_x_br89')
-
-params_a_at = param("at")
-params_a_css = param("css")
-params_a_cab = param("cab")
 
 # This is a fake parameter in libxc
 params_a_at = Integer(0)

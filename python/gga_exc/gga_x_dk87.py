@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a1 = param("a1")
-params_a_alpha = param("alpha")
-params_a_b1 = param("b1")
+params_a_a1 = param_default("a1")
+params_a_alpha = param_default("alpha")
+params_a_b1 = param_default("b1")
 
 dk87_betag = Integer(7)/(Integer(432)*pi*(Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3)))/X_FACTOR_C
 

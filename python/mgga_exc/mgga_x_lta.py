@@ -16,7 +16,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_ltafrac = param("ltafrac")
+params_a_ltafrac = param_default("ltafrac")
 
 @helper
 def lta_f(x, u, t):

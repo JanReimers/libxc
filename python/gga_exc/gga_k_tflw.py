@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_gamma = param("gamma")
-params_a_lambda = param("lambda")
+params_a_gamma = param_default("gamma")
+params_a_lambda = param_default("lambda")
 
 @helper
 def tflw_f(x):

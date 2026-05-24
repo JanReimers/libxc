@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_mvs')
+params_a_k0 = param_default("k0")
+params_a_b = param_default("b")
 
-params_a_k0 = param("k0")
-params_a_b = param("b")
+include('mgga_x_mvs')
 
 @helper
 def mvsb_beta(t, x):

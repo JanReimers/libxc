@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_CC_0_ = param_array("CC_0_")
-params_a_CC_1_ = param_array("CC_1_")
-params_a_CC_2_ = param_array("CC_2_")
-params_a_CC_3_ = param_array("CC_3_")
+params_a_CC_0_ = param_default("CC_0_")
+params_a_CC_1_ = param_default("CC_1_")
+params_a_CC_2_ = param_default("CC_2_")
+params_a_CC_3_ = param_default("CC_3_")
 
 n12_omega_x = Float('2.5')
 

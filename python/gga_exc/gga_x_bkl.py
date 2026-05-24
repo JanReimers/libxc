@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_gamma = param("gamma")
-params_a_kappa = param("kappa")
-params_a_alpha = param("alpha")
-params_a_mu1 = param("mu1")
-params_a_beta = param("beta")
+params_a_gamma = param_default("gamma")
+params_a_kappa = param_default("kappa")
+params_a_alpha = param_default("alpha")
+params_a_mu1 = param_default("mu1")
+params_a_beta = param_default("beta")
 
 @helper
 def bkl_f0(s):

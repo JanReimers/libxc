@@ -15,14 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_fz20 = param("fz20")
-params_a_pp = param_array("pp")
-params_a_a = param_array("a")
-params_a_alpha1 = param_array("alpha1")
-params_a_beta1 = param_array("beta1")
-params_a_beta2 = param_array("beta2")
-params_a_beta3 = param_array("beta3")
-params_a_beta4 = param_array("beta4")
+params_a_fz20 = param_default("fz20")
+params_a_pp = param_default("pp")
+params_a_a = param_default("a")
+params_a_alpha1 = param_default("alpha1")
+params_a_beta1 = param_default("beta1")
+params_a_beta2 = param_default("beta2")
+params_a_beta3 = param_default("beta3")
+params_a_beta4 = param_default("beta4")
 
 if defined('lda_c_pw_params'):
   params_a_pp = maple_list([Integer(1), Integer(1), Integer(1)])

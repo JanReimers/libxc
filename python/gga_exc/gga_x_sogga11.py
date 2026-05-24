@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_mu = param("mu")
-params_a_kappa = param("kappa")
-params_a_a = param_array("a")
-params_a_b = param_array("b")
+params_a_mu = param_default("mu")
+params_a_kappa = param_default("kappa")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
 
 sogga11_alpha = params_a_mu*X2S*X2S/params_a_kappa
 

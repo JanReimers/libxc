@@ -16,10 +16,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_pw91')
+params_a_c1 = param_default("c1")
+params_a_c2 = param_default("c2")
 
-params_a_c1 = param("c1")
-params_a_c2 = param("c2")
+include('gga_c_pw91')
 
 @helper
 def optc_f2(rs, z, xt, xs0, xs1):

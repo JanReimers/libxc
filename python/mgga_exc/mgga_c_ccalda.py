@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_c_cc')
+params_a_c = param_default("c")
 
-params_a_c = param("c")
+include('mgga_c_cc')
 
 # equation 7; note that CCaLDA uses non-spin-polarized quantities
 # unlike many other meta-GGAs

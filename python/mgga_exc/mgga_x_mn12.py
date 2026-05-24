@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_c = param_default("c")
+
 define('lda_x_params')
 include('lda_x')
-
-params_a_c = param_array("c")
 
 mn12_omega_x = Float('2.5')
 

@@ -16,9 +16,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_c0 = param("c0")
-params_a_c1 = param("c1")
-params_a_alphainf = param("alphainf")
+params_a_c0 = param_default("c0")
+params_a_c1 = param_default("c1")
+params_a_alphainf = param_default("alphainf")
 
 if defined('mgga_x_gx_params'):
   params_a_c0 = Float('0.827411')

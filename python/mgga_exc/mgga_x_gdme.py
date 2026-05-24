@@ -16,9 +16,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_AA = param("AA")
-params_a_BB = param("BB")
-params_a_a = param("a")
+params_a_AA = param_default("AA")
+params_a_BB = param_default("BB")
+params_a_a = param_default("a")
 
 gdme_at = (params_a_AA + Integer(3)/Integer(5)*params_a_BB)*Integer(2)**(Integer(1)/Integer(3))/(X_FACTOR_C*(Integer(3)*pi**Integer(2))**(Integer(2)/Integer(3)))
 

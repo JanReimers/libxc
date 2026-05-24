@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_mu = param_array("mu")
+params_a_mu = param_default("mu")
 
 # Equation (20)
 

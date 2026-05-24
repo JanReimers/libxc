@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-define('xc_dimensions_1d')
+params_a_para = param_default("para")
+params_a_ferro = param_default("ferro")
 
-params_a_para = param("para")
-params_a_ferro = param("ferro")
+define('xc_dimensions_1d')
 
 # factor of 2 is the conversion from Ry to Hartree
 

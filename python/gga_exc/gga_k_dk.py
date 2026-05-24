@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_aa = param_array("aa")
-params_a_bb = param_array("bb")
+params_a_aa = param_default("aa")
+params_a_bb = param_default("bb")
 
 @helper
 def dk_f(x):

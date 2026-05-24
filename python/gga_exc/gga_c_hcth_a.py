@@ -10,9 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_c_vwn')
-include('b97')
-
 gamma_ss = Float('0.2')
 
 cc_ss = maple_list([Float('0.0136823'), Float('0.268920'), -Float('0.550769'),  Float('1.03947'), Float('0.0')])
@@ -20,6 +17,10 @@ cc_ss = maple_list([Float('0.0136823'), Float('0.268920'), -Float('0.550769'),  
 gamma_ab = Float('0.006')
 
 cc_ab = maple_list([Float('0.836897'),  Float('1.72051'),  -Float('2.78498'),  -Float('4.57504'), Float('0.0')])
+
+include('lda_c_vwn')
+
+include('b97')
 
 def f(rs, z, xt, xs0, xs1):
     return (

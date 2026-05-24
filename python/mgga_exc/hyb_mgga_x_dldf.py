@@ -10,13 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_pbe')
-
-params_a_kappa = param("kappa")
-params_a_mu = param("mu")
+params_a_kappa = param_default("kappa")
+params_a_mu = param_default("mu")
 
 params_a_kappa = Float('4.8827323')
 params_a_mu = Float('0.3511128')
+include('gga_x_pbe')
 
 dldf_a = maple_list([Integer(1), -Float('0.1637571'), -Float('0.1880028'), -Float('0.4490609'), -Float('0.0082359')])
 

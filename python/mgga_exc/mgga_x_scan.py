@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_c1 = param("c1")
-params_a_d = param("d")
-params_a_c2 = param("c2")
-params_a_k1 = param("k1")
+params_a_c1 = param_default("c1")
+params_a_d = param_default("d")
+params_a_c2 = param_default("c2")
+params_a_k1 = param_default("k1")
 
 @helper
 def scan_p(x):
@@ -56,7 +56,7 @@ def scan_f_alpha_left(a):
 def scan_f_alpha_right0(a):
     return -params_a_d*exp(params_a_c2/(Integer(1) - a))
 
-scan_f_alpha_right_cutoff = (-log(DBL_EPSILON/abs(params_a_d)) + params_a_c2)/(-log(DBL_EPSILON/abs(params_a_d)))
+scan_f_alpha_right_cutoff = (-log(DBL_EPSILON/m_abs(params_a_d)) + params_a_c2)/(-log(DBL_EPSILON/m_abs(params_a_d)))
 
 @helper
 def scan_f_alpha_right(a):

@@ -10,9 +10,6 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-define('gga_c_pbe_params')
-include('gga_c_pbe')
-
 cac = Float('1.467')
 
 mtau = Float('4.5')
@@ -20,6 +17,10 @@ mtau = Float('4.5')
 @helper
 def bcgp_pt(t):
     return t*sqrt((mtau + t)/(mtau + cac*t))
+
+define('gga_c_pbe_params')
+
+include('gga_c_pbe')
 
 # override definition of tp
 

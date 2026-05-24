@@ -15,16 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_A0 = param("A0")
-params_a_A1 = param("A1")
-params_a_a = param("a")
-params_a_beta1 = param("beta1")
-params_a_A2 = param("A2")
-params_a_b = param("b")
-params_a_beta2 = param("beta2")
-params_a_A3 = param("A3")
-params_a_c = param("c")
-params_a_beta3 = param("beta3")
+params_a_A0 = param_default("A0")
+params_a_A1 = param_default("A1")
+params_a_a = param_default("a")
+params_a_beta1 = param_default("beta1")
+params_a_A2 = param_default("A2")
+params_a_b = param_default("b")
+params_a_beta2 = param_default("beta2")
+params_a_A3 = param_default("A3")
+params_a_c = param_default("c")
+params_a_beta3 = param_default("beta3")
 
 @helper
 def rda_s(x):

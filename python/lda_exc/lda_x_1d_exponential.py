@@ -17,9 +17,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-define('xc_dimensions_1d')
+params_a_beta = param_default("beta")
 
-params_a_beta = param("beta")
+define('xc_dimensions_1d')
 
 @helper
 def x1d_inter(x):

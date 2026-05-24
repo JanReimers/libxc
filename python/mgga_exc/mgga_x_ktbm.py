@@ -11,18 +11,18 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_ct = param("ct")
-params_a_at = param("at")
-params_a_bt = param("bt")
-params_a_a2t = param("a2t")
-params_a_b2t = param("b2t")
-params_a_xt = param("xt")
-params_a_cb = param("cb")
-params_a_ab = param("ab")
-params_a_bb = param("bb")
-params_a_a2b = param("a2b")
-params_a_b2b = param("b2b")
-params_a_xb = param("xb")
+params_a_ct = param_default("ct")
+params_a_at = param_default("at")
+params_a_bt = param_default("bt")
+params_a_a2t = param_default("a2t")
+params_a_b2t = param_default("b2t")
+params_a_xt = param_default("xt")
+params_a_cb = param_default("cb")
+params_a_ab = param_default("ab")
+params_a_bb = param_default("bb")
+params_a_a2b = param_default("a2b")
+params_a_b2b = param_default("b2b")
+params_a_xb = param_default("xb")
 
 @helper
 def ktbm_p(x):

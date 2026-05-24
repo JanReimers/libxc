@@ -15,15 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_c_pbe')
-
-params_a_gamma = param("gamma")
-params_a_BB = param("BB")
-params_a_alpha = param("alpha")
-params_a_omega = param("omega")
+params_a_gamma = param_default("gamma")
+params_a_BB = param_default("BB")
+params_a_tscale = param_default("tscale")
+params_a_alpha = param_default("alpha")
+params_a_omega = param_default("omega")
 
 params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)
 params_a_BB = Integer(1)
+params_a_tscale = Integer(1)
+include('gga_c_pbe')
 
 @helper
 def zvpbeint_nu(rs, z, t):
@@ -31,7 +32,7 @@ def zvpbeint_nu(rs, z, t):
 
 # we write (z^2)^(omega/2) instead of z^omega in order to
 
-# avoid the use of abs(z). Max is required not to get float
+# avoid the use of m_abs(z). Max is required not to get float
 
 # exceptions for z->0
 

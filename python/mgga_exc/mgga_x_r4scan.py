@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_r2scan')
+params_a_eta = param_default("eta")
+params_a_k1 = param_default("k1")
+params_a_da4 = param_default("da4")
+params_a_dp4 = param_default("dp4")
 
-params_a_eta = param("eta")
-params_a_k1 = param("k1")
-params_a_da4 = param("da4")
-params_a_dp4 = param("dp4")
+include('mgga_x_r2scan')
 
 # r4SCAN is obtained from r2SCAN by replacing the enhancement factor
 

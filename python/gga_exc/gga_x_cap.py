@@ -16,8 +16,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_alphaoAx = param("alphaoAx")
-params_a_c = param("c")
+params_a_alphaoAx = param_default("alphaoAx")
+params_a_c = param_default("c")
 
 @helper
 def cap_f0(s):

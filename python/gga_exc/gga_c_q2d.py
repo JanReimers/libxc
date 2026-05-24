@@ -12,9 +12,9 @@ from libxc_codegen import *  # noqa: F401, F403
 
 define('gga_c_pbe_params')
 include('gga_c_pbe')
-include('lda_c_2d_amgb')
 
-# $undef xc_dimensions_2d
+include('lda_c_2d_amgb')
+undef('xc_dimensions_2d')
 
 rs2D_factor = Float('1.704')
 

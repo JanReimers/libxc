@@ -15,10 +15,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_mu = param("mu")
-params_a_alpha = param("alpha")
-params_a_zeta = param("zeta")
-params_a_beta = param("beta")
+params_a_mu = param_default("mu")
+params_a_alpha = param_default("alpha")
+params_a_zeta = param_default("zeta")
+params_a_beta = param_default("beta")
 
 @helper
 def ncap_f0(s):

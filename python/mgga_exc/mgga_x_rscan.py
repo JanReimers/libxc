@@ -15,12 +15,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_scan')
+params_a_taur = param_default("taur")
+params_a_alphar = param_default("alphar")
+params_a_d = param_default("d")
+params_a_c2 = param_default("c2")
 
-params_a_taur = param("taur")
-params_a_alphar = param("alphar")
-params_a_d = param("d")
-params_a_c2 = param("c2")
+include('mgga_x_scan')
 
 # Coefficients of the rSCAN switching function from SI, in reversed(!) order: 7, 6, ..., 0
 

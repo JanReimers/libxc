@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_mu = param("mu")
-params_a_alpha = param("alpha")
+params_a_mu = param_default("mu")
+params_a_alpha = param_default("alpha")
 
 @helper
 def vmt_f0(s):

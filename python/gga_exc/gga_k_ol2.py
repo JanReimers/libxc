@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_aa = param("aa")
-params_a_bb = param("bb")
-params_a_cc = param("cc")
+params_a_aa = param_default("aa")
+params_a_bb = param_default("bb")
+params_a_cc = param_default("cc")
 
 # The third terms in Equations (14) and (15) are wrong.
 # The expression below reproduces the OL2 results in Table I.

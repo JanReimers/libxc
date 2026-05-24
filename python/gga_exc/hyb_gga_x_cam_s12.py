@@ -18,13 +18,11 @@ from libxc_codegen import *  # noqa: F401, F403
 include('gga_x_s12')
 include('gga_x_ityh')
 
-params_a_bx = param("bx")
-
-# we remove the params_a_bx parameter from the definition of s12g_f
+# use the bx-free body of s12g_f directly (see gga_x_s12.mpl)
 
 @helper
 def ityh_enhancement(xs):
-    return s12g_f(xs)/params_a_bx
+    return s12g_f_inner(xs)
 
 @helper
 def cam_s12_f(rs, z, xs):

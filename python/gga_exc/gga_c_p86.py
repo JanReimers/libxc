@@ -16,16 +16,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_aa = param_default("aa")
+params_a_bb = param_default("bb")
+params_a_malpha = param_default("malpha")
+params_a_mbeta = param_default("mbeta")
+params_a_mgamma = param_default("mgamma")
+params_a_mdelta = param_default("mdelta")
+params_a_ftilde = param_default("ftilde")
+
 define('lda_c_pz_params')
 include('lda_c_pz')
-
-params_a_aa = param("aa")
-params_a_bb = param("bb")
-params_a_malpha = param("malpha")
-params_a_mbeta = param("mbeta")
-params_a_mgamma = param("mgamma")
-params_a_mdelta = param("mdelta")
-params_a_ftilde = param("ftilde")
 
 # Equation (4)
 

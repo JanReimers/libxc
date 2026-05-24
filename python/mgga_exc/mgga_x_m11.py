@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+
 include('mgga_x_m08')
 include('lda_x_erf')
-
-params_a_a = param("a")
-params_a_b = param("b")
 
 @helper
 def m11_f(rs, z, x, u, t):

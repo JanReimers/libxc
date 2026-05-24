@@ -16,8 +16,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_gamma = param("gamma")
-params_a_at = param("at")
+params_a_gamma = param_default("gamma")
+params_a_at = param_default("at")
 
 # This is the derivative of f = x*exp(-2.0/3.0*x)/(x - 2) = y = 2*Pi^(2/3)/(3*Q)
 
@@ -41,7 +41,7 @@ br89_min_Q = Float('5.0e-13')
 @helper
 def br89_cQ(Q):
     return (
-        my_piecewise3(abs(Q) < br89_min_Q,
+        my_piecewise3(m_abs(Q) < br89_min_Q,
         my_piecewise3(Q > Integer(0), br89_min_Q, -br89_min_Q), Q)
     )
 

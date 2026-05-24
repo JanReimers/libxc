@@ -11,9 +11,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_br89')
+params_a_at = param_default("at")
 
-params_a_at = param("at")
+include('mgga_x_br89')
 
 mbrxh_a1 = Float('0.23432')
 

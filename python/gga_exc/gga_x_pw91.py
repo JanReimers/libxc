@@ -15,13 +15,13 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a = param("a")
-params_a_b = param("b")
-params_a_c = param("c")
-params_a_d = param("d")
-params_a_f = param("f")
-params_a_alpha = param("alpha")
-params_a_expo = param("expo")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+params_a_c = param_default("c")
+params_a_d = param_default("d")
+params_a_f = param_default("f")
+params_a_alpha = param_default("alpha")
+params_a_expo = param_default("expo")
 
 if defined('gga_x_pw91_params'):
   params_a_a = Float('0.19645')

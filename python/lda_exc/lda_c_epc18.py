@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a = param("a")
-params_a_b = param("b")
-params_a_c = param("c")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+params_a_c = param_default("c")
 
 # Equation (11)
 

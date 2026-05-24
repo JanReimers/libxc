@@ -15,13 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('th')
-
-params_a_n = param("n")
-params_a_a = param_array("a")
-params_a_b = param_array("b")
-params_a_c = param_array("c")
-params_a_d = param_array("d")
+params_a_n = param_default("n")
+params_a_a = param_default("a")
+params_a_b = param_default("b")
+params_a_c = param_default("c")
+params_a_d = param_default("d")
 
 params_a_n = Integer(19)
 
@@ -30,6 +28,8 @@ params_a_a = maple_list([ Integer(7)/Integer(6),  Integer(8)/Integer(6),  Intege
 params_a_b = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1), Integer(0)])
 params_a_c = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(1), Integer(2), Integer(2), Integer(2), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)])
 params_a_d = maple_list([Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0), Integer(1), Integer(1), Integer(1), Integer(0), Integer(0), Integer(0), Integer(0), Integer(0)])
+
+include('th')
 
 def f(rs, z, xt, xs0, xs1):
     return f_th(rs, z, xt, xs0, xs1)

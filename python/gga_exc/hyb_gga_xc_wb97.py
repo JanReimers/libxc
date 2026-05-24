@@ -15,14 +15,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_c_x = param_default("c_x")
+params_a_c_ss = param_default("c_ss")
+params_a_c_ab = param_default("c_ab")
+
 define('lda_c_pw_params')
 include('lda_c_pw')
-include('lda_x_erf')
-include('b97')
 
-params_a_c_x = param("c_x")
-params_a_c_ss = param("c_ss")
-params_a_c_ab = param("c_ab")
+include('lda_x_erf')
+
+include('b97')
 
 @helper
 def wb97_x(rs, z, xs0, xs1):

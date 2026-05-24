@@ -15,22 +15,23 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_gamma_ss = param_default("gamma_ss")
+params_a_css = param_default("css")
+params_a_gamma_ab = param_default("gamma_ab")
+params_a_cab = param_default("cab")
+
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-include('b97')
 
-params_a_gamma_ss = param("gamma_ss")
-params_a_css = param("css")
-params_a_gamma_ab = param("gamma_ab")
-params_a_cab = param("cab")
+include('b97')
 
 # The parallel and perpendicular components of the energy
 
 @helper
 def m05_comp(rs, z, spin, xs, t):
     return (
-        + lda_stoll_par(f_pw, rs,  z,  Integer(1))
+        + lda_stoll_par(f_pw, rs,  z)
         * b97_g(params_a_gamma_ss, params_a_css, xs)
         * Fermi_D_corrected(xs, t)
     )

@@ -16,10 +16,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_ms')
+params_a_b = param_default("b")
+params_a_c = param_default("c")
 
-params_a_b = param("b")
-params_a_c = param("c")
+include('mgga_x_ms')
 
 # eq (5) in the paper
 

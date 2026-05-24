@@ -14,7 +14,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 @helper
 def meyer_feta(y):
-    return Integer(1)/Integer(2)*(Integer(1) + (Integer(1) - y**Integer(2))*log((Integer(1) + y)/abs(Integer(1) - y))/(Integer(2)*y))
+    return Integer(1)/Integer(2)*(Integer(1) + (Integer(1) - y**Integer(2))*log((Integer(1) + y)/m_abs(Integer(1) - y))/(Integer(2)*y))
 
 # eqn (7)
 

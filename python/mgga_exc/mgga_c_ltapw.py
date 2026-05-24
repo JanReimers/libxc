@@ -11,10 +11,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_ltafrac = param_default("ltafrac")
+
 define('lda_c_pw_params')
 include('lda_c_pw')
-
-params_a_ltafrac = param("ltafrac")
 
 # kinetic energy density to electron density
 

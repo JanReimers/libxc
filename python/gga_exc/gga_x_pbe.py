@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_kappa = param("kappa")
-params_a_mu = param("mu")
+params_a_kappa = param_default("kappa")
+params_a_mu = param_default("mu")
 
 # standard PBE
 if defined('gga_x_pbe_params'):

@@ -16,13 +16,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('hyb_mgga_xc_wb97mv')
-
-params_a_c_x = param_array("c_x")
-params_a_c_ss = param_array("c_ss")
-params_a_c_os = param_array("c_os")
+params_a_c_x = param_default("c_x")
+params_a_c_ss = param_default("c_ss")
+params_a_c_os = param_default("c_os")
 
 # the functional form is nearly identical to wb97mv
+include('hyb_mgga_xc_wb97mv')
 
 # these definitions must come after inserting the file
 

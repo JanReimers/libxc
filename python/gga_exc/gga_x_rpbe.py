@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_rpbe_kappa = param("rpbe_kappa")
-params_a_rpbe_mu = param("rpbe_mu")
+params_a_rpbe_kappa = param_default("rpbe_kappa")
+params_a_rpbe_mu = param_default("rpbe_mu")
 
 if defined('gga_x_rpbe_params'):
   params_a_rpbe_kappa = KAPPA_PBE

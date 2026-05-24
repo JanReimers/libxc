@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_A = param("A")
-params_a_B = param("B")
-params_a_C = param("C")
+params_a_A = param_default("A")
+params_a_B = param_default("B")
+params_a_C = param_default("C")
 
 @helper
 def gds08_fs(rs, z):

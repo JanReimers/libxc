@@ -15,18 +15,18 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_gamma = param_default("gamma")
+params_a_dp2 = param_default("dp2")
+params_a_eta = param_default("eta")
+params_a_c1 = param_default("c1")
+
+x1 = Symbol("x1")
+x2 = Symbol("x2")
+
 include('mgga_c_rscan')
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
-
-params_a_gamma = param("gamma")
-params_a_dp2 = param("dp2")
-params_a_eta = param("eta")
-params_a_c1 = param("c1")
-
-x1 = Symbol("x1")
-x2 = Symbol("x2")
 
 # These come from pbe correlation
 params_a_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)

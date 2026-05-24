@@ -12,6 +12,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 define('gga_x_pbe_tca_params')
 include('gga_x_pbe')
+
 define('gga_x_pw91_params')
 include('gga_x_pw91')
 

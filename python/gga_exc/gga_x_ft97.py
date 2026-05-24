@@ -15,9 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_beta0 = param("beta0")
-params_a_beta1 = param("beta1")
-params_a_beta2 = param("beta2")
+params_a_beta0 = param_default("beta0")
+params_a_beta1 = param_default("beta1")
+params_a_beta2 = param_default("beta2")
 
 @helper
 def ft97_beta(rs, z, xs):

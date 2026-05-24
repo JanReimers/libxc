@@ -17,7 +17,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_beta = param("beta")
+params_a_beta = param_default("beta")
 
 fd_beta = params_a_beta
 

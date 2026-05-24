@@ -16,9 +16,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_b = param("b")
-params_a_kappa = param("kappa")
-params_a_c = param("c")
+params_a_b = param_default("b")
+params_a_kappa = param_default("kappa")
+params_a_c = param_default("c")
 
 @helper
 def ms_fa(a):

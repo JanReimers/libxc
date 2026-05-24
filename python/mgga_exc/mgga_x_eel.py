@@ -15,11 +15,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_scan')
+params_a_x0 = param_default("x0")
+params_a_c = param_default("c")
+params_a_a0 = param_default("a0")
 
-params_a_x0 = param("x0")
-params_a_c = param("c")
-params_a_a0 = param("a0")
+include('mgga_x_scan')
 
 # Equation 14
 

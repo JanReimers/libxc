@@ -15,7 +15,7 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a = param("a")
+params_a_a = param_default("a")
 
 # The m_min avoids divisions by zero
 

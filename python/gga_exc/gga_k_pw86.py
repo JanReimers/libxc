@@ -10,11 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gga_x_pw86')
+params_a_aa = param_default("aa")
+params_a_bb = param_default("bb")
+params_a_cc = param_default("cc")
 
-params_a_aa = param("aa")
-params_a_bb = param("bb")
-params_a_cc = param("cc")
+include('gga_x_pw86')
 
 params_a_aa = Float('2.208')
 params_a_bb = Float('9.27')

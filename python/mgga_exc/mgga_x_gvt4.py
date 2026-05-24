@@ -10,11 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('gvt4')
-
 gvt4_alpha = Float('0.00186726')
 
 gvt4_coeff_d = maple_list([-Float('9.800683e-01'), -Float('3.556788e-03'), Float('6.250326e-03'), -Float('2.354518e-05'), -Float('1.282732e-04'), Float('3.574822e-04')])
+
+include('gvt4')
 
 @helper
 def gvt4_f(x, u, t):

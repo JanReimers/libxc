@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_C2 = param("C2")
-params_a_p = param("p")
+params_a_C2 = param_default("C2")
+params_a_p = param_default("p")
 
 @helper
 def rational_p_f0(s):

@@ -41,7 +41,7 @@ def op_f_s(rs, z, xt, xs0, xs1):
 
 @helper
 def op_f(rs, z, xt, xs0, xs1):
-    return my_piecewise3(Or(Integer(1) - abs(z) <= p_a_zeta_threshold, (And(screen_dens(rs,z), screen_dens(rs,-z)))), Integer(0), op_f_s(rs, z_thr(z), xt, xs0, xs1))
+    return my_piecewise3(Or(Integer(1) - m_abs(z) <= p_a_zeta_threshold, (And(screen_dens(rs,z), screen_dens(rs,-z)))), Integer(0), op_f_s(rs, z_thr(z), xt, xs0, xs1))
 
 def f(rs, z, xt, xs0, xs1):
     return op_f(rs, z, xt, xs0, xs1)

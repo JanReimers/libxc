@@ -15,12 +15,9 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('lda_x_erf')
-include('b97mv')
-
-params_a_c_x = param_array("c_x")
-params_a_c_ss = param_array("c_ss")
-params_a_c_os = param_array("c_os")
+params_a_c_x = param_default("c_x")
+params_a_c_ss = param_default("c_ss")
+params_a_c_os = param_default("c_os")
 
 b97mv_par_n = Integer(6)
 
@@ -35,6 +32,10 @@ b97mv_par_ss = maple_list([ maple_list([  params_a_c_ss[Integer(1)],  Integer(0)
 b97mv_gamma_os = Float('0.006')
 
 b97mv_par_os = maple_list([ maple_list([  params_a_c_os[Integer(1)],  Integer(0), Integer(0)]), maple_list([  params_a_c_os[Integer(2)],  Integer(1), Integer(0)]), maple_list([  params_a_c_os[Integer(3)],  Integer(2), Integer(0)]), maple_list([  params_a_c_os[Integer(4)],  Integer(2), Integer(1)]), maple_list([  params_a_c_os[Integer(5)],  Integer(6), Integer(0)]), maple_list([  params_a_c_os[Integer(6)],  Integer(6), Integer(1)]) ])
+
+include('lda_x_erf')
+
+include('b97mv')
 
 @helper
 def wb97mv_f(rs, z, xs0, xs1, ts0, ts1):

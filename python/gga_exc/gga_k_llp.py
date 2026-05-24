@@ -15,8 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_beta = param("beta")
-params_a_gamma = param("gamma")
+params_a_beta = param_default("beta")
+params_a_gamma = param_default("gamma")
 
 @helper
 def llp_f(x):

@@ -16,16 +16,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_a1 = param("a1")
-params_a_a2 = param("a2")
-params_a_a3 = param("a3")
-params_a_a4 = param("a4")
-params_a_a5 = param("a5")
-params_a_a6 = param("a6")
-params_a_a7 = param("a7")
-params_a_a8 = param("a8")
-params_a_a9 = param("a9")
-params_a_a10 = param("a10")
+params_a_a1 = param_default("a1")
+params_a_a2 = param_default("a2")
+params_a_a3 = param_default("a3")
+params_a_a4 = param_default("a4")
+params_a_a5 = param_default("a5")
+params_a_a6 = param_default("a6")
+params_a_a7 = param_default("a7")
+params_a_a8 = param_default("a8")
+params_a_a9 = param_default("a9")
+params_a_a10 = param_default("a10")
 
 # eq 18
 

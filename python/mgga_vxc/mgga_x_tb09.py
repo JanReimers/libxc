@@ -16,11 +16,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-include('mgga_x_br89')
+params_a_gamma = param_default("gamma")
+params_a_c = param_default("c")
+params_a_alpha = param_default("alpha")
 
-params_a_gamma = param("gamma")
-params_a_c = param("c")
-params_a_alpha = param("alpha")
+include('mgga_x_br89')
 
 params_a_gamma = Float('0.8')
 

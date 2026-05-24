@@ -10,11 +10,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_alpha = param_default("alpha")
+params_a_omega = param_default("omega")
+
 include('gga_c_zvpbeint')
 include('gga_c_pbeloc')
-
-params_a_alpha = param("alpha")
-params_a_omega = param("omega")
 
 params_a_alpha = Float('0.5')
 params_a_omega = Integer(2)

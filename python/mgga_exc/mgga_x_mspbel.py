@@ -17,10 +17,10 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_b = param("b")
-params_a_kappa = param("kappa")
-params_a_eta = param("eta")
-params_a_c = param("c")
+params_a_b = param_default("b")
+params_a_kappa = param_default("kappa")
+params_a_eta = param_default("eta")
+params_a_c = param_default("c")
 
 # Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator
 
