@@ -63,8 +63,20 @@ p_a_cam_beta = cam_beta            # CAM long-range mixing
 # routines such as case21's xbspline); prints as `params`.
 params = sp.Symbol("params")
 
+# DIMENSIONS / RS_FACTOR / LDA_X_FACTOR follow Maple util.mpl: the values
+# depend on whether the functional being compiled declared
+# xc_dimensions_1d / xc_dimensions_2d / (default) 3D. compile_module
+# mutates these three module globals at the top of each compilation and
+# restores them at the end; library helpers below look them up at call
+# time so they pick up the per-functional setting automatically.
 DIMENSIONS = 3
-RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
+
+_RS_FACTOR_BY_DIM = {
+    1: sp.Rational(1, 2),
+    2: 1 / sp.sqrt(sp.pi),
+    3: (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3),
+}
+RS_FACTOR = _RS_FACTOR_BY_DIM[3]
 
 # Maple's Pi constant
 pi = sp.pi
@@ -76,6 +88,8 @@ X2S = sp.Rational(1, 2) * (sp.Integer(6) * sp.pi ** 2) ** sp.Rational(-1, 3)
 X_FACTOR_C = (
     sp.Rational(3, 8) * sp.Integer(4) ** sp.Rational(2, 3) * _M_CBRT3 / _M_CBRTPI
 )
+# The 2D X factor symbol is bound further down (after Float etc. are in scope).
+# _LDA_X_FACTOR_BY_DIM is populated at module-load completion (see below).
 LDA_X_FACTOR = -X_FACTOR_C
 K_FACTOR_C = sp.Rational(3, 10) * (sp.Integer(6) * sp.pi ** 2) ** sp.Rational(2, 3)
 
@@ -163,21 +177,32 @@ def z_thr(z):
     return _z_thr_helper.call(z)
 
 
-# lda_x_spin -- 3D Slater per-spin exchange.
+# lda_x_spin -- per-spin Slater exchange. The 3D form is wrapped as a
+# pre-baked library helper so that 3D GGAs share one C function for all
+# their lda_x_spin calls. Other dimensions inline the expression because
+# (i) opz_pow_n's helper covers only the 4/3 exponent and (ii) only a
+# handful of 2D/1D functionals exist, so code-size pressure is minimal.
 _rs = sp.Symbol("rs", positive=True)
 _zs = sp.Symbol("z", real=True)
 _lda_x_spin_helper = _build_library_helper(
     "lda_x_spin", [_rs, _zs],
-    LDA_X_FACTOR
+    -X_FACTOR_C
     * _opz_pow_n_4_3_helper.call(_zs)
     * sp.Integer(2) ** sp.Rational(-4, 3)
-    * RS_FACTOR
+    * ((sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3))
     / _rs,
 )
 
 
 def lda_x_spin(rs, z):
-    return _lda_x_spin_helper.call(rs, z)
+    if DIMENSIONS == 3:
+        return _lda_x_spin_helper.call(rs, z)
+    exp_n = sp.Integer(1) + sp.Rational(1, DIMENSIONS)
+    return (LDA_X_FACTOR
+            * opz_pow_n(z, exp_n)
+            * sp.Integer(2) ** (-exp_n)
+            * RS_FACTOR
+            / rs)
 
 
 def gga_exchange(func, rs, z, xs0, xs1):
@@ -208,6 +233,41 @@ X2S_2D = _R3(1, 2) * (sp.Integer(4) * sp.pi) ** _R3(-1, 2)
 X_FACTOR_2D_C = sp.Integer(8) / (3 * sp.sqrt(sp.pi))
 DBL_EPSILON = sp.Symbol("DBL_EPSILON", positive=True)
 DBL_MIN = sp.Symbol("DBL_MIN", positive=True)
+
+
+# Dimension -> LDA exchange factor. The 1D entry is omitted -- maple's
+# util.mpl leaves LDA_X_FACTOR undefined in 1D, and any 1D functional
+# that wants exchange must supply its own normalisation.
+_LDA_X_FACTOR_BY_DIM = {
+    2: -X_FACTOR_2D_C,
+    3: -X_FACTOR_C,
+}
+
+
+def _set_dimension(dim):
+    """Mutate the dimension-sensitive module globals (DIMENSIONS,
+    RS_FACTOR, LDA_X_FACTOR) so that library helpers called from
+    functional bodies pick up the correct dimension. Returns the
+    previous (dim, rs, lda_x) tuple so the caller can restore it."""
+    global DIMENSIONS, RS_FACTOR, LDA_X_FACTOR
+    prev = (DIMENSIONS, RS_FACTOR, LDA_X_FACTOR)
+    DIMENSIONS = dim
+    RS_FACTOR = _RS_FACTOR_BY_DIM[dim]
+    LDA_X_FACTOR = _LDA_X_FACTOR_BY_DIM.get(dim, prev[2])
+    return prev
+
+
+def _restore_dimension(prev):
+    global DIMENSIONS, RS_FACTOR, LDA_X_FACTOR
+    DIMENSIONS, RS_FACTOR, LDA_X_FACTOR = prev
+
+
+def _detect_dimension(mod):
+    if getattr(mod, "_macro_xc_dimensions_1d", False):
+        return 1
+    if getattr(mod, "_macro_xc_dimensions_2d", False):
+        return 2
+    return 3
 
 
 # --- differentiable min / max / abs (mirror m_min, m_max, m_abs) ---
@@ -615,7 +675,12 @@ def helper(func):
     sig = inspect.signature(func)
     # functional arguments (densities, reduced gradients, ...) are
     # real; declaring so lets SymPy differentiate e.g. Abs() cleanly.
-    arg_syms = [sp.Symbol(name, real=True) for name in sig.parameters]
+    # An argument whose name collides with the fixed C helper signature
+    # `(const xc_func_type *p, ..., double *out)` is renamed, or the
+    # emitted prototype would declare `p`/`out` twice.
+    arg_syms = [sp.Symbol(name + "_" if name in ("p", "out", "ip")
+                          else name, real=True)
+                for name in sig.parameters]
     state = {"resolved": False}
 
     def _resolve():
@@ -636,7 +701,8 @@ def helper(func):
             return
         h = Helper(func.__name__, arg_syms, expr, max_order=4)
         h._needs_params = any(
-            isinstance(s, sp.Symbol) and s.name.startswith("params_a_")
+            isinstance(s, sp.Symbol)
+            and (s.name.startswith("params_a_") or s.name == "params")
             for s in expr.free_symbols
         )
         _call._helper = h
@@ -712,6 +778,13 @@ def define(name):
     sys._getframe(1).f_globals["_macro_" + name] = True
 
 
+def undef(name):
+    """Mirror Maple's `$undef`: clear a previously-set macro in the
+    caller's namespace. Silently no-ops if the macro was never set --
+    matches Maple, where $undef of an unknown name is harmless."""
+    sys._getframe(1).f_globals.pop("_macro_" + name, None)
+
+
 def defined(name):
     """Mirror Maple's `$ifdef` test -- True if `name` was $define'd in
     the current functional (e.g. by an includer activating a
@@ -732,14 +805,44 @@ def include(name):
     single shared scope, exactly as Maple's paste does."""
     caller = sys._getframe(1).f_globals
     path = _find_include(name)
+    # Per-functional output metadata (the libxc TYPE, the params struct,
+    # the post-process REPLACE rules) belongs to the functional being
+    # compiled, not to a fragment it pulls in -- Maple reads type: and
+    # prefix: only from the top .mpl file. Shield these names so an
+    # included fragment cannot leak e.g. its PARAMS_STRUCT into a
+    # parameter-free includer. `f` and helpers are deliberately not
+    # shielded: a fragment legitimately supplies the includer's `f`.
+    META = ("TYPE", "PARAMS_STRUCT", "REPLACE")
+    saved = {k: caller[k] for k in META if k in caller}
     with open(path) as fh:
         exec(compile(fh.read(), path, "exec"), caller)
+    for k in META:
+        caller.pop(k, None)
+    caller.update(saved)
 
 
 # Maple's `params_a_X` parameters and `params_a_X[i]` coefficient tables
 # are the same object here -- a _Param is both scalar and subscriptable
 # -- so param_array is just a translator-facing alias of param.
 param_array = param
+
+
+def param_default(name):
+    """Declare a parameter's default without clobbering a value an
+    includer already bound to it.
+
+    Maple's $include is a textual paste into one shared scope: a
+    fragment's parameter block only ever sets a params_a_X that the
+    includer left unassigned (e.g. gga_c_zpbeint fixes params_a_gamma
+    to a constant, then $include's gga_c_pbe, whose own gamma default
+    must not overwrite it). param() always makes a fresh symbol; this
+    keeps whatever the caller's namespace already holds. mpl2py emits
+    every auto-declared parameter default through this function."""
+    key = f"params_a_{name}"
+    caller = sys._getframe(1).f_globals
+    if key in caller:
+        return caller[key]
+    return _Param(key, real=True)
 
 
 class _MapleList:
@@ -874,6 +977,87 @@ def _helper_order_map(helpers, max_order):
     return kmap
 
 
+def _reachable_helpers(f_func, helpers):
+    """Keep only the helpers transitively reachable from f.
+
+    An $include pulls in a fragment's entire helper set, but a
+    functional that overrides part of it (or only uses a slice) leaves
+    the rest dead. Such dead helpers are still valid Python yet may
+    reference parameters the functional never exposes -- emitting them
+    as C breaks the build. Maple expands from f and never sees them.
+
+    Call this *after* _helper_order_map has populated each helper's
+    derivative table: a helper for an implicitly-defined quantity
+    (Becke-Roussel's br89_x) reaches further helpers only through its
+    derivative formula, so the whole _derivs table must be scanned."""
+    hset = set(helpers)
+    nargs = len(inspect.signature(f_func).parameters)
+    probe = [sp.Symbol(f"_rp{i}", positive=True) for i in range(nargs)]
+    try:
+        root = f_func(*probe)
+    except Exception:
+        return helpers                 # cannot probe f -- keep all
+    if not isinstance(root, sp.Basic):
+        return helpers
+
+    def helpers_in(expr):
+        return {type(a).helper for a in expr.atoms(sp.Function)
+                if hasattr(type(a), "helper") and type(a).helper in hset}
+
+    def sub(h):
+        found = set()
+        for e in (h.expr, *h._derivs.values()):
+            found |= helpers_in(e)
+        return found
+
+    reached, frontier = set(), list(helpers_in(root))
+    while frontier:
+        h = frontier.pop()
+        if h in reached:
+            continue
+        reached.add(h)
+        frontier += sub(h)
+    return [h for h in helpers if h in reached]
+
+
+def _toposort_helpers(helpers):
+    """Order helpers so each is emitted after every helper it calls.
+
+    The C definitions are plain `static inline` functions, so a callee
+    must be defined before its caller. Namespace-insertion order is not
+    safe: overriding a helper pulled in by include() (e.g. gga_c_acggap
+    redefining `tp` to call its own `bcgp_pt`) keeps the helper's
+    original, earlier slot while gaining a dependency on a helper
+    defined later. A depth-first post-order over the call graph fixes
+    this; it preserves the input order wherever that is already valid."""
+    hset = set(helpers)
+
+    def deps(h):
+        seen = []
+        for a in h.expr.atoms(sp.Function):
+            cls = type(a)
+            sub = getattr(cls, "helper", None)
+            if sub in hset and sub is not h and sub not in seen:
+                seen.append(sub)
+        return seen
+
+    ordered, done, active = [], set(), set()
+
+    def visit(h):
+        if h in done or h in active:
+            return        # already placed, or a cycle -- emit best-effort
+        active.add(h)
+        for d in deps(h):
+            visit(d)
+        active.discard(h)
+        done.add(h)
+        ordered.append(h)
+
+    for h in helpers:
+        visit(h)
+    return ordered
+
+
 def _helper_slots(helper, kmap):
     """Ordered multi-indices a helper exposes -- value first, then every
     partial up to the order the dependency fixpoint (kmap) found it is
@@ -936,16 +1120,252 @@ def _consolidate_helpers(exprs, kmap):
     return calls, [rw(e) for e in exprs]
 
 
+# --------------------------------------------------------------------------
+# Numerical-stability rewrites (applied to every emitted expression)
+# --------------------------------------------------------------------------
+#
+# These transformations target near-cancellation forms that the symbolic
+# differentiation hands us in a form that's exact in real arithmetic but
+# catastrophically lossy in IEEE-754 double precision. They run as
+# expression-tree rewrites (no `simplify` -- fast, predictable, no
+# unintended algebraic restructuring), before CSE and emission.
+#
+# Catalogue:
+#
+#   1. (1 - z^2) and its rationally-coefficiented siblings
+#      (a*(1 - z^2) or (a - b*z^2) when a/b is a positive perfect square)
+#      are factored to (1+z)(1-z). At fully spin-polarized z = +/-1 the
+#      subtraction loses all significance; the product form is stable.
+#      This is the single biggest win for functionals like cs1, lyp,
+#      wigner, ml1, pmgb06, pw_erf -- anywhere a zeta-symmetric
+#      correlation channel is written.
+#
+#   2. powdenest (no force): collapses `x / (-x)**(2/3) = -(-x)**(1/3)`
+#      and related forms that arise when differentiating the (1-z)
+#      branch of opz_pow_n-type expressions. Without it the kernel
+#      emits 0 / 0**(2/3) at the screened-zeta edge and returns NaN.
+#      force=True would catch a few more forms but at the cost of
+#      collapsing Abs(z) -> z, which silently strips the m_abs()
+#      screens that several functionals (e.g. gga_c_w94) rely on.
+#
+#   3. log(1 + X)  ->  log1p(X). The libm routine is accurate for
+#      tiny X; the naive form `log(1 + small)` collapses the small
+#      bits into the binary representation of 1 before log sees it.
+#
+#   4. exp(X) - 1  ->  expm1(X). Same story symmetrically.
+#      `1 - exp(X)` is left for sympy's sign propagation to land as
+#      `-expm1(X)` automatically.
+#
+#   5. sqrt(X^2 + Y^2)  ->  hypot(X, Y). Avoids the over/underflow
+#      window for either coordinate when computing X^2 + Y^2.
+#
+#   6. 1 - cos(X)  ->  2*sin(X/2)**2 (haversine).
+#
+# Patterns considered and explicitly rejected:
+#   - (1+z)^a + (1-z)^a - 2 (f_zeta-style): the obvious rewrite via
+#     expm1/log1p is mathematically exact but the expm1 terms cancel
+#     at small z just as badly. Needs a Taylor-in-z^2 leading-order
+#     extraction -- a structural fix, not a tree rewrite.
+#   - x*log(x) at x->0: limit is 0, but the stable form is a
+#     piecewise (x<=0 ? 0 : x*log(x)), not a substitution, and would
+#     fight the existing screen_dens machinery.
+#
+# (x - sin(x) and similar trig cancellations would also belong here
+# but do not arise in libxc -- only gga_c_revtca uses sin, in the
+# form sinc(x) = sin(x)/x, and its 0/0 is already protected by a
+# manual Taylor switch in the .mpl source.)
+
+# sympy.codegen.cfunctions wraps the libm C99 routines we want to
+# emit (expm1, log1p, hypot). C99CodePrinter (the base of our
+# LibxcCPrinter) already knows their C names, so once we substitute
+# these Function nodes the rest of the pipeline just works.
+from sympy.codegen.cfunctions import (
+    expm1 as _cf_expm1, log1p as _cf_log1p, hypot as _cf_hypot,
+)
+
+
+def _rewrite_libm_stable_forms(expr):
+    """Substitute the near-cancellation forms whose stable equivalents
+    are either libm primitives or simple trig identities:
+
+      exp(X) - 1       -> expm1(X)           [and 1 - exp(X) -> -expm1(X)]
+      log(1 + X)       -> log1p(X)
+      sqrt(X^2 + Y^2)  -> hypot(X, Y)        [two-term only]
+      1 - cos(X)       -> 2 * sin(X/2)**2    [haversine identity]
+
+    Each pattern loses significance at its respective small-argument
+    limit; the rewrites are accurate over the full domain at the same
+    runtime cost.
+
+    (1+X)^a + (1-X)^a - 2 is NOT in this list: the obvious rewrite to
+    expm1(a*log1p(X)) + expm1(a*log1p(-X)) is mathematically exact but
+    not a stability win -- at small X the two expm1 terms still
+    cancel against each other (+aX vs -aX) at the same precision the
+    original cancels against the -2. A real fix needs a Taylor-in-X^2
+    leading-order extraction, which is a different shape of rewrite
+    and not done here.)"""
+    # log(1 + X)  ->  log1p(X)
+    def repl_log1p(node):
+        arg = node.args[0]
+        if not arg.is_Add:
+            return node
+        one_terms = [a for a in arg.args if a == sp.S.One]
+        if not one_terms:
+            return node
+        rest = sp.Add(*[a for a in arg.args if a != sp.S.One])
+        return _cf_log1p(rest)
+    expr = expr.replace(lambda e: isinstance(e, sp.log), repl_log1p)
+
+    # exp(X) - 1  ->  expm1(X), and 1 - exp(X)  ->  -expm1(X).
+    # Match a two-term Add whose terms are exp() and (+/-1), or
+    # -exp() and (+/-1) -- the negated case is `Add(1, Mul(-1, exp))`.
+    def _strip_unit_sign(a):
+        if isinstance(a, sp.exp):
+            return sp.S.One, a.args[0]
+        if (a.is_Mul and len(a.args) == 2
+                and a.args[0] == sp.S.NegativeOne
+                and isinstance(a.args[1], sp.exp)):
+            return sp.S.NegativeOne, a.args[1].args[0]
+        return None
+    def repl_expm1(node):
+        if not node.is_Add or len(node.args) != 2:
+            return node
+        units = [a for a in node.args
+                 if a == sp.S.One or a == sp.S.NegativeOne]
+        exps = [_strip_unit_sign(a) for a in node.args]
+        exps = [e for e in exps if e is not None]
+        if len(units) != 1 or len(exps) != 1:
+            return node
+        unit = units[0]
+        sign, x = exps[0]
+        # exp(X) + (-1) -> expm1(X);  -exp(X) + 1 -> -expm1(X);
+        # exp(X) + 1 and -exp(X) + (-1) are not cancellation cases.
+        if sign == sp.S.One and unit == sp.S.NegativeOne:
+            return _cf_expm1(x)
+        if sign == sp.S.NegativeOne and unit == sp.S.One:
+            return -_cf_expm1(x)
+        return node
+    expr = expr.replace(lambda e: e.is_Add, repl_expm1)
+
+    # 1 - cos(X)  ->  2*sin(X/2)**2 (haversine identity). At X -> 0
+    # the original loses all bits to (1 - 1); the identity evaluates
+    # via sin which has full precision near zero.
+    def repl_haversine(node):
+        if not node.is_Add or len(node.args) != 2:
+            return node
+        ones = [a for a in node.args if a == sp.S.One]
+        neg_cos = [a for a in node.args
+                   if a.is_Mul and len(a.args) == 2
+                   and a.args[0] == sp.S.NegativeOne
+                   and isinstance(a.args[1], sp.cos)]
+        if len(ones) == 1 and len(neg_cos) == 1:
+            X = neg_cos[0].args[1].args[0]
+            return 2 * sp.sin(X / 2) ** 2
+        return node
+    expr = expr.replace(lambda e: e.is_Add, repl_haversine)
+
+    # sqrt(X^2 + Y^2)  ->  hypot(X, Y). Only the two-term case --
+    # libm has no n-ary hypot, and 3+ argument hypot has its own
+    # stability story (norm in higher dims).
+    def repl_hypot(node):
+        if not (node.is_Pow and node.exp == sp.Rational(1, 2)):
+            return node
+        base = node.base
+        if not base.is_Add or len(base.args) != 2:
+            return node
+        sq_args = []
+        for a in base.args:
+            if a.is_Pow and a.exp == 2:
+                sq_args.append(a.base)
+            else:
+                return node
+        return _cf_hypot(sq_args[0], sq_args[1])
+    expr = expr.replace(lambda e: e.is_Pow, repl_hypot)
+    return expr
+
+
+def _factor_const_minus_square(expr):
+    """Rewrite (c - coef*b^2) -> coef*(sqrt(c/coef) - b)(sqrt(c/coef) + b)
+    when c and coef are positive Rationals and c/coef is a perfect
+    square. Catches (1 - z**2), (1 - z**2)/4 (= 1/4 - z**2/4), and
+    (4 - z**2). Leaves symbolic constants (a - z**2 with a a Symbol)
+    untouched because we can't prove they're a perfect square."""
+    if not isinstance(expr, sp.Basic) or expr.is_Atom:
+        return expr
+    new_args = tuple(_factor_const_minus_square(a) for a in expr.args)
+    if any(na is not oa for na, oa in zip(new_args, expr.args)):
+        expr = expr.func(*new_args)
+    if not expr.is_Add or len(expr.args) != 2:
+        return expr
+    pos_consts, neg_sq_terms = [], []
+    for a in expr.args:
+        if a.is_Rational and a > 0:
+            pos_consts.append(a)
+            continue
+        coef, body = a.as_coeff_Mul()
+        if (coef.is_Rational and coef < 0
+                and body.is_Pow and body.exp == 2):
+            neg_sq_terms.append((-coef, body.base))
+    if len(pos_consts) != 1 or len(neg_sq_terms) != 1:
+        return expr
+    c, (coef, b) = pos_consts[0], neg_sq_terms[0]
+    ratio = c / coef
+    s = sp.sqrt(ratio)
+    if not (s.is_Rational or s.is_Integer):
+        return expr
+    return coef * (s - b) * (s + b)
+
+
+def _numeric_clean_source(expr):
+    """Source-level rewrites: applied once to the functional's f(...)
+    expression (and to each helper body) before symbolic differentiation.
+    The factored form propagates naturally through sp.diff, so doing
+    this here -- once -- is far cheaper than running it on every
+    derivative output, which would be O(thousands) of calls per
+    functional for an order-2 mGGA."""
+    expr = _factor_const_minus_square(expr)
+    expr = _rewrite_libm_stable_forms(expr)
+    return expr
+
+
+def _numeric_clean_postdiff(expr):
+    """Post-differentiation rewrites: applied to each emitted output.
+    Only `powdenest()` -- the `x/(-x)**(2/3) = -(-x)**(1/3)` form is
+    created BY differentiation, never by the source, so it has to be
+    done after diff. force=True is unsafe here: it would also collapse
+    Abs(z) -> z (sympy treats `force` as "every symbol is positive"),
+    silently stripping the m_abs() screens that w94 and others rely
+    on. The boundary-NaN case lands without force=True anyway, since
+    the (-(z-1))^(2/3) form has all the structural info sympy needs."""
+    return sp.powdenest(expr)
+
+
+# Back-compat alias for the (in-tree) call sites updated separately.
+def _numeric_clean(expr):
+    return _numeric_clean_postdiff(_numeric_clean_source(expr))
+
+
 def _emit_with_helpers(exprs, printer, kmap):
     """CSE `exprs` (which may contain helper applications) and return
     (lines, strs): C body lines declaring the CSE temporaries and the
     consolidated helper calls -- scheduled in dependency order so each
     call's arguments are ready -- and the printed C for each input
     expression."""
+    # DiracDelta only arises from differentiating a Heaviside/abs/m_max
+    # branch; in the integration context the integrand is smooth on a
+    # measure-1 set and the delta-term contribution is zero. Strip it
+    # before CSE so it doesn't become a C reference to an undeclared
+    # DiracDelta function.
+    exprs = [e.replace(lambda x: isinstance(x, sp.DiracDelta),
+                       lambda x: sp.S.Zero)
+             for e in exprs]
     calls, exprs2 = _consolidate_helpers(exprs, kmap)
     flat_args = [a for (_, _, args) in calls for a in args]
+    # CSE temps use a `_t` prefix to keep clear of helper names/args
+    # (e.g. mGGA τ helpers take parameters `t0`/`t1`; the gga_x_wpbeh
+    # family defines helpers literally named `t1` through `t10`).
     repl, reduced = sp.cse(flat_args + list(exprs2),
-                           symbols=sp.numbered_symbols("t", start=1),
+                           symbols=sp.numbered_symbols("_t", start=1),
                            optimizations="basic")
     n = len(flat_args)
     red_args, red_body = reduced[:n], reduced[n:]
@@ -1005,8 +1425,12 @@ def _emit_helper_c(h, printer, kmap):
     for mi in slots:
         dv = [argnames[j] for j, c in enumerate(mi) for _ in range(c)]
         names.append(_deriv_name(dv, value_name=vname, base=vname))
-    decl, strs = _emit_with_helpers([h._derivs[mi] for mi in slots],
-                                    printer, kmap)
+    # Apply only the post-differentiation pass: the helper's body was
+    # cleaned at resolution time, and its derivatives are computed by
+    # symbolic diff so they may carry the `x/(-x)**(2/3)` form that
+    # only powdenest catches.
+    exprs = [_numeric_clean_postdiff(h._derivs[mi]) for mi in slots]
+    decl, strs = _emit_with_helpers(exprs, printer, kmap)
     arg_list = ", ".join(
         ["const xc_func_type *p"]
         + [f"double {a}" for a in argnames]
@@ -1030,9 +1454,14 @@ def _emit_helper_c(h, printer, kmap):
 def _emit_outputs(outputs, printer, kmap):
     """Common kernel tail: emit the CSE temporaries and helper calls, the
     named derivative locals, and the guarded writes into the out struct.
-    `outputs` is a list of (name, field, k, order, expr)."""
-    decl, strs = _emit_with_helpers([e for _, _, _, _, e in outputs],
-                                    printer, kmap)
+    `outputs` is a list of (name, field, k, order, expr).
+
+    Each output is run through the post-differentiation stability pass
+    (powdenest, force=True). The source-level rewrites have already
+    been applied to f_expr / helper bodies upstream, so they're not
+    repeated here."""
+    exprs = [_numeric_clean_postdiff(e) for _, _, _, _, e in outputs]
+    decl, strs = _emit_with_helpers(exprs, printer, kmap)
     lines = list(decl)
     lines.append("")
     for (name, _, _, _, _), s in zip(outputs, strs):
@@ -1058,8 +1487,10 @@ def _gga_partials(order_rho, order_sigma, n_rho, n_sigma):
     return [(r, s) for r in rho_combos for s in sigma_combos]
 
 
-def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
+def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+              dim=3):
     bodies = []
+    inv_dim = sp.Rational(1, dim)
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -1087,10 +1518,11 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
             z_expr = (sp.S.Zero if spinmode == "unpol"
                       else (na - nb) / n_total_expr)
-            f_expr = simplify_conditions(f_func(rs_expr, z_expr))
+            f_expr = simplify_conditions(
+                _numeric_clean_source(f_func(rs_expr, z_expr)))
             nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
 
@@ -1134,8 +1566,11 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
     return bodies
 
 
-def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
+def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+              dim=3):
     bodies = []
+    inv_dim = sp.Rational(1, dim)
+    exp_grad = sp.Integer(1) + inv_dim       # 4/3 in 3D, 3/2 in 2D, 2 in 1D
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -1161,7 +1596,7 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             # spin-scaled exchange and is passed as zero, and the
             # opposite-channel argument feeds only a screened-out branch.
             def f_chan(n_s, sigma_ss):
-                xc = sp.sqrt(sigma_ss) / n_s ** sp.Rational(4, 3)
+                xc = sp.sqrt(sigma_ss) / n_s ** exp_grad
                 return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero, xc, xc)
             if spinmode == "unpol":
                 nf = 2 * f_chan(na / 2, gaa / 4)
@@ -1170,21 +1605,21 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
             if spinmode == "unpol":
                 z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
+                xt_expr = sp.sqrt(gaa) / na ** exp_grad
+                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
                 xs1_expr = xs0_expr
             else:
                 z_expr = (na - nb) / n_total_expr
                 sigma_total = gaa + 2 * gab + gbb
                 xt_expr = (sp.sqrt(sigma_total)
-                           / n_total_expr ** sp.Rational(4, 3))
-                xs0_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs1_expr = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
-            f_expr = simplify_conditions(
-                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr))
+                           / n_total_expr ** exp_grad)
+                xs0_expr = sp.sqrt(gaa) / na ** exp_grad
+                xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
+            f_expr = simplify_conditions(_numeric_clean_source(
+                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr)))
             nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
         n_sigma = len(sigma_syms)
@@ -1259,8 +1694,12 @@ def _mixed_partials(orders, nvars):
     return [tuple(combo) for combo in product(*groups)]
 
 
-def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False):
+def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+               dim=3):
     bodies = []
+    inv_dim = sp.Rational(1, dim)
+    exp_grad = sp.Integer(1) + inv_dim       # 4/3 in 3D, 3/2 in 2D
+    exp_kin = sp.Integer(1) + 2 * inv_dim    # 5/3 in 3D, 2   in 2D
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -1296,9 +1735,9 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
             # and passed as zero, opposite-channel arguments feed only a
             # screened-out branch.
             def f_chan(n_s, sigma_ss, lapl_s, tau_s):
-                xc = sp.sqrt(sigma_ss) / n_s ** sp.Rational(4, 3)
-                uc = lapl_s / n_s ** sp.Rational(5, 3)
-                tc = tau_s / n_s ** sp.Rational(5, 3)
+                xc = sp.sqrt(sigma_ss) / n_s ** exp_grad
+                uc = lapl_s / n_s ** exp_kin
+                tc = tau_s / n_s ** exp_kin
                 return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero,
                                     xc, xc, uc, uc, tc, tc)
             if spinmode == "unpol":
@@ -1309,30 +1748,30 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
             nf = simplify_conditions(nf)
             f_expr = simplify_conditions(nf / n_total_expr)
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** sp.Rational(1, 3)
+            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
             if spinmode == "unpol":
                 z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
+                xt_expr = sp.sqrt(gaa) / na ** exp_grad
+                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
                 xs1_expr = xs0_expr
-                u0_expr = (la / 2) / (na / 2) ** sp.Rational(5, 3)
+                u0_expr = (la / 2) / (na / 2) ** exp_kin
                 u1_expr = u0_expr
-                t0_expr = (ta / 2) / (na / 2) ** sp.Rational(5, 3)
+                t0_expr = (ta / 2) / (na / 2) ** exp_kin
                 t1_expr = t0_expr
             else:
                 z_expr = (na - nb) / n_total_expr
                 sigma_total = gaa + 2 * gab + gbb
                 xt_expr = (sp.sqrt(sigma_total)
-                           / n_total_expr ** sp.Rational(4, 3))
-                xs0_expr = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs1_expr = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
-                u0_expr = la / na ** sp.Rational(5, 3)
-                u1_expr = lb / nb ** sp.Rational(5, 3)
-                t0_expr = ta / na ** sp.Rational(5, 3)
-                t1_expr = tb / nb ** sp.Rational(5, 3)
-            f_expr = simplify_conditions(
+                           / n_total_expr ** exp_grad)
+                xs0_expr = sp.sqrt(gaa) / na ** exp_grad
+                xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
+                u0_expr = la / na ** exp_kin
+                u1_expr = lb / nb ** exp_kin
+                t0_expr = ta / na ** exp_kin
+                t1_expr = tb / nb ** exp_kin
+            f_expr = simplify_conditions(_numeric_clean_source(
                 f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
-                       u0_expr, u1_expr, t0_expr, t1_expr))
+                       u0_expr, u1_expr, t0_expr, t1_expr)))
             nf = simplify_conditions(n_total_expr * f_expr)
         groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
         nvars = tuple(len(g) for g in groups)
@@ -1415,7 +1854,7 @@ _VXC_CONFIG = {
 
 
 def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
-              spin_scaled=False):
+              spin_scaled=False, dim=3):
     """Generate C for a *_vxc functional, whose math file defines f(...)
     as the exchange-correlation potential itself, not the energy.
 
@@ -1435,6 +1874,9 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
     # f is already a first-order quantity, so VXC is the lowest order;
     # clamp to the [VXC, LXC] range libxc's out-params can hold.
     top = min(max(max_order, 1), 4)
+    inv_dim = sp.Rational(1, dim)
+    exp_grad = sp.Integer(1) + inv_dim
+    exp_kin = sp.Integer(1) + 2 * inv_dim
     bodies = []
     for spinmode in ("unpol", "pol"):
         unpol = spinmode == "unpol"
@@ -1442,7 +1884,7 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
         nb = sp.Symbol("nb", positive=True)
         rho_syms = [na] if unpol else [na, nb]
         n_tot = na if unpol else na + nb
-        rs = RS_FACTOR / n_tot ** sp.Rational(1, 3)
+        rs = RS_FACTOR / n_tot ** inv_dim
         z = sp.S.Zero if unpol else (na - nb) / n_tot
         groups = [rho_syms]
         input_lines = [f"  const double {s.name} = rho[{i}];"
@@ -1460,14 +1902,14 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
             input_lines += [f"  const double {s.name} = sigma[{i}];"
                             for i, s in enumerate(sigma_syms)]
             if unpol:
-                xt = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs0 = sp.sqrt(gaa / 4) / (na / 2) ** sp.Rational(4, 3)
+                xt = sp.sqrt(gaa) / na ** exp_grad
+                xs0 = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
                 xs1 = xs0
             else:
                 xt = (sp.sqrt(gaa + 2 * gab + gbb)
-                      / n_tot ** sp.Rational(4, 3))
-                xs0 = sp.sqrt(gaa) / na ** sp.Rational(4, 3)
-                xs1 = sp.sqrt(gbb) / nb ** sp.Rational(4, 3)
+                      / n_tot ** exp_grad)
+                xs0 = sp.sqrt(gaa) / na ** exp_grad
+                xs1 = sp.sqrt(gbb) / nb ** exp_grad
 
             if family == "gga":
                 pot_up = f_func(rs, z, xt, xs0, xs1)
@@ -1485,14 +1927,14 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
                 input_lines += [f"  const double {s.name} = tau[{i}];"
                                 for i, s in enumerate(tau_syms)]
                 if unpol:
-                    u0 = (la / 2) / (na / 2) ** sp.Rational(5, 3)
-                    t0 = (ta / 2) / (na / 2) ** sp.Rational(5, 3)
+                    u0 = (la / 2) / (na / 2) ** exp_kin
+                    t0 = (ta / 2) / (na / 2) ** exp_kin
                     u1, t1 = u0, t0
                 else:
-                    u0 = la / na ** sp.Rational(5, 3)
-                    u1 = lb / nb ** sp.Rational(5, 3)
-                    t0 = ta / na ** sp.Rational(5, 3)
-                    t1 = tb / nb ** sp.Rational(5, 3)
+                    u0 = la / na ** exp_kin
+                    u1 = lb / nb ** exp_kin
+                    t0 = ta / na ** exp_kin
+                    t1 = tb / nb ** exp_kin
                 pot_up = f_func(rs, z, xt, xs0, xs1, u0, u1, t0, t1)
                 pot_dn = (None if unpol else
                           f_func(rs, -z, xt, xs1, xs0, u1, u0, t1, t0))
@@ -1588,7 +2030,12 @@ class _ParamPrefixPrinter(HelperCPrinter):
         if expr.name in self.symbol_map:
             return self.symbol_map[expr.name]
         if expr.name.startswith("params_a_"):
-            return "params->" + expr.name[len("params_a_"):]
+            member = expr.name[len("params_a_"):]
+            # mpl2py flattens a 2-D parameter table X[i][j] into params
+            # named X_<i>_; restore the C subscript so the access hits
+            # the real struct member X[i] (possibly [j] in turn).
+            member = re.sub(r"_(\d+)_(?=\[|$)", r"[\1]", member)
+            return "params->" + member
         # consolidated helper-call slot: _hc<call>_<slot> -> _hc<call>[<slot>]
         m = re.match(r"_hc(\d+)_(\d+)$", expr.name)
         if m:
@@ -1610,6 +2057,43 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     params_struct = getattr(mod, "PARAMS_STRUCT", None)
     spin_scaled = spin_density and _is_spin_scaled(mod)
 
+    # Dimension detection: a functional advertises 1D/2D via define() at
+    # module top-level. We mutate libxc_codegen's DIMENSIONS / RS_FACTOR
+    # / LDA_X_FACTOR module globals so that library helpers (r_ws,
+    # n_total, lda_x_spin, ...) called during helper resolution and
+    # kernel emission pick up the right values; the emitter is passed
+    # the same dim explicitly. Saved and restored around the whole
+    # body so successive compile_module calls see a clean slate.
+    dim = _detect_dimension(mod)
+    _dim_saved = _set_dimension(dim)
+    # The .py module did `from libxc_codegen import *` at top, which
+    # copied the (then-default 3D) values of DIMENSIONS / RS_FACTOR /
+    # LDA_X_FACTOR into its own namespace. Refresh those copies so any
+    # function or @helper body in the .py file that names them sees the
+    # per-module values too. Save and restore for symmetry.
+    _mod_saved = {k: getattr(mod, k, _MISSING)
+                  for k in ("DIMENSIONS", "RS_FACTOR", "LDA_X_FACTOR")}
+    mod.DIMENSIONS = DIMENSIONS
+    mod.RS_FACTOR = RS_FACTOR
+    mod.LDA_X_FACTOR = LDA_X_FACTOR
+    try:
+        return _compile_module_inner(
+            mod, output_path, max_order, spin_density,
+            type_str, params_struct, spin_scaled, dim)
+    finally:
+        for k, v in _mod_saved.items():
+            if v is _MISSING:
+                delattr(mod, k)
+            else:
+                setattr(mod, k, v)
+        _restore_dimension(_dim_saved)
+
+
+_MISSING = object()
+
+
+def _compile_module_inner(mod, output_path, max_order, spin_density,
+                          type_str, params_struct, spin_scaled, dim):
     # Per-functional helpers. Resolve every helper now that the module
     # and all its $includes have finished loading, so each name in a
     # helper body binds to its final (possibly overridden) definition.
@@ -1617,6 +2101,15 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
         if getattr(obj, "_is_helper_proxy", False):
             obj._resolve()
     # Collect the resolved helpers from the module namespace, in order.
+    # A REPLACE rule that injects `params->` or `params,` into the
+    # generated C body needs a `params` declaration in scope wherever it
+    # fires -- including inside helpers (e.g. gga_x_fd_lb94's fd_int0
+    # rewrite). Detect this once per module and treat every helper as
+    # if it needed params.
+    replace_uses_params = any(
+        re.search(r"params\s*->|params\s*,", repl)
+        for _, repl in getattr(mod, "REPLACE", []))
+
     per_functional_helpers = []
     for name, obj in list(vars(mod).items()):
         if not getattr(obj, "_is_helper_proxy", False):
@@ -1624,21 +2117,38 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
         h = obj._helper
         if h is None:                  # resolved to an inlined fallback
             continue
-        if getattr(h, "_needs_params", False) and params_struct:
+        if (getattr(h, "_needs_params", False) or replace_uses_params) \
+                and params_struct:
             h.params_struct = params_struct
+        # Apply source-level numerical-stability rewrites to the helper
+        # body once, before _helper_order_map below triggers
+        # ensure_order -> sp.diff. The factored form (e.g. (1+z)(1-z))
+        # produces a stable evaluation path for the helper value, and
+        # log1p/expm1/hypot substitutions propagate through the
+        # subsequent differentiation.
+        h.expr = _numeric_clean_source(h.expr)
         per_functional_helpers.append(h)
 
     printer = _ParamPrefixPrinter()
 
     # Highest derivative order each helper must be emitted to (a helper
     # nested inside another can be needed beyond the generation order).
+    # Built over every collected helper, and also populates each
+    # helper's derivative table -- which the reachability scan needs.
     kmap = _helper_order_map(_LIBRARY_HELPERS + per_functional_helpers,
                              max_order)
+
+    # Drop helpers unreachable from f (dead code pulled in by include()),
+    # then emit the rest callee-before-caller -- namespace order is not
+    # safe once an included helper has been overridden. kmap is left
+    # over the full set, so it still resolves any helper.
+    per_functional_helpers = _reachable_helpers(mod.f, per_functional_helpers)
+    per_functional_helpers = _toposort_helpers(per_functional_helpers)
 
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
     bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
-                                        printer, kmap, spin_scaled)
+                                        printer, kmap, spin_scaled, dim=dim)
 
     family = type_str          # the python/<family>/ dir matches TYPE
     name = mod.__name__.split(".")[-1]
@@ -1650,17 +2160,20 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     out.append(f"  scripts/sympy2c/compile.py {name}")
     out.append("*/")
     out.append("")
-    # A *_vxc functional defines the potential directly: it has no
-    # energy (EXC) output, and its potential is already a first-order
-    # quantity, so the generated orders run VXC..LXC rather than
-    # EXC..LXC.
+    # MAPLE2C_FLAGS must advertise exactly the derivative orders that
+    # were generated: the general test suite requests an order only if
+    # the functional's info flags claim it, and a claimed-but-NULL
+    # kernel would be called. A *_vxc functional defines the potential
+    # directly -- it has no energy (EXC) output, and the potential is
+    # already a first-order quantity -- so its orders run VXC..,
+    # otherwise EXC...
     if type_str.endswith("_vxc"):
         mc_order = min(max(max_order, 1), 4)
-        have_flags = " | ".join(f"XC_FLAGS_I_HAVE_{o}"
-                                for o in ORDER_NAMES[1:])
+        orders = ORDER_NAMES[1:mc_order + 1]
     else:
         mc_order = max_order
-        have_flags = HAVE_FLAGS
+        orders = ORDER_NAMES[:mc_order + 1]
+    have_flags = " | ".join(f"XC_FLAGS_I_HAVE_{o}" for o in orders)
     out.append(f"#define maple2c_order {mc_order}")
     out.append(f"#define MAPLE2C_FLAGS ({have_flags})")
     out.append("")
@@ -1708,7 +2221,7 @@ __all__ = [
     "b94_R_F", "b94_zss", "b94_zab",
     "mgga_w", "mgga_series_w", "kF", "nu", "p_a_cam_omega",
     "p_a_cam_alpha", "p_a_cam_beta", "params",
-    "param_array", "maple_list",
+    "param_array", "param_default", "maple_list",
     "infinity", "Symbol", "Function", "polynom", "csgn",
     "xc_E1_scaled", "xc_erfcx", "BesselI", "BesselK", "zeta", "evalf",
     "Eq", "Ne", "And", "Or", "Not",
@@ -1719,6 +2232,6 @@ __all__ = [
     "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "atan2", "erf", "erfc", "LambertW", "legendre",
     "chebyshevt", "chebyshevu", "simplify",
     "sech", "csch", "coth", "acsch", "asech", "acoth",
-    "helper", "param", "include", "define", "defined",
+    "helper", "param", "include", "define", "undef", "defined",
     "compile_module",
 ]
