@@ -31,7 +31,7 @@ op_f_s := (rs, z, xt, xs0, xs1) ->
 :
 
 op_f := (rs, z, xt, xs0, xs1) ->
-   my_piecewise3(1 - abs(z) <= p_a_zeta_threshold or (screen_dens(rs,z) and screen_dens(rs,-z)), 0,
+   my_piecewise3(1 - m_abs(z) <= p_a_zeta_threshold or (screen_dens(rs,z) and screen_dens(rs,-z)), 0,
                  op_f_s(rs, z_thr(z), xt, xs0, xs1)):
 
 f := (rs, z, xt, xs0, xs1) ->

@@ -8,6 +8,18 @@
 
 (* type: mgga_exc *)
 
+(* SCAN f_alpha parameters. mgga_c_scan has no params struct, so these
+   bakes must be in scope when the includes below are evaluated (Python
+   is eager, unlike Maple). The $ifndef guard lets an includer such as
+   mgga_c_revscan override these values: set its own first, then
+   $define the sentinel before $include "mgga_c_scan.mpl". *)
+$ifndef _mgga_c_scan_f_alpha_baked
+$define _mgga_c_scan_f_alpha_baked
+params_a_c1 := 0.64:
+params_a_c2 := 1.5:
+params_a_d  := 0.7:
+$endif
+
 $include "gga_c_scan_e0.mpl"
 $include "mgga_x_scan.mpl"
 
@@ -31,10 +43,7 @@ scan_e0 := (rs, z, s) ->
 scan_alpha := (z, xt, ts0, ts1) ->
   (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C*t_total(z, 1, 1)):
 
-(* set parameters of f_alpha *)
-params_a_c1 := 0.64:
-params_a_c2 := 1.5:
-params_a_d  := 0.7:
+(* parameters of f_alpha are baked above, before the $include's *)
 
 scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
   f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(scan_alpha(z, xt, ts0, ts1))*(

@@ -28,7 +28,7 @@ br89_Q := (x, u, t) ->
   (u - 4*params_a_gamma*t + params_a_gamma*x^2/2)/6:
 
 br89_min_Q := 5.0e-13:
-br89_cQ := Q -> my_piecewise3(abs(Q) < br89_min_Q,
+br89_cQ := Q -> my_piecewise3(m_abs(Q) < br89_min_Q,
   my_piecewise3(Q > 0, br89_min_Q, -br89_min_Q), Q):
 
 br89_v := x ->

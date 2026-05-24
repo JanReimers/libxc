@@ -9,6 +9,14 @@
 
 (* type: mgga_exc *)
 
+(* revSCAN f_alpha parameters: bake before $include "mgga_c_scan.mpl"
+   so the scan helpers see these values, and $define the sentinel
+   that suppresses mgga_c_scan's own bake of the SCAN defaults. *)
+params_a_c1 := 1.131:
+params_a_c2 := 1.7:
+params_a_d  := 1.37:
+$define _mgga_c_scan_f_alpha_baked
+
 $include "mgga_c_scan.mpl"
 
 (* we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan *)
@@ -23,8 +31,3 @@ scan_g_infty := s -> 1/(2*(1 + 8*scan_chi_infty*s^2)^(1/4))
 scan_b1c :=  0.030197:
 scan_b2c :=  0.06623:
 scan_b3c :=  0.16672:
-
-(* and the parameters of f_alpha *)
-params_a_c1 := 1.131:
-params_a_c2 := 1.7:
-params_a_d  := 1.37:
