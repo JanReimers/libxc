@@ -52,6 +52,10 @@ _TRIG_MAP = {
     "Zeta": "zeta",
     "ChebyshevT": "chebyshevt", "ChebyshevU": "chebyshevu",
     "ln": "log",
+    # Maple's abs(x) translates to libxc's m_abs(x) -- a my_piecewise3
+    # whose derivatives are piecewise constants, so it does not introduce
+    # a DiracDelta on second-differentiation the way SymPy's Abs does.
+    "abs": "m_abs",
 }
 
 
@@ -225,7 +229,9 @@ def _ends_statement(buf):
 def _split_maple_statements(buf):
   """Split a Maple source buffer into individual ':'-terminated
   statements. ':=' is not a terminator; (* *) comments are kept intact
-  and never split on."""
+  and never split on. A preprocessor directive (`$define`, `$undef`,
+  `$include`, ...) is its own statement -- not `:`-terminated -- so the
+  end of the directive line also ends the current statement."""
   parts, cur = [], ""
   i, n = 0, len(buf)
   in_comment = False
@@ -248,6 +254,20 @@ def _split_maple_statements(buf):
       parts.append(cur)
       cur = ""
       i += 1
+      continue
+    # A preprocessor directive ends at end-of-line, not at a colon.
+    # Split immediately so it does not absorb the following statement.
+    if (buf[i] == "$"
+        and (not cur or cur[-1] == "\n")
+        and re.match(r"\$(define|undef|include|ifdef|ifndef|else|endif)\b",
+                     buf[i:])):
+      eol = buf.find("\n", i)
+      if eol < 0:
+        eol = n
+      cur += buf[i:eol]
+      parts.append(cur)
+      cur = ""
+      i = eol
       continue
     cur += buf[i]
     i += 1
@@ -722,7 +742,6 @@ def translate(mpl_text):
   param_names = []       # ordered unique scalar params_a_* names
   array_param_names = [] # ordered unique array-valued params_a_* names
   preamble = []          # comments / $ifdef blocks before the first def
-  directives = []        # $define / $include, emitted ahead of params
   defs = []              # def chunks and any comments between them
   seen_def = False
 
@@ -810,7 +829,13 @@ def translate(mpl_text):
       if not inc.startswith("<"):
         if inc.endswith(".mpl"):
           inc = inc[:-len(".mpl")]
-        directives.append("include({!r})".format(inc))
+        # Emit inline, at the file position of the $include. Maple's
+        # $include is a textual paste, so a fragment captures whatever
+        # the includer assigned *above* the paste (e.g. gga_c_zpbeint
+        # sets params_a_gamma to a constant before $include'ing
+        # gga_c_pbe). Hoisting the include would run it too early.
+        (defs if seen_def else preamble).append(
+            "include({!r})".format(inc))
       i += 1
       continue
 
@@ -858,11 +883,26 @@ def translate(mpl_text):
     # ---- $define X -----------------------------------------------------
     m = re.match(r'\$define\s+(\w+)', stripped)
     if m:
-      directives.append("define({!r})".format(m.group(1)))
+      # Inline, like $include: a $define activates the $ifdef blocks of
+      # a fragment $include'd just below it, so its position matters.
+      (defs if seen_def else preamble).append(
+          "define({!r})".format(m.group(1)))
       i += 1
       continue
 
-    # ---- other preprocessor directives ($undef, stray $elif/$else) -----
+    # ---- $undef X ------------------------------------------------------
+    m = re.match(r'\$undef\s+(\w+)', stripped)
+    if m:
+      # Inline, same as $define above: $undef position matters because it
+      # gates any $ifdef blocks following it (and is used by e.g.
+      # gga_c_q2d to drop the xc_dimensions_2d macro a 2D $include left
+      # set, so the outer functional is correctly classified as 3D).
+      (defs if seen_def else preamble).append(
+          "undef({!r})".format(m.group(1)))
+      i += 1
+      continue
+
+    # ---- other preprocessor directives (stray $elif/$else) -------------
     if re.match(r'\$(define|undef|ifdef|ifndef|elif|else|endif)\b', stripped):
       (defs if seen_def else preamble).append("# " + stripped)
       i += 1
@@ -1029,18 +1069,17 @@ def translate(mpl_text):
   out += header_comments
   out += ["", "from libxc_codegen import *  # noqa: F401, F403", ""]
 
-  # $define / $include run first: a $define must precede the $include
-  # whose $ifdef blocks it activates.
-  if directives:
-    out += directives + [""]
-
   # default parameter declarations. A $ifdef block in the preamble below
   # may reassign one to a concrete value when its macro has been
   # $define'd (by this file or an includer), so these must come first.
+  # param_default() is used rather than param() so that, when this file
+  # is itself a fragment run via include(), a parameter the includer
+  # already bound (above its $include) is not overwritten.
   for pname in param_names:
-    out.append('{} = param("{}")'.format(pname, pname[len("params_a_"):]))
+    out.append('{} = param_default("{}")'.format(
+        pname, pname[len("params_a_"):]))
   for pname in array_param_names:
-    out.append('{} = param_array("{}")'.format(
+    out.append('{} = param_default("{}")'.format(
         pname, pname[len("params_a_"):]))
   if param_names or array_param_names:
     out.append("")
