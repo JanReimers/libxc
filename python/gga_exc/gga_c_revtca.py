@@ -31,7 +31,7 @@ def sinc_taylor(x):
 
 # accurate as well.
 
-sinc_cutoff = DBL_EPSILON**(Integer(1)/Integer(4))
+sinc_cutoff = XC_EPSILON**(Integer(1)/Integer(4))
 
 @helper
 def msinc(x):

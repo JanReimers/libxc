@@ -19,8 +19,10 @@ $include "gga_c_tca.mpl"
 sinc := x -> sin(x)/x:
 sinc_taylor := x -> eval(convert(taylor(sinc(y),y=0,7),polynom),y=x):
 
-(* Switch to Taylor when x^4 ~ epsilon, i.e. x ~ eps^(1/4). *)
-sinc_cutoff := DBL_EPSILON^(1/4):
+(* Switch to Taylor expansion when x^4 = epsilon. Remember that we
+need further orders in the Taylor series to make the derivatives
+accurate as well. *)
+sinc_cutoff := XC_EPSILON^(1/4):
 msinc := x -> my_piecewise3(x <= sinc_cutoff, sinc_taylor(x), sinc(m_max(x, sinc_cutoff))):
 
 revtca_aa := Pi*(9*Pi/4)^(1/3):

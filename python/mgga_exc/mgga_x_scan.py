@@ -46,7 +46,7 @@ def scan_alpha(x, t):
 def scan_f_alpha_left0(a):
     return exp(-params_a_c1*a/(Integer(1) - a))
 
-scan_f_alpha_left_cutoff = -log(DBL_EPSILON)/(-log(DBL_EPSILON) + params_a_c1)
+scan_f_alpha_left_cutoff = -log(XC_EPSILON)/(-log(XC_EPSILON) + params_a_c1)
 
 @helper
 def scan_f_alpha_left(a):
@@ -56,7 +56,7 @@ def scan_f_alpha_left(a):
 def scan_f_alpha_right0(a):
     return -params_a_d*exp(params_a_c2/(Integer(1) - a))
 
-scan_f_alpha_right_cutoff = (-log(DBL_EPSILON/m_abs(params_a_d)) + params_a_c2)/(-log(DBL_EPSILON/m_abs(params_a_d)))
+scan_f_alpha_right_cutoff = (-log(XC_EPSILON/m_abs(params_a_d)) + params_a_c2)/(-log(XC_EPSILON/m_abs(params_a_d)))
 
 @helper
 def scan_f_alpha_right(a):

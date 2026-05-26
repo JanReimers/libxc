@@ -52,7 +52,7 @@ def mbrxc_v0(x):
 def mbrxc_v_smallq(x):
     return maple_eval(convert(maple_taylor(mbrxc_v0(y), y, Integer(0), Integer(9)), polynom), y, x)
 
-mbrxc_v_cutoff = DBL_EPSILON**(Integer(1)/Integer(4))
+mbrxc_v_cutoff = XC_EPSILON**(Integer(1)/Integer(4))
 
 @helper
 def mbrxc_v(x):

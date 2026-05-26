@@ -36,7 +36,7 @@ def vt84f_f0_series(s):
 
 @helper
 def vt84f_f0(s):
-    return my_piecewise3(s <= sqrt(DBL_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(DBL_EPSILON))))
+    return my_piecewise3(s <= sqrt(XC_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(XC_EPSILON))))
 
 # Convert from x to s
 

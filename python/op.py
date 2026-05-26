@@ -27,8 +27,8 @@ op_b2 = Float('0.3183')
 def op_b88_zab(f_x, rs, z, xs0, xs1):
     return (
         my_piecewise3(
-        m_abs(b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1)) < DBL_EPSILON,
-        DBL_EPSILON,
+        m_abs(b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1)) < XC_EPSILON,
+        XC_EPSILON,
         b88_zab(Integer(1), op_enhancement, rs, z, xs0, xs1)
         )
     )

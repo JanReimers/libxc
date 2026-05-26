@@ -28,7 +28,7 @@ vt84f_f0_orig := s -> 1 - params_a_mu*s^2*exp(-params_a_alpha*s^2)/(1+params_a_m
    so series() can expand it. *)
 vt84f_f0_series := s -> eval(convert(series(to_elementary(vt84f_f0_orig(st)), st = 0, 7), polynom), st=s):
 (* Glue the functions together *)
-vt84f_f0 := s-> my_piecewise3(s <= sqrt(DBL_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(DBL_EPSILON)))):
+vt84f_f0 := s-> my_piecewise3(s <= sqrt(XC_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(XC_EPSILON)))):
 
 (* Convert from x to s *)
 vt84f_f := x -> vt84f_f0(gga_s(x)):

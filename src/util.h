@@ -222,6 +222,30 @@ GPU_FUNCTION void xc_bspline(int i, int p, double u, int nderiv, const double *U
 #define LOG_DBL_MAX        (log(DBL_MAX))
 #define SQRT_DBL_EPSILON   (sqrt(DBL_EPSILON))
 
+/* Precision-abstract floating-point limits. The libxc functional
+   sources (both Maple and SymPy) should refer to these names rather
+   than DBL_*; a future single-precision or extended-precision build
+   would only redefine these macros, leaving every functional source
+   unchanged. For now they map to the IEEE-double constants. */
+#ifndef XC_EPSILON
+#define XC_EPSILON         DBL_EPSILON
+#endif
+#ifndef XC_MIN
+#define XC_MIN             DBL_MIN
+#endif
+#ifndef XC_MAX
+#define XC_MAX             DBL_MAX
+#endif
+#ifndef LOG_XC_MIN
+#define LOG_XC_MIN         LOG_DBL_MIN
+#endif
+#ifndef LOG_XC_MAX
+#define LOG_XC_MAX         LOG_DBL_MAX
+#endif
+#ifndef SQRT_XC_EPSILON
+#define SQRT_XC_EPSILON    SQRT_DBL_EPSILON
+#endif
+
 /* special functions */
 #define Heaviside(x) (((x) >= 0) ? 1.0 : 0.0)
 GPU_FUNCTION double LambertW(double z);

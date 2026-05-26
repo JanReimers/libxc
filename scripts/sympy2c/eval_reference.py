@@ -67,8 +67,8 @@ from sympy2c import zeta_threshold as _zeta_thr_sym           # noqa: E402
 _C_CONSTANTS = {
     L._M_CBRT3: sp.Rational(3) ** sp.Rational(1, 3),
     L._M_CBRTPI: sp.pi ** sp.Rational(1, 3),
-    L.DBL_EPSILON: sp.Float("2.2204460492503131e-16", 80),
-    L.DBL_MIN: sp.Float("2.2250738585072014e-308", 80),
+    L.XC_EPSILON: sp.Float("2.2204460492503131e-16", 80),
+    L.XC_MIN: sp.Float("2.2250738585072014e-308", 80),
 }
 
 

@@ -60,7 +60,7 @@ def ft98_q2_orig(q3):
 def ft98_q2term_smallq(q3):
     return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, Integer(0), Integer(9)), polynom), qt, q3)
 
-ft98_q2_cutoff_smallq = DBL_EPSILON**(Integer(1)/Integer(4))
+ft98_q2_cutoff_smallq = XC_EPSILON**(Integer(1)/Integer(4))
 
 # when q->-infty, there's danger for overflow.
 
@@ -80,7 +80,7 @@ ft98_q2_cutoff_smallq = DBL_EPSILON**(Integer(1)/Integer(4))
 def ft98_q2term_minfty(q3):
     return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, -infinity, Integer(9)), polynom), qt, q3)
 
-ft98_q2_cutoff_minfty = -DBL_EPSILON**(-Integer(1)/Integer(4))
+ft98_q2_cutoff_minfty = -XC_EPSILON**(-Integer(1)/Integer(4))
 
 # assemble the result. Linting the argument for the original argument
 

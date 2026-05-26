@@ -55,7 +55,7 @@ def lak_w0(rs):
 
 @helper
 def lak_H0(rs, s):
-    return lak_b1c*log(m_max(DBL_MIN,Integer(1) + lak_w0(rs)*(Integer(1) - (Integer(1) + Integer(4)*lak_chi_zero*s**Integer(2))**(-Integer(1)/Integer(4)))))
+    return lak_b1c*log(m_max(XC_MIN,Integer(1) + lak_w0(rs)*(Integer(1) - (Integer(1) + Integer(4)*lak_chi_zero*s**Integer(2))**(-Integer(1)/Integer(4)))))
 
 # SI eq 17
 
@@ -81,7 +81,7 @@ def lak_fc_taylor(x):
 
 @helper
 def lak_fc_piecewise(x):
-    return my_piecewise3(x >= Integer(1)/DBL_EPSILON, lak_fc_taylor(m_max(x, Integer(1)/DBL_EPSILON)), lak_fc0(m_min(x,Integer(1)/DBL_EPSILON)))
+    return my_piecewise3(x >= Integer(1)/XC_EPSILON, lak_fc_taylor(m_max(x, Integer(1)/XC_EPSILON)), lak_fc0(m_min(x,Integer(1)/XC_EPSILON)))
 
 # further extends fc(alpha) to negative alpha
 
@@ -89,7 +89,7 @@ def lak_fc_piecewise(x):
 
 @helper
 def lak_at(rs, a):
-    return (a-Integer(1))/(m_max(rs*a, DBL_EPSILON))
+    return (a-Integer(1))/(m_max(rs*a, XC_EPSILON))
 
 # SI eq 21
 
@@ -159,7 +159,7 @@ def lak_beta_at(rs):
 
 @helper
 def lak_fcGE2(rs):
-    return lak_beta_at(rs) / (m_min(f_pw(rs,Integer(0))-lak_eclda0(rs), -DBL_EPSILON))
+    return lak_beta_at(rs) / (m_min(f_pw(rs,Integer(0))-lak_eclda0(rs), -XC_EPSILON))
 
 @helper
 def lak_fc(rs, a):
@@ -179,11 +179,11 @@ def lak_A(rs, z):
 
 @helper
 def lak_g1p(rs, z, t):
-    return (m_max(Integer(1) + Integer(4)*lak_A(rs,z)*t**Integer(2), DBL_EPSILON))**(-Integer(1)/Integer(4))
+    return (m_max(Integer(1) + Integer(4)*lak_A(rs,z)*t**Integer(2), XC_EPSILON))**(-Integer(1)/Integer(4))
 
 @helper
 def lak_g1m(rs, z, t):
-    return (m_max(Integer(1) - Integer(4)*lak_A(rs,z)*t**Integer(2), DBL_EPSILON))**(-Integer(1)/Integer(4))
+    return (m_max(Integer(1) - Integer(4)*lak_A(rs,z)*t**Integer(2), XC_EPSILON))**(-Integer(1)/Integer(4))
 
 @helper
 def lak_g2(rs, z, t):
@@ -191,19 +191,19 @@ def lak_g2(rs, z, t):
 
 @helper
 def lak_g3p(rs, z, t):
-    return (m_max(Integer(1) + lak_ac*lak_A(rs,z)*t**Integer(2), DBL_EPSILON))**(-Integer(1))
+    return (m_max(Integer(1) + lak_ac*lak_A(rs,z)*t**Integer(2), XC_EPSILON))**(-Integer(1))
 
 @helper
 def lak_H1p(rs, z, t):
-    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1p(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) + lak_g3p(rs, z, t)), DBL_MIN))
+    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1p(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) + lak_g3p(rs, z, t)), XC_MIN))
 
 @helper
 def lak_g3m(rs, z, t):
-    return (m_max(Integer(1) - (lak_w1(rs,z)+lak_b3c) * lak_A(rs,z) * t**Integer(2), DBL_EPSILON))**(-Integer(1))
+    return (m_max(Integer(1) - (lak_w1(rs,z)+lak_b3c) * lak_A(rs,z) * t**Integer(2), XC_EPSILON))**(-Integer(1))
 
 @helper
 def lak_H1m(rs, z, t):
-    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1m(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) - lak_g3m(rs, z, t)), DBL_MIN))
+    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1m(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) - lak_g3m(rs, z, t)), XC_MIN))
 
 @helper
 def lak_H1(rs, z, t):

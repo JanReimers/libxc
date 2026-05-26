@@ -35,8 +35,8 @@ lak_gx           := s -> m_one_minus_recexp(sqrt(s)/lak_bx):
    is 7*6*5*4 * c_7 * eps^3 ~ O(840) * eps^3 ~ 8e-46, far below
    DBL_EPSILON * |actual 4th derivative ~ O(1)|. *)
 lak_fx0 := a -> 2/Pi * arctan(Pi/2*(lak_c1*(a-1)/a + lak_c2*(a-1)^2)):
-lak_fx_taylor := a -> eval(convert(eval(series(lak_fx0(b),b=0,6),csgn=-1),polynom),b=a):
-lak_fx := a -> my_piecewise3(a <= DBL_EPSILON, lak_fx_taylor(a), lak_fx0(m_max(a,DBL_EPSILON))):
+lak_fx_taylor := a -> eval(convert(eval(series(lak_fx0(b),b=0,9),csgn=-1),polynom),b=a):
+lak_fx := a -> my_piecewise3(a <= XC_EPSILON, lak_fx_taylor(a), lak_fx0(m_max(a,XC_EPSILON))):
 (* SI eq 6 *)
 lak_c1 := lak_mu_ax/(lak_h0x-1):
 (* SI eq 7 *)

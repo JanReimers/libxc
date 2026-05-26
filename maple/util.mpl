@@ -80,7 +80,7 @@ to_elementary := proc(expr)
 end proc:
 
 # The function exp(-1/x) is used in some functionals but it is ill-behaved for x -> 0
-m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(DBL_EPSILON),x))):
+m_recexp := x -> my_piecewise3(x <= -1/log(XC_EPSILON), 0, exp(-1/m_max(-1/log(XC_EPSILON),x))):
 
 # 1 - exp(-1/x), the complement of m_recexp.  This is the numerically
 # stable way to write factors of the form g = 1 - exp(-b/sqrt(s))

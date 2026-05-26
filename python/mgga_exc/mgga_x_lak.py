@@ -58,7 +58,7 @@ def lak_fx_taylor(a):
 
 @helper
 def lak_fx(a):
-    return my_piecewise3(a <= DBL_EPSILON, lak_fx_taylor(a), lak_fx0(m_max(a,DBL_EPSILON)))
+    return my_piecewise3(a <= XC_EPSILON, lak_fx_taylor(a), lak_fx0(m_max(a,XC_EPSILON)))
 
 # SI eq 8
 

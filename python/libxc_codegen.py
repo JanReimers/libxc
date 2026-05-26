@@ -231,8 +231,14 @@ M_C = sp.Float("137.0359996287515")              # speed of light
 XT2S = _R3(1, 2) * (sp.Integer(3) * sp.pi**2) ** _R3(-1, 3)
 X2S_2D = _R3(1, 2) * (sp.Integer(4) * sp.pi) ** _R3(-1, 2)
 X_FACTOR_2D_C = sp.Integer(8) / (3 * sp.sqrt(sp.pi))
-DBL_EPSILON = sp.Symbol("DBL_EPSILON", positive=True)
-DBL_MIN = sp.Symbol("DBL_MIN", positive=True)
+
+# Precision-abstract machine epsilon and minimum-normal symbols. The
+# functional sources reference these names so a future single- or
+# extended-precision libxc build can just redefine the underlying C
+# macros (see src/util.h: XC_EPSILON / XC_MIN), leaving every Maple
+# and SymPy source unchanged.
+XC_EPSILON = sp.Symbol("XC_EPSILON", positive=True)
+XC_MIN = sp.Symbol("XC_MIN", positive=True)
 
 
 # Dimension -> LDA exchange factor. The 1D entry is omitted -- maple's
@@ -285,7 +291,7 @@ def m_abs(x):
 
 def m_recexp(x):
     """exp(-1/x), made well-behaved as x -> 0."""
-    cut = -1 / sp.log(DBL_EPSILON)
+    cut = -1 / sp.log(XC_EPSILON)
     return my_piecewise3(sp.Le(x, cut), 0, sp.exp(-1 / m_max(cut, x)))
 
 
@@ -2504,7 +2510,7 @@ __all__ = [
     "my_piecewise3", "my_piecewise5",
     "X2S", "XT2S", "X2S_2D", "X_FACTOR_C", "X_FACTOR_2D_C",
     "LDA_X_FACTOR", "K_FACTOR_C", "M_C",
-    "RS_FACTOR", "DIMENSIONS", "pi", "DBL_EPSILON", "DBL_MIN",
+    "RS_FACTOR", "DIMENSIONS", "pi", "XC_EPSILON", "XC_MIN",
     "MU_GE", "MU_PBE", "KAPPA_PBE",
     "p_a_zeta_threshold", "p_a_dens_threshold",
     "r_ws", "n_total", "n_spin", "sigma_spin", "screen_dens",

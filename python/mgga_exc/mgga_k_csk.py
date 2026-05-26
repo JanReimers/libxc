@@ -47,9 +47,9 @@ def csk_z(p, q):
 def csk_I_negz(z):
     return (Integer(1) - exp(-Integer(1)/m_abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
 
-csk_I_cutoff_small = (-log(DBL_EPSILON))**(-Integer(1)/params_a_csk_a)
+csk_I_cutoff_small = (-log(XC_EPSILON))**(-Integer(1)/params_a_csk_a)
 
-csk_I_cutoff_large = (-log(Integer(1) - DBL_EPSILON))**(-Integer(1)/params_a_csk_a)
+csk_I_cutoff_large = (-log(Integer(1) - XC_EPSILON))**(-Integer(1)/params_a_csk_a)
 
 @helper
 def csk_I(z):
