@@ -428,22 +428,50 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
 def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
                        max_order=2, base_precision=50,
                        check_precision=100, max_precision=400,
+                       relative_tol=1e-14, absolute_tol=0.0,
                        dens_threshold=None, zeta_threshold=1e-15,
                        verbose=False):
     """Compute references at ``base_precision`` and ``check_precision``;
-    where they disagree (rounded to double), double the precision and
+    where they disagree at the requested ``relative_tol`` (default
+    1e-14, well below double precision), double the precision and
     retry until convergence or ``max_precision`` is exceeded.
+
+    The ``relative_tol`` is the gap between successive-precision
+    values, not the absolute precision of the result -- once two
+    consecutive precisions agree at 1e-14 relative, further digits
+    don't move the double-precision rounded value. Use a smaller tol
+    if you want bit-identical doubles; the default is the right
+    "ground truth" criterion for a libxc-style numerical comparison
+    where the downstream test tolerance is ~5e-8 to 5e-5.
 
     Returns ``(refs, status)`` where ``refs`` is the converged values
     dict and ``status`` is a parallel dict marking each point/channel as
-    ``"ok"`` (converged) or the precision at which the check was last
-    attempted (i.e. it never converged below max_precision -- the value
-    in ``refs`` is then the highest-precision sample we got)."""
+    ``"ok"`` (converged within tol) or the precision at which the
+    check was last attempted (i.e. it never converged below
+    max_precision -- the value in ``refs`` is then the highest-
+    precision sample we got, still useful unless the disagreement is
+    catastrophic). Tests should treat unconverged points as
+    precision-sensitive and either skip them or relax their
+    tolerance."""
     def call(prec):
         return evaluate(name, spin, rho, sigma=sigma, lapl=lapl, tau=tau,
                         precision=prec, max_order=max_order,
                         dens_threshold=dens_threshold,
                         zeta_threshold=zeta_threshold)
+
+    def agree(a, b):
+        if a != a or b != b:
+            return a != a and b != b           # both NaN -> agree
+        if a == b:
+            return True
+        # Mirror libxc's test denominator: 1 + max(|a|, |b|). Small
+        # values (where +1 dominates) get an effectively-absolute
+        # tolerance; large values (where max term dominates) get
+        # relative. This is the natural "ground-truth" criterion for
+        # comparing against a test downstream that uses the same
+        # formula.
+        scale = 1.0 + max(abs(a), abs(b))
+        return abs(a - b) <= max(absolute_tol, relative_tol * scale)
 
     if verbose:
         print(f"  evaluate {name} at P={base_precision}...", flush=True)
@@ -461,15 +489,12 @@ def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
         for f in refs_a:
             for ip in range(len(refs_a[f])):
                 for k in range(len(refs_a[f][ip])):
-                    a, b = refs_a[f][ip][k], refs_b[f][ip][k]
-                    if a != b and not (a != a and b != b):  # not both NaN
+                    if not agree(refs_a[f][ip][k], refs_b[f][ip][k]):
                         bad.append((f, ip, k))
         return bad
 
     bad = collect_disagreements(refs_lo, refs_hi)
     refs = refs_hi
-    # Cycle higher precisions until everyone agrees or we hit the
-    # ceiling. Each round doubles the working precision.
     prec = check_precision
     while bad and prec * 2 <= max_precision:
         prec *= 2
@@ -477,7 +502,6 @@ def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
             print(f"  {len(bad)} disagreements at P={prec // 2}; "
                   f"re-checking at P={prec}", flush=True)
         refs_next = call(prec)
-        # New disagreements between previous-pass and this pass:
         bad = collect_disagreements(refs, refs_next)
         refs = refs_next
     for f, ip, k in bad:
