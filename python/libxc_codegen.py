@@ -1613,6 +1613,130 @@ def _comb_with_repl(nvars, order):
     return list(combinations_with_replacement(range(nvars), order))
 
 
+def _is_helper_call_zero(helper, multiindex):
+    """True if calling `helper` at this derivative slot is identically
+    zero. Cheap criterion (does not materialize the slot body): the
+    slot is the partial derivative of helper's value body wrt the
+    formal-arg positions counted by `multiindex`. If any of those
+    formals is not *deeply used* in the value body (via
+    `_deeply_used_formals`, which peeks through nested helper calls
+    so e.g. mbr's br89_f -> br89_Q chain correctly reports `u` as
+    not influencing the value), the derivative wrt that formal is
+    zero, and the whole slot collapses. Avoids the O(huge) walk over
+    each slot's symbolic body that recursive zero-out would do on
+    SCAN/KCIS-class functionals."""
+    if all(c == 0 for c in multiindex):
+        return False
+    used = _deeply_used_formals(helper, (0,) * len(helper.args))
+    for i, c in enumerate(multiindex):
+        if c > 0 and helper.args[i] not in used:
+            return True
+    return False
+
+
+def _zero_out_dead_helper_calls(expr):
+    """Replace any helper-Function application whose corresponding
+    derivative-slot body is identically zero (per `_is_helper_call_zero`)
+    with sp.S.Zero. The kernel chain rule sometimes spawns helper calls
+    that compute to zero by construction -- e.g. mbr overrides
+    `br89_Q(x, u, t)` so its body doesn't reference `u`, hence the
+    entire br89_f -> br89_Q derivative chain w.r.t. the laplacian
+    vanishes -- and leaving those calls in the emitted C forces a read
+    of an input (often pylibxc's NULL `lapl` pointer for non-laplacian
+    mGGAs) that isn't actually used in the value."""
+    if not isinstance(expr, sp.Basic) or expr.is_Atom:
+        return expr
+    new_args = tuple(_zero_out_dead_helper_calls(a) for a in expr.args)
+    if any(na is not oa for na, oa in zip(new_args, expr.args)):
+        expr = expr.func(*new_args)
+    cls = expr.func
+    if isinstance(expr, sp.Function) and hasattr(cls, "helper"):
+        helper = cls.helper
+        if _is_helper_call_zero(helper, cls.multiindex):
+            return sp.S.Zero
+    return expr
+
+
+_DEEP_USED_CACHE = {}
+
+
+def _deeply_used_formals(helper, multiindex):
+    """For a (helper, derivative-slot) pair, return the subset of
+    formal args that actually influence the value of the body. An arg
+    is "deeply used" if it appears as a free symbol in the body OR is
+    passed (as a free symbol) into a deeply-used formal of a nested
+    helper call. mbr's `br89_Q(x, u, t)` body never references `u`,
+    so even though `br89_f`'s body contains `br89_Q(x, u, t)` and has
+    `u` in its own free_symbols, the analysis here propagates `u` as
+    not-deeply-used out through br89_f's caller as well."""
+    key = (id(helper), tuple(multiindex))
+    if key in _DEEP_USED_CACHE:
+        return _DEEP_USED_CACHE[key]
+    helper.ensure_order(sum(multiindex))
+    body = helper._derivs[multiindex]
+    formals = set(helper.args)
+    used = set()
+
+    def visit(e):
+        if not isinstance(e, sp.Basic):
+            return
+        if e.is_Atom:
+            if e in formals:
+                used.add(e)
+            return
+        cls = e.func
+        if isinstance(e, sp.Function) and hasattr(cls, "helper"):
+            inner = cls.helper
+            inner_used = _deeply_used_formals(inner, cls.multiindex)
+            for f, a in zip(inner.args, e.args):
+                if f in inner_used:
+                    visit(a)
+            return
+        for a in e.args:
+            visit(a)
+
+    visit(body)
+    _DEEP_USED_CACHE[key] = used
+    return used
+
+
+def _live_input_symbols(exprs):
+    """Walk `exprs` and return the set of symbols that genuinely
+    influence the value, peeking through nested helper Function
+    applications via `_deeply_used_formals`. mbr's br89_f -> br89_Q
+    chain is the motivating case: the kernel passes `la` into the
+    `u` slot of br89_f, br89_f's body contains br89_Q(x, u, t), but
+    mbr's override of br89_Q drops `u` from the body -- so `la` does
+    not actually flow into the value and the lapl input read can be
+    skipped (the kernel would otherwise segfault on pylibxc's NULL
+    lapl pointer)."""
+    live = set()
+
+    def visit(e):
+        if not isinstance(e, sp.Basic):
+            return
+        if e.is_Atom:
+            if isinstance(e, sp.Symbol):
+                live.add(e)
+            return
+        cls = e.func
+        if isinstance(e, sp.Function) and hasattr(cls, "helper"):
+            helper = cls.helper
+            for formal, actual in zip(
+                    helper.args,
+                    e.args,
+            ):
+                if formal in _deeply_used_formals(helper, cls.multiindex):
+                    visit(actual)
+            return
+        for a in e.args:
+            visit(a)
+
+    for e in exprs:
+        visit(e)
+    return live
+
+
 def _gga_partials(order_rho, order_sigma, n_rho, n_sigma):
     rho_combos = _comb_with_repl(n_rho, order_rho)
     sigma_combos = _comb_with_repl(n_sigma, order_sigma)
@@ -1794,10 +1918,14 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
                     f"  params = ({params_struct} *)(p->params);",
                     "",
                 ]
+            outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
+                       for n, f, k, o, e in outputs]
+            used = _live_input_symbols(e for _, _, _, _, e in outputs)
             for i, s in enumerate(rho_syms):
                 lines.append(f"  const double {s.name} = rho[{i}];")
             for i, s in enumerate(sigma_syms):
-                lines.append(f"  const double {s.name} = sigma[{i}];")
+                if s in used:
+                    lines.append(f"  const double {s.name} = sigma[{i}];")
             lines.append("")
             lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
@@ -1950,14 +2078,33 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
                     f"  params = ({params_struct} *)(p->params);",
                     "",
                 ]
+            # Determine which inputs are alive in the value-producing
+            # part of any output (peeking through helper calls to
+            # ignore dead arg positions, e.g. mbr's br89_f -> br89_Q
+            # chain where `la` is passed to a position that mbr's
+            # override of br89_Q doesn't actually use). Symbols that
+            # appear only in dead helper-arg positions are read
+            # NULL-safe so the value (0.0) flows into the dead helper
+            # arg without dereferencing pylibxc's NULL lapl pointer.
+            outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
+                       for n, f, k, o, e in outputs]
+            used_live = _live_input_symbols(e for _, _, _, _, e in outputs)
+            all_syms = set()
+            for _, _, _, _, e in outputs:
+                all_syms.update(e.free_symbols)
             for i, s in enumerate(rho_syms):
                 lines.append(f"  const double {s.name} = rho[{i}];")
-            for i, s in enumerate(sigma_syms):
-                lines.append(f"  const double {s.name} = sigma[{i}];")
-            for i, s in enumerate(lapl_syms):
-                lines.append(f"  const double {s.name} = lapl[{i}];")
-            for i, s in enumerate(tau_syms):
-                lines.append(f"  const double {s.name} = tau[{i}];")
+            for arr, syms in (("sigma", sigma_syms),
+                              ("lapl", lapl_syms),
+                              ("tau", tau_syms)):
+                for i, s in enumerate(syms):
+                    if s in used_live:
+                        lines.append(
+                            f"  const double {s.name} = {arr}[{i}];")
+                    elif s in all_syms:
+                        lines.append(
+                            f"  const double {s.name} = "
+                            f"({arr} != NULL) ? {arr}[{i}] : 0.0;")
             lines.append("")
             lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
@@ -2027,7 +2174,12 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
         rs = RS_FACTOR / n_tot ** inv_dim
         z = sp.S.Zero if unpol else (na - nb) / n_tot
         groups = [rho_syms]
-        input_lines = [f"  const double {s.name} = rho[{i}];"
+        # input_lines are accumulated unconditionally here; pruned at
+        # emit time using the symbols actually referenced by pot_up /
+        # pot_dn (see further down). This keeps NULL-pointer inputs --
+        # pylibxc passes NULL for lapl when the functional doesn't use
+        # it -- from being dereferenced.
+        input_lines = [(s, f"  const double {s.name} = rho[{i}];")
                        for i, s in enumerate(rho_syms)]
 
         if family == "lda":
@@ -2039,7 +2191,7 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
             gbb = sp.Symbol("gbb", positive=True)
             sigma_syms = [gaa] if unpol else [gaa, gab, gbb]
             groups.append(sigma_syms)
-            input_lines += [f"  const double {s.name} = sigma[{i}];"
+            input_lines += [(s, f"  const double {s.name} = sigma[{i}];")
                             for i, s in enumerate(sigma_syms)]
             if unpol:
                 xt = sp.sqrt(gaa) / na ** exp_grad
@@ -2062,9 +2214,9 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
                 lapl_syms = [la] if unpol else [la, lb]
                 tau_syms = [ta] if unpol else [ta, tb]
                 groups += [lapl_syms, tau_syms]
-                input_lines += [f"  const double {s.name} = lapl[{i}];"
+                input_lines += [(s, f"  const double {s.name} = lapl[{i}];")
                                 for i, s in enumerate(lapl_syms)]
-                input_lines += [f"  const double {s.name} = tau[{i}];"
+                input_lines += [(s, f"  const double {s.name} = tau[{i}];")
                                 for i, s in enumerate(tau_syms)]
                 if unpol:
                     u0 = (la / 2) / (na / 2) ** exp_kin
@@ -2118,7 +2270,15 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
                     f"  params = ({params_struct} *)(p->params);",
                     "",
                 ]
-            lines += input_lines
+            outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
+                       for n, f, k, o, e in outputs]
+            used = _live_input_symbols(e for _, _, _, _, e in outputs)
+            # rho reads stay unconditional (the functional is rho-based
+            # by construction); other inputs are emitted only if their
+            # symbol shows up in some output expression.
+            for sym, line in input_lines:
+                if sym in rho_syms or sym in used:
+                    lines.append(line)
             lines.append("")
             lines += _emit_outputs(outputs, printer, kmap)
             lines.append("}")
