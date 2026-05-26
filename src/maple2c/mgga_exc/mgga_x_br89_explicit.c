@@ -124,17 +124,30 @@ static inline void br89_v(const xc_func_type *p, double x, double *out) {
   out[2] = d2f_dx2;
 }
 
-static inline void br89_y(const xc_func_type *p, double Q, double *out) {
-  const double _t1 = (M_CBRTPI * M_CBRTPI);
-  const double _t2 = (0.2e1 / 0.3e1)*_t1;
+static inline void pgk_x_lower(const xc_func_type *p, double y, double *out) {
+  const double _t1 = 1.525525181200953*y + 0.4576575543602858;
+  const double _t2 = atan(_t1) - 0.4292036732051034;
+  const double _t3 = (y * y);
+  const double _t4 = (y * y * y);
+  const double _t5 = (y * y * y * y);
+  const double _t6 = pow(y, 0.5e1);
+  const double _t7 = -3.843384186230215*_t3 + 9.591205088051849*_t4 - 2.173018028591672*_t5 + 30.42513385160366*_t6 + 1.779981349455627*y - 0.4771976183772063;
+  const double _t8 = (0.1e1 / (_t7));
+  const double _t9 = -5.474515996423288*_t3 + 12.65730812710829*_t4 - 4.125058472512136*_t5 + 30.42513395716384*_t6 + 2.636397787137096*y - 0.7566445420735584;
+  const double _t10 = _t8*_t9;
+  const double _t11 = _t10*_t2;
+  const double _t12 = _t2*(37.97192438132487*_t3 - 16.500233890048544*_t4 + 152.1256697858192*_t5 - 10.949031992846576*y + 2.636397787137096);
+  const double _t13 = (_t1 * _t1) + 0.1e1;
+  const double _t14 = (0.1e1 / (_t13));
+  const double _t15 = 28.773615264155547*_t3 - 8.692072114366688*_t4 + 152.1256692580183*_t5 - 7.68676837246043*y + 1.779981349455627;
 
-  const double f = _t2/Q;
-  const double df_dQ = -_t2/(Q * Q);
-  const double d2f_dQ2 = (0.4e1 / 0.3e1)*_t1/(Q * Q * Q);
+  const double f = -_t11;
+  const double df_dy = _t8*(-_t12 - _t14*(-8.3515120074311522*_t3 + 19.309042274123169*_t4 - 6.2928805737436027*_t5 + 46.414307993065635*_t6 + 4.0218912119401099*y - 1.1542803021514773) + _t15*_t2*_t8*_t9);
+  const double d2f_dy2 = _t8*(3.051050362401906*_t10*_t14*_t15 + _t11*(-26.076216343100064*_t3 + 608.5026770320732*_t4 + 57.547230528311094*y - 7.68676837246043) + 0.2e1*_t12*_t15*_t8 - _t14*(115.85425364473901*_t3 - 50.343044589948821*_t4 + 464.14307993065635*_t5 - 33.406048029724609*y + 8.0437824238802198) - _t15*_t2*_t9*(57.547230528311094*_t3 - 17.384144228733376*_t4 + 304.2513385160366*_t5 - 15.37353674492086*y + 3.559962698911254)/(_t7 * _t7) - _t2*(-49.500701670145632*_t3 + 608.5026791432768*_t4 + 75.94384876264974*y - 10.949031992846576) + 1.525525181200953*_t9*(4.654454156956401*y + 1.39633624708692)/(_t13 * _t13));
 
   out[0] = f;
-  out[1] = df_dQ;
-  out[2] = d2f_dQ2;
+  out[1] = df_dy;
+  out[2] = d2f_dy2;
 }
 
 static inline void pgk_x_upper(const xc_func_type *p, double y, double *out) {
@@ -163,30 +176,17 @@ static inline void pgk_x_upper(const xc_func_type *p, double y, double *out) {
   out[2] = d2f_dy2;
 }
 
-static inline void pgk_x_lower(const xc_func_type *p, double y, double *out) {
-  const double _t1 = 1.525525181200953*y + 0.4576575543602858;
-  const double _t2 = atan(_t1) - 0.4292036732051034;
-  const double _t3 = (y * y);
-  const double _t4 = (y * y * y);
-  const double _t5 = (y * y * y * y);
-  const double _t6 = pow(y, 0.5e1);
-  const double _t7 = -3.843384186230215*_t3 + 9.591205088051849*_t4 - 2.173018028591672*_t5 + 30.42513385160366*_t6 + 1.779981349455627*y - 0.4771976183772063;
-  const double _t8 = (0.1e1 / (_t7));
-  const double _t9 = -5.474515996423288*_t3 + 12.65730812710829*_t4 - 4.125058472512136*_t5 + 30.42513395716384*_t6 + 2.636397787137096*y - 0.7566445420735584;
-  const double _t10 = _t8*_t9;
-  const double _t11 = _t10*_t2;
-  const double _t12 = _t2*(37.97192438132487*_t3 - 16.500233890048544*_t4 + 152.1256697858192*_t5 - 10.949031992846576*y + 2.636397787137096);
-  const double _t13 = (_t1 * _t1) + 0.1e1;
-  const double _t14 = (0.1e1 / (_t13));
-  const double _t15 = 28.773615264155547*_t3 - 8.692072114366688*_t4 + 152.1256692580183*_t5 - 7.68676837246043*y + 1.779981349455627;
+static inline void br89_y(const xc_func_type *p, double Q, double *out) {
+  const double _t1 = (M_CBRTPI * M_CBRTPI);
+  const double _t2 = (0.2e1 / 0.3e1)*_t1;
 
-  const double f = -_t11;
-  const double df_dy = _t8*(-_t12 - _t14*(-8.3515120074311522*_t3 + 19.309042274123169*_t4 - 6.2928805737436027*_t5 + 46.414307993065635*_t6 + 4.0218912119401099*y - 1.1542803021514773) + _t15*_t2*_t8*_t9);
-  const double d2f_dy2 = _t8*(3.051050362401906*_t10*_t14*_t15 + _t11*(-26.076216343100064*_t3 + 608.5026770320732*_t4 + 57.547230528311094*y - 7.68676837246043) + 0.2e1*_t12*_t15*_t8 - _t14*(115.85425364473901*_t3 - 50.343044589948821*_t4 + 464.14307993065635*_t5 - 33.406048029724609*y + 8.0437824238802198) - _t15*_t2*_t9*(57.547230528311094*_t3 - 17.384144228733376*_t4 + 304.2513385160366*_t5 - 15.37353674492086*y + 3.559962698911254)/(_t7 * _t7) - _t2*(-49.500701670145632*_t3 + 608.5026791432768*_t4 + 75.94384876264974*y - 10.949031992846576) + 1.525525181200953*_t9*(4.654454156956401*y + 1.39633624708692)/(_t13 * _t13));
+  const double f = _t2/Q;
+  const double df_dQ = -_t2/(Q * Q);
+  const double d2f_dQ2 = (0.4e1 / 0.3e1)*_t1/(Q * Q * Q);
 
   out[0] = f;
-  out[1] = df_dy;
-  out[2] = d2f_dy2;
+  out[1] = df_dQ;
+  out[2] = d2f_dQ2;
 }
 
 static inline void br89_mx(const xc_func_type *p, double Q, double *out) {
@@ -473,7 +473,6 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
@@ -518,7 +517,6 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
@@ -610,7 +608,6 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];

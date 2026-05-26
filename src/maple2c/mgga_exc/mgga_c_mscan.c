@@ -354,6 +354,20 @@ static inline void mscan_alpha(const xc_func_type *p, double rs, double z, doubl
   out[35] = d2f_drs2;
 }
 
+static inline void scan_g_infty(const xc_func_type *p, double s, double *out) {
+  const double _t1 = (s * s);
+  const double _t2 = 0.5121034105050326*_t1 + 0.1e1;
+  const double _t3 = pow(_t2, -0.5e1 / 0.4e1);
+
+  const double f = pow(_t2, -0.1e1 / 0.4e1);
+  const double df_ds = -0.2560517052525163*_t3*s;
+  const double d2f_ds2 = _t3*(0.32781237881360742*_t1/_t2 - 0.2560517052525163);
+
+  out[0] = f;
+  out[1] = df_ds;
+  out[2] = d2f_ds2;
+}
+
 static inline void scan_eclda0(const xc_func_type *p, double rs, double *out) {
   const double _t1 = sqrt(rs);
   const double _t2 = 0.088900000000000007*_t1 + 0.12554100000000001*rs + 0.1e1;
@@ -368,20 +382,6 @@ static inline void scan_eclda0(const xc_func_type *p, double rs, double *out) {
   out[0] = f;
   out[1] = df_drs;
   out[2] = d2f_drs2;
-}
-
-static inline void scan_g_infty(const xc_func_type *p, double s, double *out) {
-  const double _t1 = (s * s);
-  const double _t2 = 0.5121034105050326*_t1 + 0.1e1;
-  const double _t3 = pow(_t2, -0.5e1 / 0.4e1);
-
-  const double f = pow(_t2, -0.1e1 / 0.4e1);
-  const double df_ds = -0.2560517052525163*_t3*s;
-  const double d2f_ds2 = _t3*(0.32781237881360742*_t1/_t2 - 0.2560517052525163);
-
-  out[0] = f;
-  out[1] = df_ds;
-  out[2] = d2f_ds2;
 }
 
 static inline void scan_H0(const xc_func_type *p, double rs, double s, double *out) {
@@ -969,7 +969,6 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 {
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
   const double ta = tau[0];
 
   const double _t1 = (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na));
@@ -1003,7 +1002,6 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 {
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
   const double ta = tau[0];
 
   const double _t1 = (0.1e1 / (POW_1_3(na)));
@@ -1083,7 +1081,6 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 {
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
   const double ta = tau[0];
 
   const double _t1 = (0.1e1 / (POW_1_3(na)));
@@ -1289,8 +1286,6 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double gaa = sigma[0];
   const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
   const double ta = tau[0];
   const double tb = tau[1];
 
@@ -1337,8 +1332,6 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double gaa = sigma[0];
   const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
   const double ta = tau[0];
   const double tb = tau[1];
 
@@ -1506,8 +1499,6 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double gaa = sigma[0];
   const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
   const double ta = tau[0];
   const double tb = tau[1];
 

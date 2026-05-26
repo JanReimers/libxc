@@ -354,7 +354,7 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
 
   double _hc0[10];
   ft98_f(p, M_CBRT2*sqrt(gaa)/(na * POW_1_3(na)), (POW_1_3(0.2e1) * POW_1_3(0.2e1))*la/(na * POW_1_3(na) * POW_1_3(na)), 0, _hc0);
@@ -382,7 +382,7 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
 
   const double _t1 = sqrt(gaa);
   const double _t2 = M_CBRT2;
@@ -431,7 +431,7 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
 
   const double _t1 = sqrt(gaa);
   const double _t2 = M_CBRT2;
@@ -537,12 +537,11 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
+  const double tb = (tau != NULL) ? tau[1] : 0.0;
 
   double _hc0[10];
   ft98_f(p, sqrt(gaa)/(na * POW_1_3(na)), la/(na * POW_1_3(na) * POW_1_3(na)), 0, _hc0);
@@ -575,12 +574,11 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
+  const double tb = (tau != NULL) ? tau[1] : 0.0;
 
   const double _t1 = sqrt(gaa);
   const double _t2 = (0.1e1 / (na * POW_1_3(na)));
@@ -653,12 +651,11 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
+  const double ta = (tau != NULL) ? tau[0] : 0.0;
+  const double tb = (tau != NULL) ? tau[1] : 0.0;
 
   const double _t1 = sqrt(gaa);
   const double _t2 = (0.1e1 / (na * POW_1_3(na)));

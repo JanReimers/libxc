@@ -658,7 +658,6 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
 
   const double _t1 = (0.1e1 / 0.6e1)*(POW_1_3(0.3e1) * POW_1_3(0.3e1))*p->cam_omega/((M_CBRTPI * M_CBRTPI)*my_piecewise3(0.2e1 - p->zeta_threshold <= 0, POW_1_3(p->zeta_threshold), M_CBRT2));
@@ -699,7 +698,6 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
 
   const double _t1 = POW_1_3(na);
@@ -780,7 +778,6 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
 
   const double _t1 = POW_1_3(na);

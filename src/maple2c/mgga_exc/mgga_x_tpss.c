@@ -369,7 +369,7 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
   double _hc0[3];
@@ -397,7 +397,7 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
   double _hc0[3];
@@ -446,7 +446,7 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 
   const double na = rho[0];
   const double gaa = sigma[0];
-  const double la = lapl[0];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
   double _hc0[3];
@@ -553,10 +553,9 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
+  const double lb = (lapl != NULL) ? lapl[1] : 0.0;
   const double ta = tau[0];
   const double tb = tau[1];
 
@@ -591,10 +590,9 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
+  const double lb = (lapl != NULL) ? lapl[1] : 0.0;
   const double ta = tau[0];
   const double tb = tau[1];
 
@@ -669,10 +667,9 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
-  const double la = lapl[0];
-  const double lb = lapl[1];
+  const double la = (lapl != NULL) ? lapl[0] : 0.0;
+  const double lb = (lapl != NULL) ? lapl[1] : 0.0;
   const double ta = tau[0];
   const double tb = tau[1];
 

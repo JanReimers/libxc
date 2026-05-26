@@ -313,7 +313,6 @@ GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
   const double na = rho[0];
-  const double gaa = sigma[0];
 
   double _hc0[3];
   z_thr(p, 0, _hc0);
@@ -344,7 +343,6 @@ GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
   const double na = rho[0];
-  const double gaa = sigma[0];
 
   double _hc0[3];
   z_thr(p, 0, _hc0);
@@ -398,7 +396,6 @@ GPU_DEVICE_FUNCTION static inline void
 func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
   const double na = rho[0];
-  const double gaa = sigma[0];
 
   double _hc0[3];
   z_thr(p, 0, _hc0);
@@ -501,9 +498,6 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 {
   const double na = rho[0];
   const double nb = rho[1];
-  const double gaa = sigma[0];
-  const double gab = sigma[1];
-  const double gbb = sigma[2];
 
   const double _t1 = na + nb;
   const double _t2 = (na - nb)/_t1;
@@ -541,9 +535,6 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 {
   const double na = rho[0];
   const double nb = rho[1];
-  const double gaa = sigma[0];
-  const double gab = sigma[1];
-  const double gbb = sigma[2];
 
   const double _t1 = na + nb;
   const double _t2 = (na - nb)/_t1;
@@ -628,9 +619,6 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 {
   const double na = rho[0];
   const double nb = rho[1];
-  const double gaa = sigma[0];
-  const double gab = sigma[1];
-  const double gbb = sigma[2];
 
   const double _t1 = na - nb;
   const double _t2 = na + nb;

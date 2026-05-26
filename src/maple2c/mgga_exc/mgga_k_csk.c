@@ -218,7 +218,6 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
 
   const double _t1 = M_CBRT2;
   double _hc0[6];
@@ -246,7 +245,6 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
 
   const double _t1 = M_CBRT2;
   const double _t2 = sqrt(gaa);
@@ -296,7 +294,6 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
-  const double ta = tau[0];
 
   const double _t1 = sqrt(gaa);
   const double _t2 = M_CBRT2;
@@ -402,12 +399,9 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
 
   double _hc0[6];
   csk_f(p, sqrt(gaa)/(na * POW_1_3(na)), la/(na * POW_1_3(na) * POW_1_3(na)), _hc0);
@@ -437,12 +431,9 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
 
   const double _t1 = sqrt(gaa);
   const double _t2 = (0.1e1 / (na * POW_1_3(na)));
@@ -514,12 +505,9 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double na = rho[0];
   const double nb = rho[1];
   const double gaa = sigma[0];
-  const double gab = sigma[1];
   const double gbb = sigma[2];
   const double la = lapl[0];
   const double lb = lapl[1];
-  const double ta = tau[0];
-  const double tb = tau[1];
 
   const double _t1 = sqrt(gaa);
   const double _t2 = (0.1e1 / (na * POW_1_3(na)));
