@@ -1316,6 +1316,138 @@ def _factor_const_minus_square(expr):
     return coef * (s - b) * (s + b)
 
 
+def _helper_has_through_z_chain(helper):
+    """True if this helper's body has a `(1 + z_formal)` or
+    `(1 - z_formal)` Add subexpression, where `z_formal` is the
+    helper's own z-coordinate argument. These are the helpers that the
+    kernel-clean pass needs to inline so the (1+z), (1-z) patterns can
+    be rewritten in `na`/`nb`-precise form before differentiation.
+
+    Helpers without such chains -- the vast majority of mGGAs (SCAN,
+    TPSS, R2SCAN, ...) -- are left opaque, which is far cheaper.
+    """
+    # Conventionally `z` is the helper's second formal argument when
+    # present; fall back to a name check otherwise.
+    z_candidates = [a for a in helper.args
+                    if getattr(a, "name", "") in ("z", "zeta")]
+    if not z_candidates:
+        return False
+    z = z_candidates[0]
+    one_plus = 1 + z
+    one_minus = 1 - z
+    for sub in sp.preorder_traversal(helper.expr):
+        if sub == one_plus or sub == one_minus:
+            return True
+    return False
+
+
+# If the inlined kernel expression grows past this many sympy ops we
+# bail out: the post-inline xreplace + diff become quadratic-ish and
+# blow past compile.py's per-functional timeout. The 1500-op threshold
+# is roughly 10x cs1's inlined size (the smallest functional that
+# benefits) and well below SCAN/TPSS-class explosions (3000+ ops).
+_KERNEL_INLINE_SIZE_CAP = 1500
+
+
+def _inline_perfunc_helpers(expr):
+    """Replace every per-functional @helper application in `expr` with
+    the (recursively inlined) body of the appropriate derivative slot,
+    substituting formal args -> concrete args. Library helpers in
+    _LIBRARY_HELPERS are kept opaque so their static-inline C versions
+    remain shared across functionals; per-functional helpers that
+    don't reference `(1+z)`/`(1-z)` are also kept opaque so SCAN-class
+    functionals don't blow up to 80x size for no benefit. If the
+    fully-inlined result exceeds _KERNEL_INLINE_SIZE_CAP, the original
+    helper-opaque expression is returned -- the through-z fix would be
+    correct but the subsequent sp.diff pass would time out.
+
+    This is the prerequisite for kernel-level pattern replacement
+    (sp.xreplace) to see through the helper boundary -- without it,
+    `n_spin(rs, z) * (something)/(1+z)` style subterms keep their
+    through-z form and the substituted kernel expression has
+    `(na - nb)/(na + nb)` chains that lose precision to rounding at
+    boundary spin densities."""
+    library_ids = {id(h) for h in _LIBRARY_HELPERS}
+    _benefit_cache = {}
+
+    def benefits(helper):
+        hid = id(helper)
+        if hid in _benefit_cache:
+            return _benefit_cache[hid]
+        # A helper needs inlining if it has the chain OR if any of its
+        # nested per-functional helper callees do (chains propagate up).
+        ok = _helper_has_through_z_chain(helper)
+        if not ok:
+            for sub in sp.preorder_traversal(helper.expr):
+                cls = getattr(sub, "func", None)
+                if (cls is not None and isinstance(sub, sp.Function)
+                        and hasattr(cls, "helper")
+                        and id(cls.helper) not in library_ids
+                        and benefits(cls.helper)):
+                    ok = True
+                    break
+        _benefit_cache[hid] = ok
+        return ok
+
+    def go(e):
+        if not isinstance(e, sp.Basic) or e.is_Atom:
+            return e
+        cls = e.func
+        if isinstance(e, sp.Function) and hasattr(cls, "helper"):
+            helper = cls.helper
+            if id(helper) not in library_ids and benefits(helper):
+                helper.ensure_order(sum(cls.multiindex))
+                body = helper._derivs[cls.multiindex]
+                body = body.xreplace(dict(zip(helper.args, e.args)))
+                return go(body)
+        new = tuple(go(a) for a in e.args)
+        if any(na is not oa for na, oa in zip(new, e.args)):
+            return e.func(*new)
+        return e
+
+    result = go(expr)
+    if sp.count_ops(result) > _KERNEL_INLINE_SIZE_CAP:
+        return expr
+    return result
+
+
+def _kernel_clean(expr, na, nb):
+    """Kernel-level cleanup: applied once to f_func's output after the
+    (rs, z, xt, xs, u, t) substitutions have been baked in.
+
+    Inlines per-functional helpers (so the (1+z), (1-z) subexpressions
+    are visible), then targets the precise patterns
+        (na - nb)/(na + nb) + 1   ==   2*na/(na + nb)
+        -(na - nb)/(na + nb) + 1  ==   2*nb/(na + nb)
+    via xreplace. The result is a different but mathematically identical
+    factorisation: each `n_spin` chain collapses to a direct `na`- or
+    `nb`-only form, without going through the full sp.cancel polynomial
+    expansion (which was correct but produced a ~75x expression-size
+    explosion on cs1 and timed out the downstream sp.diff).
+
+    Without this the kernel computes `(na-nb)/(na+nb)` in double
+    precision, which rounds to exactly 1.0 when one channel sits at
+    dens_threshold and na is ~0.3; the formal derivative then contains
+    `1/(1+(-z)) = 1/0 = inf` factors that propagate NaN. With it,
+    derivatives at the boundary match the high-precision sympy/mpmath
+    reference -- including the opposite-spin correlation contributions
+    to vrho_beta / vsigma_bb that are physically non-zero when nb is
+    tiny.
+
+    `na`, `nb` are the kernel symbols against which the substitution
+    was built; the rules below are written in their terms."""
+    expr = _inline_perfunc_helpers(expr)
+    ntot = na + nb
+    z = (na - nb) / ntot
+    rules = {
+        z + 1: 2 * na / ntot,
+        1 + z: 2 * na / ntot,
+        -z + 1: 2 * nb / ntot,
+        1 - z: 2 * nb / ntot,
+    }
+    return expr.xreplace(rules)
+
+
 def _numeric_clean_source(expr):
     """Source-level rewrites: applied once to the functional's f(...)
     expression (and to each helper body) before symbolic differentiation.
@@ -1521,8 +1653,10 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             rs_expr = RS_FACTOR / n_total_expr ** inv_dim
             z_expr = (sp.S.Zero if spinmode == "unpol"
                       else (na - nb) / n_total_expr)
-            f_expr = simplify_conditions(
-                _numeric_clean_source(f_func(rs_expr, z_expr)))
+            nb_for_clean = rho_syms[1] if len(rho_syms) > 1 else sp.S.Zero
+            f_expr = simplify_conditions(_numeric_clean_source(
+                _kernel_clean(f_func(rs_expr, z_expr),
+                              rho_syms[0], nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
 
@@ -1618,8 +1752,11 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
                            / n_total_expr ** exp_grad)
                 xs0_expr = sp.sqrt(gaa) / na ** exp_grad
                 xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
-            f_expr = simplify_conditions(_numeric_clean_source(
-                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr)))
+            nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
+            na_for_clean = na
+            f_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
+                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr),
+                na_for_clean, nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
         n_rho = len(rho_syms)
         n_sigma = len(sigma_syms)
@@ -1769,9 +1906,12 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
                 u1_expr = lb / nb ** exp_kin
                 t0_expr = ta / na ** exp_kin
                 t1_expr = tb / nb ** exp_kin
-            f_expr = simplify_conditions(_numeric_clean_source(
+            nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
+            na_for_clean = na
+            f_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
                 f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
-                       u0_expr, u1_expr, t0_expr, t1_expr)))
+                       u0_expr, u1_expr, t0_expr, t1_expr),
+                na_for_clean, nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
         groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
         nvars = tuple(len(g) for g in groups)
