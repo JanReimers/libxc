@@ -7,33 +7,45 @@ symbolically (via sympy) and numerically at user-controlled precision
 generator for the C codegen -- independent of both Maple's emitter
 and libxc's double-precision pipeline.
 
-Usage as a library:
-    from eval_reference import evaluate
-    result = evaluate("gga_c_cs1", spin=2,
-                      rho=[[0.298, 0.0]], sigma=[[7.29e-3, 0, 0]],
-                      precision=50)
-    # result is {"zk": [...], "vrho": [...], "vsigma": [...]}.
+Two top-level entry points:
+
+* ``evaluate(name, spin, rho, sigma=..., lapl=..., tau=...,
+              precision=50, max_order=2)``
+  -- compute at a single precision. Returns a dict
+  ``{field: [[val_per_channel] per point]}``.
+
+* ``evaluate_converged(name, ..., max_order=2, base_precision=50,
+                       check_precision=100, max_precision=400)``
+  -- compute at ``base_precision`` and at ``check_precision``; for any
+  point/channel where the two rounded-to-double values disagree, bump
+  the precision (doubling) and retry just those points until they
+  converge or ``max_precision`` is reached. Returns
+  ``(refs, status)`` where ``status[field][ip][k]`` is ``"ok"`` or
+  the failure precision.
 
 The evaluator inlines every @helper application back into a single
-symbolic tree, then differentiates and evaluates with `.evalf(N)`.
+symbolic tree, then differentiates and evaluates with ``.evalf(N)``.
 Both work_*_inc.c-style input clipping (rho >= dens_threshold,
 sigma_ss >= sigma_threshold^2) and the off-diagonal-sigma clamp are
 applied before evaluation, so the comparison target matches what a
-correct kernel emits at the same point.
+correct kernel emits at the same point. dens_threshold defaults to
+the per-functional value declared in src/<name>.c (parsed at first
+call); pass an explicit ``dens_threshold=`` to override.
 """
 
 import argparse
 import importlib
 import os
+import re
 import sys
+from itertools import combinations_with_replacement
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PYTHON = os.path.abspath(os.path.join(_HERE, "..", "..", "python"))
+_SRC = os.path.abspath(os.path.join(_HERE, "..", "..", "src"))
 for path in (_PYTHON, _HERE):
     if path not in sys.path:
         sys.path.insert(0, path)
-# Functional modules live in subdirs of python/ keyed by family; add
-# each so `importlib.import_module("gga_c_cs1")` resolves directly.
 for sub in ("lda_exc", "lda_vxc",
             "gga_exc", "gga_vxc",
             "mgga_exc", "mgga_vxc"):
@@ -48,10 +60,109 @@ from sympy2c import dens_threshold as _dens_thr_sym           # noqa: E402
 from sympy2c import zeta_threshold as _zeta_thr_sym           # noqa: E402
 
 
+# C-side macro constants that flow through the kernel expression as
+# named SymPy symbols and need numeric values for evalf. Matches the
+# definitions in src/util.h (the standard libm cbrt of 3 / pi, IEEE
+# double-precision epsilon and minimum normal).
+_C_CONSTANTS = {
+    L._M_CBRT3: sp.Rational(3) ** sp.Rational(1, 3),
+    L._M_CBRTPI: sp.pi ** sp.Rational(1, 3),
+    L.DBL_EPSILON: sp.Float("2.2204460492503131e-16", 80),
+    L.DBL_MIN: sp.Float("2.2250738585072014e-308", 80),
+}
+
+
 # --------------------------------------------------------------------------
-# Helper inlining: walk the expression and replace every @helper Function
-# application with the (recursively inlined) body of the appropriate
-# derivative slot, substituting formal args -> concrete args.
+# Per-functional dens_threshold lookup (parsed from src/<name>.c).
+# --------------------------------------------------------------------------
+
+_THRESHOLD_CACHE = {}
+_PARAMS_CACHE = {}
+
+
+def _read_parameters(name, mod):
+    """Return ``{params_a_<paramname>_symbol: default_value}`` for the
+    parameters declared in ``src/<name>.c``. Parses the conventional
+    ``<prefix>_names`` and ``<prefix>_values`` C arrays that the
+    set_ext_params_cpy machinery feeds the kernel. The substituent
+    keys are the actual ``_Param`` instances bound in the functional
+    module (subclass of ``sp.Symbol`` with real=True), looked up by
+    name -- a plain ``sp.Symbol`` would not match for subs because
+    SymPy distinguishes objects by class + assumptions."""
+    key = name
+    if key in _PARAMS_CACHE:
+        return _PARAMS_CACHE[key]
+    fname = os.path.join(_SRC, name + ".c")
+    out = {}
+    if os.path.exists(fname):
+        with open(fname) as f:
+            text = f.read()
+        for m in re.finditer(
+                r"const\s+char\s*\*\s*(\w+)_names\s*\[[^]]*\]\s*=\s*"
+                r"\{([^}]*)\};",
+                text):
+            prefix = m.group(1)
+            names = [s.strip().strip('"') for s in m.group(2).split(",")]
+            names = [n.lstrip("_") for n in names if n]
+            vm = re.search(
+                r"const\s+double\s+" + re.escape(prefix)
+                + r"_values\s*\[[^]]*\]\s*=\s*\{([^}]*)\};",
+                text)
+            if not vm:
+                continue
+            values = []
+            for s in vm.group(1).split(","):
+                s = s.strip()
+                if not s:
+                    continue
+                try:
+                    values.append(float(s))
+                except ValueError:
+                    pass
+            for n, v in zip(names, values):
+                sym = getattr(mod, "params_a_" + n, None)
+                if isinstance(sym, sp.Symbol):
+                    out[sym] = sp.Float(v, 80)
+    _PARAMS_CACHE[key] = out
+    return out
+
+
+def _read_dens_threshold(name):
+    """Return the per-functional dens_threshold declared in
+    ``src/<name>.c`` (the 7th positional initializer of the
+    xc_func_info_<name> struct). Falls back to 1e-20 if the file or
+    pattern isn't found."""
+    if name in _THRESHOLD_CACHE:
+        return _THRESHOLD_CACHE[name]
+    fname = os.path.join(_SRC, name + ".c")
+    val = 1e-20
+    if os.path.exists(fname):
+        with open(fname) as f:
+            text = f.read()
+        # The struct body holds nested {} for the references-init, so
+        # match the XC_FLAGS line directly inside the struct rather
+        # than trying to balance braces. The dens_threshold is the
+        # very next field after XC_FLAGS.
+        anchor = "xc_func_info_" + name
+        idx = text.find(anchor)
+        if idx >= 0:
+            after = text[idx:idx + 4000]
+            m = re.search(
+                r"XC_FLAGS_[^;]*?,\s*([\d.eE+\-]+)\s*,",
+                after, flags=re.DOTALL)
+            if m:
+                try:
+                    val = float(m.group(1))
+                except ValueError:
+                    pass
+    _THRESHOLD_CACHE[name] = val
+    return val
+
+
+# --------------------------------------------------------------------------
+# Helper inlining + my_piecewise lowering: same machinery as compile_module
+# uses for kernel emission, factored out so numerical evaluation walks the
+# same tree the C kernel would have walked.
 # --------------------------------------------------------------------------
 
 def _inline_helpers(expr, _cache=None):
@@ -59,28 +170,19 @@ def _inline_helpers(expr, _cache=None):
         _cache = {}
     if not isinstance(expr, sp.Basic) or expr.is_Atom:
         return expr
-    # Helper Function application?
     cls = expr.func
     if isinstance(expr, sp.Function) and hasattr(cls, "helper"):
         helper = cls.helper
-        mi = cls.multiindex
-        helper.ensure_order(sum(mi))
-        body = helper._derivs[mi]
+        helper.ensure_order(sum(cls.multiindex))
+        body = helper._derivs[cls.multiindex]
         sub = dict(zip(helper.args, expr.args))
         body = body.xreplace(sub)
         return _inline_helpers(body, _cache)
-    # Recurse through children
     new_args = tuple(_inline_helpers(a, _cache) for a in expr.args)
     if any(na is not oa for na, oa in zip(new_args, expr.args)):
         return expr.func(*new_args)
     return expr
 
-
-# --------------------------------------------------------------------------
-# my_piecewise* are emitter-side wrappers, not standard SymPy. They evaluate
-# their first arg as a boolean condition and select a branch. For numerical
-# evaluation we lower them to sympy's Piecewise so .evalf can handle them.
-# --------------------------------------------------------------------------
 
 def _lower_piecewise(expr):
     if not isinstance(expr, sp.Basic) or expr.is_Atom:
@@ -99,13 +201,14 @@ def _lower_piecewise(expr):
 
 
 # --------------------------------------------------------------------------
-# Build the kernel-level expression. Mirrors _emit_lda/gga/mgga: substitute
-# rs, z, xt, xs_a, xs_b, u, t from rho/sigma/lapl/tau, multiply by ntot to
-# get the energy density (zk).
+# Build the kernel-level outputs (all mixed partials up to max_order).
 # --------------------------------------------------------------------------
 
-def _kernel_exprs(mod, spin):
-    """Return (rho_syms, sigma_syms, lapl_syms, tau_syms, exprs_by_field)."""
+def _kernel_outputs(mod, spin, max_order):
+    """Return ``(rho_syms, sigma_syms, lapl_syms, tau_syms, fields)``
+    where ``fields`` is an ordered dict ``{name: [expr_per_combo]}``
+    mirroring libxc's xc_*_out_params layout (zk + vrho + vsigma + ...
+    for orders 0..max_order)."""
     family = mod.TYPE.split("_")[0]                  # lda / gga / mgga
     dim = L._detect_dimension(mod)
     inv_dim = sp.Rational(1, dim)
@@ -113,92 +216,129 @@ def _kernel_exprs(mod, spin):
     exp_kin = sp.Integer(1) + 2 * inv_dim
     saved = L._set_dimension(dim)
     try:
-        return _build_exprs(mod, family, spin, inv_dim, exp_grad, exp_kin)
+        return _build_outputs(mod, family, spin, max_order,
+                              inv_dim, exp_grad, exp_kin)
     finally:
         L._restore_dimension(saved)
 
 
-def _build_exprs(mod, family, spin, inv_dim, exp_grad, exp_kin):
+def _build_outputs(mod, family, spin, max_order,
+                   inv_dim, exp_grad, exp_kin):
     if spin == 1:
         na = sp.Symbol("na", positive=True)
         rho_syms = [na]
         ntot = na
-        if family != "lda":
-            gaa = sp.Symbol("gaa", positive=True)
-            sigma_syms = [gaa]
-        else:
-            sigma_syms = []
-        if family == "mgga":
-            la = sp.Symbol("la", real=True)
-            ta = sp.Symbol("ta", positive=True)
-            lapl_syms = [la]
-            tau_syms = [ta]
-        else:
-            lapl_syms = []
-            tau_syms = []
-        z_expr = sp.S.Zero
-        if family != "lda":
-            xt_expr = sp.sqrt(gaa) / na ** exp_grad
-            xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
-            xs1_expr = xs0_expr
-        if family == "mgga":
-            u0_expr = (la / 2) / (na / 2) ** exp_kin
-            t0_expr = (ta / 2) / (na / 2) ** exp_kin
-            u1_expr = u0_expr
-            t1_expr = t0_expr
     else:
         na = sp.Symbol("na", positive=True)
         nb = sp.Symbol("nb", positive=True)
         rho_syms = [na, nb]
         ntot = na + nb
-        if family != "lda":
+
+    sigma_syms = lapl_syms = tau_syms = []
+
+    if family == "lda":
+        if spin == 1:
+            z_expr = sp.S.Zero
+        else:
+            z_expr = (na - nb) / ntot
+        rs_expr = L.RS_FACTOR / ntot ** inv_dim
+        f_expr = mod.f(rs_expr, z_expr)
+    else:
+        if spin == 1:
+            gaa = sp.Symbol("gaa", positive=True)
+            sigma_syms = [gaa]
+        else:
             gaa = sp.Symbol("gaa", positive=True)
             gab = sp.Symbol("gab", real=True)
             gbb = sp.Symbol("gbb", positive=True)
             sigma_syms = [gaa, gab, gbb]
+        rs_expr = L.RS_FACTOR / ntot ** inv_dim
+        if spin == 1:
+            z_expr = sp.S.Zero
+            xt_expr = sp.sqrt(gaa) / na ** exp_grad
+            xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
+            xs1_expr = xs0_expr
         else:
-            sigma_syms = []
-        if family == "mgga":
-            la = sp.Symbol("la", real=True)
-            lb = sp.Symbol("lb", real=True)
-            ta = sp.Symbol("ta", positive=True)
-            tb = sp.Symbol("tb", positive=True)
-            lapl_syms = [la, lb]
-            tau_syms = [ta, tb]
-        else:
-            lapl_syms = []
-            tau_syms = []
-        z_expr = (na - nb) / ntot
-        if family != "lda":
-            sigma_total = gaa + 2 * gab + gbb
-            xt_expr = sp.sqrt(sigma_total) / ntot ** exp_grad
+            z_expr = (na - nb) / ntot
+            xt_expr = (sp.sqrt(gaa + 2 * gab + gbb)
+                       / ntot ** exp_grad)
             xs0_expr = sp.sqrt(gaa) / na ** exp_grad
             xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
-        if family == "mgga":
-            u0_expr = la / na ** exp_kin
-            u1_expr = lb / nb ** exp_kin
-            t0_expr = ta / na ** exp_kin
-            t1_expr = tb / nb ** exp_kin
+        if family == "gga":
+            f_expr = mod.f(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr)
+        else:                                        # mgga
+            if spin == 1:
+                la = sp.Symbol("la", real=True)
+                ta = sp.Symbol("ta", positive=True)
+                lapl_syms = [la]
+                tau_syms = [ta]
+                u0_expr = (la / 2) / (na / 2) ** exp_kin
+                t0_expr = (ta / 2) / (na / 2) ** exp_kin
+                u1_expr, t1_expr = u0_expr, t0_expr
+            else:
+                la = sp.Symbol("la", real=True)
+                lb = sp.Symbol("lb", real=True)
+                ta = sp.Symbol("ta", positive=True)
+                tb = sp.Symbol("tb", positive=True)
+                lapl_syms = [la, lb]
+                tau_syms = [ta, tb]
+                u0_expr = la / na ** exp_kin
+                u1_expr = lb / nb ** exp_kin
+                t0_expr = ta / na ** exp_kin
+                t1_expr = tb / nb ** exp_kin
+            f_expr = mod.f(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
+                           u0_expr, u1_expr, t0_expr, t1_expr)
 
-    rs_expr = L.RS_FACTOR / ntot ** inv_dim
-    if family == "lda":
-        f_expr = mod.f(rs_expr, z_expr)
-    elif family == "gga":
-        f_expr = mod.f(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr)
-    else:                                            # mgga
-        f_expr = mod.f(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
-                       u0_expr, u1_expr, t0_expr, t1_expr)
     f_expr = _lower_piecewise(_inline_helpers(f_expr))
     nf = ntot * f_expr
 
-    fields = {"zk": [f_expr]}
-    fields["vrho"] = [sp.diff(nf, s) for s in rho_syms]
+    # Build the per-family field table.
+    groups = [rho_syms]
     if family != "lda":
-        fields["vsigma"] = [sp.diff(nf, s) for s in sigma_syms]
+        groups.append(sigma_syms)
     if family == "mgga":
-        fields["vlapl"] = [sp.diff(nf, s) for s in lapl_syms]
-        fields["vtau"] = [sp.diff(nf, s) for s in tau_syms]
+        groups.extend([lapl_syms, tau_syms])
+
+    if family == "lda":
+        family_fields = L.LDA_FIELDS
+    elif family == "gga":
+        family_fields = L.GGA_FIELDS
+    else:
+        family_fields = L.MGGA_FIELDS
+
+    fields = {}
+    for o in range(max_order + 1):
+        if family == "lda":
+            field_descs = [(L.LDA_FIELDS[o][0],) + (o,)]
+        elif family == "gga":
+            field_descs = [(f,) + (oR, oS)
+                           for f, oR, oS in L.GGA_FIELDS[o]]
+        else:
+            field_descs = L.MGGA_FIELDS[o]
+        for desc in field_descs:
+            field_name = desc[0]
+            counts = desc[1:]
+            exprs = []
+            for partial in _partials(counts, groups):
+                expr = nf if o > 0 else f_expr
+                for grp, idxs in zip(groups, partial):
+                    for i in idxs:
+                        expr = sp.diff(expr, grp[i])
+                exprs.append(expr)
+            fields[field_name] = exprs
     return rho_syms, sigma_syms, lapl_syms, tau_syms, fields
+
+
+def _partials(counts, groups):
+    """Yield every (rho-idx-tuple, sigma-idx-tuple, ...) combination of
+    mixed partials whose per-group orders match `counts`."""
+    per_group = [list(combinations_with_replacement(range(len(g)), c))
+                 for g, c in zip(groups, counts)]
+    # Cartesian product via nested loops
+    out = [()]
+    for col in per_group:
+        out = [prev + (c,) for prev in out for c in col]
+    yield from out
 
 
 # --------------------------------------------------------------------------
@@ -206,48 +346,56 @@ def _build_exprs(mod, family, spin, inv_dim, exp_grad, exp_kin):
 # --------------------------------------------------------------------------
 
 def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
-             precision=50, dens_threshold=1e-20,
-             zeta_threshold=1e-15):
-    """Evaluate the functional `name` at the given grid points.
+             precision=50, max_order=2,
+             dens_threshold=None, zeta_threshold=1e-15):
+    """Evaluate the functional ``name`` at the given grid points and
+    return a ``{field: [[val_per_channel] per point]}`` dict with the
+    values rounded from mpmath precision to Python float (double).
 
-    rho/sigma/lapl/tau are nested lists (npoints x nchannels). Returns
-    a dict of {field: [[val_per_channel] per point]} with values as
-    Python floats (rounded from mpmath precision to double).
-
-    `dens_threshold` matches the per-functional dens_threshold from
-    src/<name>.c (default 1e-20). work_*_inc.c clips rho_s to that
-    and sigma_ss to its 4/3 power squared; this routine does the same
-    before evaluating so the comparison target is what the kernel
-    actually sees. `zeta_threshold` is libxc's runtime default."""
+    If ``dens_threshold`` is ``None``, the per-functional default in
+    ``src/<name>.c`` is used (matches what the C kernel sees once
+    work_*_inc.c has clipped). ``max_order`` chooses the highest
+    derivative order to emit; libxc supports up to 4 (lxc) but
+    generation cost grows combinatorially."""
+    if dens_threshold is None:
+        dens_threshold = _read_dens_threshold(name)
     mod = importlib.import_module(name)
     for obj in list(vars(mod).values()):
         if getattr(obj, "_is_helper_proxy", False):
             obj._resolve()
-    rho_syms, sigma_syms, lapl_syms, tau_syms, fields = _kernel_exprs(
-        mod, spin)
+    rho_syms, sigma_syms, lapl_syms, tau_syms, fields = _kernel_outputs(
+        mod, spin, max_order)
 
     threshold_subs = {
         _dens_thr_sym: sp.Float(dens_threshold, precision),
         _zeta_thr_sym: sp.Float(zeta_threshold, precision),
     }
+    # Fold in the libm/util macro constants. SymPy lets us keep them
+    # exact (cbrt(3), pi^(1/3)) so evalf can carry full precision
+    # through any subsequent algebra.
+    threshold_subs.update(_C_CONSTANTS)
+    # Per-functional parameter defaults parsed from src/<name>.c so
+    # functionals like LYP, OP_*, M06_*, etc. evaluate at their
+    # documented constants instead of leaving the params_a_* symbols
+    # in the result (which would propagate as NaN through float()).
+    threshold_subs.update(_read_parameters(name, mod))
 
     sig_thr = dens_threshold ** sp.Rational(4, 3)
-    dthr = sp.Float(dens_threshold, precision)
-    s2thr = (sig_thr * sig_thr).evalf(precision)
+    s2thr = float((sig_thr * sig_thr).evalf(precision))
 
     def clip_rho(v):
         return sp.Float(max(dens_threshold, v), precision)
 
     def clip_sigma_diag(v):
-        return sp.Float(max(float(s2thr), v), precision)
+        return sp.Float(max(s2thr, v), precision)
 
     out = {field: [] for field in fields}
     for ip in range(len(rho)):
         sub = {}
         for j, s in enumerate(rho_syms):
             sub[s] = clip_rho(rho[ip][j])
-        # Diagonal sigma first (gaa, gbb), then off-diagonal gab needs
-        # them to compute s_ave for its Cauchy-Schwarz clamp.
+        # Diagonal sigma first (gaa, gbb), then off-diagonal gab
+        # depends on them for its Cauchy-Schwarz clamp.
         diag_idx = [j for j in range(len(sigma_syms)) if j != 1]
         for j in diag_idx:
             raw = sigma[ip][j] if sigma is not None else 0.0
@@ -272,38 +420,116 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
                 try:
                     point_vals.append(float(v))
                 except (TypeError, ValueError):
-                    # Leave non-numeric residue for the caller to see; it
-                    # usually means a helper inlining was missed or a
-                    # parameter Symbol survived substitution.
-                    point_vals.append(repr(v)[:80])
+                    point_vals.append(float("nan"))
             out[field].append(point_vals)
     return out
+
+
+def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
+                       max_order=2, base_precision=50,
+                       check_precision=100, max_precision=400,
+                       dens_threshold=None, zeta_threshold=1e-15,
+                       verbose=False):
+    """Compute references at ``base_precision`` and ``check_precision``;
+    where they disagree (rounded to double), double the precision and
+    retry until convergence or ``max_precision`` is exceeded.
+
+    Returns ``(refs, status)`` where ``refs`` is the converged values
+    dict and ``status`` is a parallel dict marking each point/channel as
+    ``"ok"`` (converged) or the precision at which the check was last
+    attempted (i.e. it never converged below max_precision -- the value
+    in ``refs`` is then the highest-precision sample we got)."""
+    def call(prec):
+        return evaluate(name, spin, rho, sigma=sigma, lapl=lapl, tau=tau,
+                        precision=prec, max_order=max_order,
+                        dens_threshold=dens_threshold,
+                        zeta_threshold=zeta_threshold)
+
+    if verbose:
+        print(f"  evaluate {name} at P={base_precision}...", flush=True)
+    refs_lo = call(base_precision)
+    if verbose:
+        print(f"  evaluate {name} at P={check_precision}...", flush=True)
+    refs_hi = call(check_precision)
+
+    status = {f: [["ok"] * len(refs_lo[f][ip])
+                  for ip in range(len(refs_lo[f]))]
+              for f in refs_lo}
+
+    def collect_disagreements(refs_a, refs_b):
+        bad = []
+        for f in refs_a:
+            for ip in range(len(refs_a[f])):
+                for k in range(len(refs_a[f][ip])):
+                    a, b = refs_a[f][ip][k], refs_b[f][ip][k]
+                    if a != b and not (a != a and b != b):  # not both NaN
+                        bad.append((f, ip, k))
+        return bad
+
+    bad = collect_disagreements(refs_lo, refs_hi)
+    refs = refs_hi
+    # Cycle higher precisions until everyone agrees or we hit the
+    # ceiling. Each round doubles the working precision.
+    prec = check_precision
+    while bad and prec * 2 <= max_precision:
+        prec *= 2
+        if verbose:
+            print(f"  {len(bad)} disagreements at P={prec // 2}; "
+                  f"re-checking at P={prec}", flush=True)
+        refs_next = call(prec)
+        # New disagreements between previous-pass and this pass:
+        bad = collect_disagreements(refs, refs_next)
+        refs = refs_next
+    for f, ip, k in bad:
+        status[f][ip][k] = prec
+    return refs, status
 
 
 def _main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name", help="functional name, e.g. gga_c_cs1")
     ap.add_argument("--spin", type=int, default=2, choices=(1, 2))
-    ap.add_argument("--precision", type=int, default=50)
     ap.add_argument("--system", default="H",
                     help="key from pylibxc.example_densities.test_data")
+    ap.add_argument("--max-order", type=int, default=2,
+                    help="highest derivative order (0=zk, 1=+vxc, 2=+fxc, "
+                         "3=+kxc, 4=+lxc)")
+    ap.add_argument("--precision", type=int, default=50,
+                    help="single-precision evaluation (skip convergence)")
+    ap.add_argument("--converge", action="store_true",
+                    help="run the convergence-check workflow instead of "
+                         "single-precision")
+    ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
     from pylibxc.example_densities import test_data
     inp = test_data[args.system]
-
     kw = {"rho": inp["rho"].tolist()}
     for k in ("sigma", "lapl", "tau"):
         if k in inp:
             kw[k] = inp[k].tolist()
 
-    ref = evaluate(args.name, args.spin, precision=args.precision, **kw)
-    for field, points in ref.items():
+    if args.converge:
+        refs, status = evaluate_converged(
+            args.name, args.spin, max_order=args.max_order,
+            verbose=args.verbose, **kw)
+    else:
+        refs = evaluate(args.name, args.spin, precision=args.precision,
+                        max_order=args.max_order, **kw)
+        status = None
+
+    for field, points in refs.items():
         print(f"{field}:")
         for ip, vals in enumerate(points):
-            print(f"  [{ip}] " + " ".join(
-                f"{v: .9e}" if isinstance(v, float) else repr(v)
-                for v in vals))
+            line = "  ".join(f"{v: .9e}" if isinstance(v, float)
+                             else repr(v) for v in vals)
+            tag = ""
+            if status is not None:
+                bad = [k for k, s in enumerate(status[field][ip])
+                       if s != "ok"]
+                if bad:
+                    tag = f"  [unconverged at: {bad}]"
+            print(f"  [{ip}] {line}{tag}")
 
 
 if __name__ == "__main__":
