@@ -184,7 +184,7 @@ static inline void sinc_taylor(const xc_func_type *p, double x, double *out) {
 static inline void msinc(const xc_func_type *p, double x, double *out) {
   double _hc0[3];
   sinc_taylor(p, x, _hc0);
-  const double _t1 = pow(DBL_EPSILON, 0.1e1 / 0.4e1);
+  const double _t1 = pow(XC_EPSILON, 0.1e1 / 0.4e1);
   const double _t2 = x > _t1;
   const double _t3 = x <= _t1;
   const double _t4 = my_piecewise3(_t2, 0.1e1, 0);

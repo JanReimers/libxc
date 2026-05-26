@@ -132,10 +132,10 @@ static inline void csk_I_negz(const xc_func_type *p, double z, double *out) {
 static inline void csk_I(const xc_func_type *p, double z, double *out) {
   mgga_k_csk_loc_params *params = (mgga_k_csk_loc_params *)(p->params);
   const double _t1 = (0.1e1 / ((params->csk_a)));
-  const double _t2 = -pow(-log(DBL_EPSILON), -_t1);
+  const double _t2 = -pow(-log(XC_EPSILON), -_t1);
   const double _t3 = z > _t2;
   const double _t4 = my_piecewise3(_t3, _t2, z);
-  const double _t5 = -pow(-log(0.1e1 - DBL_EPSILON), -_t1);
+  const double _t5 = -pow(-log(0.1e1 - XC_EPSILON), -_t1);
   const double _t6 = _t4 > _t5;
   const double _t7 = z < _t5;
   const double _t8 = my_piecewise3(_t6, my_piecewise3(_t3, 0, 0.1e1), 0);

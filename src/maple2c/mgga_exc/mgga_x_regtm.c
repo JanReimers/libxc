@@ -263,26 +263,6 @@ static inline void tm_fx_SC(const xc_func_type *p, double x, double t, double *o
   out[5] = d2f_dx2;
 }
 
-static inline void regtm_w(const xc_func_type *p, double zp, double *out) {
-  const double _t1 = (zp * zp * zp);
-  const double _t2 = _t1 + 0.1e1;
-  const double _t3 = (0.1e1 / (_t2 * _t2));
-  const double _t4 = 0.3e1*zp + 0.1e1;
-  const double _t5 = _t3*_t4;
-  const double _t6 = 0.6e1*_t1/_t2;
-  const double _t7 = -_t4*_t6;
-  const double _t8 = 0.9e1*zp;
-  const double _t9 = _t8 + 0.2e1;
-
-  const double f = _t5*(zp * zp);
-  const double df_dzp = _t3*zp*(_t7 + _t9);
-  const double d2f_dzp2 = 0.2e1*_t3*(0.27e2*_t5*pow(zp, 0.6e1) - _t6*_t9 + _t7 + _t8 + 0.1e1);
-
-  out[0] = f;
-  out[1] = df_dzp;
-  out[2] = d2f_dzp2;
-}
-
 static inline void regtm_f(const xc_func_type *p, double a, double p_, double *out) {
   const double _t1 = a - 0.1e1;
   const double _t2 = (a * a);
@@ -341,6 +321,26 @@ static inline void regtm_zp(const xc_func_type *p, double a, double p_, double *
   out[3] = df_da;
   out[4] = d2f_da_dp_;
   out[5] = d2f_da2;
+}
+
+static inline void regtm_w(const xc_func_type *p, double zp, double *out) {
+  const double _t1 = (zp * zp * zp);
+  const double _t2 = _t1 + 0.1e1;
+  const double _t3 = (0.1e1 / (_t2 * _t2));
+  const double _t4 = 0.3e1*zp + 0.1e1;
+  const double _t5 = _t3*_t4;
+  const double _t6 = 0.6e1*_t1/_t2;
+  const double _t7 = -_t4*_t6;
+  const double _t8 = 0.9e1*zp;
+  const double _t9 = _t8 + 0.2e1;
+
+  const double f = _t5*(zp * zp);
+  const double df_dzp = _t3*zp*(_t7 + _t9);
+  const double d2f_dzp2 = 0.2e1*_t3*(0.27e2*_t5*pow(zp, 0.6e1) - _t6*_t9 + _t7 + _t8 + 0.1e1);
+
+  out[0] = f;
+  out[1] = df_dzp;
+  out[2] = d2f_dzp2;
 }
 
 static inline void tm_w(const xc_func_type *p, double x, double t, double *out) {

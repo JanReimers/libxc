@@ -79,7 +79,7 @@ static inline void scan_f_alpha_left0(const xc_func_type *p, double a, double *o
 }
 
 static inline void scan_f_alpha_left(const xc_func_type *p, double a, double *out) {
-  const double _t1 = log(DBL_EPSILON);
+  const double _t1 = log(XC_EPSILON);
   const double _t2 = _t1/(_t1 - 0.64000000000000001);
   const double _t3 = _t2 > a;
   const double _t4 = a > _t2;
@@ -111,7 +111,7 @@ static inline void scan_f_alpha_right0(const xc_func_type *p, double a, double *
 }
 
 static inline void scan_f_alpha_right(const xc_func_type *p, double a, double *out) {
-  const double _t1 = log(1.4285714285714286*DBL_EPSILON);
+  const double _t1 = log(1.4285714285714286*XC_EPSILON);
   const double _t2 = (_t1 - 1.5)/_t1;
   const double _t3 = _t2 > a;
   const double _t4 = a < _t2;
@@ -468,25 +468,6 @@ static inline void scan_e0(const xc_func_type *p, double rs, double z, double s,
   out[9] = d2f_drs2;
 }
 
-static inline void mbeta(const xc_func_type *p, double rs, double t, double *out) {
-  const double _t1 = 0.17780000000000001*rs + 0.1e1;
-  const double _t2 = (0.1e1 / (_t1));
-
-  const double f = _t2*(0.0066724550603149224*rs + 0.06672455060314922);
-  const double df_dt = 0;
-  const double d2f_dt2 = 0;
-  const double df_drs = _t2*(-_t2*(0.0011863625097239933*rs + 0.011863625097239932) + 0.0066724550603149224);
-  const double d2f_drs_dt = 0;
-  const double d2f_drs2 = (_t2*(0.00042187050845785202*rs + 0.00421870508457852) - 0.0023727250194479866)/(_t1 * _t1);
-
-  out[0] = f;
-  out[1] = df_dt;
-  out[2] = d2f_dt2;
-  out[3] = df_drs;
-  out[4] = d2f_drs_dt;
-  out[5] = d2f_drs2;
-}
-
 static inline void f_pw(const xc_func_type *p, double rs, double zeta, double *out) {
   double _hc0[3];
   opz_pow_n_4_3(p, zeta, _hc0);
@@ -564,6 +545,25 @@ static inline void f_pw(const xc_func_type *p, double rs, double zeta, double *o
   out[2] = d2f_dzeta2;
   out[3] = df_drs;
   out[4] = d2f_drs_dzeta;
+  out[5] = d2f_drs2;
+}
+
+static inline void mbeta(const xc_func_type *p, double rs, double t, double *out) {
+  const double _t1 = 0.17780000000000001*rs + 0.1e1;
+  const double _t2 = (0.1e1 / (_t1));
+
+  const double f = _t2*(0.0066724550603149224*rs + 0.06672455060314922);
+  const double df_dt = 0;
+  const double d2f_dt2 = 0;
+  const double df_drs = _t2*(-_t2*(0.0011863625097239933*rs + 0.011863625097239932) + 0.0066724550603149224);
+  const double d2f_drs_dt = 0;
+  const double d2f_drs2 = (_t2*(0.00042187050845785202*rs + 0.00421870508457852) - 0.0023727250194479866)/(_t1 * _t1);
+
+  out[0] = f;
+  out[1] = df_dt;
+  out[2] = d2f_dt2;
+  out[3] = df_drs;
+  out[4] = d2f_drs_dt;
   out[5] = d2f_drs2;
 }
 

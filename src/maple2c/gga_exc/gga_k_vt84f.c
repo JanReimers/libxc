@@ -122,7 +122,7 @@ static inline void vt84f_f0_series(const xc_func_type *p, double s, double *out)
 static inline void vt84f_f0(const xc_func_type *p, double s, double *out) {
   double _hc0[3];
   vt84f_f0_series(p, s, _hc0);
-  const double _t1 = sqrt(DBL_EPSILON);
+  const double _t1 = sqrt(XC_EPSILON);
   const double _t2 = s > _t1;
   const double _t3 = s <= _t1;
   const double _t4 = my_piecewise3(_t2, 0.1e1, 0);

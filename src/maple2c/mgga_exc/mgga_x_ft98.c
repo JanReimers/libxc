@@ -156,7 +156,7 @@ static inline void ft98_q20(const xc_func_type *p, double q3, double *out) {
   ft98_q2term_minfty(p, q3, _hc0);
   double _hc1[3];
   ft98_q2term_smallq(p, q3, _hc1);
-  const double _t1 = pow(DBL_EPSILON, 0.1e1 / 0.4e1);
+  const double _t1 = pow(XC_EPSILON, 0.1e1 / 0.4e1);
   const double _t2 = -0.1e1/_t1;
   const double _t3 = q3 > _t2;
   const double _t4 = q3 < _t2;

@@ -94,7 +94,7 @@ static inline void task_gx(const xc_func_type *p, double x, double *out) {
   mgga_x_task_params *params = (mgga_x_task_params *)(p->params);
   const double _t1 = (0.1e1 / ((params->task_c)));
   const double _t2 = _t1*pow(x, 0.1e1 / 0.4e1);
-  const double _t3 = -0.1e1/log(DBL_EPSILON);
+  const double _t3 = -0.1e1/log(XC_EPSILON);
   const double _t4 = _t2 <= _t3;
   const double _t5 = _t3 > _t2;
   const double _t6 = my_piecewise3(_t5, _t3, _t2);

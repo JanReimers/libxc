@@ -224,31 +224,95 @@ static inline void mbeta(const xc_func_type *p, double rs, double *out) {
   out[2] = d2f_drs2;
 }
 
-static inline void r2scan_elsda1(const xc_func_type *p, double rs, double z, double *out) {
+static inline void w1(const xc_func_type *p, double rs, double z, double *out) {
   double _hc0[10];
   f_pw(p, rs, z, _hc0);
+  const double _t1 = z + 0.1e1;
+  const double _t2 = _t1 <= p->zeta_threshold;
+  const double _t3 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
+  const double _t4 = 0.1e1 - z;
+  const double _t5 = _t4 <= p->zeta_threshold;
+  const double _t6 = my_piecewise3(_t2, _t3, (POW_1_3(_t1) * POW_1_3(_t1))) + my_piecewise3(_t5, _t3, (POW_1_3(_t4) * POW_1_3(_t4)));
+  const double _t7 = 0.8e1*(M_PI * M_PI)/((_t6 * _t6 * _t6)*(0.1e1 - M_LN2));
+  const double _t8 = exp(-_hc0[0]*_t7);
+  const double _t9 = (0.1e1 / (_t6));
+  const double _t10 = my_piecewise3(_t2, 0, (0.2e1 / 0.3e1)/POW_1_3(_t1)) + my_piecewise3(_t5, 0, -(0.2e1 / 0.3e1)/POW_1_3(_t4));
+  const double _t11 = _t10*_t9;
+  const double _t12 = 0.3e1*_hc0[0];
+  const double _t13 = _hc0[1] - _t11*_t12;
+  const double _t14 = _t7*_t8;
 
-  const double f = _hc0[0];
-  const double df_dz = _hc0[1];
-  const double d2f_dz2 = _hc0[2];
-  const double d3f_dz3 = _hc0[3];
-  const double df_drs = _hc0[4];
-  const double d2f_drs_dz = _hc0[5];
-  const double d3f_drs_dz2 = _hc0[6];
-  const double d2f_drs2 = _hc0[7];
-  const double d3f_drs2_dz = _hc0[8];
-  const double d3f_drs3 = _hc0[9];
+  const double f = _t8 - 0.1e1;
+  const double df_dz = -_t13*_t14;
+  const double d2f_dz2 = _t14*(-0.12e2*_hc0[0]*(_t10 * _t10)/(_t6 * _t6) + 0.6e1*_hc0[1]*_t11 - _hc0[2] + _t12*_t9*(my_piecewise3(_t2, 0, -(0.2e1 / 0.9e1)/(_t1 * POW_1_3(_t1))) + my_piecewise3(_t5, 0, -(0.2e1 / 0.9e1)/(_t4 * POW_1_3(_t4)))) + (_t13 * _t13)*_t7);
+  const double df_drs = -_hc0[4]*_t14;
+  const double d2f_drs_dz = _t14*(0.3e1*_hc0[4]*_t11 + _hc0[4]*_t13*_t7 - _hc0[5]);
+  const double d2f_drs2 = _t14*(((_hc0[4]) * (_hc0[4]))*_t7 - _hc0[7]);
 
   out[0] = f;
   out[1] = df_dz;
   out[2] = d2f_dz2;
-  out[3] = d3f_dz3;
-  out[4] = df_drs;
-  out[5] = d2f_drs_dz;
-  out[6] = d3f_drs_dz2;
-  out[7] = d2f_drs2;
-  out[8] = d3f_drs2_dz;
-  out[9] = d3f_drs3;
+  out[3] = df_drs;
+  out[4] = d2f_drs_dz;
+  out[5] = d2f_drs2;
+}
+
+static inline void r2scan_y(const xc_func_type *p, double rs, double z, double t, double *out) {
+  double _hc0[6];
+  w1(p, rs, z, _hc0);
+  double _hc1[3];
+  mbeta(p, rs, _hc1);
+  const double _t1 = (0.1e1 / ((_hc0[0])));
+  const double _t2 = _hc1[0]*_t1;
+  const double _t3 = (M_PI * M_PI)/(0.1e1 - M_LN2);
+  const double _t4 = _t3*(t * t);
+  const double _t5 = 0.2e1*_t1;
+  const double _t6 = _t3*_t5;
+  const double _t7 = _hc1[0]*_t6;
+  const double _t8 = (0.1e1 / ((_hc0[0]) * (_hc0[0])));
+  const double _t9 = _hc1[0]*_t8;
+  const double _t10 = _t4*_t9;
+  const double _t11 = 0.2e1*_t9;
+  const double _t12 = -_hc0[3]*_t2 + _hc1[1];
+  const double _t13 = _t1*_t4;
+
+  const double f = _t2*_t4;
+  const double df_dt = _t7*t;
+  const double d2f_dt2 = _t7;
+  const double df_dz = -_hc0[1]*_t10;
+  const double d2f_dz_dt = -_hc0[1]*_t11*_t3*t;
+  const double d2f_dz2 = _t10*(0.2e1*((_hc0[1]) * (_hc0[1]))*_t1 - _hc0[2]);
+  const double df_drs = _t12*_t13;
+  const double d2f_drs_dt = _t12*_t6*t;
+  const double d2f_drs_dz = _t4*_t8*(0.2e1*_hc0[1]*_hc0[3]*_hc1[0]*_t1 - _hc0[1]*_hc1[1] - _hc0[4]*_hc1[0]);
+  const double d2f_drs2 = _t13*(((_hc0[3]) * (_hc0[3]))*_t11 - _hc0[3]*_hc1[1]*_t5 - _hc0[5]*_t2 + _hc1[2]);
+
+  out[0] = f;
+  out[1] = df_dt;
+  out[2] = d2f_dt2;
+  out[3] = df_dz;
+  out[4] = d2f_dz_dt;
+  out[5] = d2f_dz2;
+  out[6] = df_drs;
+  out[7] = d2f_drs_dt;
+  out[8] = d2f_drs_dz;
+  out[9] = d2f_drs2;
+}
+
+static inline void r2scan_d(const xc_func_type *p, double z, double *out) {
+  const double _t1 = z + 0.1e1;
+  const double _t2 = _t1 <= p->zeta_threshold;
+  const double _t3 = ((p->zeta_threshold) * POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
+  const double _t4 = 0.1e1 - z;
+  const double _t5 = _t4 <= p->zeta_threshold;
+
+  const double f = (0.1e1 / 0.2e1)*my_piecewise3(_t2, _t3, (_t1 * POW_1_3(_t1) * POW_1_3(_t1))) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, _t3, (_t4 * POW_1_3(_t4) * POW_1_3(_t4)));
+  const double df_dz = (0.1e1 / 0.2e1)*my_piecewise3(_t2, 0, (0.5e1 / 0.3e1)*(POW_1_3(_t1) * POW_1_3(_t1))) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, 0, -0.5e1 / 0.3e1*(POW_1_3(_t4) * POW_1_3(_t4)));
+  const double d2f_dz2 = (0.1e1 / 0.2e1)*my_piecewise3(_t2, 0, (0.10e2 / 0.9e1)/POW_1_3(_t1)) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, 0, (0.10e2 / 0.9e1)/POW_1_3(_t4));
+
+  out[0] = f;
+  out[1] = df_dz;
+  out[2] = d2f_dz2;
 }
 
 static inline void scan_eclda0(const xc_func_type *p, double rs, double *out) {
@@ -326,9 +390,36 @@ static inline void r2scan_elsda0(const xc_func_type *p, double rs, double z, dou
   out[9] = d3f_drs3;
 }
 
-static inline void r2scan_delsda0(const xc_func_type *p, double rs, double z, double *out) {
+static inline void r2scan_elsda1(const xc_func_type *p, double rs, double z, double *out) {
   double _hc0[10];
-  r2scan_elsda0(p, rs, z, _hc0);
+  f_pw(p, rs, z, _hc0);
+
+  const double f = _hc0[0];
+  const double df_dz = _hc0[1];
+  const double d2f_dz2 = _hc0[2];
+  const double d3f_dz3 = _hc0[3];
+  const double df_drs = _hc0[4];
+  const double d2f_drs_dz = _hc0[5];
+  const double d3f_drs_dz2 = _hc0[6];
+  const double d2f_drs2 = _hc0[7];
+  const double d3f_drs2_dz = _hc0[8];
+  const double d3f_drs3 = _hc0[9];
+
+  out[0] = f;
+  out[1] = df_dz;
+  out[2] = d2f_dz2;
+  out[3] = d3f_dz3;
+  out[4] = df_drs;
+  out[5] = d2f_drs_dz;
+  out[6] = d3f_drs_dz2;
+  out[7] = d2f_drs2;
+  out[8] = d3f_drs2_dz;
+  out[9] = d3f_drs3;
+}
+
+static inline void r2scan_delsda1(const xc_func_type *p, double rs, double z, double *out) {
+  double _hc0[10];
+  r2scan_elsda1(p, rs, z, _hc0);
 
   const double f = _hc0[4];
   const double df_dz = _hc0[5];
@@ -345,58 +436,9 @@ static inline void r2scan_delsda0(const xc_func_type *p, double rs, double z, do
   out[5] = d2f_drs2;
 }
 
-static inline void r2scan_d(const xc_func_type *p, double z, double *out) {
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-  const double _t3 = ((p->zeta_threshold) * POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t4 = 0.1e1 - z;
-  const double _t5 = _t4 <= p->zeta_threshold;
-
-  const double f = (0.1e1 / 0.2e1)*my_piecewise3(_t2, _t3, (_t1 * POW_1_3(_t1) * POW_1_3(_t1))) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, _t3, (_t4 * POW_1_3(_t4) * POW_1_3(_t4)));
-  const double df_dz = (0.1e1 / 0.2e1)*my_piecewise3(_t2, 0, (0.5e1 / 0.3e1)*(POW_1_3(_t1) * POW_1_3(_t1))) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, 0, -0.5e1 / 0.3e1*(POW_1_3(_t4) * POW_1_3(_t4)));
-  const double d2f_dz2 = (0.1e1 / 0.2e1)*my_piecewise3(_t2, 0, (0.10e2 / 0.9e1)/POW_1_3(_t1)) + (0.1e1 / 0.2e1)*my_piecewise3(_t5, 0, (0.10e2 / 0.9e1)/POW_1_3(_t4));
-
-  out[0] = f;
-  out[1] = df_dz;
-  out[2] = d2f_dz2;
-}
-
-static inline void w1(const xc_func_type *p, double rs, double z, double *out) {
+static inline void r2scan_delsda0(const xc_func_type *p, double rs, double z, double *out) {
   double _hc0[10];
-  f_pw(p, rs, z, _hc0);
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-  const double _t3 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t4 = 0.1e1 - z;
-  const double _t5 = _t4 <= p->zeta_threshold;
-  const double _t6 = my_piecewise3(_t2, _t3, (POW_1_3(_t1) * POW_1_3(_t1))) + my_piecewise3(_t5, _t3, (POW_1_3(_t4) * POW_1_3(_t4)));
-  const double _t7 = 0.8e1*(M_PI * M_PI)/((_t6 * _t6 * _t6)*(0.1e1 - M_LN2));
-  const double _t8 = exp(-_hc0[0]*_t7);
-  const double _t9 = (0.1e1 / (_t6));
-  const double _t10 = my_piecewise3(_t2, 0, (0.2e1 / 0.3e1)/POW_1_3(_t1)) + my_piecewise3(_t5, 0, -(0.2e1 / 0.3e1)/POW_1_3(_t4));
-  const double _t11 = _t10*_t9;
-  const double _t12 = 0.3e1*_hc0[0];
-  const double _t13 = _hc0[1] - _t11*_t12;
-  const double _t14 = _t7*_t8;
-
-  const double f = _t8 - 0.1e1;
-  const double df_dz = -_t13*_t14;
-  const double d2f_dz2 = _t14*(-0.12e2*_hc0[0]*(_t10 * _t10)/(_t6 * _t6) + 0.6e1*_hc0[1]*_t11 - _hc0[2] + _t12*_t9*(my_piecewise3(_t2, 0, -(0.2e1 / 0.9e1)/(_t1 * POW_1_3(_t1))) + my_piecewise3(_t5, 0, -(0.2e1 / 0.9e1)/(_t4 * POW_1_3(_t4)))) + (_t13 * _t13)*_t7);
-  const double df_drs = -_hc0[4]*_t14;
-  const double d2f_drs_dz = _t14*(0.3e1*_hc0[4]*_t11 + _hc0[4]*_t13*_t7 - _hc0[5]);
-  const double d2f_drs2 = _t14*(((_hc0[4]) * (_hc0[4]))*_t7 - _hc0[7]);
-
-  out[0] = f;
-  out[1] = df_dz;
-  out[2] = d2f_dz2;
-  out[3] = df_drs;
-  out[4] = d2f_drs_dz;
-  out[5] = d2f_drs2;
-}
-
-static inline void r2scan_delsda1(const xc_func_type *p, double rs, double z, double *out) {
-  double _hc0[10];
-  r2scan_elsda1(p, rs, z, _hc0);
+  r2scan_elsda0(p, rs, z, _hc0);
 
   const double f = _hc0[4];
   const double df_dz = _hc0[5];
@@ -504,48 +546,6 @@ static inline void r2scan_dy(const xc_func_type *p, double rs, double z, double 
   out[5] = d2f_dz2;
   out[6] = df_drs;
   out[7] = d2f_drs_ds;
-  out[8] = d2f_drs_dz;
-  out[9] = d2f_drs2;
-}
-
-static inline void r2scan_y(const xc_func_type *p, double rs, double z, double t, double *out) {
-  double _hc0[6];
-  w1(p, rs, z, _hc0);
-  double _hc1[3];
-  mbeta(p, rs, _hc1);
-  const double _t1 = (0.1e1 / ((_hc0[0])));
-  const double _t2 = _hc1[0]*_t1;
-  const double _t3 = (M_PI * M_PI)/(0.1e1 - M_LN2);
-  const double _t4 = _t3*(t * t);
-  const double _t5 = 0.2e1*_t1;
-  const double _t6 = _t3*_t5;
-  const double _t7 = _hc1[0]*_t6;
-  const double _t8 = (0.1e1 / ((_hc0[0]) * (_hc0[0])));
-  const double _t9 = _hc1[0]*_t8;
-  const double _t10 = _t4*_t9;
-  const double _t11 = 0.2e1*_t9;
-  const double _t12 = -_hc0[3]*_t2 + _hc1[1];
-  const double _t13 = _t1*_t4;
-
-  const double f = _t2*_t4;
-  const double df_dt = _t7*t;
-  const double d2f_dt2 = _t7;
-  const double df_dz = -_hc0[1]*_t10;
-  const double d2f_dz_dt = -_hc0[1]*_t11*_t3*t;
-  const double d2f_dz2 = _t10*(0.2e1*((_hc0[1]) * (_hc0[1]))*_t1 - _hc0[2]);
-  const double df_drs = _t12*_t13;
-  const double d2f_drs_dt = _t12*_t6*t;
-  const double d2f_drs_dz = _t4*_t8*(0.2e1*_hc0[1]*_hc0[3]*_hc1[0]*_t1 - _hc0[1]*_hc1[1] - _hc0[4]*_hc1[0]);
-  const double d2f_drs2 = _t13*(((_hc0[3]) * (_hc0[3]))*_t11 - _hc0[3]*_hc1[1]*_t5 - _hc0[5]*_t2 + _hc1[2]);
-
-  out[0] = f;
-  out[1] = df_dt;
-  out[2] = d2f_dt2;
-  out[3] = df_dz;
-  out[4] = d2f_dz_dt;
-  out[5] = d2f_dz2;
-  out[6] = df_drs;
-  out[7] = d2f_drs_dt;
   out[8] = d2f_drs_dz;
   out[9] = d2f_drs2;
 }

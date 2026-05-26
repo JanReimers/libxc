@@ -64,7 +64,7 @@ static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double
 static inline void lak_gx(const xc_func_type *p, double s, double *out) {
   const double _t1 = sqrt(s);
   const double _t2 = 0.20210594393581116*_t1;
-  const double _t3 = -0.1e1/log(DBL_EPSILON);
+  const double _t3 = -0.1e1/log(XC_EPSILON);
   const double _t4 = _t2 <= _t3;
   const double _t5 = _t3 > _t2;
   const double _t6 = my_piecewise3(_t5, _t3, _t2);
@@ -130,11 +130,11 @@ static inline void lak_fx_taylor(const xc_func_type *p, double a, double *out) {
 static inline void lak_fx(const xc_func_type *p, double a, double *out) {
   double _hc0[3];
   lak_fx_taylor(p, a, _hc0);
-  const double _t1 = a > DBL_EPSILON;
-  const double _t2 = a <= DBL_EPSILON;
+  const double _t1 = a > XC_EPSILON;
+  const double _t2 = a <= XC_EPSILON;
   const double _t3 = my_piecewise3(_t1, 0.1e1, 0);
   double _hc1[3];
-  lak_fx0(p, my_piecewise3(_t1, a, DBL_EPSILON), _hc1);
+  lak_fx0(p, my_piecewise3(_t1, a, XC_EPSILON), _hc1);
 
   const double f = my_piecewise3(_t2, _hc0[0], _hc1[0]);
   const double df_da = my_piecewise3(_t2, _hc0[1], _hc1[1]*_t3);
@@ -162,7 +162,7 @@ static inline void lak_hx_ge4(const xc_func_type *p, double s, double *out) {
 static inline void lak_kx(const xc_func_type *p, double s, double *out) {
   const double _t1 = (s * s);
   const double _t2 = 0.82644628099173545*_t1*(_t1 + 0.1e1);
-  const double _t3 = -0.1e1/log(DBL_EPSILON);
+  const double _t3 = -0.1e1/log(XC_EPSILON);
   const double _t4 = _t2 <= _t3;
   const double _t5 = _t3 > _t2;
   const double _t6 = my_piecewise3(_t5, _t3, _t2);
@@ -200,7 +200,7 @@ static inline void lak_h1x(const xc_func_type *p, double s, double *out) {
 
 static inline void lak_gnum(const xc_func_type *p, double s, double *out) {
   const double _t1 = (0.1e1 / 0.25e2)*(s * s);
-  const double _t2 = -0.1e1/log(DBL_EPSILON);
+  const double _t2 = -0.1e1/log(XC_EPSILON);
   const double _t3 = _t1 <= _t2;
   const double _t4 = _t2 > _t1;
   const double _t5 = my_piecewise3(_t4, _t2, _t1);

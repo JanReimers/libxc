@@ -531,7 +531,7 @@ static inline void scan_f_alpha_left0(const xc_func_type *p, double a, double *o
 }
 
 static inline void scan_f_alpha_left(const xc_func_type *p, double a, double *out) {
-  const double _t1 = log(DBL_EPSILON);
+  const double _t1 = log(XC_EPSILON);
   const double _t2 = _t1/(_t1 - 0.64000000000000001);
   const double _t3 = _t2 > a;
   const double _t4 = a > _t2;
@@ -563,7 +563,7 @@ static inline void scan_f_alpha_right0(const xc_func_type *p, double a, double *
 }
 
 static inline void scan_f_alpha_right(const xc_func_type *p, double a, double *out) {
-  const double _t1 = log(1.4285714285714286*DBL_EPSILON);
+  const double _t1 = log(1.4285714285714286*XC_EPSILON);
   const double _t2 = (_t1 - 1.5)/_t1;
   const double _t3 = _t2 > a;
   const double _t4 = a < _t2;

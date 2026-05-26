@@ -257,7 +257,7 @@ static inline void pbe_x_erf_gws_c4_b(const xc_func_type *p, double x, double *o
 
 static inline void invexp_b(const xc_func_type *p, double mu_t, double *out) {
   const double _t1 = 0.4e1*(mu_t * mu_t);
-  const double _t2 = -0.1e1/log(DBL_EPSILON);
+  const double _t2 = -0.1e1/log(XC_EPSILON);
   const double _t3 = _t1 <= _t2;
   const double _t4 = _t2 > _t1;
   const double _t5 = my_piecewise3(_t4, _t2, _t1);

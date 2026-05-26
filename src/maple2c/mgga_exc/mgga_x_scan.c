@@ -113,7 +113,7 @@ static inline void scan_f_alpha_left0(const xc_func_type *p, double a, double *o
 
 static inline void scan_f_alpha_left(const xc_func_type *p, double a, double *out) {
   mgga_x_scan_params *params = (mgga_x_scan_params *)(p->params);
-  const double _t1 = log(DBL_EPSILON);
+  const double _t1 = log(XC_EPSILON);
   const double _t2 = -_t1/(-_t1 + params->c1);
   const double _t3 = _t2 > a;
   const double _t4 = a > _t2;
@@ -148,7 +148,7 @@ static inline void scan_f_alpha_right0(const xc_func_type *p, double a, double *
 
 static inline void scan_f_alpha_right(const xc_func_type *p, double a, double *out) {
   mgga_x_scan_params *params = (mgga_x_scan_params *)(p->params);
-  const double _t1 = log(DBL_EPSILON/my_piecewise3(params->d >= 0, params->d, -params->d));
+  const double _t1 = log(XC_EPSILON/my_piecewise3(params->d >= 0, params->d, -params->d));
   const double _t2 = -(-_t1 + params->c2)/_t1;
   const double _t3 = _t2 > a;
   const double _t4 = a < _t2;

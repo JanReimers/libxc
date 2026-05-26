@@ -227,6 +227,29 @@ static inline void Q_vwn(const xc_func_type *p, double b, double c, double *out)
   out[5] = d2f_db2;
 }
 
+static inline void f1_vwn(const xc_func_type *p, double b, double c, double *out) {
+  double _hc0[6];
+  Q_vwn(p, b, c, _hc0);
+  const double _t1 = (0.1e1 / ((_hc0[0])));
+  const double _t2 = 0.2e1*_t1;
+  const double _t3 = 0.2e1/((_hc0[0]) * (_hc0[0]));
+  const double _t4 = _t3*b;
+
+  const double f = _t2*b;
+  const double df_dc = -_hc0[1]*_t4;
+  const double d2f_dc2 = _t4*(0.2e1*((_hc0[1]) * (_hc0[1]))*_t1 - _hc0[2]);
+  const double df_db = _t2*(-_hc0[3]*_t1*b + 0.1e1);
+  const double d2f_db_dc = _t3*(0.2e1*_hc0[1]*_hc0[3]*_t1*b - _hc0[1] - _hc0[4]*b);
+  const double d2f_db2 = _t3*(0.2e1*((_hc0[3]) * (_hc0[3]))*_t1*b - 0.2e1*_hc0[3] - _hc0[5]*b);
+
+  out[0] = f;
+  out[1] = df_dc;
+  out[2] = d2f_dc2;
+  out[3] = df_db;
+  out[4] = d2f_db_dc;
+  out[5] = d2f_db2;
+}
+
 static inline void f3_vwn(const xc_func_type *p, double b, double c, double x0, double *out) {
   double _hc0[6];
   Q_vwn(p, b, c, _hc0);
@@ -259,56 +282,6 @@ static inline void f3_vwn(const xc_func_type *p, double b, double c, double x0, 
   out[7] = d2f_db_dx0;
   out[8] = d2f_db_dc;
   out[9] = d2f_db2;
-}
-
-static inline void fx_vwn(const xc_func_type *p, double b, double c, double rs, double *out) {
-  const double _t1 = sqrt(rs);
-  const double _t2 = (0.1e1 / 0.2e1)/_t1;
-
-  const double f = _t1*b + c + rs;
-  const double df_drs = _t2*b + 0.1e1;
-  const double d2f_drs2 = -0.1e1 / 0.4e1*b/pow(rs, 0.3e1 / 0.2e1);
-  const double df_dc = 0.1e1;
-  const double d2f_dc_drs = 0;
-  const double d2f_dc2 = 0;
-  const double df_db = _t1;
-  const double d2f_db_drs = _t2;
-  const double d2f_db_dc = 0;
-  const double d2f_db2 = 0;
-
-  out[0] = f;
-  out[1] = df_drs;
-  out[2] = d2f_drs2;
-  out[3] = df_dc;
-  out[4] = d2f_dc_drs;
-  out[5] = d2f_dc2;
-  out[6] = df_db;
-  out[7] = d2f_db_drs;
-  out[8] = d2f_db_dc;
-  out[9] = d2f_db2;
-}
-
-static inline void f1_vwn(const xc_func_type *p, double b, double c, double *out) {
-  double _hc0[6];
-  Q_vwn(p, b, c, _hc0);
-  const double _t1 = (0.1e1 / ((_hc0[0])));
-  const double _t2 = 0.2e1*_t1;
-  const double _t3 = 0.2e1/((_hc0[0]) * (_hc0[0]));
-  const double _t4 = _t3*b;
-
-  const double f = _t2*b;
-  const double df_dc = -_hc0[1]*_t4;
-  const double d2f_dc2 = _t4*(0.2e1*((_hc0[1]) * (_hc0[1]))*_t1 - _hc0[2]);
-  const double df_db = _t2*(-_hc0[3]*_t1*b + 0.1e1);
-  const double d2f_db_dc = _t3*(0.2e1*_hc0[1]*_hc0[3]*_t1*b - _hc0[1] - _hc0[4]*b);
-  const double d2f_db2 = _t3*(0.2e1*((_hc0[3]) * (_hc0[3]))*_t1*b - 0.2e1*_hc0[3] - _hc0[5]*b);
-
-  out[0] = f;
-  out[1] = df_dc;
-  out[2] = d2f_dc2;
-  out[3] = df_db;
-  out[4] = d2f_db_dc;
-  out[5] = d2f_db2;
 }
 
 static inline void f2_vwn(const xc_func_type *p, double b, double c, double x0, double *out) {
@@ -346,6 +319,33 @@ static inline void f2_vwn(const xc_func_type *p, double b, double c, double x0, 
   out[5] = d2f_dc2;
   out[6] = df_db;
   out[7] = d2f_db_dx0;
+  out[8] = d2f_db_dc;
+  out[9] = d2f_db2;
+}
+
+static inline void fx_vwn(const xc_func_type *p, double b, double c, double rs, double *out) {
+  const double _t1 = sqrt(rs);
+  const double _t2 = (0.1e1 / 0.2e1)/_t1;
+
+  const double f = _t1*b + c + rs;
+  const double df_drs = _t2*b + 0.1e1;
+  const double d2f_drs2 = -0.1e1 / 0.4e1*b/pow(rs, 0.3e1 / 0.2e1);
+  const double df_dc = 0.1e1;
+  const double d2f_dc_drs = 0;
+  const double d2f_dc2 = 0;
+  const double df_db = _t1;
+  const double d2f_db_drs = _t2;
+  const double d2f_db_dc = 0;
+  const double d2f_db2 = 0;
+
+  out[0] = f;
+  out[1] = df_drs;
+  out[2] = d2f_drs2;
+  out[3] = df_dc;
+  out[4] = d2f_dc_drs;
+  out[5] = d2f_dc2;
+  out[6] = df_db;
+  out[7] = d2f_db_drs;
   out[8] = d2f_db_dc;
   out[9] = d2f_db2;
 }
