@@ -80,6 +80,26 @@ static inline void br89_aux_dfdx(const xc_func_type *p, double x, double *out) {
   out[2] = d2f_dx2;
 }
 
+static inline void mbr_D(const xc_func_type *p, double ts, double xs, double *out) {
+  mgga_x_mbr_params *params = (mgga_x_mbr_params *)(p->params);
+  const double _t1 = ((0.2e1*params->lambda - 0.1e1) * (0.2e1*params->lambda - 0.1e1));
+  const double _t2 = (0.1e1 / 0.2e1)*_t1;
+
+  const double f = -0.1e1 / 0.4e1*_t1*(xs * xs) + 0.2e1*ts;
+  const double df_dxs = -_t2*xs;
+  const double d2f_dxs2 = -_t2;
+  const double df_dts = 0.2e1;
+  const double d2f_dts_dxs = 0;
+  const double d2f_dts2 = 0;
+
+  out[0] = f;
+  out[1] = df_dxs;
+  out[2] = d2f_dxs2;
+  out[3] = df_dts;
+  out[4] = d2f_dts_dxs;
+  out[5] = d2f_dts2;
+}
+
 static inline void tm_p(const xc_func_type *p, double x, double *out) {
   const double _t1 = POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
   const double _t2 = (0.1e1 / 0.12e2)*_t1;
@@ -125,26 +145,6 @@ static inline void tm_f0(const xc_func_type *p, double x, double *out) {
   out[0] = f;
   out[1] = df_dx;
   out[2] = d2f_dx2;
-}
-
-static inline void mbr_D(const xc_func_type *p, double ts, double xs, double *out) {
-  mgga_x_mbr_params *params = (mgga_x_mbr_params *)(p->params);
-  const double _t1 = ((0.2e1*params->lambda - 0.1e1) * (0.2e1*params->lambda - 0.1e1));
-  const double _t2 = (0.1e1 / 0.2e1)*_t1;
-
-  const double f = -0.1e1 / 0.4e1*_t1*(xs * xs) + 0.2e1*ts;
-  const double df_dxs = -_t2*xs;
-  const double d2f_dxs2 = -_t2;
-  const double df_dts = 0.2e1;
-  const double d2f_dts_dxs = 0;
-  const double d2f_dts2 = 0;
-
-  out[0] = f;
-  out[1] = df_dxs;
-  out[2] = d2f_dxs2;
-  out[3] = df_dts;
-  out[4] = d2f_dts_dxs;
-  out[5] = d2f_dts2;
 }
 
 static inline void br89_Q(const xc_func_type *p, double x, double u, double t, double *out) {
