@@ -506,25 +506,43 @@ csgn = sp.Function("csgn")        # Maple complex-sign function
 
 
 # libxc special functions: opaque C routines whose derivatives util.mpl
-# supplies through `diff/` rules.
+# supplies through `diff/` rules. Each class also implements
+# `_eval_evalf` so that scripts/sympy2c/eval_reference.py can compute
+# them at arbitrary precision via the matching sympy / mpmath primitive
+# -- crucial for the full kernel-vs-mpmath floating-point-accuracy
+# pipeline (we don't want to leave these as opaque atoms in evalf).
 class xc_E1_scaled(sp.Function):
-    """exp(x) * E1(x); d/dy xc_E1_scaled(y) = xc_E1_scaled(y) - 1/y."""
+    """exp(x) * E1(x); d/dy xc_E1_scaled(y) = xc_E1_scaled(y) - 1/y.
+
+    SymPy equivalent: ``sp.exp(y) * sp.expint(1, y)``."""
     def fdiff(self, argindex=1):
         (y,) = self.args
         return xc_E1_scaled(y) - 1 / y
 
+    def _eval_evalf(self, prec):
+        (y,) = self.args
+        return (sp.exp(y) * sp.expint(1, y))._eval_evalf(prec)
+
 
 class xc_erfcx(sp.Function):
-    """exp(x^2) * erfc(x); d/dy = 2*y*xc_erfcx(y) - 2/sqrt(pi)."""
+    """exp(x^2) * erfc(x); d/dy = 2*y*xc_erfcx(y) - 2/sqrt(pi).
+
+    SymPy equivalent: ``sp.exp(y**2) * sp.erfc(y)``."""
     def fdiff(self, argindex=1):
         (y,) = self.args
         return 2 * y * xc_erfcx(y) - 2 / sp.sqrt(sp.pi)
+
+    def _eval_evalf(self, prec):
+        (y,) = self.args
+        return (sp.exp(y * y) * sp.erfc(y))._eval_evalf(prec)
 
 
 class BesselI(sp.Function):
     """Modified Bessel function I_n(y). Backed by libxc's xc_bessel_I0 /
     xc_bessel_I1 (via the functional's `replace:` headers); derivatives
-    use the recurrence I0' = I1, I1' = I0 - I1/y, staying within n=0,1."""
+    use the recurrence I0' = I1, I1' = I0 - I1/y, staying within n=0,1.
+
+    SymPy equivalent: ``sp.besseli(n, y)``."""
     def fdiff(self, argindex=1):
         n, y = self.args
         if argindex == 2:               # d/dy
@@ -534,12 +552,18 @@ class BesselI(sp.Function):
                 return BesselI(0, y) - BesselI(1, y) / y
         return sp.S.Zero                # order argument is not differentiated
 
+    def _eval_evalf(self, prec):
+        n, y = self.args
+        return sp.besseli(n, y)._eval_evalf(prec)
+
 
 class BesselK(sp.Function):
     """Modified Bessel function K_n(y), second kind. Backed by libxc's
     xc_bessel_K0 / xc_bessel_K1 (via the functional's `replace:`
     headers); derivatives use the recurrence K0' = -K1,
-    K1' = -K0 - K1/y, staying within n=0,1."""
+    K1' = -K0 - K1/y, staying within n=0,1.
+
+    SymPy equivalent: ``sp.besselk(n, y)``."""
     def fdiff(self, argindex=1):
         n, y = self.args
         if argindex == 2:               # d/dy
@@ -548,6 +572,26 @@ class BesselK(sp.Function):
             if n == 1:
                 return -BesselK(0, y) - BesselK(1, y) / y
         return sp.S.Zero                # order argument is not differentiated
+
+    def _eval_evalf(self, prec):
+        n, y = self.args
+        return sp.besselk(n, y)._eval_evalf(prec)
+
+
+class xc_dilogarithm(sp.Function):
+    """Dilogarithm Li_2(y) = -integral_0^y log(1-t)/t dt. Backed by
+    libxc's xc_dilogarithm C routine; the maple sources use the bare
+    name ``dilog`` which mpl2py translates to this class.
+
+    SymPy equivalent: ``sp.polylog(2, y)``."""
+    def fdiff(self, argindex=1):
+        (y,) = self.args
+        # d/dy Li_2(y) = -log(1-y)/y, except at y=0 where the limit is 1.
+        return -sp.log(1 - y) / y
+
+    def _eval_evalf(self, prec):
+        (y,) = self.args
+        return sp.polylog(2, y)._eval_evalf(prec)
 
 
 zeta = sp.zeta                    # Maple's Riemann Zeta
