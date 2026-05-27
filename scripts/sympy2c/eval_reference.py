@@ -356,7 +356,18 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     ``src/<name>.c`` is used (matches what the C kernel sees once
     work_*_inc.c has clipped). ``max_order`` chooses the highest
     derivative order to emit; libxc supports up to 4 (lxc) but
-    generation cost grows combinatorially."""
+    generation cost grows combinatorially.
+
+    Performance note: per-output expressions are pre-substituted with
+    the threshold / parameter / C-constant values and lambdified to
+    mpmath. The compile cost runs once per output and then per-point
+    evaluation is essentially a numeric function call -- two orders
+    of magnitude faster than ``expr.subs(...).evalf(precision)`` on
+    complex GGAs and mGGAs that have ~10k symbolic nodes after helper
+    inlining."""
+    import mpmath
+    from sympy.utilities.lambdify import lambdify
+
     if dens_threshold is None:
         dens_threshold = _read_dens_threshold(name)
     mod = importlib.import_module(name)
@@ -370,58 +381,72 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         _dens_thr_sym: sp.Float(dens_threshold, precision),
         _zeta_thr_sym: sp.Float(zeta_threshold, precision),
     }
-    # Fold in the libm/util macro constants. SymPy lets us keep them
-    # exact (cbrt(3), pi^(1/3)) so evalf can carry full precision
-    # through any subsequent algebra.
     threshold_subs.update(_C_CONSTANTS)
-    # Per-functional parameter defaults parsed from src/<name>.c so
-    # functionals like LYP, OP_*, M06_*, etc. evaluate at their
-    # documented constants instead of leaving the params_a_* symbols
-    # in the result (which would propagate as NaN through float()).
     threshold_subs.update(_read_parameters(name, mod))
 
-    sig_thr = dens_threshold ** sp.Rational(4, 3)
-    s2thr = float((sig_thr * sig_thr).evalf(precision))
+    arg_syms = (list(rho_syms) + list(sigma_syms)
+                + list(lapl_syms) + list(tau_syms))
 
-    def clip_rho(v):
-        return sp.Float(max(dens_threshold, v), precision)
+    # Compile each output to a numeric mpmath callable. The
+    # threshold / param / C-constant substitutions happen at compile
+    # time so the runtime call only takes the per-point arrays.
+    # ``xreplace`` is used rather than ``subs`` because the substitutes
+    # are bare symbol -> value (no algebraic simplification needed) and
+    # xreplace is O(tree) versus subs's O(tree * #substitutes); the
+    # difference is ~10x on the kernel-level expressions we evaluate.
+    compiled = {}
+    for field, exprs in fields.items():
+        compiled[field] = [
+            lambdify(arg_syms, e.xreplace(threshold_subs),
+                     modules='mpmath')
+            for e in exprs]
 
-    def clip_sigma_diag(v):
-        return sp.Float(max(s2thr, v), precision)
+    sig_thr = float(
+        (sp.Float(dens_threshold, precision) ** sp.Rational(4, 3))
+        .evalf(precision))
+    s2thr = sig_thr * sig_thr
+
+    saved_dps = mpmath.mp.dps
+    mpmath.mp.dps = precision
+
+    def to_mpf(v):
+        return mpmath.mpf(v)
 
     out = {field: [] for field in fields}
-    for ip in range(len(rho)):
-        sub = {}
-        for j, s in enumerate(rho_syms):
-            sub[s] = clip_rho(rho[ip][j])
-        # Diagonal sigma first (gaa, gbb), then off-diagonal gab
-        # depends on them for its Cauchy-Schwarz clamp.
-        diag_idx = [j for j in range(len(sigma_syms)) if j != 1]
-        for j in diag_idx:
-            raw = sigma[ip][j] if sigma is not None else 0.0
-            sub[sigma_syms[j]] = clip_sigma_diag(raw)
-        if spin == 2 and len(sigma_syms) == 3:
-            gaa_v = float(sub[sigma_syms[0]])
-            gbb_v = float(sub[sigma_syms[2]])
-            s_ave = 0.5 * (gaa_v + gbb_v)
-            raw = sigma[ip][1] if sigma is not None else 0.0
-            v = max(-s_ave, min(s_ave, raw))
-            sub[sigma_syms[1]] = sp.Float(v, precision)
-        for j, s in enumerate(lapl_syms):
-            sub[s] = sp.Float(lapl[ip][j] if lapl is not None else 0.0,
-                              precision)
-        for j, s in enumerate(tau_syms):
-            sub[s] = sp.Float(tau[ip][j] if tau is not None else 0.0,
-                              precision)
-        for field, exprs in fields.items():
-            point_vals = []
-            for e in exprs:
-                v = e.subs(threshold_subs).subs(sub).evalf(precision)
-                try:
-                    point_vals.append(float(v))
-                except (TypeError, ValueError):
-                    point_vals.append(float("nan"))
-            out[field].append(point_vals)
+    try:
+        for ip in range(len(rho)):
+            # Per-channel clipping mirrors work_*_inc.c.
+            vals_rho = [max(dens_threshold, rho[ip][j])
+                        for j in range(len(rho_syms))]
+            vals_sigma = []
+            if sigma_syms:
+                vals_sigma = [0.0] * len(sigma_syms)
+                diag_idx = [j for j in range(len(sigma_syms)) if j != 1]
+                for j in diag_idx:
+                    raw = sigma[ip][j] if sigma is not None else 0.0
+                    vals_sigma[j] = max(s2thr, raw)
+                if spin == 2 and len(sigma_syms) == 3:
+                    s_ave = 0.5 * (vals_sigma[0] + vals_sigma[2])
+                    raw = sigma[ip][1] if sigma is not None else 0.0
+                    vals_sigma[1] = max(-s_ave, min(s_ave, raw))
+            vals_lapl = [lapl[ip][j] if lapl is not None else 0.0
+                         for j in range(len(lapl_syms))]
+            vals_tau = [tau[ip][j] if tau is not None else 0.0
+                        for j in range(len(tau_syms))]
+            args = tuple(to_mpf(v)
+                         for v in vals_rho + vals_sigma + vals_lapl
+                         + vals_tau)
+            for field in fields:
+                point_vals = []
+                for fn in compiled[field]:
+                    try:
+                        v = fn(*args)
+                        point_vals.append(float(v))
+                    except (TypeError, ValueError, ZeroDivisionError):
+                        point_vals.append(float("nan"))
+                out[field].append(point_vals)
+    finally:
+        mpmath.mp.dps = saved_dps
     return out
 
 
