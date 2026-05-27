@@ -23,7 +23,7 @@ GPU_FUNCTION double LambertW(double z)
   int i;
 
   /* Sanity check - function is only defined for z >= -1/e */
-  if(z + 1.0/M_E < -10*DBL_EPSILON) {
+  if(z + 1.0/M_E < -10*XC_EPSILON) {
 #ifndef HAVE_CUDA
     fprintf(stderr,"Error - Lambert function called with argument z = %e.\n",z);
     abort();
@@ -36,7 +36,7 @@ GPU_FUNCTION double LambertW(double z)
      (if z smaller than cube root of epsilon, z^4 will be zero to
      machine precision).
    */
-  if(fabs(z) < CBRT(DBL_EPSILON))
+  if(fabs(z) < CBRT(XC_EPSILON))
     return z - z*z + 1.5*z*z*z;
 
   /* Initial guess. */
@@ -59,8 +59,8 @@ GPU_FUNCTION double LambertW(double z)
   /* Find result through iteration. Halley converges cubically, so
      even from a modest initial guess full floating-point precision
      is reached in a handful of steps; the loop budget is generous.
-     Termination at 2*DBL_EPSILON*(1+|w|) rather than the historical
-     100*DBL_EPSILON gets us the last six bits at the cost of (at
+     Termination at 2*XC_EPSILON*(1+|w|) rather than the historical
+     100*XC_EPSILON gets us the last six bits at the cost of (at
      most) one extra Halley step. */
   for(i=0; i<20; i++){
     double expmw, dw;
@@ -73,7 +73,7 @@ GPU_FUNCTION double LambertW(double z)
       dw = 0.0;
 
     w += dw;
-    if(fabs(dw) < 2.0*DBL_EPSILON*(1.0 + fabs(w)))
+    if(fabs(dw) < 2.0*XC_EPSILON*(1.0 + fabs(w)))
       return w;
   }
 

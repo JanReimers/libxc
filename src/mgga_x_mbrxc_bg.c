@@ -26,7 +26,7 @@ double xc_mgga_x_mbrxc_get_x(double Q)
   double rhs, tol, x1, x2;
 
   /* See xc_mgga_x_br89_get_x for the precision rationale. */
-  tol = 2.0*DBL_EPSILON;
+  tol = 2.0*XC_EPSILON;
   if(fabs(Q) < tol)
     return 3.0;
 
