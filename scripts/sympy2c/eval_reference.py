@@ -191,10 +191,17 @@ def _lower_piecewise(expr):
     f = expr.func
     if f is L.my_piecewise3:
         c, t, e = new_args
-        return sp.Piecewise((t, c), (e, True))
+        # evaluate=False skips SymPy's per-construction condition
+        # simplification, which on inlined op-class expressions
+        # cascades through dozens of nested piecewise rewrites and
+        # blows the construction time up by orders of magnitude. We
+        # only need the structure (lambdify will discharge the
+        # numerical branch at evaluation time).
+        return sp.Piecewise((t, c), (e, True), evaluate=False)
     if f is L.my_piecewise5:
         c1, t1, c2, t2, e = new_args
-        return sp.Piecewise((t1, c1), (t2, c2), (e, True))
+        return sp.Piecewise((t1, c1), (t2, c2), (e, True),
+                            evaluate=False)
     if any(na is not oa for na, oa in zip(new_args, expr.args)):
         return f(*new_args)
     return expr
@@ -370,12 +377,28 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
 
     if dens_threshold is None:
         dens_threshold = _read_dens_threshold(name)
-    mod = importlib.import_module(name)
-    for obj in list(vars(mod).values()):
-        if getattr(obj, "_is_helper_proxy", False):
-            obj._resolve()
-    rho_syms, sigma_syms, lapl_syms, tau_syms, fields = _kernel_outputs(
-        mod, spin, max_order)
+
+    # The @helper proxies build their Helper objects with a hardcoded
+    # max_order=4. For order-4 derivatives along a deep helper chain
+    # (e.g. op_b88's f -> op_f -> op_f_s -> op_beta -> b88_zab) the
+    # eager ensure_order(4) call in Helper.__init__ takes 10-20s of
+    # symbolic-diff work that test-reference generation does not need.
+    # Cap it at the requested order for the duration of this call.
+    import helper as _helper_mod
+    _orig_ensure_order = _helper_mod.Helper.ensure_order
+
+    def _capped_ensure_order(self, order):
+        return _orig_ensure_order(self, min(order, max_order))
+    _helper_mod.Helper.ensure_order = _capped_ensure_order
+    try:
+        mod = importlib.import_module(name)
+        for obj in list(vars(mod).values()):
+            if getattr(obj, "_is_helper_proxy", False):
+                obj._resolve()
+        rho_syms, sigma_syms, lapl_syms, tau_syms, fields = _kernel_outputs(
+            mod, spin, max_order)
+    finally:
+        _helper_mod.Helper.ensure_order = _orig_ensure_order
 
     threshold_subs = {
         _dens_thr_sym: sp.Float(dens_threshold, precision),

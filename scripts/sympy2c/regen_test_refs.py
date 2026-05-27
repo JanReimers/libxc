@@ -112,6 +112,8 @@ def regenerate(fname, verbose=False):
     refs = evaluate(func, spin, max_order=max_order,
                     precision=_REF_PRECISION, **kw)
     status = None
+    if verbose:
+        print(f"  {fname}: evaluate ok", flush=True)
 
     def repl(match):
         target = match.group("target")
@@ -138,17 +140,65 @@ def _main():
     ap.add_argument("files", nargs="+",
                     help="test_*.py files to regenerate")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--timeout", type=int, default=120,
+                    help="per-file timeout in seconds; files that take "
+                         "longer get skipped (default: 120s)")
     args = ap.parse_args()
 
-    failed = 0
-    for fname in args.files:
+    # Per-file timeout via subprocess invocation of this script in
+    # single-file mode. The driver dispatches one subprocess per
+    # file so a hang in one functional doesn't sink the rest of the
+    # batch. The subprocess does the actual work via the same
+    # ``regenerate`` function below.
+    if len(args.files) == 1 and os.environ.get("XC_REGEN_SINGLE"):
         try:
-            regenerate(fname, verbose=args.verbose)
+            regenerate(args.files[0], verbose=args.verbose)
         except Exception as e:
-            print(f"{fname}: SKIP -- {e}", flush=True)
-            failed += 1
-    if failed:
-        sys.exit(1)
+            print(f"{args.files[0]}: SKIP -- {e}", flush=True)
+            sys.exit(2)
+        return
+
+    import subprocess
+    n_ok = n_timeout = n_skip = 0
+    skipped = []
+    for fname in args.files:
+        env = dict(os.environ)
+        env["XC_REGEN_SINGLE"] = "1"
+        env["PYTHONPATH"] = (
+            env.get("PYTHONPATH", "")
+            + os.pathsep + os.path.abspath(os.path.join(_HERE, "..", "..")))
+        try:
+            r = subprocess.run(
+                [sys.executable, __file__, fname,
+                 *(["--verbose"] if args.verbose else [])],
+                env=env, timeout=args.timeout,
+                capture_output=True, text=True)
+            if r.returncode == 0:
+                n_ok += 1
+                if args.verbose and r.stdout.strip():
+                    sys.stdout.write(r.stdout)
+            elif r.returncode == 2:
+                n_skip += 1
+                skipped.append((fname, "evaluator-error"))
+                sys.stdout.write(r.stdout)
+                sys.stderr.write(r.stderr)
+            else:
+                n_skip += 1
+                skipped.append((fname, f"exit={r.returncode}"))
+                sys.stderr.write(r.stderr)
+        except subprocess.TimeoutExpired:
+            n_timeout += 1
+            skipped.append((fname, f"timeout>{args.timeout}s"))
+            print(f"{fname}: SKIP -- timed out >{args.timeout}s",
+                  flush=True)
+    print(f"\n=== summary: {n_ok} regenerated, "
+          f"{n_timeout} timed out, {n_skip} errored ===",
+          flush=True)
+    if skipped:
+        print("Skipped files (consider running individually or with a "
+              "higher --timeout):")
+        for f, why in skipped:
+            print(f"  {f}  [{why}]")
 
 
 if __name__ == "__main__":
