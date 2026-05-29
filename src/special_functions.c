@@ -56,8 +56,13 @@ GPU_FUNCTION double LambertW(double z)
     w = lnz - log(lnz);
   }
 
-  /* Find result through iteration */
-  for(i=0; i<15; i++){
+  /* Find result through iteration. Halley converges cubically, so
+     even from a modest initial guess full floating-point precision
+     is reached in a handful of steps; the loop budget is generous.
+     Termination at 2*DBL_EPSILON*(1+|w|) rather than the historical
+     100*DBL_EPSILON gets us the last six bits at the cost of (at
+     most) one extra Halley step. */
+  for(i=0; i<20; i++){
     double expmw, dw;
     expmw = exp(-w);
 
@@ -68,7 +73,7 @@ GPU_FUNCTION double LambertW(double z)
       dw = 0.0;
 
     w += dw;
-    if(fabs(dw) < 100*DBL_EPSILON*(1.0 + fabs(w)))
+    if(fabs(dw) < 2.0*DBL_EPSILON*(1.0 + fabs(w)))
       return w;
   }
 
@@ -151,7 +156,15 @@ double xc_dilogarithm(const double x)
       + aux*(1.0 + xc_cheb_eval(4.0*aux/x-1.0, spencs, nspenc))/x;
 
   }else if (x > 0.5){
-     if (x != 1.0)
+     if (x == 1.0)
+       /* Li_2(1) = pi^2 / 6. The general branch below collapses to
+          this analytically as x -> 1, but in floating point the
+          log(1 - x) factor sends it to -inf; the guard short-
+          circuits that and also fixes a real bug -- the original
+          code left dspenc uninitialized in this branch and returned
+          whatever was on the stack. */
+       dspenc = pi26;
+     else
        dspenc = pi26 - log(x)*log(1.0 - x)
 	 - (1.0 - x)*(1.0 + xc_cheb_eval(4.0*(1.0 - x)-1.0, spencs, nspenc));
 
