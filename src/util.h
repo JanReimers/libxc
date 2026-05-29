@@ -237,12 +237,6 @@ typedef void integr_fn(double *x, int n, void *ex);
 
 GPU_FUNCTION double xc_integrate(integr_fn func, void *ex, double a, double b);
 
-GPU_FUNCTION
-void xc_rdqagse(integr_fn f, void *ex, double *a, double *b, 
-	     double *epsabs, double *epsrel, int *limit, double *result,
-	     double *abserr, int *neval, int *ier, double *alist__,
-	     double *blist, double *rlist, double *elist, int *iord, int *last);
-
 /* root finding */
 typedef double xc_brent_f(double, void *);
 
