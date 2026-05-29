@@ -16,7 +16,7 @@ op_b2 := 0.3183:
    densities that are screened away.  *)
 op_b88_zab := (f_x, rs, z, xs0, xs1) ->
   my_piecewise3(
-    b88_zab(1, op_enhancement, rs, z, xs0, xs1) = 0,
+    m_abs(b88_zab(1, op_enhancement, rs, z, xs0, xs1)) < DBL_EPSILON,
     DBL_EPSILON,
     b88_zab(1, op_enhancement, rs, z, xs0, xs1)
   ):
