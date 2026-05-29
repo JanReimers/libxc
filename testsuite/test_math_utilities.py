@@ -14,18 +14,18 @@ scripts/sympy2c/eval_reference.py for the same SymPy references used
 in functional-level regression tests."""
 
 import ctypes
-import os
-import sys
 
 import pytest
 
 sp = pytest.importorskip("sympy")
 
-import pylibxc
-
-# Find libxc.so via the same trick pylibxc uses internally.
-_LIB = ctypes.CDLL(os.path.join(os.path.dirname(pylibxc.__file__),
-                                "libxc.so"))
+# Reuse the shared library handle pylibxc already located and loaded
+# (its module directory first, then LD_LIBRARY_PATH via find_library).
+# Building our own CDLL from a hardcoded path next to pylibxc/__init__.py
+# breaks for out-of-tree builds -- where libxc.so lives in the build
+# tree, not the source tree -- and the resulting OSError at import time
+# would abort collection of the whole test suite, not just this file.
+from pylibxc import core as _LIB
 
 # C float epsilon -- libxc currently builds at double precision.
 EPS = 2.220446049250313e-16
