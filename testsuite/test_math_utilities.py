@@ -18,7 +18,8 @@ import os
 import sys
 
 import pytest
-import sympy as sp
+
+sp = pytest.importorskip("sympy")
 
 import pylibxc
 
