@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 from argparse import BooleanOptionalAction
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
@@ -95,13 +95,15 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=600):
 
     ok, failed = 0, []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        for name, success, err in pool.map(_run, names):
+        futures = {pool.submit(_run, name): name for name in names}
+        for fut in as_completed(futures):
+            name, success, err = fut.result()
             if success:
                 ok += 1
-                print(f"  ok    {name}")
+                print(f"  ok    {name}", flush=True)
             else:
                 failed.append(name)
-                print(f"  FAIL  {name}: {err}")
+                print(f"  FAIL  {name}: {err}", flush=True)
     print(f"\ncompiled {ok} ok, {len(failed)} failed "
           f"(jobs={jobs}, maxorder={maxorder})")
     if failed:
