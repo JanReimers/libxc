@@ -29,7 +29,7 @@ csk_f0 := (p, q, z) ->  1 + 5*p/3 + z*csk_I(z):
    close to z=0 for negative z, since I(z) -> 1 for small |z|.
    For positive z, I(z)=1 identically, because of the step function.
 *)
-csk_I_negz := z -> (1 - exp(-1/abs(z)^params_a_csk_a))^(1/params_a_csk_a):
+csk_I_negz := z -> (1 - exp(-1/m_abs(z)^params_a_csk_a))^(1/params_a_csk_a):
 csk_I_cutoff_small := (-log(DBL_EPSILON))^(-1/params_a_csk_a):
 csk_I_cutoff_large := (-log(1 - DBL_EPSILON))^(-1/params_a_csk_a):
 

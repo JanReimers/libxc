@@ -17,8 +17,8 @@
 $include "gga_x_s12.mpl"
 $include "gga_x_ityh.mpl"
 
-(* we remove the params_a_bx parameter from the definition of s12g_f *)
-ityh_enhancement := xs  -> s12g_f(xs)/params_a_bx:
+(* use the bx-free body of s12g_f directly (see gga_x_s12.mpl) *)
+ityh_enhancement := xs -> s12g_f_inner(xs):
 
 cam_s12_f := (rs, z, xs) -> ityh_enhancement(xs) *
   (1 - p_a_cam_alpha - p_a_cam_beta*ityh_f_aa(rs, z, xs)):

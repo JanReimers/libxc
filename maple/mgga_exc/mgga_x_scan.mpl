@@ -30,7 +30,7 @@ scan_f_alpha_left_cutoff := -log(DBL_EPSILON)/(-log(DBL_EPSILON) + params_a_c1):
 scan_f_alpha_left := a -> my_piecewise3(a > scan_f_alpha_left_cutoff, 0, scan_f_alpha_left0(m_min(scan_f_alpha_left_cutoff, a))):
 
 scan_f_alpha_right0 := a -> -params_a_d*exp(params_a_c2/(1 - a)):
-scan_f_alpha_right_cutoff := (-log(DBL_EPSILON/abs(params_a_d)) + params_a_c2)/(-log(DBL_EPSILON/abs(params_a_d))):
+scan_f_alpha_right_cutoff := (-log(DBL_EPSILON/m_abs(params_a_d)) + params_a_c2)/(-log(DBL_EPSILON/m_abs(params_a_d))):
 scan_f_alpha_right := a -> my_piecewise3(a < scan_f_alpha_right_cutoff, 0, scan_f_alpha_right0(m_max(scan_f_alpha_right_cutoff, a))):
 scan_f_alpha := a -> my_piecewise3(
   a <= 1, scan_f_alpha_left(a), scan_f_alpha_right(a)

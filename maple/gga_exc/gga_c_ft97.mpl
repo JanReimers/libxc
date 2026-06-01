@@ -47,7 +47,8 @@ kss0_k2 := -0.812904345:
 kss0_r1 :=  1.089338848:
 kss0_r2 :=  0.655638823:
 
-kss0 := (rs, gr) ->
+(* gr is unused -- kss0 depends only on rs *)
+kss0 := rs ->
   + kss0_k0
   + kss0_k1*(1 - exp(-kss0_r1*sqrt(rs)))
   + kss0_k2*(1 - exp(-kss0_r2*rs^(2/5))):
