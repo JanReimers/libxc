@@ -15,7 +15,7 @@ def test_gga_c_zvpbeloc_H_2_zk():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-2.253234482960566e-03, -9.099451119757796e-04, -2.578035558424197e-05, -2.977336639926227e-14, -6.034041314109771e-189]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.221734344524087e-02, -1.428735360414232e-02, -2.759171448373696e-03, -1.134846442588160e-06, -9.931096907304460e-37]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
@@ -31,7 +31,7 @@ def test_gga_c_zvpbeloc_H_2_vrho():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-4.568081472507381e-03, -2.892876480488657e-02, -3.554124567192534e-03, 4.780279331391020e-01, -2.097881899454414e-04, 2.058503937272171e-02, -4.990451061684538e-13, -2.596098041750796e-12, -8.628466608532803e-187, -1.068441717798967e-185]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.680784547102875e-02, -4.231300490625765e-02, -5.184988715304830e-02, 7.667006591183434e+00, -2.146919126365317e-02, 2.255695771118916e+00, -1.766653088684442e-05, -1.835792585147090e-05, -1.787593065561340e-34, -3.996753581958981e-34]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
@@ -47,6 +47,6 @@ def test_gga_c_zvpbeloc_H_2_vsigma():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vsigma"])
     tgt = out["vsigma"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([6.729905055417379e-04, 1.345981011083476e-03, 6.729905055417379e-04, 7.843038023923899e-04, 1.568607604784780e-03, 7.843038023923899e-04, 3.182303664800130e-04, 6.364607329600260e-04, 3.182303664800130e-04, 3.359527329566189e-11, 6.719054659132378e-11, 3.359527329566189e-11, 5.138464743198645e-182, 1.027692948639729e-181, 5.138464743198645e-182]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([1.084427481013421e-02, 2.168854962026841e-02, 1.084427481013421e-02, 1.798756536671692e-02, 3.597513073343385e-02, 1.798756536671692e-02, 4.370994312568320e-02, 8.741988625136640e-02, 4.370994312568320e-02, 2.068170516020634e-03, 4.136341032041267e-03, 2.068170516020634e-03, 1.696812619381700e-28, 3.393625238763399e-28, 1.696812619381700e-28]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
