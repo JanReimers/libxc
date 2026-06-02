@@ -22,15 +22,6 @@
 */
 
 void
-xc_mgga_vars_allocate_all(int family, size_t np, const xc_dimensions *dim,
-                     int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
-                     double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ))
-{
-  xc_mgga_vars_allocate_all_flags(family, np, dim, do_zk, do_vrho, do_v2rho2, do_v3rho3, do_v4rho4,
-                                  zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ), 0);
-}
-
-void
 xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
                      int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
                      double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ), int flags)
@@ -218,14 +209,6 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
 #endif
 
   traceRangePop(); // __func__
-}
-
-void
-xc_mgga_vars_free_all(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
-{
-
-  xc_mgga_vars_free_all_flags(zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ), 0);
-
 }
 
 void

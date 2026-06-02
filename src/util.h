@@ -350,9 +350,6 @@ typedef struct xc_functional_key_t {
   (fabs(x)==1.0 ? (FLT_MAX) : (pow(1.0 + (x), -5.0/3.0) - pow(1.0 - (x), -5.0/3.0)))
 
 
-/* The following inlines confuse the xlc compiler */
-GPU_FUNCTION void xc_rho2dzeta(int nspin, const double *rho, double *d, double *zeta);
-
 /* Functions to handle the internal counters */
 
 void internal_counters_set_lda (int nspin, xc_dimensions *dim);
@@ -364,14 +361,8 @@ void xc_mgga_vars_allocate_all_flags
   (int family, size_t np, const xc_dimensions *dim,
    int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
    double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ), int flags);
-void xc_mgga_vars_allocate_all
-  (int family, size_t np, const xc_dimensions *dim,
-   int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
-   double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
 void xc_mgga_vars_free_all_flags
   (double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ), int flags);
-void xc_mgga_vars_free_all
-  (double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ));
 void xc_mgga_evaluate_functional
   (const xc_func_type *func, size_t np,
    const double *rho, const double *sigma, const double *lapl, const double *tau,
@@ -390,12 +381,10 @@ void xc_mix_func
 /* Hybrid functional intializers. The order of arguments is the same
    as in the external parameter setters.
  */
-void xc_hyb_init(xc_func_type *p, int n_terms, const int *type, const double *coeff, const double *omega);
 void xc_hyb_init_hybrid(xc_func_type *p, double alpha);
 void xc_hyb_init_sr  (xc_func_type *p, double beta, double omega);
 void xc_hyb_init_cam (xc_func_type *p, double alpha, double beta, double omega);
 void xc_hyb_init_camy(xc_func_type *p, double alpha, double beta, double omega);
-void xc_hyb_init_camg(xc_func_type *p, double alpha, double beta, double omega);
 
 /* Some useful functions */
 const char *get_kind(const xc_func_type *func);
