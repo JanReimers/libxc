@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
 _PYTHON_DIR = os.path.join(_REPO, "python")
+_SCRIPTS_DIR = os.path.join(_REPO, "scripts")
 
 # Make `from libxc_codegen import *` resolvable inside math files, and
 # `from <name> import *` ($include of another functional / library
@@ -31,8 +32,11 @@ for _entry in sorted(os.listdir(_PYTHON_DIR)):
     _sub = os.path.join(_PYTHON_DIR, _entry)
     if os.path.isdir(_sub):
         sys.path.insert(0, _sub)
+# scripts/ for math_deorbitalize and its maple2c_lib helper.
+sys.path.insert(0, _SCRIPTS_DIR)
 
 import libxc_codegen  # noqa: E402
+import gen_deorbitalize  # noqa: E402
 
 
 def _find_math_file(name):
@@ -60,6 +64,21 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     print(f"wrote {output}")
 
 
+def compile_deorbitalize(maxorder):
+    """Regenerate src/maple2c/deorbitalize_{1..maxorder}.c.
+
+    These four files are shared infrastructure -- the chain rule of an
+    arbitrary MGGA composed with a kinetic-energy substitute -- and are
+    not per-functional, so they sit outside the python/<family>/ tree
+    and are produced from one script (scripts/gen_deorbitalize.py)."""
+    out_dir = os.path.join(_REPO, "src", "maple2c")
+    for order in range(1, maxorder + 1):
+        path = os.path.join(out_dir, f"deorbitalize_{order}.c")
+        with open(path, "w") as fh:
+            gen_deorbitalize.write(order, fh)
+        print(f"  ok    deorbitalize_{order}", flush=True)
+
+
 def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=600):
     """Regenerate every functional in parallel.
 
@@ -67,7 +86,12 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=600):
     time; per-functional code generation is heavy and independent, so it
     parallelises cleanly. Each subprocess is capped at `timeout` seconds
     (SIGKILL) -- some functionals are pathologically slow to generate
-    and must not stall the whole run. timeout=None disables the cap."""
+    and must not stall the whole run. timeout=None disables the cap.
+
+    The four shared deorbitalize_*.c files are written sequentially up
+    front, since they are quick and don't fit the per-functional model."""
+    compile_deorbitalize(maxorder)
+
     names = []
     for family in sorted(os.listdir(_PYTHON_DIR)):
         family_dir = os.path.join(_PYTHON_DIR, family)
