@@ -18,9 +18,10 @@ from libxc_codegen import *  # noqa: F401, F403
 params_a_C1 = param_default("C1")
 params_a_C2 = param_default("C2")
 params_a_C3 = param_default("C3")
+params_a_C4 = param_default("C4")
 
 def f(rs, zeta):
-    return params_a_C1 + params_a_C2*n_total(rs)**(-Integer(1)/Integer(3)) + params_a_C3*n_total(rs)**(-Integer(2)/Integer(3))
+    return params_a_C1 + params_a_C2*n_total(rs)**(-Integer(1)/Integer(3)) + params_a_C3*n_total(rs)**(-Integer(2)/Integer(3)) + params_a_C4*n_total(rs)**(-Integer(1))
 
 TYPE = "lda_exc"
 PARAMS_STRUCT = "lda_c_lp96_params"

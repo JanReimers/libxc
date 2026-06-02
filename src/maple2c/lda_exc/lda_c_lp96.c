@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_c_lp96.py via
-  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_c_lp96
 */
@@ -114,29 +114,32 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _SPIN_UNPOL
   const double na = rho[0];
 
-  const double _t1 = params->C1 + params->C2/POW_1_3(na) + params->C3/(POW_1_3(na) * POW_1_3(na));
+  const double _t1 = params->C1 + params->C4/na + params->C2/POW_1_3(na) + params->C3/(POW_1_3(na) * POW_1_3(na));
   const double zk = _t1;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
 #if _KMAX >= 1
-  const double _t2 = params->C3/(na * POW_1_3(na) * POW_1_3(na));
-  const double _t3 = params->C2/(na * POW_1_3(na));
-  const double dF_dna = _t1 + na*(-0.2e1 / 0.3e1*_t2 - 0.1e1 / 0.3e1*_t3);
+  const double _t2 = params->C4/(na * na);
+  const double _t3 = params->C3/(na * POW_1_3(na) * POW_1_3(na));
+  const double _t4 = params->C2/(na * POW_1_3(na));
+  const double dF_dna = _t1 + na*(-_t2 - 0.2e1 / 0.3e1*_t3 - 0.1e1 / 0.3e1*_t4);
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 0] += dF_dna;
 #endif
 #if _KMAX >= 2
-  const double _t4 = params->C3/(na * na * POW_1_3(na) * POW_1_3(na));
-  const double _t5 = params->C2/(na * na * POW_1_3(na));
-  const double d2F_dna2 = -0.4e1 / 0.3e1*_t2 - 0.2e1 / 0.3e1*_t3 + na*((0.10e2 / 0.9e1)*_t4 + (0.4e1 / 0.9e1)*_t5);
+  const double _t5 = params->C4/(na * na * na);
+  const double _t6 = params->C3/(na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t7 = params->C2/(na * na * POW_1_3(na));
+  const double d2F_dna2 = -0.2e1*_t2 - 0.4e1 / 0.3e1*_t3 - 0.2e1 / 0.3e1*_t4 + na*(0.2e1*_t5 + (0.10e2 / 0.9e1)*_t6 + (0.4e1 / 0.9e1)*_t7);
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
 #endif
 #if _KMAX >= 3
-  const double _t6 = params->C3/(na * na * na * POW_1_3(na) * POW_1_3(na));
-  const double _t7 = params->C2/(na * na * na * POW_1_3(na));
-  const double d3F_dna3 = (0.10e2 / 0.3e1)*_t4 + (0.4e1 / 0.3e1)*_t5 + na*(-0.80e2 / 0.27e2*_t6 - 0.28e2 / 0.27e2*_t7);
+  const double _t8 = params->C4/(na * na * na * na);
+  const double _t9 = params->C3/(na * na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t10 = params->C2/(na * na * na * POW_1_3(na));
+  const double d3F_dna3 = 0.6e1*_t5 + (0.10e2 / 0.3e1)*_t6 + (0.4e1 / 0.3e1)*_t7 + na*(-0.28e2 / 0.27e2*_t10 - 0.6e1*_t8 - 0.80e2 / 0.27e2*_t9);
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 #endif
 #if _KMAX >= 4
-  const double d4F_dna4 = -0.320e3 / 0.27e2*_t6 - 0.112e3 / 0.27e2*_t7 + na*((0.280e3 / 0.81e2)*params->C2/(na * na * na * na * POW_1_3(na)) + (0.880e3 / 0.81e2)*params->C3/(na * na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double d4F_dna4 = -0.112e3 / 0.27e2*_t10 - 0.24e2*_t8 - 0.320e3 / 0.27e2*_t9 + na*(0.24e2*params->C4/pow(na, 0.5e1) + (0.280e3 / 0.81e2)*params->C2/(na * na * na * na * POW_1_3(na)) + (0.880e3 / 0.81e2)*params->C3/(na * na * na * na * POW_1_3(na) * POW_1_3(na)));
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
 #endif
 #else
@@ -144,49 +147,52 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double nb = rho[1];
 
   const double _t1 = na + nb;
-  const double _t2 = params->C1 + params->C2/POW_1_3(_t1) + params->C3/(POW_1_3(_t1) * POW_1_3(_t1));
+  const double _t2 = params->C1 + params->C4/_t1 + params->C2/POW_1_3(_t1) + params->C3/(POW_1_3(_t1) * POW_1_3(_t1));
   const double zk = _t2;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
 #if _KMAX >= 1
-  const double _t3 = params->C2/(_t1 * POW_1_3(_t1));
-  const double _t4 = params->C3/(_t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t5 = _t1*(-0.1e1 / 0.3e1*_t3 - 0.2e1 / 0.3e1*_t4) + _t2;
-  const double dF_dna = _t5;
-  const double dF_dnb = _t5;
+  const double _t3 = params->C4/(_t1 * _t1);
+  const double _t4 = params->C2/(_t1 * POW_1_3(_t1));
+  const double _t5 = params->C3/(_t1 * POW_1_3(_t1) * POW_1_3(_t1));
+  const double _t6 = _t1*(-_t3 - 0.1e1 / 0.3e1*_t4 - 0.2e1 / 0.3e1*_t5) + _t2;
+  const double dF_dna = _t6;
+  const double dF_dnb = _t6;
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 0] += dF_dna;
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
 #endif
 #if _KMAX >= 2
-  const double _t6 = params->C2/(_t1 * _t1 * POW_1_3(_t1));
-  const double _t7 = params->C3/(_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t8 = _t1*((0.4e1 / 0.9e1)*_t6 + (0.10e2 / 0.9e1)*_t7) - 0.2e1 / 0.3e1*_t3 - 0.4e1 / 0.3e1*_t4;
-  const double d2F_dna2 = _t8;
-  const double d2F_dna_dnb = _t8;
-  const double d2F_dnb2 = _t8;
+  const double _t7 = params->C2/(_t1 * _t1 * POW_1_3(_t1));
+  const double _t8 = params->C3/(_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
+  const double _t9 = params->C4/(_t1 * _t1 * _t1);
+  const double _t10 = _t1*((0.4e1 / 0.9e1)*_t7 + (0.10e2 / 0.9e1)*_t8 + 0.2e1*_t9) - 0.2e1*_t3 - 0.2e1 / 0.3e1*_t4 - 0.4e1 / 0.3e1*_t5;
+  const double d2F_dna2 = _t10;
+  const double d2F_dna_dnb = _t10;
+  const double d2F_dnb2 = _t10;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
 #endif
 #if _KMAX >= 3
-  const double _t9 = params->C2/(_t1 * _t1 * _t1 * POW_1_3(_t1));
-  const double _t10 = params->C3/(_t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t11 = _t1*(-0.80e2 / 0.27e2*_t10 - 0.28e2 / 0.27e2*_t9) + (0.4e1 / 0.3e1)*_t6 + (0.10e2 / 0.3e1)*_t7;
-  const double d3F_dna3 = _t11;
-  const double d3F_dna2_dnb = _t11;
-  const double d3F_dna_dnb2 = _t11;
-  const double d3F_dnb3 = _t11;
+  const double _t11 = params->C2/(_t1 * _t1 * _t1 * POW_1_3(_t1));
+  const double _t12 = params->C3/(_t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
+  const double _t13 = params->C4/(_t1 * _t1 * _t1 * _t1);
+  const double _t14 = _t1*(-0.28e2 / 0.27e2*_t11 - 0.80e2 / 0.27e2*_t12 - 0.6e1*_t13) + (0.4e1 / 0.3e1)*_t7 + (0.10e2 / 0.3e1)*_t8 + 0.6e1*_t9;
+  const double d3F_dna3 = _t14;
+  const double d3F_dna2_dnb = _t14;
+  const double d3F_dna_dnb2 = _t14;
+  const double d3F_dnb3 = _t14;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
 #endif
 #if _KMAX >= 4
-  const double _t12 = _t1*((0.280e3 / 0.81e2)*params->C2/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1)) + (0.880e3 / 0.81e2)*params->C3/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1))) - 0.320e3 / 0.27e2*_t10 - 0.112e3 / 0.27e2*_t9;
-  const double d4F_dna4 = _t12;
-  const double d4F_dna3_dnb = _t12;
-  const double d4F_dna2_dnb2 = _t12;
-  const double d4F_dna_dnb3 = _t12;
-  const double d4F_dnb4 = _t12;
+  const double _t15 = _t1*(0.24e2*params->C4/pow(_t1, 0.5e1) + (0.280e3 / 0.81e2)*params->C2/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1)) + (0.880e3 / 0.81e2)*params->C3/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1))) - 0.112e3 / 0.27e2*_t11 - 0.320e3 / 0.27e2*_t12 - 0.24e2*_t13;
+  const double d4F_dna4 = _t15;
+  const double d4F_dna3_dnb = _t15;
+  const double d4F_dna2_dnb2 = _t15;
+  const double d4F_dna_dnb3 = _t15;
+  const double d4F_dnb4 = _t15;
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 2] += d4F_dna2_dnb2;

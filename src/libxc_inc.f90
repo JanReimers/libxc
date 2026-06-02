@@ -1036,6 +1036,12 @@
  ! Lee, Lee & Parr reparametrization of B88
  integer(c_int), parameter, public :: XC_GGA_X_LLP  =    350
 
+ ! Liu-Parr correlation with 4 parameters
+ integer(c_int), parameter, public :: XC_LDA_C_LP96_B  =    351
+
+ ! Liu-Parr kinetic with 4 parameters
+ integer(c_int), parameter, public :: XC_LDA_K_LP96_B  =    352
+
  ! CAM-B3LYP retuned for core electron ionization energies
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
 

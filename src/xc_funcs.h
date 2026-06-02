@@ -344,6 +344,8 @@
 #define  XC_GGA_X_DF3_OPT2                 347 /* Becke 86 reoptimized by Chakraborty et al for use with vdW functional */
 #define  XC_LDA_C_BJ89                     349 /* Barbiellini & Jarlborg 89 */
 #define  XC_GGA_X_LLP                      350 /* Lee, Lee & Parr reparametrization of B88 */
+#define  XC_LDA_C_LP96_B                   351 /* Liu-Parr correlation with 4 parameters */
+#define  XC_LDA_K_LP96_B                   352 /* Liu-Parr kinetic with 4 parameters */
 #define  XC_HYB_GGA_XC_CQTP25              385 /* CAM-B3LYP retuned for core electron ionization energies */
 #define  XC_MGGA_C_CC                      387 /* Self-interaction corrected correlation functional by Schmidt et al */
 #define  XC_MGGA_C_CCALDA                  388 /* Iso-orbital corrected LDA correlation by Lebeda et al */
