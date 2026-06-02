@@ -29,6 +29,7 @@
 #define cudaError_t hipError_t
 #define cudaFree hipFree
 #define cudaGetErrorString hipGetErrorString
+#define cudaMalloc hipMalloc
 #define cudaMallocManaged hipMallocManaged
 #define cudaMemcpy hipMemcpy
 #define cudaMemcpy2D hipMemcpy2D

@@ -407,8 +407,9 @@ xc_deorbitalize_func_combine(const xc_func_type *p, size_t np,
   if ((p->info->flags & (XC_FLAGS_ON_DEVICE | XC_FLAGS_ON_HOST)) == XC_FLAGS_ON_DEVICE) {
 #ifdef HAVE_CUDA
     traceRangePush("device_path");
-    xc_func_type *pgpu = (xc_func_type *)libxc_malloc_flags(sizeof(xc_func_type), p->info->flags);
-    libxc_memcpy_flags(pgpu, p, sizeof(xc_func_type), p->info->flags);
+    xc_func_type *pgpu;
+    libxc_check_device_err(cudaMalloc(&pgpu, sizeof(*pgpu)));
+    libxc_check_device_err(cudaMemcpy(pgpu, p, sizeof(*pgpu), cudaMemcpyDefault));
 
     xc_deorbitalize_func_combine_gpu<<<1, 1>>>(pgpu, np,
                                                zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA,      ),
@@ -417,7 +418,7 @@ xc_deorbitalize_func_combine(const xc_func_type *p, size_t np,
                                                ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ked2_));
     libxc_check_device_err(cudaPeekAtLastError());
 
-    libxc_free_flags(pgpu, p->info->flags);
+    libxc_check_device_err(cudaFree(pgpu));
     traceRangePop(); // "device_path"
 #else
     fprintf(stderr, "%s:%d: in %s: libxc was compiled without GPU support\n", __FILE__, __LINE__, __func__);
