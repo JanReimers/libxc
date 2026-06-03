@@ -139,7 +139,6 @@ extern func_reference_type xc_ref_Filatov1997_847;
 extern func_reference_type xc_ref_Filatov1998_189;
 extern func_reference_type xc_ref_Finzel2017_40;
 extern func_reference_type xc_ref_Fuentealba1995_31;
-extern func_reference_type xc_ref_Furness2018;
 extern func_reference_type xc_ref_Furness2019_041119;
 extern func_reference_type xc_ref_Furness2020_8208;
 extern func_reference_type xc_ref_Furness2020_9248;

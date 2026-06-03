@@ -39,6 +39,9 @@
 /* These functionals were misspecified */
 #define XC_GGA_XC_LB          160 /* exchange not exchange-correlation */
 #define XC_MGGA_C_CC06        229 /* exchange-correlation not correlation */
+#define MGGA_X_MS2BS          301 /* functional only in preprint, not in final article; mistake in libxc implementation */
+#define MGGA_X_MVSB           302 /* functional only in preprint, not in final article; mistake in libxc implementation */
+#define MGGA_X_MVSBS          303 /* functional only in preprint, not in final article; mistake in libxc implementation */
 #define XC_LDA_C_LP_A         547 /* exchange-correlation not correlation */
 #define XC_LDA_C_LP_B         548 /* exchange-correlation not correlation */
 #define XC_MGGA_C_LP90        564 /* exchange-correlation not correlation */
@@ -61,14 +64,17 @@
 #define XC_MGGA_X_M06_HF       216 /* Worker for M06-HF functional             */
 #define XC_MGGA_X_M06          217 /* Worker for M06 functional                */
 #define XC_MGGA_X_M06_2X       218 /* Worker for M06-2X functional             */
-#define XC_MGGA_X_M08_HX       219 /* Worker for M08-HX functional     */
-#define XC_MGGA_X_M08_SO       220 /* Worker for M08-SO functional     */
-#define XC_MGGA_X_M11          225 /* Worker for M11 functional        */
+#define XC_MGGA_X_M08_HX       219 /* Worker for M08-HX functional             */
+#define XC_MGGA_X_M08_SO       220 /* Worker for M08-SO functional             */
+#define XC_MGGA_X_M11          225 /* Worker for M11 functional                */
 #define XC_MGGA_X_MN12_SX      228 /* Worker for MN12-SX functional            */
 #define XC_GGA_XC_WB97         251 /* Chai and Head-Gordon                     */
 #define XC_GGA_XC_WB97X        252 /* Chai and Head-Gordon                     */
 #define XC_GGA_XC_WB97X_V      253 /* Mardirossian and Head-Gordon             */
 #define XC_GGA_XC_WB97X_D      256 /* Chai and Head-Gordon                     */
-#define XC_HYB_MGGA_XC_M08_HX  460 /* M08-HX functional from Minnesota */
-#define XC_HYB_MGGA_XC_M08_SO  461 /* M08-SO functional from Minnesota */
-#define XC_HYB_MGGA_XC_M11     462 /* M11    functional from Minnesota */
+#define XC_MGGA_X_MS2BS        301 /* MS2beta* exchange of Furness and Sun     */
+#define XC_MGGA_X_MVSB         302 /* MVSbeta exchange by Furness and Sun      */
+#define XC_MGGA_X_MVSBS        303 /* MVSbeta* exchange by Furness and Sun     */
+#define XC_HYB_MGGA_XC_M08_HX  460 /* M08-HX functional from Minnesota         */
+#define XC_HYB_MGGA_XC_M08_SO  461 /* M08-SO functional from Minnesota         */
+#define XC_HYB_MGGA_XC_M11     462 /* M11    functional from Minnesota         */

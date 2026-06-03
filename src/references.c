@@ -895,13 +895,6 @@ func_reference_type xc_ref_Fuentealba1995_31 = {
   "Fuentealba1995_31"
 };
 
-func_reference_type xc_ref_Furness2018 = {
-  "J. W. Furness and J. Sun,  ArXiv e-prints pages 1805.11707v1 (2018)",
-  "10.48550/arXiv.1805.11707",
-  "@article{Furness2018,\n  author = {Furness, J. W. and Sun, J.},\n  title = {{Enhancing the efficiency of density functionals with a novel iso-orbital indicator}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1805.11707v1},\n  pages = {1805.11707v1},\n  primaryClass = {physics.chem-ph},\n  year = {2018},\n  month = {May},\n  doi = {10.48550/arXiv.1805.11707}\n}\n",
-  "Furness2018"
-};
-
 func_reference_type xc_ref_Furness2019_041119 = {
   "J. W. Furness and J. Sun,  Phys. Rev. B 99, 041119 (2019)",
   "10.1103/PhysRevB.99.041119",

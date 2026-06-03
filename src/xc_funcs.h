@@ -298,9 +298,6 @@
 #define  XC_GGA_X_CHACHIYO                 298 /* Chachiyo exchange */
 #define  XC_MGGA_X_RTPSS                   299 /* TPSS for surface adsorption */
 #define  XC_MGGA_X_MS2B                    300 /* MS2beta exchange of Furness and Sun */
-#define  XC_MGGA_X_MS2BS                   301 /* MS2beta* exchange of Furness and Sun */
-#define  XC_MGGA_X_MVSB                    302 /* MVSbeta exchange by Furness and Sun */
-#define  XC_MGGA_X_MVSBS                   303 /* MVSbeta* exchange by Furness and Sun */
 #define  XC_HYB_MGGA_X_REVM11              304 /* Revised Minnesota M11 hybrid exchange functional */
 #define  XC_HYB_MGGA_X_REVM06              305 /* Revised Minnesota M06 hybrid exchange functional */
 #define  XC_MGGA_C_REVM06                  306 /* Revised Minnesota M06 correlation functional */

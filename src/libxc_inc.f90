@@ -898,15 +898,6 @@
  ! MS2beta exchange of Furness and Sun
  integer(c_int), parameter, public :: XC_MGGA_X_MS2B  =    300
 
- ! MS2beta* exchange of Furness and Sun
- integer(c_int), parameter, public :: XC_MGGA_X_MS2BS  =    301
-
- ! MVSbeta exchange by Furness and Sun
- integer(c_int), parameter, public :: XC_MGGA_X_MVSB  =    302
-
- ! MVSbeta* exchange by Furness and Sun
- integer(c_int), parameter, public :: XC_MGGA_X_MVSBS  =    303
-
  ! Revised Minnesota M11 hybrid exchange functional
  integer(c_int), parameter, public :: XC_HYB_MGGA_X_REVM11  =    304
 

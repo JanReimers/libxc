@@ -8,7 +8,7 @@
 mgga_order_4 = mgga_x_lta.mpl mgga_c_ltapw.mpl mgga_x_th.mpl		\
   mgga_x_mbeefvdw.mpl hyb_mgga_x_dldf.mpl mgga_k_pc07.mpl		\
   mgga_x_2d_prhg07.mpl hyb_mgga_x_m05.mpl mgga_x_br89_explicit.mpl	\
-  mgga_x_mn12.mpl mgga_x_msb.mpl mgga_x_ms.mpl mgga_x_mvsb.mpl		\
+  mgga_x_mn12.mpl mgga_x_msb.mpl mgga_x_ms.mpl				\
   mgga_x_mvs.mpl mgga_x_pbe_gx.mpl mgga_x_gvt4.mpl mgga_x_pkzb.mpl	\
   mgga_x_gx.mpl mgga_x_rtpss.mpl mgga_x_sa_tpss.mpl mgga_x_m06l.mpl	\
   mgga_x_scan.mpl mgga_x_m08.mpl mgga_x_tau_hcth.mpl mgga_x_m11_l.mpl	\
