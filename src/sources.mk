@@ -289,7 +289,6 @@ libxc_la_FUNC_SOURCES = \
 	mgga_x_mspbel.c \
 	mgga_x_msrpbel.c \
 	mgga_x_mvs.c \
-	mgga_x_mvsb.c \
 	mgga_x_pbe_gx.c \
 	mgga_x_pkzb.c \
 	mgga_x_r2scan.c \
