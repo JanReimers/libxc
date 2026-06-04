@@ -32,6 +32,27 @@
 #define abort_with_backtrace() do { abort(); } while (0)
 #endif
 
+/* x - log(1 + x): cancellation-free at small x (where the direct
+   form loses precision in x - x + x^2/2 - x^3/3 + ...) and falls
+   back to the direct evaluation outside the cancellation regime. */
+GPU_FUNCTION double
+xc_x_minus_log1p(double x)
+{
+  if(fabs(x) < 0.25) {
+    /* Taylor series x - log(1 + x) = sum_{k>=2} (-1)^k x^k / k.
+       Evaluated by Horner from the highest term down so the tail
+       contribution is accumulated before the leading x^2/2.  We
+       carry the series out to k = 24, giving truncation error
+       < 0.25^25 / 25 ~ 3.6e-17 (below DBL_EPSILON) at the cutoff. */
+    double s = 0.0;
+    int k;
+    for(k = 24; k >= 2; k--)
+      s = (k & 1 ? -1.0 : 1.0) / k + s * x;
+    return s * x * x;
+  }
+  return x - log1p(x);
+}
+
 /* this function converts the spin-density into total density and
 	 relative magnetization */
 /* inline */ GPU_FUNCTION void
