@@ -17,13 +17,23 @@
 *)
 
 (* Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator *)
-mspbel_fa := a -> (1 - a^2)^3 / (1 + a^3 + params_a_b*a^6):
-mspbel_f0 := (p, c) -> 1 + (MU_GE*p + c)/(1 + (MU_GE*p + c)/params_a_kappa):
+mspbel_fa := a -> one_minus_z_pow_n(a, 2)^3 / (1 + a^3 + params_a_b*a^6):
+(* KEEP IN SYNC: mspbel_f0 and mspbel_f0_delta share the same
+   kappa/MU_GE structure.  Note
+     (A+B)/(1+(A+B)/kappa) = kappa*(A+B)/(kappa+A+B),
+   so the algebraic identity is identical to ms_f0_delta (with
+   A = MU_GE*p):
+     f0(p, c) - f0(p, 0)
+       = kappa^2*c / [(kappa + A + c)*(kappa + A)];
+   cancellation-free at large p where both f0 -> 1 + kappa. *)
+mspbel_f0       := (p, c) -> 1 + (MU_GE*p + c)/(1 + (MU_GE*p + c)/params_a_kappa):
+mspbel_f0_delta := (p, c) -> params_a_kappa^2*c
+                          / ((params_a_kappa + MU_GE*p + c)*(params_a_kappa + MU_GE*p)):
 
 mspbel_alpha := (t,x) -> (t - x^2/8)/(K_FACTOR_C + params_a_eta*x^2/8):
 
 mspbel_f := (x, u, t) -> mspbel_f0(X2S^2*x^2, 0) + \
-  mspbel_fa(mspbel_alpha(t,x))*(mspbel_f0(X2S^2*x^2, params_a_c) - mspbel_f0(X2S^2*x^2, 0)):
+  mspbel_fa(mspbel_alpha(t,x))*mspbel_f0_delta(X2S^2*x^2, params_a_c):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
   mgga_exchange(mspbel_f, rs, z, xs0, xs1, u0, u1, t0, t1):

@@ -29,6 +29,52 @@ m_abs := (x)      -> my_piecewise3(x >= 0, x, -x):
 `diff/xc_erfcx` :=
   proc(y, x) (2*y*xc_erfcx(y) - 2/sqrt(Pi)) * diff(y, x) end proc:
 
+# Precision-preserving variants of exp/log/asinh/atanh near their
+# fixed points, mapped on the C side to the libm expm1/log1p/asinh/
+# atanh.  Maple's `arcsinh` / `arctanh` expand to log(x + sqrt(x^2+1))
+# / (1/2)*log((1+x)/(1-x)) at codegen time, which reintroduces a
+# log(close-to-1) cancellation at small x -- use the xc_* wrappers
+# in the .mpl sources instead so the emitted C calls libm directly.
+#   xc_expm1(y) := exp(y) - 1                d/dx = (xc_expm1(y) + 1) * dy/dx
+#   xc_log1p(y) := log(1 + y)                d/dx = dy/dx / (1 + y)
+#   xc_asinh(y) := log(y + sqrt(y^2 + 1))    d/dx = dy/dx / sqrt(1 + y^2)
+#   xc_atanh(y) := (1/2)*log((1+y)/(1-y))    d/dx = dy/dx / ((1+y)*(1-y))
+# (the denominator is kept factored as (1+y)*(1-y) so the floor near
+#  |y| -> 1 is computed as a product of two cancellation-free factors,
+#  not as 1 - y^2 which would itself cancel.)
+# xc_x_minus_log1p(y) := y - log(1 + y); no libm equivalent, custom
+# implementation in src/util.c with Taylor branch for small |y|.
+#   d/dx [y - log(1+y)] = (1 - 1/(1+y)) * dy/dx = y/(1+y) * dy/dx
+`diff/xc_expm1` :=
+  proc(y, x) (xc_expm1(y) + 1) * diff(y, x) end proc:
+`diff/xc_log1p` :=
+  proc(y, x) diff(y, x) / (1 + y) end proc:
+`diff/xc_asinh` :=
+  proc(y, x) diff(y, x) / sqrt(1 + y^2) end proc:
+`diff/xc_atanh` :=
+  proc(y, x) diff(y, x) / ((1 + y) * (1 - y)) end proc:
+`diff/xc_x_minus_log1p` :=
+  proc(y, x) y / (1 + y) * diff(y, x) end proc:
+
+# Maple's taylor()/series() have no series knowledge of the inert
+# wrappers above (they only carry diff rules), so expanding an
+# expression that contains them -- especially around a removable
+# singularity -- fails with "does not have a taylor expansion".
+# to_elementary() substitutes each wrapper by its Maple-native
+# equivalent for use *inside* a taylor/series call: the expansion is
+# purely symbolic there, so the numerical-stability reason for the
+# wrappers does not apply, and the resulting polynomial is exact.
+to_elementary := proc(expr)
+  eval(expr, [
+    xc_expm1         = (q -> exp(q) - 1),
+    xc_log1p         = (q -> ln(1 + q)),
+    xc_asinh         = (q -> arcsinh(q)),
+    xc_atanh         = (q -> arctanh(q)),
+    xc_x_minus_log1p = (q -> q - ln(1 + q)),
+    my_dilog         = (q -> polylog(2, q))
+  ])
+end proc:
+
 # The function exp(-1/x) is used in some functionals but it is ill-behaved for x -> 0
 m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(DBL_EPSILON),x))):
 
@@ -85,12 +131,71 @@ z_thr := z -> my_piecewise5(
 
 opz_pow_n := (z, n) -> my_piecewise3(1 + z <= p_a_zeta_threshold, (p_a_zeta_threshold)^n, (1 + z)^n):
 
-# See Eq. (9) of Perdew1992_13244
-f_zeta    := z -> (opz_pow_n(z,4/3) + opz_pow_n(-z,4/3) - 2)/(2^(4/3) - 2):
-f_zeta_2d := z -> 1/2*(opz_pow_n(z,3/2) + opz_pow_n(-z,3/2)):
+# 1 - z^n for a positive integer n, written in cancellation-free form
+# via the cyclotomic / geometric-series identity
+#   1 - z^n = (1 - z) * (1 + z + z^2 + ... + z^(n-1))
+# and for even n the stronger factorisation
+#   1 - z^(2m) = (1 - z)(1 + z) * (1 + z^2 + z^4 + ... + z^(2m-2)).
+# The point of this helper is the even-n case: with z in [-1, 1] both
+# (1 - z) and (1 + z) can be small (at z = +1 and z = -1 respectively),
+# and only the (1 - z)(1 + z) decomposition keeps both boundaries
+# cancellation-free. The odd-n branch is provided for completeness;
+# there 1 - z^n at z = -1 equals 2 (no cancellation), so only z = +1
+# is rescued by the (1 - z) factor.
+# Maple evaluates the `add` at parse time, so the emitted C is the
+# fully spelled-out polynomial -- no runtime loop.
+one_minus_z_pow_n := proc(z, n) local k;
+  if not type(n, integer) or n < 1 then
+    error "n must be a positive integer; got %1", n
+  end if;
+  if type(n, even) then
+    (1 - z)*(1 + z) * add(z^(2*k), k = 0..(n-2)/2)
+  else
+    (1 - z) * add(z^k, k = 0..n-1)
+  end if
+end proc:
 
-# used in several correlation functionals
-mphi := z -> (opz_pow_n(z,2/3) + opz_pow_n(-z,2/3))/2:
+# Stable computation of (1 + z)^n - 1 via expm1(n * log1p(z)); avoids
+# the cancellation `(1+small)^n - 1` would suffer near z = 0. The
+# clamp at z -> -1 mirrors opz_pow_n's: the constant `(zeta_thr)^n - 1`
+# branch fires once 1 + z <= zeta_threshold so the floor on the
+# magnitude is the same as opz_pow_n's, which keeps denominator-safety
+# in consumers like alpha_z = 2/(opz_pow_n(z,n) + opz_pow_n(-z,n)).
+opz_pow_n_m1 := (z, n) -> my_piecewise3(1 + z <= p_a_zeta_threshold, (p_a_zeta_threshold)^n - 1, xc_expm1(n*xc_log1p(z))):
+
+# See Eq. (9) of Perdew1992_13244. Written as the sum of two
+# (1 +- z)^n - 1 contributions so f_zeta(0) = 0 is exact in
+# floating point (no cancellation against the `- 2`).
+# KEEP IN SYNC: f_zeta and one_minus_f_zeta.  f_zeta hits 1 at
+# z = +- 1, so the direct 1 - f_zeta form is the 1 - close-to-1
+# cancellation at full spin polarization.  Algebraic identity:
+#   (1 + z)^a = 2^a * (1 + opz_pow_n_m1((z-1)/2, a))
+#   (1 - z)^a = 2^a * (1 + opz_pow_n_m1((-z-1)/2, a))
+# so
+#   1 - f_zeta(z)
+#     = (2^(4/3) - (1+z)^(4/3) - (1-z)^(4/3)) / (2^(4/3) - 2)
+#     = -2^(4/3) * (1 + opz_pow_n_m1((z-1)/2, 4/3)
+#                     + opz_pow_n_m1((-z-1)/2, 4/3))
+#       / (2^(4/3) - 2).
+# The halved-argument opz_pow_n_m1 helpers stay precise as their
+# arguments approach 0 (corresponding to z = +- 1), eliminating
+# the cancellation.
+f_zeta           := z -> (opz_pow_n_m1(z,4/3) + opz_pow_n_m1(-z,4/3))/(2^(4/3) - 2):
+one_minus_f_zeta := z -> -2^(4/3)
+  * (1 + opz_pow_n_m1((z-1)/2, 4/3) + opz_pow_n_m1((-z-1)/2, 4/3))
+  /(2^(4/3) - 2):
+# f_zeta_2d and mphi are derived from their cancellation-free `_m1`
+# primitives. Any future derived functional that wants to override the
+# spin-scaling function MUST override the `_m1` form -- redefining
+# only f_zeta_2d / mphi leaves the `_m1` companion stale, which would
+# silently break any consumer reaching for `_m1` (e.g. lda_c_2d_amgb's
+# ex6 expansion uses f_zeta_2d_m1 directly to avoid the
+# 1 + small - 1 cancellation around z = 0).
+f_zeta_2d_m1 := z -> (opz_pow_n_m1(z,3/2) + opz_pow_n_m1(-z,3/2))/2:
+f_zeta_2d    := z -> 1 + f_zeta_2d_m1(z):
+
+mphi_m1 := z -> (opz_pow_n_m1(z,2/3) + opz_pow_n_m1(-z,2/3))/2:
+mphi    := z -> 1 + mphi_m1(z):
 tt   := (rs, z, xt) -> xt/(4*2^(1/3)*mphi(z)*sqrt(rs)):
 
 # in the paper it is beta_a = 0.066725
@@ -147,12 +252,14 @@ gga_stoll_par  := (gga_func, rs, z, xs, spin) ->
   my_piecewise3(screen_dens_zeta(rs, z), 0,
     gga_func(rs*2^(1/3)*opz_pow_n(z,-1/3), spin, xs, xs*(1 + spin)/2, xs*(1 - spin)/2) * opz_pow_n(z,1)/2):
 
-# Curvature of the Fermi hole (without the current term)
-Fermi_D := (xs, ts) -> 1 - xs^2/(8*ts):
+# Curvature of the Fermi hole (without the current term).
+# Single-fraction form is cancellation-free at the iso-orbital limit
+# xs^2/(8*ts) -> 1 where the direct 1 - close-to-1 cancels.
+Fermi_D := (xs, ts) -> (8*ts - xs^2)/(8*ts):
 
 # correction to Fermi_D similar to the one found in
 #  JCP 127, 214103 (2007); doi: https://doi.org/10.1063/1.2800011
-Fermi_D_corrected := (xs, ts) -> (1 - xs^2/(8*ts)) * (1 - exp(-4*ts^2/params_a_Fermi_D_cnst^2)):
+Fermi_D_corrected := (xs, ts) -> Fermi_D(xs, ts) * (-xc_expm1(-4*ts^2/params_a_Fermi_D_cnst^2)):
 
 # Becke function used in several correlation functionals
 b88_R_F := (f_x, rs, z, xs) -> 1/(2*X_FACTOR_C*n_spin(rs, z)^(1/3)*f_x(xs)):

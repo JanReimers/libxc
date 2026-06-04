@@ -194,6 +194,26 @@ GPU_FUNCTION void xc_bspline(int i, int p, double u, int nderiv, const double *U
 GPU_FUNCTION double LambertW(double z);
 GPU_FUNCTION double xc_dilogarithm(const double x);
 #define xc_E1_scaled(x) xc_expint_e1_impl(x, 1)
+/* expm1 / log1p / asinh / atanh wrappers: precision-preserving near
+   their respective fixed points.  Used by opz_pow_n_m1 and any other
+   helper that wants `(1+z)^n - 1` without the `1+small - 1`
+   cancellation, the closed-form log(x + sqrt(x^2 + 1)) without the
+   `log(close-to-1)` cancellation at small x, or
+   (1/2)*log((1+x)/(1-x)) without the same. */
+/* Cast the argument to double: maple2c constant-folds the argument of
+   these inert wrappers to an integer literal in some branches (e.g.
+   opz_pow_n_m1(0,n) emits xc_log1p(0)), and CUDA/C++ then sees an
+   ambiguous overload between log1p(double) and log1p(float) for an int
+   argument.  The cast is a no-op for the usual double arguments. */
+#define xc_expm1(x) expm1((double)(x))
+#define xc_log1p(x) log1p((double)(x))
+#define xc_asinh(x) asinh((double)(x))
+#define xc_atanh(x) atanh((double)(x))
+
+/* x - log(1 + x), evaluated by Taylor series for small x so the
+   x - x cancellation in the leading term doesn't lose precision.
+   No libm equivalent; implemented in util.c. */
+GPU_FUNCTION double xc_x_minus_log1p(double x);
 
 /* we define this function here, so it can be properly inlined by all compilers */
 GPU_FUNCTION

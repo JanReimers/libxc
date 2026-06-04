@@ -6,7 +6,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-  Maple version     : Maple 2022 (X86 64 LINUX)
+  Maple version     : Maple 2025 (X86 64 LINUX)
   Maple source      : ./maple/lda_exc/lda_k_tf.mpl
   Type of functional: lda_exc
 */
@@ -36,7 +36,7 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   t11 = t10 * t10;
   t13 = M_CBRT4;
   t14 = t13 * t13;
-  t15 = 0.1e1 / t11 * t14;
+  t15 = t14 / t11;
   t16 = POW_1_3(rho[0]);
   t17 = t16 * t16;
   t19 = t8 * t15 * t17;
@@ -73,7 +73,7 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   t11 = t10 * t10;
   t13 = M_CBRT4;
   t14 = t13 * t13;
-  t15 = 0.1e1 / t11 * t14;
+  t15 = t14 / t11;
   t16 = POW_1_3(rho[0]);
   t17 = t16 * t16;
   t19 = t8 * t15 * t17;
@@ -117,7 +117,7 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   t11 = t10 * t10;
   t13 = M_CBRT4;
   t14 = t13 * t13;
-  t15 = 0.1e1 / t11 * t14;
+  t15 = t14 / t11;
   t16 = POW_1_3(rho[0]);
   t17 = t16 * t16;
   t19 = t8 * t15 * t17;
@@ -168,7 +168,7 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   t11 = t10 * t10;
   t13 = M_CBRT4;
   t14 = t13 * t13;
-  t15 = 0.1e1 / t11 * t14;
+  t15 = t14 / t11;
   t16 = POW_1_3(rho[0]);
   t17 = t16 * t16;
   t19 = t8 * t15 * t17;
@@ -226,7 +226,7 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   t11 = t10 * t10;
   t13 = M_CBRT4;
   t14 = t13 * t13;
-  t15 = 0.1e1 / t11 * t14;
+  t15 = t14 / t11;
   t16 = POW_1_3(rho[0]);
   t17 = t16 * t16;
   t19 = t8 * t15 * t17;

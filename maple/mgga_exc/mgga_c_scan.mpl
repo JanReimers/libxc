@@ -29,14 +29,17 @@ scan_b3c := 0.125541:
 scan_eclda0 := rs -> -scan_b1c/(1 + scan_b2c*sqrt(rs) + scan_b3c*rs):
 
 scan_chi_infty := 0.12802585262625815:
-scan_g_infty := s -> 1/(1 + 4*scan_chi_infty*s^2)^(1/4):
+(* scan_g_infty = 1/(1 + 4*chi*s^2)^(1/4); appears in the paper only
+   as `1 - scan_g_infty`, so we emit that form directly through
+   expm1/log1p for cancellation-free evaluation at small 4*chi*s^2. *)
+scan_one_minus_g_infty := s -> -xc_expm1(-(1/4)*xc_log1p(4*scan_chi_infty*s^2)):
 
 (* in the paper it is 2.3631 *)
 scan_G_cnst := 2.363:
-scan_Gc := z -> (1 - scan_G_cnst*(2^(1/3) - 1)*f_zeta(z))*(1 - z^12):
+scan_Gc := z -> (1 - scan_G_cnst*(2^(1/3) - 1)*f_zeta(z))*one_minus_z_pow_n(z, 12):
 
 scan_H0 := (rs, s) ->
-  scan_b1c*log(1 + (exp(-scan_eclda0(rs)/scan_b1c) - 1)*(1 - scan_g_infty(s))):
+  scan_b1c*xc_log1p(xc_expm1(-scan_eclda0(rs)/scan_b1c)*scan_one_minus_g_infty(s)):
 scan_e0 := (rs, z, s) ->
   (scan_eclda0(rs) + scan_H0(rs, s))*scan_Gc(z):
 

@@ -16,8 +16,12 @@
 
 $include "mgga_x_scan.mpl"
 
-(* Equation 14 *)
-eel_G := x -> scan_h0x*(1 - my_piecewise3(x>params_a_x0, exp(-params_a_c*(m_max(x-params_a_x0,0))^(-1/4)), 0)):
+(* Equation 14. The original form was
+     scan_h0x*(1 - piecewise(x > x0, exp(-c*(x-x0)^(-1/4)), 0))
+   which cancels 1 - close-to-1 at large x where (x-x0)^(-1/4) -> 0.
+   Routed through expm1 in the right branch and the constant 1 in the
+   left branch -- same value, no cancellation. *)
+eel_G := x -> scan_h0x*my_piecewise3(x>params_a_x0, -xc_expm1(-params_a_c*(m_max(x-params_a_x0,0))^(-1/4)), 1):
 
 (* Equation 22 *)
 eel_k := a0 -> (1-scan_h0x)/( eel_G(3*a0*tanh(1/a0)/5) - scan_h0x):

@@ -51,7 +51,7 @@ edmgga_x := Qb -> my_piecewise3(
 ):
 
 (* Eq. 45 *)
-edmgga_f_x :=  x -> edmgga_c1 + edmgga_c2*x/(1 + edmgga_c3*sqrt(x)*arcsinh(edmgga_c4*(x - 1))):
+edmgga_f_x :=  x -> edmgga_c1 + edmgga_c2*x/(1 + edmgga_c3*sqrt(x)*xc_asinh(edmgga_c4*(x - 1))):
 
 (* the evalf is absolutely necessary to avoid exceptions *)
 edmgga_f := (x, u, t) -> edmgga_f_x(edmgga_x(b98_q(x, u, t))):

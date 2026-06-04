@@ -20,7 +20,7 @@ params_a_rpbe_mu    := MU_PBE:
 $endif
 
 rpbe_f0 := s -> 1 + params_a_rpbe_kappa * (
-  1 - exp(-params_a_rpbe_mu*s^2/params_a_rpbe_kappa)
+  -xc_expm1(-params_a_rpbe_mu*s^2/params_a_rpbe_kappa)
 ):
 rpbe_f  := x -> rpbe_f0(X2S*x):
 

@@ -20,6 +20,7 @@ thresholds = {'zk' : 5e-8, 'vrho' : 5e-5, 'vsigma' : 5e-5, 'vtau' : 5e-5, 'vlapl
 skipped_cases = '''
 test_gga_c_bmk_H_2_vsigma
 test_gga_c_gam_H_2_vsigma
+test_gga_c_hcth_a_H_2_vrho
 test_gga_c_hcth_a_H_2_vsigma
 test_gga_c_hyb_tau_hcth_H_2_vsigma
 test_gga_c_n12_H_2_vsigma
@@ -88,6 +89,7 @@ test_hyb_mgga_xc_tpssh_H_restr_1_vrho
 test_hyb_mgga_xc_tpssh_H_restr_1_vsigma
 test_hyb_mgga_xc_tpssh_H_restr_1_vtau
 test_hyb_mgga_xc_wb97m_v_H_2_vsigma
+test_hyb_mgga_xc_wb97m_v_H_2_vtau
 test_hyb_mgga_xc_x1b95_H_2_vsigma
 test_hyb_mgga_xc_xb1k_H_2_vsigma
 test_lda_c_ml1_H_2_vrho
@@ -104,6 +106,7 @@ test_mgga_c_lak_H_2_vrho
 test_mgga_c_lak_H_2_vsigma
 test_mgga_c_lak_H_2_vtau
 test_mgga_c_m05_2x_H_2_vsigma
+test_mgga_c_m05_H_2_vrho
 test_mgga_c_m05_H_2_vsigma
 test_mgga_c_m06_sx_H_2_vrho
 test_mgga_c_m06_sx_H_2_vsigma

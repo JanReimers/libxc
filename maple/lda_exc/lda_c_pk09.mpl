@@ -144,12 +144,12 @@ Q_2ud := k ->
 
 (* Equation (12) *)
 Q_3ud := k ->
-  + c19*arctan(c20/(c21*k + c22))/k - c23*arctanh((c24 + c25*k)/D_8(k))/k
+  + c19*arctan(c20/(c21*k + c22))/k - c23*xc_atanh((c24 + c25*k)/D_8(k))/k
   - c15*log(D_7(k))/k - c29*D_8(k)/k^2:
 
 (* Equation (9) *)
 ec_opp := (rs, z) ->
-  (1 - z^2)/4*(Q_1ud(k_ud(rs, z)) + Q_2ud(k_ud(rs, z)) + Q_3ud(k_ud(rs, z))):
+  one_minus_z_pow_n(z, 2)/4*(Q_1ud(k_ud(rs, z)) + Q_2ud(k_ud(rs, z)) + Q_3ud(k_ud(rs, z))):
 
 (* Equation (13) *)
 ec_par := (rs, z) ->

@@ -35,7 +35,7 @@ end proc:
 
 (* Redefine scaled gradient; since this is now the total density the factor is different *)
 scan_p  := x -> (XT2S*x)^2:
-scan_gx := x -> 1 - exp(-scan_a1/sqrt(XT2S*x)):
+scan_gx := x -> -xc_expm1(-scan_a1/sqrt(XT2S*x)):
 (* modified SCAN alpha, eq 15 *)
 mscan_alpha := (rs, z, xt, xs0, xs1, t0, t1) -> (n_spin(rs,z)^(8/3)*t0 + n_spin(rs,-z)^(8/3)*t1 - mscan_sigma1(rs, z, xt, xs0, xs1)/4) / (K_FACTOR_C * (n_spin(rs,z)^(8/3) + n_spin(rs,-z)^(8/3))):
 

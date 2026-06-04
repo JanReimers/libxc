@@ -15,7 +15,7 @@ def test_gga_c_q2d_H_restr_1_zk():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-6.097582147990846e-02, -4.004916827741745e-02, -2.040114129642282e-02, -5.260394131489125e-04, -4.859579570093643e-05]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-6.097582147990847e-02, -4.004916827741745e-02, -2.040114129642283e-02, -5.260394131489158e-04, -4.859202391286102e-05]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
@@ -31,7 +31,7 @@ def test_gga_c_q2d_H_restr_1_vrho():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-6.994717287195146e-02, -7.941143608689943e-02, -5.997247728328015e-02, -3.062685111120944e-03, 1.298097212422427e-04]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-6.994717287195146e-02, -7.941143608689943e-02, -5.997247728328015e-02, -3.062685111120960e-03, 1.297846034511951e-04]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
@@ -47,6 +47,6 @@ def test_gga_c_q2d_H_restr_1_vsigma():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vsigma"])
     tgt = out["vsigma"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([2.091397962512010e-02, 1.691843517537086e-02, 8.404135497764656e-02, 2.827873071369756e-01, -1.812952029556364e+02]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([2.091397962512010e-02, 1.691843517537086e-02, 8.404135497764656e-02, 2.827873071369771e-01, -1.812731180860834e+02]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05

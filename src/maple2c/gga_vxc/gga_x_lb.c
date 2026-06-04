@@ -6,7 +6,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-  Maple version     : Maple 2022 (X86 64 LINUX)
+  Maple version     : Maple 2025 (X86 64 LINUX)
   Maple source      : ./maple/gga_vxc/gga_x_lb.mpl
   Type of functional: gga_vxc
 */
@@ -48,7 +48,7 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t25 = params->beta * t10;
   t26 = t11 * t15;
   t28 = params->gamma * t10 * t26;
-  t29 = log(t28 + sqrt(t28 * t28 + 0.1e1));
+  t29 = xc_asinh(t28);
   t30 = t26 * t29;
   t33 = 0.3e1 * t25 * t30 + 0.1e1;
   t34 = 0.1e1 / t33;
@@ -106,7 +106,7 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t25 = params->beta * t10;
   t26 = t11 * t15;
   t28 = params->gamma * t10 * t26;
-  t29 = log(t28 + sqrt(t28 * t28 + 0.1e1));
+  t29 = xc_asinh(t28);
   t30 = t26 * t29;
   t33 = 0.3e1 * t25 * t30 + 0.1e1;
   t34 = 0.1e1 / t33;
@@ -214,7 +214,7 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t25 = params->beta * t10;
   t26 = t11 * t15;
   t28 = params->gamma * t10 * t26;
-  t29 = log(t28 + sqrt(t28 * t28 + 0.1e1));
+  t29 = xc_asinh(t28);
   t30 = t26 * t29;
   t33 = 0.3e1 * t25 * t30 + 0.1e1;
   t34 = 0.1e1 / t33;
@@ -391,7 +391,7 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t25 = params->beta * t10;
   t26 = t11 * t15;
   t28 = params->gamma * t10 * t26;
-  t29 = log(t28 + sqrt(t28 * t28 + 0.1e1));
+  t29 = xc_asinh(t28);
   t30 = t26 * t29;
   t33 = 0.3e1 * t25 * t30 + 0.1e1;
   t34 = 0.1e1 / t33;
@@ -589,7 +589,7 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t20 = 0.1e1 / t18 / t17;
   t21 = params->beta * t10;
   t23 = params->gamma * t10 * t13;
-  t24 = log(t23 + sqrt(t23 * t23 + 0.1e1));
+  t24 = xc_asinh(t23);
   t25 = t13 * t24;
   t28 = 0.3e1 * t21 * t25 + 0.1e1;
   t29 = 0.1e1 / t28;
@@ -613,7 +613,7 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t49 = 0.1e1 / t47 / t46;
   t50 = params->beta * t39;
   t52 = params->gamma * t39 * t42;
-  t53 = log(t52 + sqrt(t52 * t52 + 0.1e1));
+  t53 = xc_asinh(t52);
   t54 = t42 * t53;
   t57 = 0.3e1 * t50 * t54 + 0.1e1;
   t58 = 0.1e1 / t57;
@@ -672,7 +672,7 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t20 = 0.1e1 / t18 / t17;
   t21 = params->beta * t10;
   t23 = params->gamma * t10 * t13;
-  t24 = log(t23 + sqrt(t23 * t23 + 0.1e1));
+  t24 = xc_asinh(t23);
   t25 = t13 * t24;
   t28 = 0.3e1 * t21 * t25 + 0.1e1;
   t29 = 0.1e1 / t28;
@@ -696,7 +696,7 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t49 = 0.1e1 / t47 / t46;
   t50 = params->beta * t39;
   t52 = params->gamma * t39 * t42;
-  t53 = log(t52 + sqrt(t52 * t52 + 0.1e1));
+  t53 = xc_asinh(t52);
   t54 = t42 * t53;
   t57 = 0.3e1 * t50 * t54 + 0.1e1;
   t58 = 0.1e1 / t57;
@@ -863,7 +863,7 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t20 = 0.1e1 / t18 / t17;
   t21 = params->beta * t10;
   t23 = params->gamma * t10 * t13;
-  t24 = log(t23 + sqrt(t23 * t23 + 0.1e1));
+  t24 = xc_asinh(t23);
   t25 = t13 * t24;
   t28 = 0.3e1 * t21 * t25 + 0.1e1;
   t29 = 0.1e1 / t28;
@@ -887,7 +887,7 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t49 = 0.1e1 / t47 / t46;
   t50 = params->beta * t39;
   t52 = params->gamma * t39 * t42;
-  t53 = log(t52 + sqrt(t52 * t52 + 0.1e1));
+  t53 = xc_asinh(t52);
   t54 = t42 * t53;
   t57 = 0.3e1 * t50 * t54 + 0.1e1;
   t58 = 0.1e1 / t57;
@@ -1273,7 +1273,7 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t20 = 0.1e1 / t18 / t17;
   t21 = params->beta * t10;
   t23 = params->gamma * t10 * t13;
-  t24 = log(t23 + sqrt(t23 * t23 + 0.1e1));
+  t24 = xc_asinh(t23);
   t25 = t13 * t24;
   t28 = 0.3e1 * t21 * t25 + 0.1e1;
   t29 = 0.1e1 / t28;
@@ -1297,7 +1297,7 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   t49 = 0.1e1 / t47 / t46;
   t50 = params->beta * t39;
   t52 = params->gamma * t39 * t42;
-  t53 = log(t52 + sqrt(t52 * t52 + 0.1e1));
+  t53 = xc_asinh(t52);
   t54 = t42 * t53;
   t57 = 0.3e1 * t50 * t54 + 0.1e1;
   t58 = 0.1e1 / t57;

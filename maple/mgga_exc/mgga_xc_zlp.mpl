@@ -12,9 +12,11 @@ zlp_c := 0.828432   *RS_FACTOR:
 zlp_d := 2.15509e-2 *RS_FACTOR:
 zlp_k := 2.047107e-3*RS_FACTOR:
 
+(* 1 - zlp_k*log1p(rs/zlp_k)/rs = zlp_k*xc_x_minus_log1p(rs/zlp_k)/rs;
+   cancellation-free at small rs. *)
 zlp_f := (rs, z, xt, us0, us1) ->
   - (zlp_c + zlp_d*t_vw(z, xt, us0, us1))
-  * (1 - zlp_k*log(1 + rs/zlp_k)/rs)/rs:
+  * zlp_k*xc_x_minus_log1p(rs/zlp_k)/rs^2:
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->
   zlp_f(rs, z, xt, us0, us1):

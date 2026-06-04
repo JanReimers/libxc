@@ -16,7 +16,18 @@ pkzb_kappa := 0.804:
 
 pkzb_xx := (p, qt) -> MU_GE*p + pkzb_a2*qt*qt + pkzb_a3*qt*p + pkzb_a4*p*p:
 
-pkzb_f := (x, u, t) -> 1 + pkzb_kappa - \
-  pkzb_kappa^2/(pkzb_kappa + pkzb_xx(X2S^2*x^2, 6*X2S^2*t - 9/20 - X2S^2*x^2/12)):
+(* qt(x, t) is the second argument of pkzb_xx in pkzb_f; isolated so
+   the f-expression below shows only one occurrence. *)
+pkzb_qt := (x, t) -> 6*X2S^2*t - 9/20 - X2S^2*x^2/12:
+
+(* Algebraic identity:
+     1 + kappa - kappa^2/(kappa + X) = 1 + kappa*X/(kappa + X);
+   the direct form computes kappa - close-to-kappa at small X
+   (high density) and loses precision in the constant 1 + kappa
+   that emerges from the cancellation.  The single-fraction form
+   is cancellation-free and identical to the standard PBE
+   enhancement structure. *)
+pkzb_f := (x, u, t) -> 1 + pkzb_kappa*pkzb_xx(X2S^2*x^2, pkzb_qt(x, t))/
+  (pkzb_kappa + pkzb_xx(X2S^2*x^2, pkzb_qt(x, t))):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) -> mgga_exchange(pkzb_f, rs, z, xs0, xs1, u0, u1, t0, t1):

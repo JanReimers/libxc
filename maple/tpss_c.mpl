@@ -9,7 +9,7 @@
 
 (* Equation 28 squared with Equation 25 built in *)
 tpss_xi2 := (z, xt, xs0, xs1) ->
-  (1 - z^2)*(t_total(z, xs0^2, xs1^2) - xt^2)/(2*(3*Pi^2)^(1/3))^2:
+  one_minus_z_pow_n(z, 2)*(t_total(z, xs0^2, xs1^2) - xt^2)/(2*(3*Pi^2)^(1/3))^2:
 
 (* Equation 33 *)
 tpss_C00 := (cc, z) ->
@@ -21,7 +21,7 @@ tpss_C00 := (cc, z) ->
    to severe numerical instabilities. I can not correct for the bad design of
    the functional, and this is the possible solution that I found *)
 tpss_C0_den := (z, xt, xs0, xs1) ->
-  1 + tpss_xi2(z, xt, xs0, xs1)*((1 + z)^(-4/3) + (1 - z)^(-4/3))/2:
+  1 + tpss_xi2(z, xt, xs0, xs1)*(opz_pow_n(z, -4/3) + opz_pow_n(-z, -4/3))/2:
 tpss_C0 := (cc, z, xt, xs0, xs1) -> my_piecewise3(1 - m_abs(z) <= 1e-12,
   add(cc[i], i=1..4),
   tpss_C00(cc, z) / tpss_C0_den(z_thr(z), xt, xs0, xs1)^4):

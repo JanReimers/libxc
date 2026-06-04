@@ -61,7 +61,16 @@ pbe_x_erf_gws_b_mod := mu_t -> pbe_x_erf_gws_x_b_orig/pbe_x_erf_gws_b_piece0 * p
 # we emplow nu/2 (spin-nu) instead of nu
 nu_2 := (rs,z) -> nu(rs,z)/2:
 
-(* second part of eq. (3) *)
+(* second part of eq. (3).  NB: unlike the rest of the PBE family this
+   one keeps the original 1 + kappa*(1 - kappa/(kappa + b s^2)) form
+   rather than the cancellation-free 1 + kappa*b s^2/(kappa + b s^2):
+   the cancellation-free form puts the transcendental b (= b_mod, with
+   erf/exp inside) in the numerator, which trips a content/content
+   error in Maple 2025's simplify() of the spin-scaled f below.  The
+   cancellation here is energy-only and ~eps (the enhancement is
+   1 + small, and the potential is built by symbolic differentiation,
+   which drops the additive constants regardless), so the original
+   form loses nothing measurable. *)
 pbe_x_erf_gws_Fx := (rs,z,s) -> 1 + pbe_x_erf_gws_kappa_fx(rs,z)*(1 - pbe_x_erf_gws_kappa_fx(rs,z)/(pbe_x_erf_gws_kappa_fx(rs,z) + pbe_x_erf_gws_b_mod(nu_2(rs,z))*s^2)):
 
 $include "lda_x_erf.mpl"

@@ -24,15 +24,15 @@ lyp_aux4 := lyp_aux6/4:
 lyp_aux5 := lyp_aux4/(9*2):
 
 lyp_t1 := (rr, z) ->
-  -(1 - z^2)/(1 + params_a_d*rr):
+  -one_minus_z_pow_n(z, 2)/(1 + params_a_d*rr):
 lyp_t2 := (rr, z, xt) ->
-  -xt^2*((1 - z^2)*(47 - 7*lyp_delta(rr))/(4*18) - 2/3):
+  -xt^2*(one_minus_z_pow_n(z, 2)*(47 - 7*lyp_delta(rr))/(4*18) - 2/3):
 lyp_t3 := (z) ->
-  -lyp_Cf/2*(1 - z^2)*(opz_pow_n(z,8/3) + opz_pow_n(-z,8/3)):
+  -lyp_Cf/2*one_minus_z_pow_n(z, 2)*(opz_pow_n(z,8/3) + opz_pow_n(-z,8/3)):
 lyp_t4 := (rr, z, xs0, xs1) ->
-  lyp_aux4*(1 - z^2)*(5/2 - lyp_delta(rr)/18)*(xs0^2*opz_pow_n(z,8/3) + xs1^2*opz_pow_n(-z,8/3)):
+  lyp_aux4*one_minus_z_pow_n(z, 2)*(5/2 - lyp_delta(rr)/18)*(xs0^2*opz_pow_n(z,8/3) + xs1^2*opz_pow_n(-z,8/3)):
 lyp_t5 := (rr, z, xs0, xs1) ->
-  lyp_aux5*(1 - z^2)*(lyp_delta(rr) - 11)*(xs0^2*opz_pow_n(z,11/3) + xs1^2*opz_pow_n(-z,11/3)):
+  lyp_aux5*one_minus_z_pow_n(z, 2)*(lyp_delta(rr) - 11)*(xs0^2*opz_pow_n(z,11/3) + xs1^2*opz_pow_n(-z,11/3)):
 lyp_t6 := (z, xs0, xs1) ->
   -lyp_aux6*(2/3*(xs0^2*opz_pow_n(z,8/3) + xs1^2*opz_pow_n(-z,8/3))
   -opz_pow_n(z,2)*xs1^2*opz_pow_n(-z,8/3)/4 - opz_pow_n(-z,2)*xs0^2*opz_pow_n(z,8/3)/4):
