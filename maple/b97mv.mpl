@@ -19,9 +19,18 @@ b97mv_ux    := (mgamma, x) -> mgamma*x^2/(1 + mgamma*x^2):
 b97mv_ux_ss := (mgamma, x) -> b97mv_ux(mgamma, x):
 b97mv_ux_os := (mgamma, x) -> b97mv_ux(mgamma, x):
 
-(* article uses t = 2 tau convention *)
+(* article uses t = 2 tau convention.
+   Algebraic identity for b97mv_wx_os:
+     K*(ts0 + ts1) - 2*ts0*ts1 = ts0*(K - ts1) + ts1*(K - ts0),
+     K*(ts0 + ts1) + 2*ts0*ts1 = ts0*(K + ts1) + ts1*(K + ts0).
+   The original numerator cancels at ts0 = ts1 = K (UEG/iso-orbital
+   limit) by subtracting 2K^2 - 2K^2 directly; the symmetric form
+   instead has separate (K - tsi) factors that hit zero each on
+   their own without first piling up 2K^2 of magnitude. *)
 b97mv_wx_ss := (t, dummy) -> (K_FACTOR_C - t)/(K_FACTOR_C + t):
-b97mv_wx_os := (ts0, ts1) -> (K_FACTOR_C*(ts0 + ts1) - 2*ts0*ts1)/(K_FACTOR_C*(ts0 + ts1) + 2*ts0*ts1):
+b97mv_wx_os := (ts0, ts1) ->
+  (ts0*(K_FACTOR_C - ts1) + ts1*(K_FACTOR_C - ts0))
+  /(ts0*(K_FACTOR_C + ts1) + ts1*(K_FACTOR_C + ts0)):
 
 (* this is the generic Taylor expansion in wx and ux *)
 b97mv_g := (mgamma, wx, ux, cc, n, xs, ts0, ts1) ->

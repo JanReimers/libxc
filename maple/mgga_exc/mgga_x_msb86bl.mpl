@@ -17,7 +17,7 @@
 *)
 
 (* Equation (3) in the 2019 paper by Smeets et al. is missing the third power in the numerator *)
-msb86bl_fa := a -> (1 - a^2)^3 / (1 + a^3 + params_a_b*a^6):
+msb86bl_fa := a -> one_minus_z_pow_n(a, 2)^3 / (1 + a^3 + params_a_b*a^6):
 msb86bl_f0 := (p, c) -> 1 + (MU_GE*p + c)/(1 + (MU_GE*p + c)/params_a_kappa)^(4/5):
 
 msb86bl_alpha := (t,x) -> (t - x^2/8)/(K_FACTOR_C + params_a_eta*x^2/8):

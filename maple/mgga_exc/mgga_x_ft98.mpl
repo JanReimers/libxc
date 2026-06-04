@@ -23,44 +23,23 @@ ft98_f2 := (xi, chi) -> (1 + params_a_a2*ft98_q1(xi, chi)) * (1 + ft98_q2(xi, ch
 (* eq. 24b *)
 ft98_q1 := (xi, chi) -> (xi-chi)^2 / (1 + xi)^2:
 
-(* eq. 24c *)
-ft98_q2_orig := q3 -> 1/(q3 + (1 + q3^2)^(1/2)):
-
-(* handle small-|q| and very negative q regions separately.
-
-   The small-q expansion is
-   1 - q + 1/2 q^2 - 1/8 q^4 + ...
-
-   which is accurate to epsilon when q ~ epsilon^(1/4)
-*)
-ft98_q2term_smallq := q3 -> eval(convert(taylor(ft98_q2_orig(qt), qt = 0, 9), polynom), qt=q3):
-ft98_q2_cutoff_smallq := DBL_EPSILON^(1/4):
-
-(* when q->-infty, there's danger for overflow.
-
-   The expansion at -infty is
-
-   -2q - 1/(2q) + 1/(8q^3) - ...
-
-   which will be accurate when q < -epsilon^(-1/4)
-*)
-ft98_q2term_minfty := q3 -> eval(convert(taylor(ft98_q2_orig(qt), qt = -infinity, 9), polynom), qt=q3):
-ft98_q2_cutoff_minfty := -DBL_EPSILON^(-1/4):
-
-(* assemble the result. Linting the argument for the original argument
-   is tricky since the arguments have several branches:
-
-   q <= minfty: ft98_q2term_minfty
-   minfty <= q <= -smallq: ft98_q2_orig
-   -smallq <= q <= +smallq: ft98_q2_smallq
-   smallq <= q: ft98_q2_orig
-*)
-ft98_q20 := q3 -> my_piecewise5(
-      q3 < ft98_q2_cutoff_minfty, ft98_q2term_minfty(q3),
-      m_abs(q3) < ft98_q2_cutoff_smallq, ft98_q2term_smallq(q3),
-      ft98_q2_orig(m_max(q3, ft98_q2_cutoff_minfty))
-  ):
-ft98_q2 := (xi, chi) -> ((params_a_b2^2+1)^(1/2) - params_a_b2)*ft98_q20(ft98_q3(xi, chi)):
+(* eq. 24c.  1/(q3 + sqrt(1+q3^2)) cancels at q3 -> -infty (the two
+   terms in the denominator approach each other from opposite signs).
+   Conjugate rationalization: 1/(q3 + sqrt(1+q3^2)) = sqrt(1+q3^2) -
+   q3, which is cancellation-free for q3 < 0 (both terms are
+   positive there).  Use the original form for q3 >= 0 (where it is
+   already cancellation-free) and the conjugate for q3 < 0; together
+   they cover all finite q3 at full precision.  Both branches yield
+   identical values and identical derivatives at q3 = 0 (they are
+   the same function written two ways), so no smallq Taylor branch
+   is needed for smoothness at the seam. *)
+ft98_q20 := q3 -> my_piecewise3(q3 >= 0,
+  1/(q3 + (1 + q3^2)^(1/2)),
+  (1 + q3^2)^(1/2) - q3):
+(* sqrt(b2^2 + 1) - b2 = 1/(sqrt(b2^2 + 1) + b2);  conjugate
+   rationalization, cancellation-free at large b2 where the direct
+   form computes close-to-b2 minus b2. *)
+ft98_q2 := (xi, chi) -> 1/((params_a_b2^2+1)^(1/2) + params_a_b2)*ft98_q20(ft98_q3(xi, chi)):
 
 (* eq. 24d *)
 ft98_q3 := (xi, chi) -> xi^2 - chi^2 - params_a_b2:

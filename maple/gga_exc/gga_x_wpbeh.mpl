@@ -65,6 +65,10 @@ aux5 := (w, s) -> 9*aux4(w, s)/(4*wpbeh_A):
 aux6 := (w, s) -> wpbeh_D + aux4(w, s):
 
 (* and now G(s) *)
+(* exp(aux2)*(1 - erf(sqrt(aux2))) = exp(u^2)*erfc(u) = erfcx(u)
+   with u = sqrt(aux2); xc_erfcx is the scaled complementary erf,
+   so it avoids both the 1 - erf cancellation at large u and the
+   exp(u^2) overflow. *)
 Ga := s ->
   + sqrt(Pi)*(
     + 15*wpbeh_E
@@ -72,7 +76,7 @@ Ga := s ->
     + 4*wpbeh_B*aux1(s)^2
     + 8*wpbeh_A*aux1(s)^3)
   / (16*aux1(s)^(7/2))
-  - (3*Pi/4)*sqrt(wpbeh_A)*exp(aux2(s))*(1 - erf(sqrt(aux2(s)))):
+  - (3*Pi/4)*sqrt(wpbeh_A)*xc_erfcx(sqrt(aux2(s))):
 Gb := s ->
   15*sqrt(Pi)*s^2/(16*aux1(s)^(7/2)):
 
@@ -112,12 +116,20 @@ term5 := (w, s) -> -w^5*(
   + s^2*wpbeh_EG(s)
 )/(aux1(s)^3*aux3(w, s)^(5/2)):
 
+(* aux4 - aux6 = -D (since aux6 = D + aux4), so at large w both
+   saturate to eb1*w^2 and aux4/aux6 -> 1.  Route through xc_log1p
+   with the subtraction written symbolically against the helpers so
+   the polynomials stay single-source -- Maple simplifies away the
+   matching aux4 terms before codegen, so the emitted C is
+   cancellation-free and any future retuning of aux6 flows through
+   automatically. *)
 t10 := (w, s) ->
-  1/2*wpbeh_A*log(aux4(w, s)/aux6(w, s)):
+  1/2*wpbeh_A*xc_log1p((aux4(w, s) - aux6(w, s))/aux6(w, s)):
 
 (* Use simple gaussian approximation for large w *)
 term1_largew := (w, s) ->
-  -1/2*wpbeh_A*(-xc_E1_scaled(aux5(w, s)) + log(aux6(w, s)) - log(aux4(w, s))):
+  -1/2*wpbeh_A*(-xc_E1_scaled(aux5(w, s))
+                + xc_log1p((aux6(w, s) - aux4(w, s))/aux4(w, s))):
 
 (* For everything else use the full blown expression *)
 ea1 := -1.128223946706117:

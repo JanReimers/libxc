@@ -41,10 +41,10 @@ pbe_c_erf_gws_kS := (rs) -> (3/(4*Pi*n_total(rs)))^(1/3):
 pbe_c_erf_gws_beta := (rs, z) -> pbe_c_erf_gws_beta_orig * (lda_c_pw_erf_f(rs,z)/f_pw(rs,z))^pbe_c_erf_gws_a_c:
 
 (* third eq. of eq. (6)*)
-pbe_c_erf_gws_A := (rs, z) -> pbe_c_erf_gws_beta(rs, z)/(pbe_c_erf_gws_gamma*(exp(-lda_c_pw_erf_f(rs,z)/((mphi(z)^3)*pbe_c_erf_gws_gamma))-1)):
+pbe_c_erf_gws_A := (rs, z) -> pbe_c_erf_gws_beta(rs, z)/(pbe_c_erf_gws_gamma*xc_expm1(-lda_c_pw_erf_f(rs,z)/((mphi(z)^3)*pbe_c_erf_gws_gamma))):
 
 (* second eq. of eq. (6)*)
-pbe_c_erf_gws_H := (rs, z, t) -> pbe_c_erf_gws_gamma*(mphi(z)^3)*ln(1 + pbe_c_erf_gws_beta(rs,z)*t^2/pbe_c_erf_gws_gamma*((1+pbe_c_erf_gws_A(rs,z)*t^2)/(1+pbe_c_erf_gws_A(rs,z)*t^2+pbe_c_erf_gws_A(rs,z)^2*t^4))):
+pbe_c_erf_gws_H := (rs, z, t) -> pbe_c_erf_gws_gamma*(mphi(z)^3)*xc_log1p(pbe_c_erf_gws_beta(rs,z)*t^2/pbe_c_erf_gws_gamma*((1+pbe_c_erf_gws_A(rs,z)*t^2)/(1+pbe_c_erf_gws_A(rs,z)*t^2+pbe_c_erf_gws_A(rs,z)^2*t^4))):
 
 (* first eq. of eq. (6)*)
 f := (rs, z, xt, xs0, xs1) -> lda_c_pw_erf_f(rs,z) + pbe_c_erf_gws_H(rs, z, tt(rs,z,xt)):

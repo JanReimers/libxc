@@ -19,13 +19,16 @@ $define _mgga_c_scan_f_alpha_baked
 
 $include "mgga_c_scan.mpl"
 
-(* we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan *)
-(* eq 1 *)
-scan_e0_g := (rs, z, t) -> 1/(2*(1 + 8*A(rs, z, t)*t^2)^(1/4))
-       + 1/(2*(1 + 80*A(rs, z, t)^2*t^4)^(1/8)):
-(* eq (2) *)
-scan_g_infty := s -> 1/(2*(1 + 8*scan_chi_infty*s^2)^(1/4))
-       + 1/(2*(1 + 80*scan_chi_infty^2*s^4)^(1/8)):
+(* Override the SCAN definitions of scan_e0_one_minus_g (eq 1) and
+   scan_one_minus_g_infty (eq 2). revSCAN replaces each by a sum of
+   two (1 + cX)^(-p) terms, so 1 - g splits into two (-1/2)*expm1
+   contributions. *)
+scan_e0_one_minus_g := (rs, z, t) ->
+       -(1/2)*xc_expm1(-(1/4)*xc_log1p(8*A(rs, z, t)*t^2))
+       -(1/2)*xc_expm1(-(1/8)*xc_log1p(80*A(rs, z, t)^2*t^4)):
+scan_one_minus_g_infty := s ->
+       -(1/2)*xc_expm1(-(1/4)*xc_log1p(8*scan_chi_infty*s^2))
+       -(1/2)*xc_expm1(-(1/8)*xc_log1p(80*scan_chi_infty^2*s^4)):
 
 (* the new correlation parameters *)
 scan_b1c :=  0.030197:

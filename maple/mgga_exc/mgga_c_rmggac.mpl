@@ -18,15 +18,21 @@ rmggac_gamma2 := 0.3:
 rmggac_g := (alpha, s) ->
   (1 + rmggac_gamma1)*alpha/(rmggac_gamma1 + alpha + rmggac_gamma2*s^2):
 
+(* Algebraic identity:
+     1 - 3 g^3/(1 + g^3 + g^6)
+       = (1 + g^3 + g^6 - 3 g^3)/(1 + g^3 + g^6)
+       = (1 - g^3)^2/(1 + g^3 + g^6),
+   which is cancellation-free at g = 1 where f2 -> 1 and the direct
+   1 - close-to-1 form loses precision. *)
 rmggac_f2 := (alpha, s) ->
   3*rmggac_g(alpha, s)^3/(1 + rmggac_g(alpha, s)^3 + rmggac_g(alpha, s)^6):
 rmggac_f1 := (alpha, s) ->
-  1 - rmggac_f2(alpha, s):
+  (1 - rmggac_g(alpha, s)^3)^2/(1 + rmggac_g(alpha, s)^3 + rmggac_g(alpha, s)^6):
 
 rmggac_gamma := 0.031091:
 (* from mmga_c_r2scan *)
-rmggac_w1 := (rs, z) -> exp(-f_pw(rs, z)/(rmggac_gamma*mphi(z)^3)) - 1:
-rmggac_H1 := (rs, z, t) -> rmggac_gamma*mphi(z)^3*log(1 + rmggac_w1(rs, z) * (1 - scan_e0_g(rs, z, t))):
+rmggac_w1 := (rs, z) -> xc_expm1(-f_pw(rs, z)/(rmggac_gamma*mphi(z)^3)):
+rmggac_H1 := (rs, z, t) -> rmggac_gamma*mphi(z)^3*xc_log1p(rmggac_w1(rs, z) * scan_e0_one_minus_g(rs, z, t)):
 
 rmggac_eps1 := (rs, z, t) ->
   (f_pw(rs, z) +  rmggac_H1(rs, z, t)):

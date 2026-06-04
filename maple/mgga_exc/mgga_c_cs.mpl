@@ -17,9 +17,9 @@ cs_thf := (z, u, t) ->
   opz_pow_n(z,8/3)*2^(-8/3)*(t - u/8):
 
 (* This is Equation (15) of Lee1988_785 *)
-(* Note that gamma = (1 - z^2) *)
+(* Note that gamma = 1 - z^2 *)
 f_cs := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
-  cs_a*(1 - z^2)/(1 + cs_d*rs) * (1 + 2*cs_b*exp(-cs_c*rs)*(
+  cs_a*one_minus_z_pow_n(z, 2)/(1 + cs_d*rs) * (1 + 2*cs_b*exp(-cs_c*rs)*(
     cs_thf(z, u0, t0) + cs_thf(-z, u1, t1) - t_vw(z, xt, u0, u1)
   )):
 
