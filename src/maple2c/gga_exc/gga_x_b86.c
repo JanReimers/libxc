@@ -6,7 +6,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-  Maple version     : Maple 2023 (X86 64 LINUX)
+  Maple version     : Maple 2025 (X86 64 LINUX)
   Maple source      : ./maple/gga_exc/gga_x_b86.mpl
   Type of functional: gga_exc
 */
@@ -798,7 +798,7 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   t488 = t147 * t147;
   t489 = t149 * t149;
   t491 = t150 * t150;
-  t493 = 0.1e1 / t491 * t7;
+  t493 = t7 / t491;
   t494 = t488 * t489 * t493;
   t498 = t271 * t489 * t493;
   t502 = t147 * t489 * t493;
