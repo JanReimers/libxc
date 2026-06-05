@@ -6,11 +6,12 @@
 ##
 
 noinst_HEADERS = \
-hyb_mgga_x_dldf.c     mgga_c_rmggac.c         mgga_x_gx.c        mgga_x_pkzb.c \
-hyb_mgga_x_js18.c     mgga_c_rppscan.c        mgga_x_jk.c        mgga_x_r2scan.c \
-hyb_mgga_x_m05.c      mgga_c_rregtm.c         mgga_x_ktbm.c      mgga_x_r4scan.c \
-hyb_mgga_x_pjs18.c    mgga_c_rscan.c          mgga_x_lak.c       mgga_x_regtm.c \
-hyb_mgga_x_wr2scan.c  mgga_c_scan.c           mgga_x_lta.c       mgga_x_regtpss.c \
+hyb_mgga_x_dldf.c     mgga_c_revtpss.c        mgga_x_gvt4.c      mgga_x_pbe_gx.c \
+hyb_mgga_x_js18.c     mgga_c_rmggac.c         mgga_x_gx.c        mgga_x_pkzb.c \
+hyb_mgga_x_m05.c      mgga_c_rppscan.c        mgga_x_jk.c        mgga_x_r2scan.c \
+hyb_mgga_x_pjs18.c    mgga_c_rregtm.c         mgga_x_ktbm.c      mgga_x_r4scan.c \
+hyb_mgga_x_wr2scan.c  mgga_c_rscan.c          mgga_x_lak.c       mgga_x_regtm.c \
+hyb_mgga_xc_coach.c   mgga_c_scan.c           mgga_x_lta.c       mgga_x_regtpss.c \
 hyb_mgga_xc_gas22.c   mgga_c_tpss.c           mgga_x_m06l.c      mgga_x_revtm.c \
 hyb_mgga_xc_wb97mv.c  mgga_c_tpssloc.c        mgga_x_m08.c       mgga_x_rlda.c \
 mgga_c_b88.c          mgga_c_vsxc.c           mgga_x_m11.c       mgga_x_rppscan.c \
@@ -29,5 +30,4 @@ mgga_c_m08.c          mgga_x_br89_explicit.c  mgga_x_msb86bl.c   mgga_xc_b97mv.c
 mgga_c_mscan.c        mgga_x_edmgga.c         mgga_x_mscan.c     mgga_xc_b98.c \
 mgga_c_pkzb.c         mgga_x_eel.c            mgga_x_mspbel.c    mgga_xc_cc06.c \
 mgga_c_r2scan.c       mgga_x_ft98.c           mgga_x_msrpbel.c   mgga_xc_lp90.c \
-mgga_c_revscan.c      mgga_x_gdme.c           mgga_x_mvs.c       mgga_xc_zlp.c \
-mgga_c_revtpss.c      mgga_x_gvt4.c           mgga_x_pbe_gx.c
+mgga_c_revscan.c      mgga_x_gdme.c           mgga_x_mvs.c       mgga_xc_zlp.c

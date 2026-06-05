@@ -6,11 +6,12 @@
 ##
 
 mgga_order_4 = \
-  hyb_mgga_x_dldf.mpl     mgga_k_csk_loc.mpl        mgga_x_ms.mpl \
-  hyb_mgga_x_js18.mpl     mgga_k_gea2.mpl           mgga_x_msb.mpl \
-  hyb_mgga_x_m05.mpl      mgga_k_gea4.mpl           mgga_x_msb86bl.mpl \
-  hyb_mgga_x_pjs18.mpl    mgga_k_lk.mpl             mgga_x_mscan.mpl \
-  hyb_mgga_x_wr2scan.mpl  mgga_k_pc07.mpl           mgga_x_mspbel.mpl \
+  hyb_mgga_x_dldf.mpl     mgga_k_csk.mpl            mgga_x_mn12.mpl \
+  hyb_mgga_x_js18.mpl     mgga_k_csk_loc.mpl        mgga_x_ms.mpl \
+  hyb_mgga_x_m05.mpl      mgga_k_gea2.mpl           mgga_x_msb.mpl \
+  hyb_mgga_x_pjs18.mpl    mgga_k_gea4.mpl           mgga_x_msb86bl.mpl \
+  hyb_mgga_x_wr2scan.mpl  mgga_k_lk.mpl             mgga_x_mscan.mpl \
+  hyb_mgga_xc_coach.mpl   mgga_k_pc07.mpl           mgga_x_mspbel.mpl \
   hyb_mgga_xc_gas22.mpl   mgga_k_pgslb.mpl          mgga_x_msrpbel.mpl \
   hyb_mgga_xc_wb97mv.mpl  mgga_k_rda.mpl            mgga_x_mvs.mpl \
   mgga_c_b88.mpl          mgga_x_2d_js17.mpl        mgga_x_pbe_gx.mpl \
@@ -37,8 +38,7 @@ mgga_order_4 = \
   mgga_c_scan.mpl         mgga_x_mbrxc_bg.mpl       mgga_xc_b98.mpl \
   mgga_c_tpss.mpl         mgga_x_mbrxh_bg.mpl       mgga_xc_cc06.mpl \
   mgga_c_tpssloc.mpl      mgga_x_mcml.mpl           mgga_xc_lp90.mpl \
-  mgga_c_vsxc.mpl         mgga_x_mggac.mpl          mgga_xc_zlp.mpl \
-  mgga_k_csk.mpl          mgga_x_mn12.mpl
+  mgga_c_vsxc.mpl         mgga_x_mggac.mpl          mgga_xc_zlp.mpl
 
 mgga_order_3 = \
   mgga_c_b94.mpl

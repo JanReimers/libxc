@@ -693,3 +693,4 @@
 #define  XC_MGGA_C_PI_M06_2X_DL            768 /* Dispersionless physically-informed Minnesota M06-2X correlation functional */
 #define  XC_HYB_MGGA_X_PI_M06_2X           769 /* Physically-informed Minnesota M06-2X hybrid exchange functional */
 #define  XC_MGGA_C_PI_M06_2X               770 /* Physically-informed Minnesota M06-2X correlation functional */
+#define  XC_HYB_MGGA_XC_COACH              771 /* COACH exchange-correlation functional */

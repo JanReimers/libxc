@@ -20,11 +20,13 @@ lak_anum := 5:
 
 (* SI eq 2 *)
 lak_fsa   := (s, a) -> lak_h0x*lak_gx(s) + (1-lak_fx(a))*(lak_h1x(s)-lak_h0x)*lak_gnum(s):
-(* SI eq 4. lak_one_minus_gx is the primitive (= m_recexp(...)),
-   cancellation-free at large s where lak_gx -> 1; lak_gx derives
-   from it so the two cannot drift if either is overridden. *)
+(* SI eq 4. lak_one_minus_gx (= m_recexp) is the cancellation-free
+   1 - gx form, used in lak_hx_ge4 below.  lak_gx uses the matching
+   m_one_minus_recexp so gx itself is cancellation-free at large s
+   (where gx -> 0).  m_one_minus_recexp and m_recexp share the same
+   guard/clamp and are exact complements, so the two cannot drift. *)
 lak_one_minus_gx := s -> m_recexp(sqrt(s)/lak_bx):
-lak_gx           := s -> 1 - lak_one_minus_gx(s):
+lak_gx           := s -> m_one_minus_recexp(sqrt(s)/lak_bx):
 
 (* SI eq 5. This term has poor behavior around a=0, so we have to do
    a series expansion.  Odd-only series in a (terms 1, a, a^3, a^5,
@@ -47,7 +49,7 @@ lak_hx_ge4 := s -> 1 + lak_mu_sx*s^2 + lak_nu_s*s^4 + lak_h0x*lak_one_minus_gx(s
 (* SI eq 10 *)
 lak_kx := s -> m_recexp((s/lak_ax)^2 * (1+s^2)):
 (* SI eq 11 *)
-lak_gnum := s -> 1 - m_recexp((s/lak_anum)^2):
+lak_gnum := s -> m_one_minus_recexp((s/lak_anum)^2):
 
 (* Build the functional *)
 lak_alpha := (x, t) -> (t/K_FACTOR_C) * m_max(1 - x^2/(8*t), 1e-10):

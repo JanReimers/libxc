@@ -164,6 +164,7 @@ libxc_la_FUNC_SOURCES = \
 	hyb_mgga_x_wr2scan.c \
 	hyb_mgga_xc_b88b95.c \
 	hyb_mgga_xc_br3p86.c \
+	hyb_mgga_xc_coach.c \
 	hyb_mgga_xc_gas22.c \
 	hyb_mgga_xc_kcis.c \
 	hyb_mgga_xc_r2scan.c \
