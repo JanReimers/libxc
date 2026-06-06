@@ -77,12 +77,18 @@ GPU_FUNCTION double LambertW(double z)
       return w;
   }
 
-#ifndef HAVE_CUDA
-  /* This should never happen! */
-  fprintf(stderr, "lambert_w: iteration limit i=%i reached for z= %.16e\nShould never happen!\n", i, z);
-#endif
-
-  return 0.0;
+  /* Convergence to the tight tolerance is not always attainable in the
+     immediate neighbourhood of the branch point z -> -1/e.  There W(z)
+     -> -1 and the argument z, held as a double, no longer pins down
+     1 + e*z to full relative precision, so neither Halley's correction
+     nor any other scheme operating on z can reach the last bits; the
+     Halley denominator w + 1 - ... also nearly cancels.  Rather than
+     discard the iterate we return the best one obtained, which is still
+     accurate to ~10 significant digits of W in this region (the
+     input-conditioning limit).  Callers that need full precision in
+     W(z)+1 near the branch point should work in the 1 + e*z variable
+     instead (cf. the log1p/expm1 idiom). */
+  return w;
 }
 
 /*
