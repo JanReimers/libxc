@@ -2083,3 +2083,6 @@
  ! Physically-informed Minnesota M06-2X correlation functional
  integer(c_int), parameter, public :: XC_MGGA_C_PI_M06_2X  =    770
 
+ ! COACH exchange-correlation functional
+ integer(c_int), parameter, public :: XC_HYB_MGGA_XC_COACH  =    771
+

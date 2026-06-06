@@ -16,7 +16,7 @@
 
 task_alpha := (x, t) -> (t/K_FACTOR_C) * m_max(1 - x^2/(8*t), 1e-10):
 
-task_gx := x -> 1 - m_recexp(x^(1/4)/params_a_task_c):
+task_gx := x -> m_one_minus_recexp(x^(1/4)/params_a_task_c):
 
 # expand (not simplify) the Chebyshev sums: Maple 2025's simplify()
 # throws an internal "content/content" error on these during the

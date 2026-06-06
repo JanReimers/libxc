@@ -1465,7 +1465,7 @@ func_reference_type xc_ref_Kraisler2010_042516 = {
 func_reference_type xc_ref_Krieger1999_463 = {
   "J. B. Krieger, J. Chen, G. J. Iafrate, and A. Savin. Construction of An Accurate Self-interaction-corrected Correlation Energy Functional Based on An Electron Gas with A Gap, pages 463–477. Springer US, Boston, MA, 1999. URL: https://doi.org/10.1007/978-1-4615-4715-0_28, doi:10.1007/978-1-4615-4715-0_28.",
   "10.1007/978-1-4615-4715-0_28",
-  "@Inbook{Krieger1999_463,\n  author = {Krieger, Joseph B. and Chen, Jiqiang and Iafrate, Gerald J. and Savin, Andreas},\n  editor = {Gonis, A. and Kioussis, N. and Ciftan, M.},\n  title = {Construction of An Accurate Self-interaction-corrected Correlation Energy Functional Based on An Electron Gas with A Gap},\n  bookTitle = {Electron Correlations and Materials Properties},\n  year = {1999},\n  publisher = {Springer US},\n  address = {Boston, MA},\n  pages = {463--477},\n  isbn = {978-1-4615-4715-0},\n  doi = {10.1007/978-1-4615-4715-0\\_28},\n  url = {https://doi.org/10.1007/978-1-4615-4715-0\\_28}\n}\n",
+  "@inbook{Krieger1999_463,\n  author = {Krieger, Joseph B. and Chen, Jiqiang and Iafrate, Gerald J. and Savin, Andreas},\n  editor = {Gonis, A. and Kioussis, N. and Ciftan, M.},\n  title = {Construction of An Accurate Self-interaction-corrected Correlation Energy Functional Based on An Electron Gas with A Gap},\n  bookTitle = {Electron Correlations and Materials Properties},\n  year = {1999},\n  publisher = {Springer US},\n  address = {Boston, MA},\n  pages = {463--477},\n  isbn = {978-1-4615-4715-0},\n  doi = {10.1007/978-1-4615-4715-0\\_28},\n  url = {https://doi.org/10.1007/978-1-4615-4715-0\\_28}\n}\n",
   "Krieger1999_463"
 };
 
@@ -1595,6 +1595,13 @@ func_reference_type xc_ref_Lembarki1994_5328 = {
   "Lembarki1994_5328"
 };
 
+func_reference_type xc_ref_Liang2026 = {
+  "J. Liang and M. Head-Gordon. Reaching for the performance limit of hybrid density functional theory for molecular chemistry. 2026. URL: https://arxiv.org/abs/2603.23466, arXiv:2603.23466.",
+  "",
+  "@misc{Liang2026,\n  author = {Liang, Jiashu and Head-Gordon, Martin},\n  title = {Reaching for the performance limit of hybrid density functional theory for molecular chemistry},\n  year = {2026},\n  eprint = {2603.23466},\n  archivePrefix = {arXiv},\n  primaryClass = {physics.chem-ph},\n  url = {https://arxiv.org/abs/2603.23466}\n}\n",
+  "Liang2026"
+};
+
 func_reference_type xc_ref_Lieb1981_603 = {
   "E. H. Lieb,  Rev. Mod. Phys. 53, 603 (1981)",
   "10.1103/RevModPhys.53.603",
@@ -1661,7 +1668,7 @@ func_reference_type xc_ref_Loos2017_114108 = {
 func_reference_type xc_ref_Losev2024_10921 = {
   "T. V. Losev, I. D. Ivanov, I. S. Gerasimov, N. V. Krivoshchapov, and M. G. Medvedev,  J. Phys. Chem. A 128, 10921–10928 (2024)",
   "10.1021/acs.jpca.4c05085",
-  "@Article{Losev2024_10921,\n  author = {Losev, Timofey V. and Ivanov, Ilya D. and Gerasimov, Igor S. and Krivoshchapov, Nikolai V. and Medvedev, Michael G.},\n  title = {Informing Empirically Fitted Density Functionals about the Physics of Interelectronic Interactions},\n  journal = {J. Phys. Chem. A},\n  year = {2024},\n  month = {Dec},\n  day = {19},\n  publisher = {American Chemical Society},\n  volume = {128},\n  number = {50},\n  pages = {10921--10928},\n  issn = {1089-5639},\n  doi = {10.1021/acs.jpca.4c05085},\n  url = {https://doi.org/10.1021/acs.jpca.4c05085}\n}\n",
+  "@article{Losev2024_10921,\n  author = {Losev, Timofey V. and Ivanov, Ilya D. and Gerasimov, Igor S. and Krivoshchapov, Nikolai V. and Medvedev, Michael G.},\n  title = {Informing Empirically Fitted Density Functionals about the Physics of Interelectronic Interactions},\n  journal = {J. Phys. Chem. A},\n  year = {2024},\n  month = {Dec},\n  day = {19},\n  publisher = {American Chemical Society},\n  volume = {128},\n  number = {50},\n  pages = {10921--10928},\n  issn = {1089-5639},\n  doi = {10.1021/acs.jpca.4c05085},\n  url = {https://doi.org/10.1021/acs.jpca.4c05085}\n}\n",
   "Losev2024_10921"
 };
 
@@ -1990,7 +1997,7 @@ func_reference_type xc_ref_Paziani2006_155111 = {
 func_reference_type xc_ref_Pearson1983 = {
   "E. W. Pearson. Theory and application of the electron gas model. PhD thesis, Harvard University, 1983. URL: http://discovery.lib.harvard.edu/?itemid=|library/m/aleph|001176470.",
   "",
-  "@PhdThesis{Pearson1983,\n  author = {Pearson, E. W.},\n  title = {Theory and application of the electron gas model},\n  school = {Harvard University},\n  year = {1983},\n  url = {http://discovery.lib.harvard.edu/?itemid=|library/m/aleph|001176470}\n}\n",
+  "@phdthesis{Pearson1983,\n  author = {Pearson, E. W.},\n  title = {Theory and application of the electron gas model},\n  school = {Harvard University},\n  year = {1983},\n  url = {http://discovery.lib.harvard.edu/?itemid=|library/m/aleph|001176470}\n}\n",
   "Pearson1983"
 };
 

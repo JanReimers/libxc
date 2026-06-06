@@ -706,6 +706,7 @@ xc_functional_key_t xc_functional_keys[] = {
   {"mgga_c_pi_m06_2x_dl", 768},
   {"hyb_mgga_x_pi_m06_2x", 769},
   {"mgga_c_pi_m06_2x", 770},
+  {"hyb_mgga_xc_coach", 771},
   {"lda_k_gds08_worker", 100001},
 {"", -1}
 };

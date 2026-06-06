@@ -78,6 +78,21 @@ end proc:
 # The function exp(-1/x) is used in some functionals but it is ill-behaved for x -> 0
 m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(DBL_EPSILON),x))):
 
+# 1 - exp(-1/x), the complement of m_recexp.  This is the numerically
+# stable way to write factors of the form g = 1 - exp(-b/sqrt(s))
+# (SCAN-type non-uniform-scaling / iso-orbital corrections, e.g. COACH
+# exchange NUSC and LAK exchange): it combines BOTH safeguards that the
+# two naive forms each only get half of --
+#   * the guard at x -> 0 (small argument): the piecewise returns the
+#     constant 1, so the x -> 0 limit (g -> 1) carries no 0*inf = NaN
+#     into the derivatives, exactly like m_recexp's 0 branch;
+#   * the expm1 at x -> infinity (large argument): -xc_expm1(-1/x) keeps
+#     the small-g limit (1 - exp(-small)) cancellation-free, which the
+#     plain `1 - m_recexp(x)` subtraction loses.
+# Prefer this over `1 - m_recexp(x)` wherever the g (not the 1 - g) form
+# is needed.
+m_one_minus_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 1, -xc_expm1(-1/m_max(-1/log(DBL_EPSILON),x))):
+
 # a series of useful definitions
 
 M_C         := 137.0359996287515: (* speed of light *)

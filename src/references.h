@@ -239,6 +239,7 @@ extern func_reference_type xc_ref_Lehtola2018_1;
 extern func_reference_type xc_ref_Lehtola2021_943;
 extern func_reference_type xc_ref_Lehtomaki2019_165111;
 extern func_reference_type xc_ref_Lembarki1994_5328;
+extern func_reference_type xc_ref_Liang2026;
 extern func_reference_type xc_ref_Lieb1981_603;
 extern func_reference_type xc_ref_Lin2004_365;
 extern func_reference_type xc_ref_Lin2013_263;
