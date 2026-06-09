@@ -72,6 +72,7 @@
 #define XC_GGA_XC_WB97X        252 /* Chai and Head-Gordon                     */
 #define XC_GGA_XC_WB97X_V      253 /* Mardirossian and Head-Gordon             */
 #define XC_GGA_XC_WB97X_D      256 /* Chai and Head-Gordon                     */
+#define XC_HYB_GGA_XC_OPB3LYP  454 /* This is literally the same functional as revB3LYP, from the same author, published 2 years later */
 #define XC_HYB_MGGA_XC_M08_HX  460 /* M08-HX functional from Minnesota         */
 #define XC_HYB_MGGA_XC_M08_SO  461 /* M08-SO functional from Minnesota         */
 #define XC_HYB_MGGA_XC_M11     462 /* M11    functional from Minnesota         */
