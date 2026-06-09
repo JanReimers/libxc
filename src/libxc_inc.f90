@@ -1039,9 +1039,6 @@
  ! CAM-B3LYP retuned for core electron ionization energies
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
 
- ! opB3LYP: B3LYP reoptimized in 6-311++G(2d,2p) basis set
- integer(c_int), parameter, public :: XC_HYB_GGA_XC_OPB3LYP  =    386
-
  ! Self-interaction corrected correlation functional by Schmidt et al
  integer(c_int), parameter, public :: XC_MGGA_C_CC  =    387
 
@@ -1243,7 +1240,7 @@
  ! MPW with 1 par. for metals/LYP
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_MPWLYP1M  =    453
 
- ! Revised B3LYP
+ ! Revised B3LYP a.k.a. OpB3LYP; B3LYP reoptimized in 6-311++G(2d,2p) basis set
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_REVB3LYP  =    454
 
  ! CAMY version of BLYP
@@ -2085,4 +2082,13 @@
 
  ! COACH exchange-correlation functional
  integer(c_int), parameter, public :: XC_HYB_MGGA_XC_COACH  =    771
+
+ ! Simplified regularized Tao-Mo exchange (v1)
+ integer(c_int), parameter, public :: XC_MGGA_X_SREGTM_V1  =    772
+
+ ! Simplified regularized Tao-Mo exchange (v2)
+ integer(c_int), parameter, public :: XC_MGGA_X_SREGTM_V2  =    773
+
+ ! Simplified regularized Tao-Mo exchange (v3)
+ integer(c_int), parameter, public :: XC_MGGA_X_SREGTM_V3  =    774
 
