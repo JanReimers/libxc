@@ -14,8 +14,6 @@
   params = (mgga_k_pc07_params * ) (p->params);
 *)
 
-pc07_p := x -> X2S^2*x^2:
-pc07_q := u -> X2S^2*u:
 
 (* Equation (15) redefined with decaying exponentials to avoid inf/inf situations *)
 pc07_fab0 := z -> exp(-params_a_a*params_a_b/z) * (1+exp(-params_a_a/(params_a_a-z)))^params_a_b/(exp(-params_a_a/z) + exp(-params_a_a/(params_a_a-z)))^params_a_b:
@@ -30,13 +28,13 @@ pc07_fab := z -> my_piecewise5(z<=pc07_zlo, 0, z>=pc07_zhi, 1, pc07_fab0( m_min(
 
 (* Equation (7) *)
 pc07_Delta := (x, u) ->
-  8*pc07_q(u)^2/81 - pc07_p(x)*pc07_q(u)/9 + 8*pc07_p(x)^2/243:
+  8*mgga_q(u)^2/81 - mgga_p(x)*mgga_q(u)/9 + 8*mgga_p(x)^2/243:
 
-pc07_f_W    := x -> 5*pc07_p(x)/3:
+pc07_f_W    := x -> 5*mgga_p(x)/3:
 
 (* Equation (8) *)
 pc07_GE4  := (x, u) ->
-  1 + 5*pc07_p(x)/27 + 20*pc07_q(u)/9 + pc07_Delta(x, u):
+  1 + 5*mgga_p(x)/27 + 20*mgga_q(u)/9 + pc07_Delta(x, u):
 
 (* Equation (11) *)
 pc07_GE4_M := (x, u) ->

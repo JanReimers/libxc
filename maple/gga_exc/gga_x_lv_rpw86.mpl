@@ -30,6 +30,6 @@ lv_f0 := s ->
    + enforce_smooth_lr(lv_A, s, lv_cut, 10)
    + enforce_smooth_lr(lv_B, s, lv_cut, 10)*pw86_f0(s):
 
-lv_f  := x -> lv_f0(X2S*x):
+lv_f  := x -> lv_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange(lv_f, rs, z, xs0, xs1):

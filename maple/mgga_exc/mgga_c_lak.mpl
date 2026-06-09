@@ -25,7 +25,7 @@ lak_ac := 10:
 lak_Ax := -3/4 * (3/Pi)^(1/3):
 
 (* SI eq 12 *)
-lak_ec_rszta := (rs, z, xt, a) -> lak_e0(rs, z, XT2S*xt) + (1-lak_fc(rs, a)) * (lak_e1(rs, z, tt(rs, z, xt)) - lak_e0(rs, z, XT2S*xt)) * lak_gnum(XT2S*xt):
+lak_ec_rszta := (rs, z, xt, a) -> lak_e0(rs, z, gga_s_total(xt)) + (1-lak_fc(rs, a)) * (lak_e1(rs, z, tt(rs, z, xt)) - lak_e0(rs, z, gga_s_total(xt))) * lak_gnum(gga_s_total(xt)):
 
 (* SI eq 13 *)
 lak_e0 := (rs, z, s) -> (lak_eclda0(rs) + lak_H0(rs, s))*lak_Gc(z):

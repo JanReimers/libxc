@@ -31,6 +31,6 @@ am05_flaa := s -> (1 + params_a_c*s^2)/(1 + params_a_c*s^2/am05_fb(s)):
 am05_XX           := s -> 1/(1 + params_a_alpha*s^2):
 am05_one_minus_XX := s -> params_a_alpha*s^2/(1 + params_a_alpha*s^2):
 
-am05_f    := x ->  am05_XX(X2S*x) + am05_one_minus_XX(X2S*x)*am05_flaa(X2S*x):
+am05_f    := x ->  am05_XX(gga_s(x)) + am05_one_minus_XX(gga_s(x))*am05_flaa(gga_s(x)):
 
 f := (rs, zeta, xt, xs0, xs1) -> gga_exchange(am05_f, rs, zeta, xs0, xs1):

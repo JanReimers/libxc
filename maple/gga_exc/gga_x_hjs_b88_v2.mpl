@@ -22,4 +22,4 @@ hjs2_xi := 1/(exp(20) - 1):
    the small-argument behaviour is exact. *)
 hjs2_fs := s -> -xc_log1p(xc_expm1(-s)/(1 + hjs2_xi)):
 
-hjs_fx := (rs, z, x) -> hjs_f1(rs, z, hjs2_fs(X2S*x)):
+hjs_fx := (rs, z, x) -> hjs_f1(rs, z, hjs2_fs(gga_s(x))):

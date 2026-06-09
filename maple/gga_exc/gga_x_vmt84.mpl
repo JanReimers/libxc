@@ -21,6 +21,6 @@ $include "gga_x_vmt.mpl"
    so the original `-1 + e` cancellation (which was = expm1(-alpha*s^4))
    is folded into the single expm1 factor. *)
 vmt84_f0 := s -> -xc_expm1(-params_a_alpha*s^4)*(1 - s^2)/s^2:
-vmt84_f  := x -> vmt_f(x) + vmt84_f0(X2S*x):
+vmt84_f  := x -> vmt_f(x) + vmt84_f0(gga_s(x)):
 
 f := (rs, zeta, xt, xs0, xs1) -> gga_exchange(vmt84_f, rs, zeta, xs0, xs1):

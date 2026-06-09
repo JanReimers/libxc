@@ -14,8 +14,6 @@
   params = (mgga_k_lk_params * ) (p->params);
 *)
 
-lk_p := x -> X2S^2*x^2:
-lk_q := u -> X2S^2*u:
 
 (* Equation (10) *)
 lk_delta := (p, q) -> 8/81*q^2 - 1/9*p*q + 8/243*p^2:
@@ -33,7 +31,7 @@ lk_x2 := (p, q) -> 2*(5/27*p)*lk_delta(p,q)/params_a_kappa + (5/27*p)^3/params_a
 
 (* Full functional *)
 lk_f := (x, u) ->
-  lk_f0(lk_x1(lk_p(x),lk_q(u)), lk_x2(lk_p(x),lk_q(u))):
+  lk_f0(lk_x1(mgga_p(x),mgga_q(u)), lk_x2(mgga_p(x),mgga_q(u))):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
   mgga_kinetic(lk_f, rs, z, xs0, xs1, u0, u1):

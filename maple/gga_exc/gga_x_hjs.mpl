@@ -76,6 +76,6 @@ hjs_f1 := (rs, z, s) ->
        /((sqrt(hjs_eta(s) + nu(rs, z)^2) + sqrt(hjs_lambda(s) + nu(rs, z)^2))
          *(nu(rs, z) + sqrt(hjs_lambda(s) + nu(rs, z)^2)))):
 
-hjs_fx := (rs, z, x) -> hjs_f1(rs, z, X2S*x):
+hjs_fx := (rs, z, x) -> hjs_f1(rs, z, gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange_nsp(hjs_fx, rs, z, xs0, xs1):

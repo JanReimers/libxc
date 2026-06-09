@@ -268,6 +268,17 @@ mgga_kinetic := (func, rs, z, xs0, xs1, u0, u1) ->
   + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(xs0, u0))
   + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(xs1, u1)):
 
+# Range-separated (erf-attenuated) exchange.  The per-channel short-range LDA
+# base lda_x_erf_spin(rs, z) is opz_pow_n-safe at full polarization, so unlike
+# the hand-rolled (1+-z)/2 * lda_x_erf_spin(rs*(2/(1-+z))^(1/3), 1) form it has
+# no spurious 1/(1-+z) pole.  Requires lda_x_erf.mpl to be included.
+gga_exchange_erf := (func, rs, z, xs0, xs1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_erf_spin(rs, z_thr( z))*func(xs0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_erf_spin(rs, z_thr(-z))*func(xs1)):
+mgga_exchange_erf := (func, rs, z, xs0, xs1, u0, u1, t0, t1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_erf_spin(rs, z_thr( z))*func(xs0, u0, t0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_erf_spin(rs, z_thr(-z))*func(xs1, u1, t1)):
+
 # This is the Stoll decomposition in our language
 lda_stoll_par  := (lda_func, rs, z) ->
   my_piecewise3(screen_dens_zeta(rs,  z), 0, opz_pow_n(z, 1)/2 * lda_func(rs*2^(1/3)*opz_pow_n(z, -1/3), 1)):
@@ -308,6 +319,12 @@ b94_zab := (cab, f_x, rs, z, xs0, xs1, us0, us1, ts0, ts1) -> cab*(
 
 # Power series often used in mggas
 mgga_w := t -> (K_FACTOR_C - t)/(K_FACTOR_C + t):
+# shared reduced density gradient s = X2S x, its square p = s^2,
+# and reduced Laplacian q = X2S^2 u
+gga_s := x -> X2S*x:
+gga_s_total := xt -> XT2S*xt:
+mgga_p := x -> gga_s(x)^2:
+mgga_q := u -> X2S^2*u:
 mgga_series_w := (a, n, t) -> add(a[i]*mgga_w(t)^(i-1), i=1..n):
 
 # Used in screened functionals

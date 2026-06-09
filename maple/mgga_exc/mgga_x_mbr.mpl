@@ -25,7 +25,7 @@ params_a_at := 0:
 (*Equation 15. The three equations below are from mgga_x_tm.mpl; note
 that the numerical factors in the denominator in eqn 15 just
 correspond to going from 'x' to 's'.*)
-tm_p  := x -> (X2S*x)^2:
+tm_p  := x -> (gga_s(x))^2:
 tm_y  := x -> (2*params_a_lambda - 1)^2 * tm_p(x):
 (* This is tm_f0(x)^2 - 1 from eq. 15 in the paper, with
    tm_f0 = (1 + (700/27)*y + beta*y^2)^(1/10) so that

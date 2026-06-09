@@ -32,4 +32,4 @@ revtca_aa := Pi*(9*Pi/4)^(1/3):
 revtca_fD := (rs, z, s) -> one_minus_z_pow_n(z, 4) + z^4*msinc(revtca_aa*s/rs)^2:
 
 f := (rs, z, xt, xs0, xs1) ->
-  f_tcs(rs, z, xt)*revtca_fD(rs, z, XT2S*xt):
+  f_tcs(rs, z, xt)*revtca_fD(rs, z, gga_s_total(xt)):

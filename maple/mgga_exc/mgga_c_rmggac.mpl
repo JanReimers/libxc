@@ -41,10 +41,10 @@ rmggac_alpha := (z, xt, ts0, ts1) ->
   (t_total(z, ts0, ts1) - xt^2/4)/(2**(1/3)*K_FACTOR_C):
 
 rmggac_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  + scan_e0(rs, z, XT2S*xt)
-      * rmggac_f1(rmggac_alpha(z, xt, ts0, ts1), XT2S*xt)
+  + scan_e0(rs, z, gga_s_total(xt))
+      * rmggac_f1(rmggac_alpha(z, xt, ts0, ts1), gga_s_total(xt))
   + rmggac_eps1(rs, z, tp(rs, z, xt))
-      * rmggac_f2(rmggac_alpha(z, xt, ts0, ts1), XT2S*xt):
+      * rmggac_f2(rmggac_alpha(z, xt, ts0, ts1), gga_s_total(xt)):
 
 (* the functional is written for the other convention for tau *)
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->

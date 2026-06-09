@@ -256,11 +256,11 @@ term1 := (w, s) -> my_piecewise3(
 ):
 
 f_wpbeh0 := (w, s) -> - 8/9 *(
-  term1(w, s) + term2(s) + term3(w, s) + term4(w, s) + term5(w, s)
+  term1(w, s) + term2345_smooth(w, s)
 ):
 
 f_wpbeh := (rs, z, x) ->
-  f_wpbeh0(nu(rs, z), m_max(1e-15, s_scaling_2(X2S*x))):
+  f_wpbeh0(nu(rs, z), m_max(1e-15, s_scaling_2(gga_s(x)))):
 
 f  := (rs, z, xt, xs0, xs1) ->
   gga_exchange_nsp(f_wpbeh, rs, z, xs0, xs1):

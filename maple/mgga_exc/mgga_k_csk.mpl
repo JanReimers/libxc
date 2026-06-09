@@ -14,8 +14,6 @@
   params = (mgga_k_csk_params * )(p->params);
 *)
 
-csk_p := x -> X2S^2*x^2:
-csk_q := u -> X2S^2*u:
 
 (* Equation (21) *)
 csk_z  := (p, q) -> 20/9*q - 40/27*p:
@@ -40,7 +38,7 @@ csk_I := z -> my_piecewise5(
   ):
 
 csk_f := (x, u) -> 
-  csk_f0(csk_p(x), csk_q(u), csk_z(csk_p(x), csk_q(u))):
+  csk_f0(mgga_p(x), mgga_q(u), csk_z(mgga_p(x), mgga_q(u))):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
   mgga_kinetic(csk_f, rs, z, xs0, xs1, u0, u1):

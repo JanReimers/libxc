@@ -21,9 +21,9 @@ rregtm_f2 := a -> rregtm_f2g(rregtm_g(a)):
    (mgga_c_scan reaches the same limits via scan_f_alpha running 1->0; rregtm_f2
    runs 0->1, so the branches sit the other way round.) *)
 rregtm_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  scan_e0(rs, z, XT2S*xt) + rregtm_f2(mgga_alpha_total(z, xt, ts0, ts1))*(
+  scan_e0(rs, z, gga_s_total(xt)) + rregtm_f2(mgga_alpha_total(z, xt, ts0, ts1))*(
     + f_pbe(rs, z, xt, xs0, xs1)
-    - scan_e0(rs, z, XT2S*xt)
+    - scan_e0(rs, z, gga_s_total(xt))
   ):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->

@@ -17,7 +17,7 @@
 
 lspbe_f0 := s -> 1 + params_a_kappa*(params_a_mu*s^2/(params_a_kappa + params_a_mu*s^2))
             - (params_a_kappa+1)*(-xc_expm1(-params_a_alpha*s^2)):
-lspbe_f  := x -> lspbe_f0(X2S*x):
+lspbe_f  := x -> lspbe_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange(lspbe_f, rs, z, xs0, xs1):
 

@@ -16,6 +16,6 @@
 
 (* The m_min avoids divisions by zero *)
 lkt_f0 := s -> 1/cosh(params_a_a * m_min(200, s)) + 5*s^2/3 :
-lkt_f := x -> lkt_f0(X2S*x):
+lkt_f := x -> lkt_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_kinetic(lkt_f, rs, z, xs0, xs1):

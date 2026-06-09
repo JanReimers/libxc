@@ -14,7 +14,6 @@
   params = (mgga_x_scan_params * )(p->params);
 *)
 
-scan_p     := x -> X2S^2*x^2:
 
 (* The interpolating functions are nasty for a -> 1, so we need to
    truncate them. The natural choice is to cut off the functions to
@@ -43,11 +42,11 @@ scan_b2 := sqrt(5913/405000):
 scan_b1 := (511/13500)/(2*scan_b2):
 scan_b3 := 1/2:
 scan_b4 := MU_GE^2/params_a_k1 - 1606/18225 - scan_b1^2:
-scan_y  := (x, a) -> MU_GE*scan_p(x) + scan_b4*scan_p(x)^2*exp(-scan_b4*scan_p(x)/MU_GE)
-  + (scan_b1*scan_p(x) + scan_b2*(1 - a)*exp(-scan_b3*(1 - a)^2))^2:
+scan_y  := (x, a) -> MU_GE*mgga_p(x) + scan_b4*mgga_p(x)^2*exp(-scan_b4*mgga_p(x)/MU_GE)
+  + (scan_b1*mgga_p(x) + scan_b2*(1 - a)*exp(-scan_b3*(1 - a)^2))^2:
 
 scan_a1 := 4.9479:
-scan_gx := x -> -xc_expm1(-scan_a1/sqrt(X2S*x)):
+scan_gx := x -> -xc_expm1(-scan_a1/sqrt(gga_s(x))):
 
 scan_h0x := 1.174:
 scan_f   := (x, u, t) -> (scan_h1x(scan_y(x, mgga_alpha(x, t)))*(1 - scan_f_alpha(mgga_alpha(x, t)))
