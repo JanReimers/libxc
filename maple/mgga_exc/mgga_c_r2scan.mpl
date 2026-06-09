@@ -27,7 +27,6 @@ mgamma := params_a_gamma:
 params_a_dp2 := 0.361:
 
 (* Equation (S6) *)
-r2scan_alpha := (z, xt, ts0, ts1) -> (t_total(z, ts0, ts1) - xt^2/8) / (K_FACTOR_C*t_total(z, 1, 1) + params_a_eta*xt^2/8):
 
 (* Equation (S26) *)
 r2scan_f_alpha_neg := a -> exp(-params_a_c1*a/(1 - a)):
@@ -86,7 +85,7 @@ r2scan_ec0 := (rs, z, s) -> scan_e0(rs, z, s):
 
 (* and the functional itself *)
 r2scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt)) + r2scan_f_alpha(r2scan_alpha(z, xt, ts0, ts1), rscan_fc)*(
+  r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt)) + r2scan_f_alpha(mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta), rscan_fc)*(
     + r2scan_ec0(rs, z, XT2S*xt) - r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt))):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->

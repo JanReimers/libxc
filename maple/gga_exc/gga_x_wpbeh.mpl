@@ -60,7 +60,15 @@ eb1  := w -> my_piecewise3(w < wcutoff, 1.455915450052607, 2):
 aux1 := s -> wpbeh_D + s^2*wpbeh_H(s):
 aux2 := s -> 9*wpbeh_H(s)*s^2/(4*wpbeh_A):
 aux3 := (w, s) -> aux1(s) + w^2:
-aux4 := (w, s) -> s^2*wpbeh_H(s) + eb1(w)*w^2:
+(* aux4 -> 0 only when both s -> 0 and w -> 0 (the omega=0 / PBEh
+   default at vanishing gradient).  There term1's t1 (~ +A/2 E1_scaled(aux5),
+   aux5 ~ aux4) and t10 (~ -A/2 log(aux4/aux6)) each diverge like
+   log(aux4); their sum is finite (the log(aux4) cancels), but evaluated
+   separately they are +inf and -inf -> inf-inf = NaN / -inf.  Floor aux4
+   (as the sibling gga_x_hjs floors its zeta): the floor passes
+   identically through aux5 and aux6, so the cancellation is preserved and
+   the finite limit is recovered. *)
+aux4 := (w, s) -> m_max(s^2*wpbeh_H(s) + eb1(w)*w^2, xc_reduced_floor):
 aux5 := (w, s) -> 9*aux4(w, s)/(4*wpbeh_A):
 aux6 := (w, s) -> wpbeh_D + aux4(w, s):
 
@@ -80,12 +88,30 @@ Ga := s ->
 Gb := s ->
   15*sqrt(Pi)*s^2/(16*aux1(s)^(7/2)):
 
-wpbeh_EGa1 := -0.02628417880:
-wpbeh_EGa2 := -0.07117647788:
-wpbeh_EGa3 :=  0.08534541323:
+wpbeh_EG_orig := s -> -(3*Pi/4 + Ga(s))/Gb(s):
+
+(* The exact EG is 0/0 as s -> 0: Gb ~ s^2/aux1^(7/2) -> 0 while
+   (3*Pi/4 + Ga) -> 0 too (Ga -> -3*Pi/4), so evaluating it directly at
+   small s suffers catastrophic cancellation and division by a vanishing
+   Gb.  Below EGscut use its small-s Taylor expansion instead -- generated
+   here by the Maple pipeline straight from the exact expression rather
+   than hard-coded coefficients:
+     - to_elementary makes xc_erfcx native so series() can resolve the
+       removable s^(-2) singularity;
+     - csgn=1 removes the csgn(s^2) that series() emits because it will
+       not assume the reduced gradient s >= 0 (sqrt(s^2) = |s|);
+     - the parameters are floats, so the limit identity (3*Pi/4+Ga)|_0 = 0
+       only holds to ~1e-9 and series() leaves a spurious ~1e-9/s^2
+       principal part; keep only the non-negative powers (the true
+       expansion is regular at s = 0). *)
+wpbeh_EG_poly := s -> eval(add(
+  coeff(convert(eval(series(to_elementary(wpbeh_EG_orig(st)), st=0, 24),
+    csgn=1), polynom), st, k)*st^k, k=0..22), st=s):
+(* Clamp each branch's argument so the exact form is never evaluated
+   below EGscut (its 0/0 region) nor the polynomial far above it. *)
 wpbeh_EG := s -> my_piecewise3(s > EGscut,
-  -(3*Pi/4 + Ga(s))/Gb(s),
-  wpbeh_EGa1 + wpbeh_EGa2*s^2 + wpbeh_EGa3*s^4
+  wpbeh_EG_orig(m_max(s, EGscut)),
+  wpbeh_EG_poly(m_min(s, EGscut))
 ):
 
 term2 := s-> (
@@ -115,6 +141,46 @@ term5 := (w, s) -> -w^5*(
   + wpbeh_E
   + s^2*wpbeh_EG(s)
 )/(aux1(s)^3*aux3(w, s)^(5/2)):
+
+(* --- small-s stabilisation of the rational (aux1-based) terms ---
+   For s -> 0, aux1 = D + s^2 H(s) rounds to D in double precision
+   (s^2 H ~ 1e-31 is lost against D ~ 0.58), so the (aux1 - D) = s^2 H
+   factors generated in the second derivatives of term2..term5 collapse
+   to 0/0 -> NaN.  This is the HSE03/HSE06 v2sigma2 / v2rhosigma blow-up
+   at small gradient and the long-standing low-sigma crash.
+
+   term2..term5 are rational in s (EG via its polynomial branch, valid
+   below EGscut), so the small-s expansion is an exact, convergent
+   Taylor series (the nearest pole, aux1 = 0, sits at |s| ~ sqrt(D/Ha1)
+   ~ 7.7, so it converges geometrically).  Maple generates it from the
+   explicit-EG-polynomial form; term1 carries the erfcx/E1
+   transcendentals but stays smooth in s^2 and is left direct. *)
+term2345 := (w, s) -> term2(s) + term3(w, s) + term4(w, s) + term5(w, s):
+
+(* series() cannot expand a my_piecewise3, and term2345 carries one
+   through wpbeh_EG (plus the m_max/m_min clamps).  Below the cutoff EG
+   is its polynomial branch, so collapse my_piecewise3 to that branch and
+   the clamps to the identity, leaving a clean rational whose Taylor
+   series is exact.  (wpbeh_EG is the only piecewise inside term2345.) *)
+term2345_series := (w, s) -> eval(convert(series(
+    eval(term2345(w, ss), [my_piecewise3 = ((c, a, b) -> b),
+                           m_min = ((a, b) -> a), m_max = ((a, b) -> a)]),
+    ss=0, 24), polynom), ss=s):
+
+(* Glue: series below the cutoff, original above it; the m_max/m_min
+   clamps keep the unselected branch finite (cf. enforce_smooth_lr).
+   The series (radius ~1.5, set by aux1=0) and the original cross near
+   s ~ 0.7 -- the series accuracy falls toward the radius while the
+   original recovers as the aux1=D absorption eases -- so a cutoff in
+   [0.5, 0.7] maximises the junction match.  Note the junction is
+   ultimately capped at ~7-8 digits because EG_orig itself carries a
+   spurious ~1.2e-9/s^2 (the rounded model constants satisfy the EG
+   constraint 3*Pi/4 + Ga|_0 = 0 only to ~1e-8); the series branch,
+   built on the regular part, is more accurate than that. *)
+wpbeh_scut := 0.5:
+term2345_smooth := (w, s) -> my_piecewise3(s >= wpbeh_scut,
+  term2345(w, m_max(s, wpbeh_scut)),
+  term2345_series(w, m_min(s, wpbeh_scut))):
 
 (* aux4 - aux6 = -D (since aux6 = D + aux4), so at large w both
    saturate to eb1*w^2 and aux4/aux6 -> 1.  Route through xc_log1p

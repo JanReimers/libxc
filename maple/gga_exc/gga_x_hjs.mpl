@@ -23,8 +23,8 @@ hjs_fH := s -> add(params_a_a[i]*s^(1+i), i=1..6)/(1 + add(params_a_b[i]*s^i, i=
 
 (* The m_max functions are necessary as in some cases the arguments of the
    sqrt become negative *)
-hjs_zeta   := s -> m_max(s^2*hjs_fH(s), 1e-10):
-hjs_eta    := s -> m_max(hjs_AA + hjs_zeta(s), 1e-10):
+hjs_zeta   := s -> m_max(s^2*hjs_fH(s), xc_reduced_floor):
+hjs_eta    := s -> m_max(hjs_AA + hjs_zeta(s), xc_reduced_floor):
 hjs_lambda := s -> hjs_DD + hjs_zeta(s):
 (* KEEP IN SYNC: hjs_chi and hjs_one_minus_chi.  Conjugate rationalization
      1 - nu/sqrt(lambda + nu^2) = (sqrt(lambda + nu^2) - nu)/sqrt(lambda + nu^2)

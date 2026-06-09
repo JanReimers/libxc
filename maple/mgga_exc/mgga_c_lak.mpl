@@ -125,7 +125,6 @@ lak_Cma := rs -> lak_Cs0 * (1 + 0.1*rs^0.65) / ( (1 + 0.065*rs^0.9)*(1 + 0.03*rs
 (* Constant in SI main text after eq 62 *)
 lak_Cs0 := -16*Pi*(3*Pi^2)^(1/3)*2.568/(3000*MU_GE):
 
-(* Build the functional *)
-lak_alpha := (z, xt, ts0, ts1) -> (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C * t_total(z, 1, 1)):
-lak_ec := (rs, z, xt, xs0, xs1, ts0, ts1) -> lak_ec_rszta(rs, z, xt, lak_alpha(z, xt, ts0, ts1)):
+(* Build the functional; alpha is the shared mgga_alpha_total from util.mpl *)
+lak_ec := (rs, z, xt, xs0, xs1, ts0, ts1) -> lak_ec_rszta(rs, z, xt, mgga_alpha_total(z, xt, ts0, ts1)):
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) -> lak_ec(rs, z, xt, xs0, xs1, ts0, ts1):

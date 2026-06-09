@@ -145,10 +145,28 @@ coach_uos := (xs0, xs1) ->
 
 (* opposite-spin kinetic variable w = (t_ab - 1)/(t_ab + 1),
    t_ab = (t_a + t_b)/2, t_sigma = tau_sigma^UEG/tau_sigma = K/ts (the
-   ratio is convention-independent).  Multiplied through by 2*ts0*ts1 to
-   clear the 1/ts singularities; this coincides with wB97M-V's wx_os. *)
+   ratio is convention-independent).  This coincides with wB97M-V's wx_os.
+
+   wos is bounded in [-1, 1], but the naive rational form
+     (K*(ts0+ts1) - 2*ts0*ts1)/(K*(ts0+ts1) + 2*ts0*ts1)
+   has numerator and denominator that both scale as ts0*ts1.  When the
+   Legendre polynomials P(n, wos) raise this to a power, the code
+   generator distributes the exponent over the quotient, computing the
+   numerator and denominator powers separately; for a large reduced tau
+   (ts ~ 1e26, e.g. a tiny density with a huge kinetic energy density)
+   ts0*ts1 ~ 1e52 and its high powers overflow the double range, giving
+   inf/inf = NaN even though wos itself is ~ -1.
+
+   Rewrite it via the per-spin bounded quantities
+     p_i = ts_i/(K + ts_i)   in [0, 1),
+     w_i = (K - ts_i)/(K + ts_i) in (-1, 1],
+   so that wos = (p0*w1 + p1*w0)/(p0 + p1), with the base of every power
+   now O(1).  Algebraically identical, but overflow-free. *)
+coach_p  := t -> t/(K_FACTOR_C + t):
+coach_ww := t -> (K_FACTOR_C - t)/(K_FACTOR_C + t):
 coach_wos := (ts0, ts1) ->
-  (K_FACTOR_C*(ts0 + ts1) - 2*ts0*ts1)/(K_FACTOR_C*(ts0 + ts1) + 2*ts0*ts1):
+  (coach_p(ts0)*coach_ww(ts1) + coach_p(ts1)*coach_ww(ts0))
+  /(coach_p(ts0) + coach_p(ts1)):
 
 coach_g_os := (cc, n, ts0, ts1, xs0, xs1) ->
   add(cc[i][1]*P(cc[i][2], coach_wos(ts0, ts1))
