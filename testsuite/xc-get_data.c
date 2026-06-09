@@ -125,7 +125,6 @@ int main(int argc, char *argv[])
 
   if(info->flags & XC_FLAGS_HAVE_EXC){
     const char *format = "%3d: %20s[%2d] = %#19.12E\n";
-    printf(format, 0, "exc", 0, exc);
     printVar(nspin, func.dim.zk, "zk", zk);
     printVar(nspin, func.dim.zk, "exc", exc);
     printf("\n");

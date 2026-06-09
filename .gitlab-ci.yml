@@ -40,6 +40,26 @@ gcc:
       - make check
       - make install
 
+well_behaved:
+    stage: build
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex
+      - autoreconf -i
+      - mkdir build/
+      - cd build/
+      - export CC=gcc
+      - export CFLAGS="-O3 -pipe -Wall"
+      - ../configure --prefix=$HOME --enable-shared
+      - make
+      - make -C testsuite xc-wellbehaved
+      # Sweep every functional over the physical envelope of its reduced
+      # inputs and fail on any non-finite/crashing output, checking all
+      # derivative orders compiled in.  This uses the committed generated
+      # maple2c sources, so they must be regenerated when a functional's
+      # Maple definition changes.
+      - LD_LIBRARY_PATH=src/.libs testsuite/xc-wellbehaved all 100000
+
 valgrind_leak_check:
     stage: build
     script:

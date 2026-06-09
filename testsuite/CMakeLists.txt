@@ -20,3 +20,22 @@ add_test (NAME python-tests
 set_tests_properties(python-tests
     PROPERTIES ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}:$ENV{PYTHONPATH};LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH};XC_TEST_FLAGS=${XC_TEST_FLAGS}")
 endif()
+
+# Host-side C unit tests: special-function accuracy + the public API.
+# Skipped on CUDA/HIP builds, which exercise functional values through the
+# pytest suite (with XC_FLAGS_ON_HOST) instead.
+if(NOT ENABLE_CUDA AND NOT ENABLE_HIP)
+  add_executable(xc-special-functions xc-special-functions.c)
+  add_executable(xc-api xc-api.c)
+  add_executable(xc-distinct xc-distinct.c)
+  set_target_properties(xc-special-functions xc-api xc-distinct
+    PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+  target_include_directories(xc-special-functions PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  add_test(NAME special-functions COMMAND xc-special-functions)
+  add_test(NAME api COMMAND xc-api)
+  add_test(NAME distinct COMMAND xc-distinct)
+  if(BUILD_SHARED_LIBS)
+    set_tests_properties(special-functions api distinct
+      PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH}")
+  endif()
+endif()
