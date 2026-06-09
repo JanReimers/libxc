@@ -138,6 +138,22 @@ get_ext_param(const xc_func_type *func, const double *values, int index)
   return func->ext_params[index];
 }
 
+/* Abort with a clear message when an output is requested (out_ptr != NULL)
+   that the functional does not implement.  Centralises the per-order check
+   shared verbatim by the lda/gga/mgga sanity checks, so the error policy
+   lives in one place. */
+void
+xc_require_implementation(const void *out_ptr, int flags, int have_flag,
+                          const char *fname, const char *deriv)
+{
+  if(out_ptr != NULL && !(flags & have_flag)){
+    fprintf(stderr,
+            "Functional '%s' does not provide an implementation of %s\n",
+            fname, deriv);
+    abort();
+  }
+}
+
 /* Copy n parameters, assumes that p->params is just a series of doubles
    so it can be accessed as a array, and and copies
    ext_params to this. */
@@ -165,6 +181,17 @@ set_ext_params_cpy(xc_func_type *p, const double *ext_params)
   copy_params(p, ext_params, nparams);
 }
 
+/* Each set_ext_params_cpy_<base> copies the leading parameters (all but
+   the NTRAILING consumed by the base setter) and then applies the base
+   setter; generate them from the base + NTRAILING instead of repeating the
+   boilerplate. */
+#define SET_EXT_PARAMS_CPY(base, ntrailing)                                  \
+  void set_ext_params_cpy_##base(xc_func_type *p, const double *ext_params) { \
+    assert(p != NULL);                                                       \
+    copy_params(p, ext_params, p->info->ext_params.n - (ntrailing));         \
+    set_ext_params_##base(p, ext_params);                                    \
+  }
+
 /*
    Copies parameters and sets the screening parameter, which should be
    the last parameter of the functional.
@@ -179,15 +206,7 @@ set_ext_params_omega(xc_func_type *p, const double *ext_params)
   p->cam_omega = get_ext_param(p, ext_params, nparams);
 }
 
-void
-set_ext_params_cpy_omega(xc_func_type *p, const double *ext_params)
-{
-  int nparams;
-  assert(p != NULL);
-  nparams = p->info->ext_params.n - 1;
-  copy_params(p, ext_params, nparams);
-  set_ext_params_omega(p, ext_params);
-}
+SET_EXT_PARAMS_CPY(omega, 1)
 
 /*
    Copies parameters and sets the exact exchange coefficient, which
@@ -203,15 +222,7 @@ set_ext_params_exx(xc_func_type *p, const double *ext_params)
   p->cam_alpha = get_ext_param(p, ext_params, nparams);
 }
 
-void
-set_ext_params_cpy_exx(xc_func_type *p, const double *ext_params)
-{
-  int nparams;
-  assert(p != NULL);
-  nparams = p->info->ext_params.n - 1;
-  copy_params(p, ext_params, nparams);
-  set_ext_params_exx(p, ext_params);
-}
+SET_EXT_PARAMS_CPY(exx, 1)
 
 /*
    Copies parameters and sets the HYB coefficients, which
@@ -229,15 +240,7 @@ set_ext_params_cam(xc_func_type *p, const double *ext_params)
   p->cam_omega = get_ext_param(p, ext_params, nparams + 2);
 }
 
-void
-set_ext_params_cpy_cam(xc_func_type *p, const double *ext_params)
-{
-  int nparams;
-  assert(p != NULL);
-  nparams = p->info->ext_params.n - 3;
-  copy_params(p, ext_params, nparams);
-  set_ext_params_cam(p, ext_params);
-}
+SET_EXT_PARAMS_CPY(cam, 3)
 
 void
 set_ext_params_camy(xc_func_type *p, const double *ext_params)
@@ -265,15 +268,7 @@ set_ext_params_cam_sr(xc_func_type *p, const double *ext_params)
   p->cam_omega = get_ext_param(p, ext_params, nparams + 1);
 }
 
-void
-set_ext_params_cpy_cam_sr(xc_func_type *p, const double *ext_params)
-{
-  int nparams;
-  assert(p != NULL);
-  nparams = p->info->ext_params.n - 2;
-  copy_params(p, ext_params, nparams);
-  set_ext_params_cam_sr(p, ext_params);
-}
+SET_EXT_PARAMS_CPY(cam_sr, 2)
 
 /* Long-range corrected functionals typically only have one parameter: the range separation parameter */
 void
@@ -288,15 +283,7 @@ set_ext_params_lc(xc_func_type *p, const double *ext_params)
   p->cam_omega = get_ext_param(p, ext_params, nparams);
 }
 
-void
-set_ext_params_cpy_lc(xc_func_type *p, const double *ext_params)
-{
-  int nparams;
-  assert(p != NULL);
-  nparams = p->info->ext_params.n - 1;
-  copy_params(p, ext_params, nparams);
-  set_ext_params_lc(p, ext_params);
-}
+SET_EXT_PARAMS_CPY(lc, 1)
 
 void
 set_ext_params_lcy(xc_func_type *p, const double *ext_params)
