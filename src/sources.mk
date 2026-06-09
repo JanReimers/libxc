@@ -305,6 +305,9 @@ libxc_la_FUNC_SOURCES = \
 	mgga_x_sa_tpss.c \
 	mgga_x_scan.c \
 	mgga_x_scanl.c \
+	mgga_x_sregtm_v1.c \
+	mgga_x_sregtm_v2.c \
+	mgga_x_sregtm_v3.c \
 	mgga_x_task.c \
 	mgga_x_tau_hcth.c \
 	mgga_x_tb09.c \
