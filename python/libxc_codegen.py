@@ -1527,12 +1527,19 @@ def _numeric_clean(expr):
     return _numeric_clean_postdiff(_numeric_clean_source(expr))
 
 
-def _emit_with_helpers(exprs, printer, kmap):
+def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     """CSE `exprs` (which may contain helper applications) and return
     (lines, strs): C body lines declaring the CSE temporaries and the
     consolidated helper calls -- scheduled in dependency order so each
     call's arguments are ready -- and the printed C for each input
-    expression."""
+    expression.
+
+    With return_records=True also return (records, red_body): `records`
+    is a list of (chunk_lines, defines, uses) parallel to the emitted
+    declarations -- one per CSE temp or per helper-call array+invocation
+    -- and `red_body` the symbolic reduced expression for each input.
+    These let the caller attach per-statement #ifndef guards by
+    derivative order while keeping the single shared CSE intact."""
     # DiracDelta only arises from differentiating a Heaviside/abs/m_max
     # branch; in the integration context the integrand is smooth on a
     # measure-1 set and the delta-term contribution is zero. Strip it
@@ -1564,6 +1571,7 @@ def _emit_with_helpers(exprs, printer, kmap):
                 if s in temp_names or s.name.startswith("_hc")}
 
     lines = []
+    records = []        # (chunk_lines, defines, uses) parallel to `lines`
     done = set()
     repl_left = list(repl)
     calls_left = list(specs)              # already dependency-ordered
@@ -1576,17 +1584,20 @@ def _emit_with_helpers(exprs, printer, kmap):
                 break
             size = len(_helper_slots(helper, kmap))
             argc = ", ".join(["p"] + [printer.doprint(a) for a in rargs])
-            lines.append(f"  double {arr}[{size}];")
-            lines.append(f"  {helper.name}({argc}, {arr});")
-            for s in range(size):
-                done.add(sp.Symbol(f"{arr}_{s}"))
+            chunk = [f"  double {arr}[{size}];",
+                     f"  {helper.name}({argc}, {arr});"]
+            lines += chunk
+            defs = {sp.Symbol(f"{arr}_{s}") for s in range(size)}
+            records.append((chunk, defs, set(need)))
+            done |= defs
             calls_left.pop(0)
             progressed = True
         still = []
         for sym, sub in repl_left:
             if deps(sub) <= done:
-                lines.append(
-                    f"  const double {sym.name} = {printer.doprint(sub)};")
+                line = f"  const double {sym.name} = {printer.doprint(sub)};"
+                lines.append(line)
+                records.append(([line], {sym}, deps(sub)))
                 done.add(sym)
                 progressed = True
             else:
@@ -1594,15 +1605,29 @@ def _emit_with_helpers(exprs, printer, kmap):
         repl_left = still
         if not progressed:
             raise RuntimeError("helper-call scheduling deadlock")
-    return lines, [printer.doprint(e) for e in red_body]
+    strs = [printer.doprint(e) for e in red_body]
+    if return_records:
+        return lines, strs, records, list(red_body)
+    return lines, strs
 
 
-def _emit_helper_c(h, printer, kmap):
-    """Emit a helper as one inline C routine that computes its value and
-    every derivative up to `max_order` into the `out` array."""
+def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
+    """Emit a helper as one inline C routine computing its value and every
+    derivative slot into `out`.
+
+    A single CSE is kept over all slots (full cross-order sharing). When
+    `guard_kmaps` is given (one helper-order map per top-level derivative
+    order), each declaration and each out[] write is wrapped in
+    `#ifndef XC_DONT_COMPILE_<order>` at the *lowest* order that consumes
+    it, so disabled higher orders drop their code while shared temps are
+    still computed once. This relies on the order macros nesting:
+    disabling order k defines XC_DONT_COMPILE for k and every higher
+    order, so a temp guarded at its lowest consumer order is present
+    whenever any consumer is compiled."""
     argnames = [a.name for a in h.args]
     vname = "f" if "f" not in argnames else "fval"
     slots = _helper_slots(h, kmap)
+    slot_index = {mi: i for i, mi in enumerate(slots)}
     names = []
     for mi in slots:
         dv = [argnames[j] for j, c in enumerate(mi) for _ in range(c)]
@@ -1612,7 +1637,40 @@ def _emit_helper_c(h, printer, kmap):
     # symbolic diff so they may carry the `x/(-x)**(2/3)` form that
     # only powdenest catches.
     exprs = [_numeric_clean_postdiff(h._derivs[mi]) for mi in slots]
-    decl, strs = _emit_with_helpers(exprs, printer, kmap)
+    decl, strs, records, red_body = _emit_with_helpers(
+        exprs, printer, kmap, return_records=True)
+
+    # Lowest top-level derivative order at which each slot is first needed.
+    if guard_kmaps is None:
+        slot_order = {mi: 0 for mi in slots}
+    else:
+        slot_order = {}
+        for order in sorted(guard_kmaps):
+            for mi in _helper_slots(h, guard_kmaps[order]):
+                slot_order.setdefault(mi, order)
+        for mi in slots:
+            slot_order.setdefault(mi, 0)
+
+    # Propagate orders back through the CSE DAG: a temp/call's guard order
+    # is the minimum over the slots and later declarations that consume it.
+    slot_users = {}        # symbol -> slot indices using it
+    for i, rb in enumerate(red_body):
+        for s in rb.free_symbols:
+            slot_users.setdefault(s, set()).add(i)
+    rec_users = {}         # symbol -> record indices using it
+    for k, (_chunk, _defs, uses) in enumerate(records):
+        for s in uses:
+            rec_users.setdefault(s, set()).add(k)
+    rec_order = [0] * len(records)
+    for k in reversed(range(len(records))):
+        _chunk, defs, _uses = records[k]
+        cons = [slot_order[slots[i]] for s in defs for i in slot_users.get(s, ())]
+        cons += [rec_order[j] for s in defs for j in rec_users.get(s, ())]
+        rec_order[k] = min(cons) if cons else 0
+
+    def guard(order):
+        return None if order == 0 else f"XC_DONT_COMPILE_{ORDER_NAMES[order]}"
+
     arg_list = ", ".join(
         ["const xc_func_type *p"]
         + [f"double {a}" for a in argnames]
@@ -1621,13 +1679,23 @@ def _emit_helper_c(h, printer, kmap):
     if getattr(h, "params_struct", None):
         out.append(f"  {h.params_struct} *params = "
                    f"({h.params_struct} *)(p->params);")
-    out += decl
     out.append("")
-    for nm, s in zip(names, strs):
-        out.append(f"  const double {nm} = {s};")
+    for k, (chunk, _defs, _uses) in enumerate(records):
+        g = guard(rec_order[k])
+        if g:
+            out.append(f"#ifndef {g}")
+        out += chunk
+        if g:
+            out.append("#endif")
     out.append("")
-    for i, nm in enumerate(names):
-        out.append(f"  out[{i}] = {nm};")
+    for i, mi in enumerate(slots):
+        g = guard(slot_order[mi])
+        if g:
+            out.append(f"#ifndef {g}")
+        out.append(f"  const double {names[i]} = {strs[i]};")
+        out.append(f"  out[{slot_index[mi]}] = {names[i]};")
+        if g:
+            out.append("#endif")
     out.append("}")
     out.append("")
     return "\n".join(out)
@@ -2485,8 +2553,14 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     # nested inside another can be needed beyond the generation order).
     # Built over every collected helper, and also populates each
     # helper's derivative table -- which the reachability scan needs.
-    kmap = _helper_order_map(_LIBRARY_HELPERS + per_functional_helpers,
-                             max_order)
+    # One map per top-level order lets the helper emitter guard each
+    # statement by the lowest order that needs it; the full-order map
+    # (built last, so the derivative tables end up fully populated) keeps
+    # slot numbering unchanged.
+    helper_pool = _LIBRARY_HELPERS + per_functional_helpers
+    guard_kmaps = {order: _helper_order_map(helper_pool, order)
+                   for order in range(max_order + 1)}
+    kmap = guard_kmaps[max_order]
 
     # Drop helpers unreachable from f (dead code pulled in by include()),
     # then emit the rest callee-before-caller -- namespace order is not
@@ -2532,9 +2606,9 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     out.append("/* ---- helpers ---- */")
     out.append("")
     for h in _LIBRARY_HELPERS:
-        out.append(_emit_helper_c(h, printer, kmap))
+        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     for h in per_functional_helpers:
-        out.append(_emit_helper_c(h, printer, kmap))
+        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
     out.extend(bodies)
