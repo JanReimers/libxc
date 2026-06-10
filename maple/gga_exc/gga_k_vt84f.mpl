@@ -31,7 +31,7 @@ vt84f_f0_series := s -> eval(convert(series(to_elementary(vt84f_f0_orig(st)), st
 vt84f_f0 := s-> my_piecewise3(s <= sqrt(DBL_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(DBL_EPSILON)))):
 
 (* Convert from x to s *)
-vt84f_f := x -> vt84f_f0(X2S*x):
+vt84f_f := x -> vt84f_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) ->
   gga_kinetic(vt84f_f, rs, z, xs0, xs1):

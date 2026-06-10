@@ -355,7 +355,6 @@ xc_functional_key_t xc_functional_keys[] = {
   {"lda_c_bj89", 349},
   {"gga_x_llp", 350},
   {"hyb_gga_xc_cqtp25", 385},
-  {"hyb_gga_xc_opb3lyp", 386},
   {"mgga_c_cc", 387},
   {"mgga_c_ccalda", 388},
   {"hyb_mgga_xc_br3p86", 389},
@@ -707,6 +706,9 @@ xc_functional_key_t xc_functional_keys[] = {
   {"hyb_mgga_x_pi_m06_2x", 769},
   {"mgga_c_pi_m06_2x", 770},
   {"hyb_mgga_xc_coach", 771},
+  {"mgga_x_sregtm_v1", 772},
+  {"mgga_x_sregtm_v2", 773},
+  {"mgga_x_sregtm_v3", 774},
   {"lda_k_gds08_worker", 100001},
 {"", -1}
 };

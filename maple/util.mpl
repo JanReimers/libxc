@@ -71,7 +71,11 @@ to_elementary := proc(expr)
     xc_asinh         = (q -> arcsinh(q)),
     xc_atanh         = (q -> arctanh(q)),
     xc_x_minus_log1p = (q -> q - ln(1 + q)),
-    my_dilog         = (q -> polylog(2, q))
+    my_dilog         = (q -> polylog(2, q)),
+    m_recexp         = (q -> exp(-1/q)),
+    m_one_minus_recexp = (q -> 1 - exp(-1/q)),
+    xc_erfcx         = (q -> exp(q^2)*erfc(q)),
+    xc_E1_scaled     = (q -> exp(q)*Ei(1, q))
   ])
 end proc:
 
@@ -129,8 +133,18 @@ n_total    := rs -> (RS_FACTOR/rs)^DIMENSIONS:
 
 n_spin     := (rs, z) -> simplify((1 + z)*n_total(rs)/2):
 sigma_spin := (rs, z, xs) -> simplify(xs^2*n_spin(rs, z)^(8/3)):
+# total reduced kinetic energy, tau_total/rho_total^(5/3), assembled from
+# the per-spin reduced values ts0, ts1 via the spin-scaling
+# ((1 +- z)/2)^(5/3) = rho_s/rho_total to the 5/3.  That factor is
+# non-analytic at full polarization: its second z-derivative diverges like
+# (1 +- z)^(-1/3) as z -> -+1, so d^2/drho^2 of any functional built on
+# t_total blows up to inf and the codegen's products give 0*inf = NaN at an
+# empty spin channel.  Route the powers through opz_pow_n, which clamps
+# 1 +- z away from 0 (value-identical above p_a_zeta_threshold, finite
+# derivatives below it) -- this fixes the shared one-spin-zero v2rho2 NaN
+# across the meta-GGA correlations.
 t_total    := (z, ts0, ts1) ->
-  (ts0*((1 + z)/2)^(5/3) + ts1*((1 - z)/2)^(5/3)):
+  (ts0*opz_pow_n(z, 5/3) + ts1*opz_pow_n(-z, 5/3))/2^(5/3):
 u_total    := (z, us0, us1) -> t_total(z, us0, us1):
 
 # useful formulas that enter several functionals follow
@@ -170,13 +184,13 @@ one_minus_z_pow_n := proc(z, n) local k;
   end if
 end proc:
 
-# Stable computation of (1 + z)^n - 1 via expm1(n * log1p(z)); avoids
-# the cancellation `(1+small)^n - 1` would suffer near z = 0. The
-# clamp at z -> -1 mirrors opz_pow_n's: the constant `(zeta_thr)^n - 1`
-# branch fires once 1 + z <= zeta_threshold so the floor on the
-# magnitude is the same as opz_pow_n's, which keeps denominator-safety
-# in consumers like alpha_z = 2/(opz_pow_n(z,n) + opz_pow_n(-z,n)).
-opz_pow_n_m1 := (z, n) -> my_piecewise3(1 + z <= p_a_zeta_threshold, (p_a_zeta_threshold)^n - 1, xc_expm1(n*xc_log1p(z))):
+# (1 + z)^n - 1 via expm1(n*log1p(z)), cancellation-free near z = 0.  The
+# m_max clamps the log1p argument at the piecewise boundary: it only acts
+# where the constant branch is already selected (value unchanged), but
+# stops maple2c's CSE from hoisting the unselected log1p(-1) = -inf and
+# 1/(1+z) = inf (at full polarization z -> -1) into the derivatives -- the
+# shared meta-GGA full-polarization v2rho2 NaN via the PW92 f_zeta.
+opz_pow_n_m1 := (z, n) -> my_piecewise3(1 + z <= p_a_zeta_threshold, (p_a_zeta_threshold)^n - 1, xc_expm1(n*xc_log1p(m_max(z, p_a_zeta_threshold - 1)))):
 
 # See Eq. (9) of Perdew1992_13244. Written as the sum of two
 # (1 +- z)^n - 1 contributions so f_zeta(0) = 0 is exact in
@@ -254,6 +268,17 @@ mgga_kinetic := (func, rs, z, xs0, xs1, u0, u1) ->
   + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(xs0, u0))
   + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(xs1, u1)):
 
+# Range-separated (erf-attenuated) exchange.  The per-channel short-range LDA
+# base lda_x_erf_spin(rs, z) is opz_pow_n-safe at full polarization, so unlike
+# the hand-rolled (1+-z)/2 * lda_x_erf_spin(rs*(2/(1-+z))^(1/3), 1) form it has
+# no spurious 1/(1-+z) pole.  Requires lda_x_erf.mpl to be included.
+gga_exchange_erf := (func, rs, z, xs0, xs1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_erf_spin(rs, z_thr( z))*func(xs0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_erf_spin(rs, z_thr(-z))*func(xs1)):
+mgga_exchange_erf := (func, rs, z, xs0, xs1, u0, u1, t0, t1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_erf_spin(rs, z_thr( z))*func(xs0, u0, t0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_erf_spin(rs, z_thr(-z))*func(xs1, u1, t1)):
+
 # This is the Stoll decomposition in our language
 lda_stoll_par  := (lda_func, rs, z) ->
   my_piecewise3(screen_dens_zeta(rs,  z), 0, opz_pow_n(z, 1)/2 * lda_func(rs*2^(1/3)*opz_pow_n(z, -1/3), 1)):
@@ -294,11 +319,58 @@ b94_zab := (cab, f_x, rs, z, xs0, xs1, us0, us1, ts0, ts1) -> cab*(
 
 # Power series often used in mggas
 mgga_w := t -> (K_FACTOR_C - t)/(K_FACTOR_C + t):
+# shared reduced density gradient s = X2S x, its square p = s^2,
+# and reduced Laplacian q = X2S^2 u
+gga_s := x -> X2S*x:
+gga_s_total := xt -> XT2S*xt:
+mgga_p := x -> gga_s(x)^2:
+mgga_q := u -> X2S^2*u:
 mgga_series_w := (a, n, t) -> add(a[i]*mgga_w(t)^(i-1), i=1..n):
 
 # Used in screened functionals
 kF := (rs, z) -> (3*Pi^2)^(1/3) * opz_pow_n(z,1/3) * RS_FACTOR/rs:
 nu := (rs, z) -> p_a_cam_omega/kF(rs, z):
+
+(* Precision-relative floor for a vanishing reduced quantity that then
+   feeds a log / division / sqrt (so it must stay strictly positive, with
+   enough digits left after any cancellation, yet large enough that its
+   inverse powers in up to 4th derivatives do not overflow).  This
+   replaces hard-coded ~1e-10 floors, which silently assume double
+   precision and would not scale to higher precision (task #31):
+   DBL_EPSILON^(2/3) is ~3.7e-11 in double and shrinks with the working
+   precision.  (1/floor^5 ~ 1e52 << DBL_MAX, so safe through 4th order.) *)
+xc_reduced_floor := DBL_EPSILON^(2/3):
+
+(* meta-GGA iso-orbital indicator alpha = (tau - tau_W)/tau_unif, in
+   libxc reduced units tau_W -> x^2/8, tau_unif -> K_FACTOR_C.  Arises in
+   many functionals (TPSS-, SCAN-, MS-type, ...).  mgga_alpha_reg uses the
+   regularized denominator K_FACTOR_C + eta*x^2/8 (the "l"/regularized
+   variants).  These give the bare definition; a nonnegativity safeguard
+   (e.g. m_max(0, .)) or a magnitude clamp is the caller's choice, since
+   different functionals need different guards. *)
+mgga_alpha     := (x, t)      -> (t - x^2/8)/K_FACTOR_C:
+mgga_alpha_reg := (x, t, eta) -> (t - x^2/8)/(K_FACTOR_C + eta*x^2/8):
+(* nonnegativity-safeguarded form (LAK/TASK family): (t/K)*(1 - x^2/(8t))
+   = mgga_alpha, but with the Fermi-hole-curvature factor floored so alpha
+   stays positive when x^2/8 > t.  (Floor is the precision-relative
+   xc_reduced_floor.)
+   TODO: this in-functional floor enforces the same constraint as the
+   harness XC_FLAGS_ENFORCE_FHC flag (which clamps sigma to 8*rho*tau so
+   that 1 - x^2/(8t) >= 0; used e.g. by mgga_x_sa_tpss).  Compare the two
+   approaches and pick one consistently -- ideally route all alpha >= 0
+   needs through the FHC enforcement rather than per-functional floors. *)
+mgga_alpha_safe := (x, t) -> (t/K_FACTOR_C)*m_max(1 - x^2/(8*t), xc_reduced_floor):
+
+(* Spin-resolved (total) form used by the meta-GGA correlations: tau and
+   tau_unif are summed over spin via t_total, with the reduced total
+   gradient xt.  mgga_alpha_total_reg adds the regularized denominator. *)
+mgga_alpha_total     := (z, xt, ts0, ts1)      -> (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C*t_total(z, 1, 1)):
+mgga_alpha_total_reg := (z, xt, ts0, ts1, eta) -> (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C*t_total(z, 1, 1) + eta*xt^2/8):
+
+(* B97-type bounded reduced-gradient variable u = gamma s^2/(1 + gamma s^2)
+   in [0, 1).  Shared by the B97 family (b97, b97mv), MN12, tau-HCTH, N12;
+   each binds its own gamma. *)
+b97_u := (mgamma, x) -> mgamma*x^2/(1 + mgamma*x^2):
 
 
 (* Maple 2020 has a bug where series aren't computed to the order requested; this circumvents that *)

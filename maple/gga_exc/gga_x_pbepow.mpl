@@ -20,6 +20,6 @@ pbepow_m     := 100.0:
    is summed analytically and simplified *)
 pbepow_f0 := s -> 1 - pbepow_mu*s^2 * ( ((pbepow_m * pbepow_mu * s^2) / (pbepow_m * pbepow_mu * s^2 + pbepow_kappa))^pbepow_m - 1):
 
-pbepow_f  := x -> pbepow_f0(X2S*x):
+pbepow_f  := x -> pbepow_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange(pbepow_f, rs, z, xs0, xs1):

@@ -33,6 +33,6 @@ eel_atilde := a -> params_a_a0 * tanh(a / params_a_a0):
 eel_Fx := (s,a) -> eel_k(params_a_a0)*(eel_G(s^2 + 3*eel_atilde(a)/5) - eel_G(s^2)) + eel_G(s^2):
 
 (* Conversion to libxc parameters *)
-eel_f   := (x, u, t) -> eel_Fx(X2S*x, scan_alpha(x,t)):
+eel_f   := (x, u, t) -> eel_Fx(gga_s(x), mgga_alpha(x,t)):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) -> mgga_exchange(eel_f, rs, z, xs0, xs1, u0, u1, t0, t1):

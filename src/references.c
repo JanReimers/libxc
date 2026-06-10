@@ -1987,6 +1987,13 @@ func_reference_type xc_ref_Patra2020_184112 = {
   "Patra2020_184112"
 };
 
+func_reference_type xc_ref_Francisco2023_214102 = {
+  "H. Francisco, A. C. Cancio, and S. B. Trickey,  J. Chem. Phys. 159, 214102 (2023)",
+  "10.1063/5.0167868",
+  "@article{Francisco2023_214102,\n  author = {Francisco, H. and Cancio, A. C. and Trickey, S. B.},\n  title = {Reworking the {Tao}--{Mo} exchange-correlation functional. {I}. Reconsideration and simplification},\n  journal = {J. Chem. Phys.},\n  volume = {159},\n  number = {21},\n  pages = {214102},\n  year = {2023},\n  doi = {10.1063/5.0167868},\n  url = {https://doi.org/10.1063/5.0167868}\n}\n",
+  "Francisco2023_214102"
+};
+
 func_reference_type xc_ref_Paziani2006_155111 = {
   "S. Paziani, S. Moroni, P. Gori-Giorgi, and G. B. Bachelet,  Phys. Rev. B 73, 155111 (2006)",
   "10.1103/PhysRevB.73.155111",

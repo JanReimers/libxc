@@ -102,7 +102,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_hse03 = {
   "HSE03",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Heyd2003_8207, &xc_ref_Heyd2006_219906, NULL, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC, /* wpbeh is order 2 */
   1e-15,
   {HSE03_N_PAR, hse03_names, hse03_desc, hse03_values, hse03_set_ext_params},
   hyb_gga_xc_hse_init, NULL,
@@ -118,7 +118,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_hse06 = {
   "HSE06",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Heyd2003_8207, &xc_ref_Heyd2006_219906, &xc_ref_Krukau2006_224106, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC, /* wpbeh is order 2 */
   1e-15,
   {HSE03_N_PAR, hse03_names, hse03_desc, hse06_values, hse03_set_ext_params},
   hyb_gga_xc_hse_init, NULL,
@@ -134,7 +134,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_hse12 = {
   "HSE12",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Moussa2012_204117, NULL, NULL, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC, /* wpbeh is order 2 */
   1e-15,
   {HSE03_N_PAR, hse03_names, hse03_desc, hse12_values, hse03_set_ext_params},
   hyb_gga_xc_hse_init, NULL,
@@ -150,7 +150,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_hse12s = {
   "HSE12 (short-range version)",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Moussa2012_204117, NULL, NULL, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC, /* wpbeh is order 2 */
   1e-15,
   {HSE03_N_PAR, hse03_names, hse03_desc, hse12s_values, hse03_set_ext_params},
   hyb_gga_xc_hse_init,
@@ -247,7 +247,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_lc_wpbe = {
   "Long-range corrected PBE (LC-wPBE) by Vydrov and Scuseria",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Vydrov2006_234109, NULL, NULL, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D | XC_FLAGS_HYB_CAM | XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC, /* wpbeh is order 2 */
   1e-15,
   {LRC_N_PAR, lrc_names, lrc_desc, par_lc_wpbe, lrc_set_ext_params},
   hyb_gga_xc_lc_wpbe_init, NULL,

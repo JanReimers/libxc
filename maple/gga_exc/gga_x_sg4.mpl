@@ -29,6 +29,6 @@ sg4_f0 := s -> 1
    + sg4_mu1*s^2*(1 + sg4_A(s) + sg4_A(s)^2 + sg4_A(s)^3)
               / (1 + sg4_A(s) + sg4_A(s)^2 + sg4_A(s)^3 + sg4_A(s)^4)
    + sg4_mu2*s^2/(1 + sg4_mu2*s^2/sg4_k2):
-sg4_f:= x -> sg4_f0(X2S*x):
+sg4_f:= x -> sg4_f0(gga_s(x)):
 
 f := (rs, zeta, xt, xs0, xs1) -> gga_exchange(sg4_f, rs, zeta, xs0, xs1):

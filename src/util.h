@@ -382,6 +382,8 @@ void xc_hyb_init_camg(xc_func_type *p, double alpha, double beta, double omega);
 const char *get_kind(const xc_func_type *func);
 const char *get_family(const xc_func_type *func);
 double get_ext_param(const xc_func_type *func, const double *values, int index);
+void xc_require_implementation(const void *out_ptr, int flags, int have_flag,
+                               const char *fname, const char *deriv);
 void set_ext_params_cpy  (xc_func_type *p, const double *ext_params);
 void set_ext_params_omega(xc_func_type *p, const double *ext_params);
 void set_ext_params_cpy_omega(xc_func_type *p, const double *ext_params);

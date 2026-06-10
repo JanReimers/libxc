@@ -67,6 +67,10 @@ Makefile.in
 # /testsuite/
 /testsuite/.deps
 /testsuite/xc-get_data
+/testsuite/xc-wellbehaved
+/testsuite/xc-special-functions
+/testsuite/xc-api
+/testsuite/xc-distinct
 /testsuite/xc-consistency
 /testsuite/xc-regression
 /testsuite/xc-error

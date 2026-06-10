@@ -36,13 +36,23 @@ gga_order_4 = \
   gga_x_q2d.mpl gga_x_rge2.mpl gga_x_rpbe.mpl gga_x_s12.mpl \
   gga_x_sfat.mpl gga_x_sfat_pbe.mpl gga_x_sg4.mpl gga_x_sogga11.mpl \
   gga_x_ssb_sw.mpl gga_x_vmt.mpl gga_x_vmt84.mpl gga_x_wc.mpl \
-  gga_x_wpbeh.mpl gga_xc_b97.mpl gga_xc_th1.mpl gga_xc_th2.mpl \
+  gga_xc_b97.mpl gga_xc_th1.mpl gga_xc_th2.mpl \
   gga_xc_th3.mpl hyb_gga_x_cam_s12.mpl hyb_gga_xc_case21.mpl hyb_gga_xc_wb97.mpl
 
-dist_noinst_SCRIPTS = $(gga_order_4)
+# wpbeh is only C0 at its w=wcutoff / floor junctions and its model
+# constants are self-consistent only to ~1e-8, so derivatives above 2nd
+# order are not meaningful (and order-4 codegen is pathologically slow).
+gga_order_2 = \
+  gga_x_wpbeh.mpl
+
+dist_noinst_SCRIPTS = $(gga_order_4) $(gga_order_2)
 
 maple2c:
 	@for funct in $(gga_order_4); do \
 	  echo Processing: $${funct%.*}; \
     $(top_srcdir)/scripts/maple2c.py --srcdir $(top_srcdir) --functional $${funct%.*} --maxorder 4; \
+	done
+	@for funct in $(gga_order_2); do \
+	  echo Processing: $${funct%.*}; \
+    $(top_srcdir)/scripts/maple2c.py --srcdir $(top_srcdir) --functional $${funct%.*} --maxorder 2; \
 	done

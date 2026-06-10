@@ -42,18 +42,18 @@ coach_gamma_x  := 0.004:
 coach_gamma_ss := 0.01:
 coach_gamma_os := 0.006:
 
-(* finite-domain map of the reduced gradient, u = g s^2/(1 + g s^2),
-   with s_sigma = xs = |grad rho_sigma|/rho_sigma^(4/3). *)
-coach_u := (mgamma, xs) -> mgamma*xs^2/(1 + mgamma*xs^2):
-
 (* SCAN non-uniform-scaling-correction (NUSC) factor on exchange,
    g_x(s) = 1 - exp(-a1 s^(-1/2)) with a1 = 13.815 and s = xs (eq. 33).
    This multiplies the SR-LDA exchange enhancement to enforce the
    non-uniform density-scaling constraint; it suppresses exchange in the
    large-gradient (low-density) tails.  Uses the guarded, cancellation-
    free m_one_minus_recexp (1 - exp(-1/x)) with x = sqrt(xs)/a1, so
-   1/x = a1/sqrt(xs). *)
-coach_nusc := xs -> m_one_minus_recexp(sqrt(xs)/13.815):
+   1/x = a1/sqrt(xs).  The outer sqrt gives dx/dxs = 1/(2 a1 sqrt(xs)) ->
+   infinity at xs = 0 (empty channel at full polarization), leaking
+   0*infinity into fxc.  mgga_exchange_erf fixes the LDA-base spin scaling
+   but not this enhancement-side singularity, so floor xs at xc_reduced_floor
+   here (verified: dropping it reintroduces the full-polarization fxc NaN). *)
+coach_nusc := xs -> m_one_minus_recexp(sqrt(m_max(xs, xc_reduced_floor))/13.815):
 
 (* iso-orbital indicator beta = (tau - tau_W)/(tau + tau_UEG).  libxc
    uses the tau = (1/2) sum |grad phi|^2 convention, so in the reduced
@@ -75,9 +75,8 @@ coach_v    := (xs, ts) -> 2*coach_beta(xs, ts) - 1:
    enters through the SCAN reduced gradient inside tt(rs, z, xt).  The
    1 - g and w1 terms are written through expm1/log1p. *)
 coach_w1          := (rs, z)    -> xc_expm1(-f_pw(rs, z)/(mgamma*mphi(z)^3)):
-coach_one_minus_g := (rs, z, t) -> -xc_expm1(-(1/4)*xc_log1p(4*A(rs, z, t)*t^2)):
 coach_H1          := (rs, z, t) ->
-  mgamma*mphi(z)^3*xc_log1p(coach_w1(rs, z)*coach_one_minus_g(rs, z, t)):
+  mgamma*mphi(z)^3*xc_log1p(coach_w1(rs, z)*scan_e0_one_minus_g(rs, z, t)):
 coach_ec1 := (rs, z, xt, xs0, xs1) ->
   f_pw(rs, z) + coach_H1(rs, z, tt(rs, z, xt)):
 
@@ -137,7 +136,7 @@ coach_nos := 23:
 (* ----- fitting factors ----- *)
 (* exchange / same-spin: Legendre in v, monomial in u *)
 coach_g_lv := (mgamma, cc, n, xs, ts) ->
-  add(cc[i][1]*P(cc[i][2], coach_v(xs, ts))*coach_u(mgamma, xs)^cc[i][3], i=1..n):
+  add(cc[i][1]*P(cc[i][2], coach_v(xs, ts))*b97_u(mgamma, xs)^cc[i][3], i=1..n):
 
 (* opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2 *)
 coach_uos := (xs0, xs1) ->
@@ -145,28 +144,52 @@ coach_uos := (xs0, xs1) ->
 
 (* opposite-spin kinetic variable w = (t_ab - 1)/(t_ab + 1),
    t_ab = (t_a + t_b)/2, t_sigma = tau_sigma^UEG/tau_sigma = K/ts (the
-   ratio is convention-independent).  Multiplied through by 2*ts0*ts1 to
-   clear the 1/ts singularities; this coincides with wB97M-V's wx_os. *)
+   ratio is convention-independent).  This coincides with wB97M-V's wx_os.
+
+   wos is bounded in [-1, 1], but the naive rational form
+     (K*(ts0+ts1) - 2*ts0*ts1)/(K*(ts0+ts1) + 2*ts0*ts1)
+   has numerator and denominator that both scale as ts0*ts1.  When the
+   Legendre polynomials P(n, wos) raise this to a power, the code
+   generator distributes the exponent over the quotient, computing the
+   numerator and denominator powers separately; for a large reduced tau
+   (ts ~ 1e26, e.g. a tiny density with a huge kinetic energy density)
+   ts0*ts1 ~ 1e52 and its high powers overflow the double range, giving
+   inf/inf = NaN even though wos itself is ~ -1.
+
+   Rewrite it via the per-spin bounded quantities
+     p_i = ts_i/(K + ts_i)   in [0, 1),
+     w_i = (K - ts_i)/(K + ts_i) in (-1, 1],
+   so that wos = (p0*w1 + p1*w0)/(p0 + p1), with the base of every power
+   now O(1).  Algebraically identical, but overflow-free. *)
+coach_p  := t -> t/(K_FACTOR_C + t):
 coach_wos := (ts0, ts1) ->
-  (K_FACTOR_C*(ts0 + ts1) - 2*ts0*ts1)/(K_FACTOR_C*(ts0 + ts1) + 2*ts0*ts1):
+  (coach_p(ts0)*mgga_w(ts1) + coach_p(ts1)*mgga_w(ts0))
+  /(coach_p(ts0) + coach_p(ts1)):
 
 coach_g_os := (cc, n, ts0, ts1, xs0, xs1) ->
   add(cc[i][1]*P(cc[i][2], coach_wos(ts0, ts1))
       *P(cc[i][3], coach_uos(xs0, xs1)), i=1..n):
 
-(* ----- exchange: full short-range LDA exchange times g_x ----- *)
+(* ----- exchange: short-range LDA exchange (spin-scaled via mgga_exchange_erf)
+   times the B97-type g_x and the NUSC factor ----- *)
+coach_fx_enh := (xs, u, ts) ->
+  coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs, ts) * coach_nusc(xs):
 coach_fx := (rs, z, xs0, xs1, ts0, ts1) ->
-  + my_piecewise3(screen_dens_zeta(rs,  z), 0, (1 + z)/2 * lda_x_erf_spin(rs*(2/(1 + z))^(1/3), 1)
-      * coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs0, ts0) * coach_nusc(xs0))
-  + my_piecewise3(screen_dens_zeta(rs, -z), 0, (1 - z)/2 * lda_x_erf_spin(rs*(2/(1 - z))^(1/3), 1)
-      * coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs1, ts1) * coach_nusc(xs1)):
+  mgga_exchange_erf(coach_fx_enh, rs, z, xs0, xs1, 0, 0, ts0, ts1):
 
 (* ----- same-spin correlation: Stoll parallel base, SCC factor 2 beta ----- *)
+(* Screen each per-spin term as a whole.  gga_stoll_par screens itself, but the
+   2 beta and g_lv factors multiply it from outside; at an empty spin channel
+   their reduced-gradient derivatives diverge, so the screened product is 0*NaN
+   in fxc.  Wrapping the full term in the density screen masks the empty channel,
+   exactly as mgga_exchange does for the coach_fx exchange term. *)
 coach_fss := (rs, z, xs0, xs1, ts0, ts1) ->
-  + gga_stoll_par(coach_ec1, rs,  z, xs0,  1)
-      * (2*coach_beta(xs0, ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0, ts0)
-  + gga_stoll_par(coach_ec1, rs, -z, xs1, -1)
-      * (2*coach_beta(xs1, ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1, ts1):
+  + my_piecewise3(screen_dens_zeta(rs,  z), 0,
+      gga_stoll_par(coach_ec1, rs,  z, xs0,  1)
+      * (2*coach_beta(xs0, ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0, ts0))
+  + my_piecewise3(screen_dens_zeta(rs, -z), 0,
+      gga_stoll_par(coach_ec1, rs, -z, xs1, -1)
+      * (2*coach_beta(xs1, ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1, ts1)):
 
 (* ----- opposite-spin correlation: Stoll perpendicular base ----- *)
 coach_ec_os := (rs, z, xt, xs0, xs1) ->

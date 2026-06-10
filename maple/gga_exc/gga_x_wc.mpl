@@ -20,6 +20,6 @@ wc_kappa := KAPPA_PBE:
 wc_f0_aux_m_kappa := s -> MU_GE * s^2 + (wc_mu - MU_GE) * s^2 * exp(-s^2) + xc_log1p(wc_c * s^4):
 wc_f0_aux         := s -> wc_kappa + wc_f0_aux_m_kappa(s):
 wc_f0             := s -> 1 + wc_kappa*wc_f0_aux_m_kappa(s)/wc_f0_aux(s):
-wc_f   := x -> wc_f0(X2S*x):
+wc_f   := x -> wc_f0(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange(wc_f, rs, z, xs0, xs1):

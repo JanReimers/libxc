@@ -28,6 +28,6 @@ pw91_num := s -> (params_a_c + params_a_d*exp(-params_a_alpha*s^2))*s^2
          - params_a_f*s^params_a_expo:
 pw91_den := s -> 1 + s*params_a_a*xc_asinh(params_a_b*s) + params_a_f*s^params_a_expo:
 
-pw91_f  := x -> 1 + pw91_num(X2S*x)/pw91_den(X2S*x):
+pw91_f  := x -> 1 + pw91_num(gga_s(x))/pw91_den(gga_s(x)):
 
 f := (rs, z, xt, xs0, xs1) -> gga_exchange(pw91_f, rs, z, xs0, xs1):

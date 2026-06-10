@@ -43,14 +43,13 @@ scan_H0 := (rs, s) ->
 scan_e0 := (rs, z, s) ->
   (scan_eclda0(rs) + scan_H0(rs, s))*scan_Gc(z):
 
-scan_alpha := (z, xt, ts0, ts1) ->
-  (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C*t_total(z, 1, 1)):
+(* alpha is the shared mgga_alpha_total from util.mpl *)
 
 (* parameters of f_alpha are baked above, before the $include's *)
 
 scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(scan_alpha(z, xt, ts0, ts1))*(
-    + scan_e0(rs, z, XT2S*xt)
+  f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(mgga_alpha_total(z, xt, ts0, ts1))*(
+    + scan_e0(rs, z, gga_s_total(xt))
     - f_pbe(rs, z, xt, xs0, xs1)
   ):
 

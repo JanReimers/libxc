@@ -20,6 +20,6 @@
    so the `1 - close-to-1` cancellation when c3 is close to 1 and the
    exponent argument is large/negative is gone. *)
 f_ccdf  := (rs, z, xt, xs0, xs1) ->
-  params_a_c1 / (1 + params_a_c2*n_total(rs)^(-1/3)) * ((1 - params_a_c3) + exp(-params_a_c4*(XT2S*xt - params_a_c5)))/(1 + exp(-params_a_c4*(XT2S*xt - params_a_c5))):
+  params_a_c1 / (1 + params_a_c2*n_total(rs)^(-1/3)) * ((1 - params_a_c3) + exp(-params_a_c4*(gga_s_total(xt) - params_a_c5)))/(1 + exp(-params_a_c4*(gga_s_total(xt) - params_a_c5))):
 
 f  := (rs, z, xt, xs0, xs1) -> f_ccdf(rs, z, xt, xs0, xs1):

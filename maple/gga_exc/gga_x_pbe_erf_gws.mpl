@@ -29,7 +29,16 @@ pbe_x_erf_gws_c4_b := x -> x^2*(-3 - 24*x^2 + 32*x^4 + 8*x*sqrt(Pi)*erf(1/(2*x))
 
 (* rewrite eq. (4) in terms of exp(-1/(4 mu^2)) so we can screen the ill-behaving term *)
 invexp_b := mu_t -> m_recexp(4*(mu_t)^2):
-pbe_x_erf_gws_b := mu_t -> ( -pbe_x_erf_gws_c1_b(mu_t)*invexp_b(mu_t) + pbe_x_erf_gws_c2_b(mu_t) )/( pbe_x_erf_gws_c3_b(mu_t)*invexp_b(mu_t) + 54*pbe_x_erf_gws_c4_b(mu_t) ):
+(* the same factor in closed (native exp) form; m_recexp is the guarded
+   version of this, but series() cannot expand m_recexp's piecewise body,
+   so the large-mu_t expansion uses this form *)
+invexp_b_closed := mu_t -> exp(-1/(4*(mu_t)^2)):
+(* b as a function of mu_t and the value of the exp(-1/(4 mu^2)) factor,
+   so the same formula serves both the runtime form (guarded m_recexp)
+   and the large-mu_t series (native exp, which series() can expand --
+   m_recexp evaluates to a piecewise that it cannot). *)
+pbe_x_erf_gws_bb := (mu_t, ie) -> ( -pbe_x_erf_gws_c1_b(mu_t)*ie + pbe_x_erf_gws_c2_b(mu_t) )/( pbe_x_erf_gws_c3_b(mu_t)*ie + 54*pbe_x_erf_gws_c4_b(mu_t) ):
+pbe_x_erf_gws_b := mu_t -> pbe_x_erf_gws_bb(mu_t, invexp_b(mu_t)):
 
 (*
  special case b(0) == 7/81
@@ -55,8 +64,35 @@ pbe_x_erf_gws_kappa_fx := (rs,z) -> params_a_kappa: (* we may want to extent thi
 pbe_x_erf_gws_x_b_orig := params_a_b_PBE:
 pbe_x_erf_gws_ax := params_a_ax:
 
+(* For large mu_t the denominator of pbe_x_erf_gws_b,
+     c3*exp(-1/(4 mu^2)) + 54*c4,
+   is the difference of two terms that both grow like mu^6 but nearly
+   cancel (the true b is O(1/mu^2)).  At very low densities mu_t = nu/2
+   becomes large (~1e2 and beyond): the two ~mu^6 terms reach ~1e36 and
+   cancel away every available digit, so b is computed as a spurious
+   infinity, which multiplied by the underflowed exp(-ax mu^2) factor
+   gives inf*0 = NaN.
+
+   Replace the large-mu_t branch by the Maple-generated, cancellation-free
+   expansion of b for large mu_t, glued to the guarded m_recexp form below
+   the cutoff.  b is actually analytic at mu_t = infinity (the 1/mu_t^6
+   numerator/denominator parts cancel, b -> 1/(72 mu_t^2)), so expand via
+   the substitution mu_t = 1/u and an ordinary Taylor series at u = 0
+   (asympt at infinity fails on the erf/exp combination); to_elementary
+   turns the inert m_recexp into native exp so series() can expand it.
+   The branches clamp their argument with m_max/m_min so neither is
+   evaluated in the diverging region (cf. enforce_smooth_lr). *)
+pbe_x_erf_gws_b_asymp := a ->
+  eval(convert(series(pbe_x_erf_gws_bb(1/u, invexp_b_closed(1/u)), u=0, 18),
+    polynom), u=1/a):
+
+pbe_x_erf_gws_b_smooth := mu_t -> my_piecewise3(mu_t >= 2,
+  pbe_x_erf_gws_b_asymp(m_max(mu_t, 2)),
+  pbe_x_erf_gws_b(m_min(mu_t, 2))):
+
 (* modified b from eq. (5) *)
-pbe_x_erf_gws_b_mod := mu_t -> pbe_x_erf_gws_x_b_orig/pbe_x_erf_gws_b_piece0 * pbe_x_erf_gws_b(mu_t) * exp(-pbe_x_erf_gws_ax*mu_t^2):
+pbe_x_erf_gws_b_mod := mu_t -> pbe_x_erf_gws_x_b_orig/pbe_x_erf_gws_b_piece0
+  * pbe_x_erf_gws_b_smooth(mu_t) * exp(-pbe_x_erf_gws_ax*mu_t^2):
 
 # we emplow nu/2 (spin-nu) instead of nu
 nu_2 := (rs,z) -> nu(rs,z)/2:

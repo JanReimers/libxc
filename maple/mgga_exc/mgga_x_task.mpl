@@ -14,7 +14,6 @@
   params = (mgga_x_task_params * )(p->params);
 *)
 
-task_alpha := (x, t) -> (t/K_FACTOR_C) * m_max(1 - x^2/(8*t), 1e-10):
 
 task_gx := x -> m_one_minus_recexp(x^(1/4)/params_a_task_c):
 
@@ -29,7 +28,7 @@ task_fx  := r -> expand(add(params_a_task_bnu[i+1]*ChebyshevT(i, (r - 1)/(r + 1)
 task_f0 := (s, a) -> params_a_task_h0x*task_gx(s^2) +
   (1.0 - task_fx(a))*(task_hx1(s^2) - params_a_task_h0x)*task_gx(s^2)^params_a_task_d:
 
-task_f := (x, u, t) -> task_f0(X2S*x, task_alpha(x, t)):
+task_f := (x, u, t) -> task_f0(gga_s(x), mgga_alpha_safe(x, t)):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
   mgga_exchange(task_f, rs, z, xs0, xs1, u0, u1, t0, t1):
