@@ -79,7 +79,7 @@ def compile_deorbitalize(maxorder):
         print(f"  ok    deorbitalize_{order}", flush=True)
 
 
-def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=600):
+def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
     """Regenerate every functional in parallel.
 
     Each functional is compiled in its own subprocess, up to `jobs` at a
@@ -155,9 +155,10 @@ def main():
                          "(0=exc, 1=+vxc, 2=+fxc, 3=+kxc, 4=+lxc)")
     ap.add_argument("-j", "--jobs", type=int, default=None,
                     help="parallel jobs for --all (default: CPU count)")
-    ap.add_argument("--timeout", type=float, default=600,
+    ap.add_argument("--timeout", type=float, default=0,
                     help="per-functional timeout in seconds for --all "
-                         "(0 disables)")
+                         "(0 = no timeout, the default; order-4 generation of "
+                         "the series-heavy functionals can exceed 10 min each)")
     args = ap.parse_args()
 
     if args.all:
