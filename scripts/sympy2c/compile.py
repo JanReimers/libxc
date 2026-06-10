@@ -64,19 +64,15 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     print(f"wrote {output}")
 
 
-def compile_deorbitalize(maxorder):
-    """Regenerate src/maple2c/deorbitalize_{1..maxorder}.c.
-
-    These four files are shared infrastructure -- the chain rule of an
-    arbitrary MGGA composed with a kinetic-energy substitute -- and are
-    not per-functional, so they sit outside the python/<family>/ tree
-    and are produced from one script (scripts/gen_deorbitalize.py)."""
+def write_deorbitalize(order):
+    """Regenerate one src/maple2c/deorbitalize_{order}.c -- shared
+    infrastructure (the chain rule of an arbitrary MGGA composed with a
+    kinetic-energy substitute), not per-functional, produced from
+    scripts/gen_deorbitalize.py."""
     out_dir = os.path.join(_REPO, "src", "maple2c")
-    for order in range(1, maxorder + 1):
-        path = os.path.join(out_dir, f"deorbitalize_{order}.c")
-        with open(path, "w") as fh:
-            gen_deorbitalize.write(order, fh)
-        print(f"  ok    deorbitalize_{order}", flush=True)
+    path = os.path.join(out_dir, f"deorbitalize_{order}.c")
+    with open(path, "w") as fh:
+        gen_deorbitalize.write(order, fh)
 
 
 def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
@@ -88,10 +84,9 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
     (SIGKILL) -- some functionals are pathologically slow to generate
     and must not stall the whole run. timeout=None disables the cap.
 
-    The four shared deorbitalize_*.c files are written sequentially up
-    front, since they are quick and don't fit the per-functional model."""
-    compile_deorbitalize(maxorder)
-
+    The shared deorbitalize_*.c chain-rule kernels are expensive at high
+    order, so they join the same pool rather than running sequentially up
+    front."""
     names = []
     for family in sorted(os.listdir(_PYTHON_DIR)):
         family_dir = os.path.join(_PYTHON_DIR, family)
@@ -102,24 +97,36 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
                 names.append(fname[:-3])
     jobs = jobs or os.cpu_count() or 1
 
-    def _run(name):
-        cmd = [sys.executable, os.path.abspath(__file__), name,
-               "--maxorder", str(maxorder)]
-        if not spin_density:
-            cmd.append("--no-spin-density")
+    # Each task is ("deorb", order) for a shared kernel or ("func", name)
+    # for a functional; all run as subprocesses in the one pool.
+    tasks = [("deorb", o) for o in range(1, maxorder + 1)]
+    tasks += [("func", n) for n in names]
+
+    def _run(task):
+        kind, item = task
+        if kind == "deorb":
+            label = f"deorbitalize_{item}"
+            cmd = [sys.executable, os.path.abspath(__file__),
+                   "--deorbitalize", str(item)]
+        else:
+            label = item
+            cmd = [sys.executable, os.path.abspath(__file__), item,
+                   "--maxorder", str(maxorder)]
+            if not spin_density:
+                cmd.append("--no-spin-density")
         try:
             r = subprocess.run(cmd, capture_output=True, text=True,
                                timeout=timeout)
         except subprocess.TimeoutExpired:
-            return name, False, f"timeout (>{timeout}s)"
+            return label, False, f"timeout (>{timeout}s)"
         if r.returncode == 0:
-            return name, True, ""
+            return label, True, ""
         last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
-        return name, False, last
+        return label, False, last
 
     ok, failed = 0, []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = {pool.submit(_run, name): name for name in names}
+        futures = {pool.submit(_run, t): t for t in tasks}
         for fut in as_completed(futures):
             name, success, err = fut.result()
             if success:
@@ -159,7 +166,14 @@ def main():
                     help="per-functional timeout in seconds for --all "
                          "(0 = no timeout, the default; order-4 generation of "
                          "the series-heavy functionals can exceed 10 min each)")
+    ap.add_argument("--deorbitalize", type=int, default=None,
+                    help="regenerate one src/maple2c/deorbitalize_N.c "
+                         "(used internally by --all's parallel pool)")
     args = ap.parse_args()
+
+    if args.deorbitalize is not None:
+        write_deorbitalize(args.deorbitalize)
+        return
 
     if args.all:
         compile_all(spin_density=args.spin_density, maxorder=args.maxorder,
