@@ -45,9 +45,23 @@ def br89_cQ(Q):
         my_piecewise3(Q > Integer(0), br89_min_Q, -br89_min_Q), Q)
     )
 
+# Algebraic identity:
+
+# 1 - exp(-x)*(1 + x/2) = -x/2 + (1 + x/2)*(1 - exp(-x)),
+
+# so (1 - exp(-x)*(1+x/2))/x = (1 + x/2)*(-xc_expm1(-x))/x - 1/2.
+
+# The original form computes 1 - close-to-1 at small x; the
+
+# rewritten form is the sum of two O(1) pieces with no
+
+# catastrophic cancellation, while reproducing the same large-x
+
+# limit (-> 1/x).
+
 @helper
 def br89_v(x):
-    return -Integer(2)*pi**(Integer(1)/Integer(3))/X_FACTOR_C * exp(x/Integer(3))*(Integer(1) - exp(-x)*(Integer(1) + x/Integer(2)))/x
+    return -Integer(2)*pi**(Integer(1)/Integer(3))/X_FACTOR_C * exp(x/Integer(3))*((Integer(1) + x/Integer(2))*(-xc_expm1(-x))/x - Integer(1)/Integer(2))
 
 @helper
 def br89_mx(Q):

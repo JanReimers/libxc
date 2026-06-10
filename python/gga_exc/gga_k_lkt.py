@@ -25,7 +25,7 @@ def lkt_f0(s):
 
 @helper
 def lkt_f(x):
-    return lkt_f0(X2S*x)
+    return lkt_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(lkt_f, rs, z, xs0, xs1)

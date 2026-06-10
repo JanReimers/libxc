@@ -24,13 +24,13 @@ params_a_alpha = param_default("alpha")
 def lsrpbe_f0(s):
     return (
         Integer(1) + params_a_kappa * (
-        Integer(1) - exp(-params_a_mu*s**Integer(2)/params_a_kappa)
-        ) - (params_a_kappa+Integer(1))*(Integer(1) - exp(-params_a_alpha*s**Integer(2)))
+        -xc_expm1(-params_a_mu*s**Integer(2)/params_a_kappa)
+        ) - (params_a_kappa+Integer(1))*(-xc_expm1(-params_a_alpha*s**Integer(2)))
     )
 
 @helper
 def lsrpbe_f(x):
-    return lsrpbe_f0(X2S*x)
+    return lsrpbe_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(lsrpbe_f, rs, z, xs0, xs1)

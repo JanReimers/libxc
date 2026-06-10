@@ -646,7 +646,11 @@ def maple_eval(expr, *subs):
     for tgt, val in zip(subs[0::2], subs[1::2]):
         if isinstance(tgt, sp.Basic):
             out = out.subs(tgt, val)
-        else:                       # an undefined Function such as csgn
+        elif callable(val) and not isinstance(val, sp.Basic):
+            # function -> function rule, e.g. my_piecewise3 = (c,a,b)->b:
+            # apply the rule to each application's arguments
+            out = out.replace(tgt, val)
+        else:                       # function -> value rule, e.g. csgn = 1
             out = out.replace(tgt, lambda *a: val)
     return out
 
@@ -697,6 +701,19 @@ def enforce_smooth_lr(f, a, a_cutoff, expansion_order):
         large.subs(b, m_max(a, a_cutoff)),
         f(m_min(a, a_cutoff)),
     )
+
+
+def one_minus_z_pow_n(z, n):
+    """Maple one_minus_z_pow_n: 1 - z**n in the cancellation-free factored
+    form -- (1 - z)*(1 + z)*sum(z**(2k)) for even n, (1 - z)*sum(z**k) for
+    odd n. `n` is a positive integer, concrete at call time, so the sum is
+    spelled out (Maple evaluates the add at parse time). Mirrors
+    maple/util.mpl; kept native because the parse-time type()/add
+    metaprogramming does not map onto the symbolic translator."""
+    if n % 2 == 0:
+        return (1 - z) * (1 + z) * sum(z ** (2 * k)
+                                       for k in range((n - 2) // 2 + 1))
+    return (1 - z) * sum(z ** k for k in range(n))
 
 
 # ============================================================================
@@ -2661,3 +2678,176 @@ __all__ = [
     "helper", "param", "include", "define", "undef", "defined",
     "compile_module",
 ]
+
+
+# ===========================================================================
+# Shared util.mpl helpers/wrappers added by the maple-stability cleanup,
+# lifted from the mpl2py translation (util.py).  Functionals import
+# libxc_codegen, so these live here beside gga_exchange/lda_x_spin/etc.
+# Additions only.
+# ===========================================================================
+
+params_a_Fermi_D_cnst = param_default("Fermi_D_cnst")
+
+
+my_dilog = Function("my_dilog")   # inert dilog wrapper (to_elementary -> polylog)
+
+
+class xc_expm1(Function):
+    def fdiff(self, argindex=1):
+        y, = self.args
+        if argindex == 1:
+            return (xc_expm1(y) + Integer(1)) * Integer(1)
+        return 0
+
+
+class xc_log1p(Function):
+    def fdiff(self, argindex=1):
+        y, = self.args
+        if argindex == 1:
+            return Integer(1) / (Integer(1) + y)
+        return 0
+
+
+class xc_asinh(Function):
+    def fdiff(self, argindex=1):
+        y, = self.args
+        if argindex == 1:
+            return Integer(1) / sqrt(Integer(1) + y**Integer(2))
+        return 0
+
+
+class xc_atanh(Function):
+    def fdiff(self, argindex=1):
+        y, = self.args
+        if argindex == 1:
+            return Integer(1) / ((Integer(1) + y) * (Integer(1) - y))
+        return 0
+
+
+class xc_x_minus_log1p(Function):
+    def fdiff(self, argindex=1):
+        y, = self.args
+        if argindex == 1:
+            return y / (Integer(1) + y) * Integer(1)
+        return 0
+
+
+@helper
+def m_one_minus_recexp(x):
+    return my_piecewise3(x <= -Integer(1)/log(XC_EPSILON), Integer(1), -xc_expm1(-Integer(1)/m_max(-Integer(1)/log(XC_EPSILON),x)))
+
+
+def to_elementary(expr):
+    return maple_eval(expr, xc_expm1, (lambda q: exp(q) - Integer(1)), xc_log1p, (lambda q: log(Integer(1) + q)), xc_asinh, (lambda q: asinh(q)), xc_atanh, (lambda q: atanh(q)), xc_x_minus_log1p, (lambda q: q - log(Integer(1) + q)), my_dilog, (lambda q: polylog(Integer(2), q)), m_recexp, (lambda q: exp(-Integer(1)/q)), m_one_minus_recexp, (lambda q: Integer(1) - exp(-Integer(1)/q)), xc_erfcx, (lambda q: exp(q**Integer(2))*erfc(q)), xc_E1_scaled, (lambda q: exp(q)*Ei(Integer(1), q)))
+
+
+@helper
+def opz_pow_n_m1(z, n):
+    return my_piecewise3(Integer(1) + z <= p_a_zeta_threshold, (p_a_zeta_threshold)**n - Integer(1), xc_expm1(n*xc_log1p(m_max(z, p_a_zeta_threshold - Integer(1)))))
+
+
+@helper
+def one_minus_f_zeta(z):
+    return (
+        -Integer(2)**(Integer(4)/Integer(3))
+        * (Integer(1) + opz_pow_n_m1((z-Integer(1))/Integer(2), Integer(4)/Integer(3)) + opz_pow_n_m1((-z-Integer(1))/Integer(2), Integer(4)/Integer(3)))
+        /(Integer(2)**(Integer(4)/Integer(3)) - Integer(2))
+    )
+
+
+@helper
+def f_zeta_2d_m1(z):
+    return (opz_pow_n_m1(z,Integer(3)/Integer(2)) + opz_pow_n_m1(-z,Integer(3)/Integer(2)))/Integer(2)
+
+
+@helper
+def mphi_m1(z):
+    return (opz_pow_n_m1(z,Integer(2)/Integer(3)) + opz_pow_n_m1(-z,Integer(2)/Integer(3)))/Integer(2)
+
+
+@helper
+def gga_exchange_erf(func, rs, z, xs0, xs1):
+    return (
+        + my_piecewise3(screen_dens(rs,  z), Integer(0), lda_x_erf_spin(rs, z_thr( z))*func(xs0))
+        + my_piecewise3(screen_dens(rs, -z), Integer(0), lda_x_erf_spin(rs, z_thr(-z))*func(xs1))
+    )
+
+
+@helper
+def mgga_exchange_erf(func, rs, z, xs0, xs1, u0, u1, t0, t1):
+    return (
+        + my_piecewise3(screen_dens(rs,  z), Integer(0), lda_x_erf_spin(rs, z_thr( z))*func(xs0, u0, t0))
+        + my_piecewise3(screen_dens(rs, -z), Integer(0), lda_x_erf_spin(rs, z_thr(-z))*func(xs1, u1, t1))
+    )
+
+
+@helper
+def gga_s(x):
+    return X2S*x
+
+
+@helper
+def gga_s_total(xt):
+    return XT2S*xt
+
+
+@helper
+def mgga_p(x):
+    return gga_s(x)**Integer(2)
+
+
+@helper
+def mgga_q(u):
+    return X2S**Integer(2)*u
+
+
+xc_reduced_floor = XC_EPSILON**(Integer(2)/Integer(3))
+
+
+@helper
+def mgga_alpha(x, t):
+    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
+
+
+@helper
+def mgga_alpha_reg(x, t, eta):
+    return (t - x**Integer(2)/Integer(8))/(K_FACTOR_C + eta*x**Integer(2)/Integer(8))
+
+
+@helper
+def mgga_alpha_safe(x, t):
+    return (t/K_FACTOR_C)*m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), xc_reduced_floor)
+
+
+@helper
+def mgga_alpha_total(z, xt, ts0, ts1):
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C*t_total(z, Integer(1), Integer(1)))
+
+
+@helper
+def mgga_alpha_total_reg(z, xt, ts0, ts1, eta):
+    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C*t_total(z, Integer(1), Integer(1)) + eta*xt**Integer(2)/Integer(8))
+
+
+@helper
+def b97_u(mgamma, x):
+    return mgamma*x**Integer(2)/(Integer(1) + mgamma*x**Integer(2))
+
+
+__all__ += [
+    "b97_u", "f_zeta_2d_m1", "gga_exchange_erf", "gga_s", "gga_s_total", "m_one_minus_recexp", "mgga_alpha", "mgga_alpha_reg", "mgga_alpha_safe", "mgga_alpha_total", "mgga_alpha_total_reg", "mgga_exchange_erf", "mgga_p", "mgga_q", "mphi_m1", "my_dilog", "one_minus_f_zeta", "opz_pow_n_m1", "params_a_Fermi_D_cnst", "to_elementary", "xc_asinh", "xc_atanh", "xc_expm1", "xc_log1p", "xc_reduced_floor", "xc_x_minus_log1p", "one_minus_z_pow_n",
+]
+
+
+def coeff(expr, var, n):
+    """Maple coeff(expr, var, n): the coefficient of var**n in expr."""
+    return expr.coeff(var, n)
+
+
+def expand(expr):
+    """Maple expand(): distribute products and powers."""
+    return sp.expand(expr)
+
+
+__all__ += ["coeff", "expand"]

@@ -30,13 +30,23 @@ js17_beta = Float('30.0')
 def js17_ff(s):
     return (Integer(1) + Integer(90)*(Integer(2)*js17_lambda - Integer(1))**Integer(2)*s**Integer(2) + js17_beta*(Integer(2)*js17_lambda - Integer(1))**Integer(4)*s**Integer(4))**(Integer(1)/Integer(15))
 
-# Eq. (23)
+# Eq. (23).  Algebraic identity (let c = js17_lambda^2 - js17_lambda
+
+# + 1/2):
+
+# 1 + (3c*(t - 4 Pi) - t)/(4 Pi) = (1 - 3c)*(4 Pi - t)/(4 Pi),
+
+# at the 2D uniform-gas limit t -> 4 Pi the residual 4 Pi - t is a
+
+# direct subtraction (exact by Sterbenz near the limit), so it stays
+
+# relative-accurate, unlike the 1 - close-to-1 forms.
 
 @helper
 def js17_R(s, t):
     return (
-        Integer(1) + Integer(128)/Integer(21)*(Integer(2)*js17_lambda - Integer(1))**Integer(2)*s**Integer(2) +
-        (Integer(3)*(js17_lambda**Integer(2) - js17_lambda + Integer(1)/Integer(2))*(t - Integer(4)*pi) - t)/(Integer(4)*pi)
+        + (Integer(1) - Integer(3)*(js17_lambda**Integer(2) - js17_lambda + Integer(1)/Integer(2)))*(Integer(4)*pi - t)/(Integer(4)*pi)
+        + Integer(128)/Integer(21)*(Integer(2)*js17_lambda - Integer(1))**Integer(2)*s**Integer(2)
     )
 
 @helper

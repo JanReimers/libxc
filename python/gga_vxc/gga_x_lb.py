@@ -23,7 +23,7 @@ params_a_alpha = param_default("alpha")
 def lb_f0(rs, z, x):
     return (
         -my_piecewise3(x < Integer(300),
-        params_a_beta*x**Integer(2)/(Integer(1) + Integer(3)*params_a_beta*x*asinh(params_a_gamma*x)),
+        params_a_beta*x**Integer(2)/(Integer(1) + Integer(3)*params_a_beta*x*xc_asinh(params_a_gamma*x)),
         x/(Integer(3)*log(Integer(2)*params_a_gamma*x)))
     )
 

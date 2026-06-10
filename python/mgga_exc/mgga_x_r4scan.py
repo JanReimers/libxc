@@ -72,7 +72,7 @@ def r4scan_dF(ff, p, a):
 
 @helper
 def r4scan_f(x, u, t):
-    return (scan_h1x(r2scan_x(scan_p(x), rscan_fx)) + r2scan_f_alpha(r2scan_alpha(x, t), rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(scan_p(x), rscan_fx))) + r4scan_dF(rscan_fx, scan_p(x), r2scan_alpha(x, t)))*scan_gx(x)
+    return (scan_h1x(r2scan_x(mgga_p(x), rscan_fx)) + r2scan_f_alpha(mgga_alpha_reg(x, t, params_a_eta), rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(mgga_p(x), rscan_fx))) + r4scan_dF(rscan_fx, mgga_p(x), mgga_alpha_reg(x, t, params_a_eta)))*scan_gx(x)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(r4scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -9,11 +9,11 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-# The B97 function g
+# The B97 function g (b97_u is the shared bounded gradient variable)
 
 @helper
 def b97_g(gamma, cc, x):
-    return sum((cc[i]*(gamma*x**Integer(2)/(Integer(1) + gamma*x**Integer(2)))**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
+    return sum((cc[i]*b97_u(gamma, x)**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
 
 # The parallel and perpendicular components of the energy
 

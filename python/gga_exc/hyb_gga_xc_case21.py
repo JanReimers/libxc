@@ -55,7 +55,7 @@ def case21_ux0(s):
 
 @helper
 def case21_fx(x):
-    return xbspline(case21_ux0(X2S*x), Integer(0), params)
+    return xbspline(case21_ux0(gga_s(x)), Integer(0), params)
 
 # exchange energy, eq 3
 

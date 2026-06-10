@@ -17,7 +17,7 @@ include('mbeef')
 
 @helper
 def mbeef_xj0(a):
-    return (Integer(1) - a**Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + Integer(4)*a**Integer(3)))
+    return one_minus_z_pow_n(a, Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + Integer(4)*a**Integer(3)))
 
 mbeef_n = Integer(8)
 

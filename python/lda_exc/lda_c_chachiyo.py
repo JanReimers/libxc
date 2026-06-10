@@ -25,11 +25,11 @@ params_a_cf = param_default("cf")
 
 @helper
 def e0(rs):
-    return params_a_ap*log(Integer(1) + params_a_bp/rs + params_a_cp/rs**Integer(2))
+    return params_a_ap*xc_log1p(params_a_bp/rs + params_a_cp/rs**Integer(2))
 
 @helper
 def e1(rs):
-    return params_a_af*log(Integer(1) + params_a_bf/rs + params_a_cf/rs**Integer(2))
+    return params_a_af*xc_log1p(params_a_bf/rs + params_a_cf/rs**Integer(2))
 
 @helper
 def f_chachiyo(rs, zeta):

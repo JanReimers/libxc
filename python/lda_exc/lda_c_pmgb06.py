@@ -34,15 +34,42 @@ g0_aHD = -alpha*(pi**Integer(2) + Integer(6)*log(Integer(2)) - Integer(3))/(Inte
 
 g0_B = -Integer(2)*g0_aHD - g0_dd
 
+# KEEP IN SYNC: pmgb_g0, its polynomial part pmgb_g0_poly, and the
+
+# pmgb_g0_m_half helper below.  pmgb_g0_poly has no constant term.
+
+@helper
+def pmgb_g0_poly(rs):
+    return -g0_B*rs + g0_C*rs**Integer(2) + g0_D*rs**Integer(3) + g0_E*rs**Integer(4)
+
 @helper
 def pmgb_g0(rs):
-    return (Integer(1) - g0_B*rs + g0_C*rs**Integer(2) + g0_D*rs**Integer(3) + g0_E*rs**Integer(4))*exp(-g0_dd*rs)/Integer(2)
+    return (Integer(1) + pmgb_g0_poly(rs))*exp(-g0_dd*rs)/Integer(2)
 
-# text between eqs (23) and (24)
+# g0(rs) - 1/2, cancellation-free at small rs (high density) via
+
+# (1+Q)*exp(-d*rs) - 1 = Q + (1+Q)*expm1(-d*rs).
+
+@helper
+def pmgb_g0_m_half(rs):
+    return (
+        (pmgb_g0_poly(rs)
+        + (Integer(1) + pmgb_g0_poly(rs))*xc_expm1(-g0_dd*rs))/Integer(2)
+    )
+
+# text between eqs (23) and (24).
+
+# pmgb_gc0 = g0(rs) - (1-z^2)/2 = (g0(rs) - 1/2) + z^2/2
+
+#          = pmgb_g0_m_half(rs) + z^2/2,
+
+# which fixes both the rs -> 0 cancellation (g0 -> 1/2) and is exact
+
+# at z -> 0.
 
 @helper
 def pmgb_gc0(rs, z):
-    return pmgb_g0(rs) - Integer(1)/Integer(2)*(Integer(1)-z**Integer(2))
+    return pmgb_g0_m_half(rs) + z**Integer(2)/Integer(2)
 
 # Eq. (14)
 
@@ -60,12 +87,37 @@ pmgb_Q_d = Float('3.44851')
 
 pmgb_Q_b = pmgb_Q_d - Integer(3)*pi*alpha/(Integer(4)*log(Integer(2)) - Integer(4))
 
+# Algebraic identity:
+
+# log(num/den) = log1p((num - den)/den).
+
+# At small x both num and den approach 1, so log(num/den) is the
+
+# catastrophic log-of-close-to-1.  The matching `1 + pmgb_Q_a*x`
+
+# terms cancel exactly in num - den; the subtraction is written
+
+# symbolically against pmgb_Q_num/_den helpers so the polynomials
+
+# stay single-source -- Maple simplifies before codegen, so the
+
+# emitted C is still cancellation-free and any future retuning of
+
+# num/den flows through automatically.
+
+@helper
+def pmgb_Q_num(x):
+    return Integer(1) + pmgb_Q_a*x + pmgb_Q_b*x**Integer(2) + pmgb_Q_c*x**Integer(3)
+
+@helper
+def pmgb_Q_den(x):
+    return Integer(1) + pmgb_Q_a*x + pmgb_Q_d*x**Integer(2)
+
 @helper
 def pmgb_Q(x):
     return (
-        ((Integer(2)*log(Integer(2)) - Integer(2))/pi**Integer(2)) * log(
-        (Integer(1) + pmgb_Q_a*x + pmgb_Q_b*x**Integer(2) + pmgb_Q_c*x**Integer(3))/
-        (Integer(1) + pmgb_Q_a*x + pmgb_Q_d*x**Integer(2))
+        ((Integer(2)*log(Integer(2)) - Integer(2))/pi**Integer(2)) * xc_log1p(
+        (pmgb_Q_num(x) - pmgb_Q_den(x)) / pmgb_Q_den(x)
         )
     )
 
@@ -103,7 +155,7 @@ def pmgb_cc4(rs, z):
     return (
         + (opz_pow_n( z,Integer(2))/Integer(4)) * pmgb_gpp1(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)))
         + (opz_pow_n(-z,Integer(2))/Integer(4)) * pmgb_gpp1(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)))
-        + (Integer(1) - z**Integer(2)) * pmgb_D2(rs)
+        + one_minus_z_pow_n(z, Integer(2)) * pmgb_D2(rs)
         - pmgb_phi(Integer(8), z)/(Integer(5)*alpha**Integer(2)*rs**Integer(2))
     )
 
@@ -114,18 +166,18 @@ def pmgb_cc5(rs, z):
     return (
         + (opz_pow_n( z,Integer(2))/Integer(4)) * pmgb_gpp1(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)))
         + (opz_pow_n(-z,Integer(2))/Integer(4)) * pmgb_gpp1(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)))
-        + (Integer(1) - z**Integer(2)) * pmgb_D3(rs)
+        + one_minus_z_pow_n(z, Integer(2)) * pmgb_D3(rs)
     )
 
 # Eq. (30)
 
 @helper
 def pmgb_C2(rs, z):
-    return -Integer(3)*(Integer(1) - z**Integer(2))*pmgb_gc0(rs,z)/(Integer(8)*rs**Integer(3))
+    return -Integer(3)*one_minus_z_pow_n(z, Integer(2))*pmgb_gc0(rs,z)/(Integer(8)*rs**Integer(3))
 
 @helper
 def pmgb_C3(rs, z):
-    return -(Integer(1) - z**Integer(2))*pmgb_g0(rs)/(sqrt(Integer(2)*pi)*rs**Integer(3))
+    return -one_minus_z_pow_n(z, Integer(2))*pmgb_g0(rs)/(sqrt(Integer(2)*pi)*rs**Integer(3))
 
 @helper
 def pmgb_C4(rs, z):

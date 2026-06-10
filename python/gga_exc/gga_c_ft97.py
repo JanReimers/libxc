@@ -42,7 +42,7 @@ kssp0_r1 = Float('0.08327588')
 
 @helper
 def kssp0(rs):
-    return kssp0_k0 - kssp0_k1*(Integer(1) - exp(-kssp0_r1*rs**(Integer(4)/Integer(5))))
+    return kssp0_k0 - kssp0_k1*(-xc_expm1(-kssp0_r1*rs**(Integer(4)/Integer(5))))
 
 # Equation (45)
 
@@ -84,8 +84,8 @@ kss0_r2 = Float('0.655638823')
 def kss0(rs):
     return (
         + kss0_k0
-        + kss0_k1*(Integer(1) - exp(-kss0_r1*sqrt(rs)))
-        + kss0_k2*(Integer(1) - exp(-kss0_r2*rs**(Integer(2)/Integer(5))))
+        + kss0_k1*(-xc_expm1(-kss0_r1*sqrt(rs)))
+        + kss0_k2*(-xc_expm1(-kss0_r2*rs**(Integer(2)/Integer(5))))
     )
 
 fss_A4 = Float('4.946281353')

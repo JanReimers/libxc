@@ -15,18 +15,14 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_eta = param_default("eta")
 params_a_c1 = param_default("c1")
+params_a_eta = param_default("eta")
 params_a_dp2 = param_default("dp2")
 
 include('mgga_x_rscan')
 include('mgga_x_scan')
 
 # eqn S6
-
-@helper
-def r2scan_alpha(x, t):
-    return (t - x**Integer(2)/Integer(8))/(K_FACTOR_C + params_a_eta*x**Integer(2)/Integer(8))
 
 # f(alpha) replaced with a polynomial for alpha in [0, 2.5], eqn S7
 
@@ -56,7 +52,7 @@ def r2scan_x(p, ff):
 
 @helper
 def r2scan_f(x, u, t):
-    return (scan_h1x(r2scan_x(scan_p(x), rscan_fx)) + r2scan_f_alpha(r2scan_alpha(x, t), rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(scan_p(x), rscan_fx))))*scan_gx(x)
+    return (scan_h1x(r2scan_x(mgga_p(x), rscan_fx)) + r2scan_f_alpha(mgga_alpha_reg(x, t, params_a_eta), rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(mgga_p(x), rscan_fx))))*scan_gx(x)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(r2scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)

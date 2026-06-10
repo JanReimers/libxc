@@ -31,6 +31,6 @@ sg4_sigma = Float('0.07')
 
 @helper
 def mbeta(rs, t):
-    return sg4_b0 + sg4_sigma*t*(Integer(1) - exp(-rs**Integer(2)))
+    return sg4_b0 + sg4_sigma*t*(-xc_expm1(-rs**Integer(2)))
 
 TYPE = "gga_exc"

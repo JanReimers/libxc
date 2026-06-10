@@ -41,11 +41,11 @@ def pw91_num(s):
 
 @helper
 def pw91_den(s):
-    return Integer(1) + s*params_a_a*asinh(params_a_b*s) + params_a_f*s**params_a_expo
+    return Integer(1) + s*params_a_a*xc_asinh(params_a_b*s) + params_a_f*s**params_a_expo
 
 @helper
 def pw91_f(x):
-    return Integer(1) + pw91_num(X2S*x)/pw91_den(X2S*x)
+    return Integer(1) + pw91_num(gga_s(x))/pw91_den(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pw91_f, rs, z, xs0, xs1)

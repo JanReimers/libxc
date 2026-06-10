@@ -36,13 +36,13 @@ kcis_beta = Float('0.066725')
 
 @helper
 def kcis_gga0(rs, xt):
-    return f_pw(rs, Integer(0))/(Integer(1) + kcis_beta*log(Integer(1) + kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(0)))))
+    return f_pw(rs, Integer(0))/(Integer(1) + kcis_beta*xc_log1p(kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(0)))))
 
 # Eq. (A8)
 
 @helper
 def kcis_gga1(rs, xt):
-    return f_pw(rs, Integer(1))/(Integer(1) + kcis_beta*log(Integer(1) + Integer(2)**(-Integer(1)/Integer(3))*kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(1)))))
+    return f_pw(rs, Integer(1))/(Integer(1) + kcis_beta*xc_log1p(Integer(2)**(-Integer(1)/Integer(3))*kcis_t(rs, xt)**Integer(2)/m_abs(f_pw(rs, Integer(1)))))
 
 # Eq. (A5)
 

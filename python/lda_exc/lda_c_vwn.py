@@ -16,7 +16,7 @@ include('vwn')
 def f_vwn(rs, z):
     return (
         + f_aux(A_vwn[Integer(1)], b_vwn[Integer(1)], c_vwn[Integer(1)], x0_vwn[Integer(1)], rs)
-        + f_aux(A_vwn[Integer(3)], b_vwn[Integer(3)], c_vwn[Integer(3)], x0_vwn[Integer(3)], rs)*f_zeta(z)*(Integer(1) - z**Integer(4))/fpp_vwn
+        + f_aux(A_vwn[Integer(3)], b_vwn[Integer(3)], c_vwn[Integer(3)], x0_vwn[Integer(3)], rs)*f_zeta(z)*one_minus_z_pow_n(z, Integer(4))/fpp_vwn
         +  DMC(rs, z)*f_zeta(z)*z**Integer(4)
     )
 

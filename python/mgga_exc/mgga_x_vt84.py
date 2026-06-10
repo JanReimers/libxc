@@ -39,7 +39,7 @@ def vt84_f(x, u, t):
     return (
         Integer(1)
         + tpss_fx(x, t)*exp(-vt84_gamma*tpss_fx(x, t)/params_a_mu)/(Integer(1) + tpss_fx(x, t))
-        + (Integer(1) - exp(-vt84_gamma*tpss_fx(x, t)**Integer(2)/params_a_mu**Integer(2)))*(params_a_mu/tpss_fx(x, t) - Integer(1))
+        + (-xc_expm1(-vt84_gamma*tpss_fx(x, t)**Integer(2)/params_a_mu**Integer(2)))*(params_a_mu/tpss_fx(x, t) - Integer(1))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

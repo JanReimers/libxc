@@ -31,7 +31,7 @@ def pbepow_f0(s):
 
 @helper
 def pbepow_f(x):
-    return pbepow_f0(X2S*x)
+    return pbepow_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbepow_f, rs, z, xs0, xs1)

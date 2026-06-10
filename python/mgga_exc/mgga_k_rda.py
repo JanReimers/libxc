@@ -26,14 +26,6 @@ params_a_A3 = param_default("A3")
 params_a_c = param_default("c")
 params_a_beta3 = param_default("beta3")
 
-@helper
-def rda_s(x):
-    return X2S*x
-
-@helper
-def rda_p(u):
-    return X2S**Integer(2)*u
-
 # Equation (61)
 
 @helper
@@ -61,7 +53,7 @@ def rda_f0(s, p):
 
 @helper
 def rda_f(xs, us):
-    return rda_f0(rda_s(xs), rda_p(us))
+    return rda_f0(gga_s(xs), mgga_q(us))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(rda_f, rs, z, xs0, xs1, u0, u1)

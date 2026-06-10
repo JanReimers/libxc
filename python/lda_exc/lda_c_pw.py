@@ -51,7 +51,7 @@ def g_aux(k, rs):
 def g(k, rs):
     return (
         -Integer(2)*params_a_a[k]*(Integer(1) + params_a_alpha1[k]*rs)
-        * log(Integer(1) +  Integer(1)/(Integer(2)*params_a_a[k]*g_aux(k, rs)))
+        * xc_log1p(Integer(1)/(Integer(2)*params_a_a[k]*g_aux(k, rs)))
     )
 
 # Equation (8)

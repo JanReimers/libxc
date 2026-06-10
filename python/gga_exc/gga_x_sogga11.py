@@ -24,11 +24,11 @@ sogga11_alpha = params_a_mu*X2S*X2S/params_a_kappa
 
 @helper
 def sogga11_f0(x):
-    return Integer(1) - Integer(1)/(Integer(1) + sogga11_alpha*x**Integer(2))
+    return sogga11_alpha*x**Integer(2)/(Integer(1) + sogga11_alpha*x**Integer(2))
 
 @helper
 def sogga11_f1(x):
-    return Integer(1) - exp(-sogga11_alpha*x**Integer(2))
+    return -xc_expm1(-sogga11_alpha*x**Integer(2))
 
 @helper
 def sogga11_f(x):

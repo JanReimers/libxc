@@ -25,10 +25,6 @@ if defined('mgga_x_gx_params'):
   params_a_c1 = -Float('0.643560')
   params_a_alphainf = Float('0.852')
 
-@helper
-def gx_alpha(x, t):
-    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
-
 gx_cx0 = Integer(4)/Integer(3)*(Integer(2)/pi)**(Integer(1)/Integer(3))
 
 gx_cx1 = X_FACTOR_C
@@ -52,7 +48,7 @@ def gx_f_a(a):
 
 @helper
 def gx_f(x, u, t):
-    return gx_f_a(gx_alpha(x, t))
+    return gx_f_a(mgga_alpha(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(gx_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -21,11 +21,11 @@ params_a_c = param_default("c")
 
 @helper
 def cap_f0(s):
-    return Integer(1) - params_a_alphaoAx*s*log(Integer(1) + s)/(Integer(1) + params_a_c*log(Integer(1) + s))
+    return Integer(1) - params_a_alphaoAx*s*xc_log1p(s)/(Integer(1) + params_a_c*xc_log1p(s))
 
 @helper
 def cap_f(x):
-    return cap_f0(X2S*x)
+    return cap_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(cap_f, rs, z, xs0, xs1)

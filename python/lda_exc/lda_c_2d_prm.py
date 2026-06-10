@@ -31,19 +31,37 @@ prm_q = Float('3.9274')
 def beta(rs):
     return prm_q/(sqrt(pi)*rs)
 
+# phi_m1(rs) = phi(rs) - 1, written cancellation-free so it stays
+
+# precise as phi -> 1 (large beta). Then phi is derived from phi_m1
+
+# so the two can never drift out of sync if beta is overridden in a
+
+# derived functional. The extra "+1" can pick up a 1 - close-to-1
+
+# cancellation at small beta, where phi -> 0, but the resulting
+
+# precision (~16 - log10(beta) digits) is plenty for any sensible
+
+# density regime.
+
+@helper
+def phi_m1(rs):
+    return -sqrt(pi)/(Integer(2)*beta(rs) + sqrt(pi))
+
 @helper
 def phi(rs):
-    return beta(rs)/(beta(rs) + sqrt(pi)/Integer(2))
+    return phi_m1(rs) + Integer(1)
 
 # original version has (phi-1)^2
 
 @helper
 def f0(rs):
     return (
-        + sqrt(pi)*beta(rs)*(phi(rs) - Integer(1))/(Integer(2)*sqrt(Integer(2) + params_a_c))
-        + phi(rs)*(phi(rs) - Integer(1))/(Integer(2) + params_a_c)
+        + sqrt(pi)*beta(rs)*phi_m1(rs)/(Integer(2)*sqrt(Integer(2) + params_a_c))
+        + phi(rs)*phi_m1(rs)/(Integer(2) + params_a_c)
         + sqrt(pi)*phi(rs)*phi(rs)/(Integer(4)*beta(rs)*(Integer(2) + params_a_c)**Float('1.5'))
-        + sqrt(pi)*beta(rs)*(phi(rs) - Integer(1))/sqrt(Integer(1) + params_a_c)
+        + sqrt(pi)*beta(rs)*phi_m1(rs)/sqrt(Integer(1) + params_a_c)
         + phi(rs)/(Integer(1) + params_a_c)
     )
 

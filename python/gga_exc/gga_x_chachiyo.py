@@ -16,11 +16,15 @@ from libxc_codegen import *  # noqa: F401, F403
 def chachiyo_x(x):
     return Integer(2)/Integer(9) * (pi/Integer(3))**(Integer(1)/Integer(3)) * (Integer(2)**(-Integer(1)/Integer(3)) * x)
 
-# equation 1
+# equation 1.  log(x + 1) routed through xc_log1p so the small-x
+
+# limit -- where the log is itself O(x) and used in both numerator
+
+# and denominator -- doesn't lose precision in the log evaluation.
 
 @helper
 def chachiyo_f0(x):
-    return (Integer(3)*x**Integer(2) + pi**Integer(2)*log(x+Integer(1))) / ((Integer(3)*x + pi**Integer(2))*log(x+Integer(1)))
+    return (Integer(3)*x**Integer(2) + pi**Integer(2)*xc_log1p(x)) / ((Integer(3)*x + pi**Integer(2))*xc_log1p(x))
 
 @helper
 def chachiyo_f(x):

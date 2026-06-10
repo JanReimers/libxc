@@ -15,7 +15,11 @@ y = Symbol("y")
 
 include('gga_c_tca')
 
-# 4th order Taylor expansion of sinc(x) at x=0
+# Taylor expansion of sinc(x) at x=0.  Even-only series, so order 7
+# (degree-6 polynomial, terms 1, y^2, y^4, y^6) is sufficient for
+# 4th-derivative ULP at the eps^(1/4) cutoff: truncation 4th deriv
+# is 8*7*6*5 * (1/9!) * (eps^(1/4))^4 ~ 1e-18, well below
+# XC_EPSILON * |sinc''''(0) ~ 1/5| ~ 4e-17.
 
 @helper
 def sinc(x):
@@ -23,13 +27,9 @@ def sinc(x):
 
 @helper
 def sinc_taylor(x):
-    return maple_eval(convert(maple_taylor(sinc(y), y, Integer(0), Integer(9)),polynom), y, x)
+    return maple_eval(convert(maple_taylor(sinc(y), y, Integer(0), Integer(7)),polynom), y, x)
 
-# Switch to Taylor expansion when x^4 = epsilon. Remember that we
-
-# need further orders in the Taylor series to make the derivatives
-
-# accurate as well.
+# Switch to Taylor when x^4 ~ epsilon, i.e. x ~ eps^(1/4).
 
 sinc_cutoff = XC_EPSILON**(Integer(1)/Integer(4))
 
@@ -39,11 +39,21 @@ def msinc(x):
 
 revtca_aa = pi*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3))
 
+# 1 - z^4*(1 - msinc^2) = (1 - z^4) + z^4*msinc^2; the (1 - z^4)
+
+# factor is routed through one_minus_z_pow_n so the spin-boundary
+
+# cancellation is gone, and the residual `z^4*msinc^2` no longer
+
+# contains the catastrophic `1 - msinc^2` at small argument where
+
+# msinc -> 1.
+
 @helper
 def revtca_fD(rs, z, s):
-    return Integer(1) - z**Integer(4)*(Integer(1) - msinc(revtca_aa*s/rs)**Integer(2))
+    return one_minus_z_pow_n(z, Integer(4)) + z**Integer(4)*msinc(revtca_aa*s/rs)**Integer(2)
 
 def f(rs, z, xt, xs0, xs1):
-    return f_tcs(rs, z, xt)*revtca_fD(rs, z, XT2S*xt)
+    return f_tcs(rs, z, xt)*revtca_fD(rs, z, gga_s_total(xt))
 
 TYPE = "gga_exc"

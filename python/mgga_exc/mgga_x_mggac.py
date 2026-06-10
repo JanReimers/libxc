@@ -13,10 +13,6 @@ from libxc_codegen import *  # noqa: F401, F403
 
 include('mgga_x_mbrxc_bg')
 
-@helper
-def task_alpha(x, t):
-    return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))
-
 mggac_b1 = Float('3.712')
 
 mggac_b2 = Float('2.0')
@@ -35,8 +31,8 @@ mggac_b5 = -Integer(3)*mggac_b3
 def mbrxc_Q(x, t):
     return (
         + (Integer(32)*pi)**(Integer(2)/Integer(3))/Integer(6)
-        * (Integer(1) + mggac_b4*task_alpha(x, t) + mggac_b5*task_alpha(x, t)**Integer(2))
-        / (mggac_b1 + mggac_b2*task_alpha(x, t) + mggac_b3*task_alpha(x, t)**Integer(2))
+        * (Integer(1) + mggac_b4*mgga_alpha_safe(x, t) + mggac_b5*mgga_alpha_safe(x, t)**Integer(2))
+        / (mggac_b1 + mggac_b2*mgga_alpha_safe(x, t) + mggac_b3*mgga_alpha_safe(x, t)**Integer(2))
     )
 
 TYPE = "mgga_exc"

@@ -27,11 +27,7 @@ params_a_e = Float('1.537')
 
 params_a_mu = Float('0.21951')
 
-@helper
-def sa_alpha(x, t):
-    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
-
-# Equation (8)
+# Equation (8); alpha is the shared mgga_alpha (note arg order t,x)
 
 @helper
 def tpss_ff(z):
@@ -41,18 +37,22 @@ def tpss_ff(z):
 def tpss_kappa(x, t):
     return (
         Integer(2)*pi/(Integer(3)*sqrt(Integer(5))) * \
-        sqrt(sa_alpha(x, t) + Integer(1))/sqrt(sa_a + log(sa_alpha(x, t) + sa_b))
+        sqrt(mgga_alpha(x, t) + Integer(1))/sqrt(sa_a + log(mgga_alpha(x, t) + sa_b))
     )
 
 include('tpss_x')
 
-@helper
-def sa_a1(x, t):
-    return tpss_kappa(x, t)/(tpss_kappa(x, t) + tpss_fx(x, t))
+# Paper has sa_f = 1 + kappa*(1 - a1) where a1 = kappa/(kappa + fx).
+
+# Inlined as 1 + kappa*fx/(kappa + fx); algebraic identity,
+
+# cancellation-free at small fx where the direct form computes
+
+# 1 - close-to-1. (sa_a1 is dropped -- it had no other consumers.)
 
 @helper
 def sa_f(x, u, t):
-    return Integer(1) + tpss_kappa(x, t)*(Integer(1) - sa_a1(x, t))
+    return Integer(1) + tpss_kappa(x, t)*tpss_fx(x, t)/(tpss_kappa(x, t) + tpss_fx(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(sa_f, rs, z, xs0, xs1, u0, u1, t0, t1)

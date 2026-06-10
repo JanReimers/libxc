@@ -34,7 +34,7 @@ def n12_vx(rs):
 
 @helper
 def n12_ux(x):
-    return n12_gamma_x*x**Integer(2)/(Integer(1) + n12_gamma_x*x**Integer(2))
+    return b97_u(n12_gamma_x, x)
 
 @helper
 def n12_FN12(rs, z, x):

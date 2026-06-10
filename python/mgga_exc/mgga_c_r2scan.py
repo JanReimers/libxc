@@ -17,8 +17,8 @@ from libxc_codegen import *  # noqa: F401, F403
 
 params_a_gamma = param_default("gamma")
 params_a_dp2 = param_default("dp2")
-params_a_eta = param_default("eta")
 params_a_c1 = param_default("c1")
+params_a_eta = param_default("eta")
 
 x1 = Symbol("x1")
 x2 = Symbol("x2")
@@ -38,10 +38,6 @@ mgamma = params_a_gamma
 params_a_dp2 = Float('0.361')
 
 # Equation (S6)
-
-@helper
-def r2scan_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8)) / (K_FACTOR_C*t_total(z, Integer(1), Integer(1)) + params_a_eta*xt**Integer(2)/Integer(8))
 
 # Equation (S26)
 
@@ -80,7 +76,7 @@ def mbeta(rs):
 
 @helper
 def w1(rs, z):
-    return exp(-f_pw(rs, z)/(mgamma*mphi(z)**Integer(3))) - Integer(1)
+    return xc_expm1(-f_pw(rs, z)/(mgamma*mphi(z)**Integer(3)))
 
 # Equation (S27); note that the paper indexes starting from zero
 
@@ -127,17 +123,23 @@ def r2scan_dy(rs, z, s):
 def r2scan_y(rs, z, t):
     return mbeta(rs)*t**Integer(2)/(mgamma*w1(rs, z))
 
-# Equation (S31)
+# Equation (S31). r2scan_g = 1/(1 + 4Y)^(1/4) appears only as
+
+# `1 - r2scan_g`, so we go straight to that form below.
+
+# Equation (S29). The factor (1 - r2scan_g) = 1 - (1 + 4Y)^(-1/4)
+
+# is routed through expm1/log1p so the small-Y limit doesn't lose
+
+# precision in `1 - close-to-1`.
 
 @helper
-def r2scan_g(rs, z, s, t):
-    return Integer(1)/(Integer(1) + Integer(4)*(r2scan_y(rs, z, t) - r2scan_dy(rs, z, s)))**(Integer(1)/Integer(4))
-
-# Equation (S29)
+def r2scan_one_minus_g(rs, z, s, t):
+    return -xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(4)*(r2scan_y(rs, z, t) - r2scan_dy(rs, z, s))))
 
 @helper
 def fH(rs, z, s, t):
-    return mgamma*mphi(z)**Integer(3)*log(Integer(1) + w1(rs, z)*(Integer(1) - r2scan_g(rs, z, s, t)))
+    return mgamma*mphi(z)**Integer(3)*xc_log1p(w1(rs, z)*r2scan_one_minus_g(rs, z, s, t))
 
 # Now we can build ec1 from (S24)
 
@@ -156,8 +158,8 @@ def r2scan_ec0(rs, z, s):
 @helper
 def r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt)) + r2scan_f_alpha(r2scan_alpha(z, xt, ts0, ts1), rscan_fc)*(
-        + r2scan_ec0(rs, z, XT2S*xt) - r2scan_ec1(rs, z, XT2S*xt, tt(rs, z, xt)))
+        r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)) + r2scan_f_alpha(mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta), rscan_fc)*(
+        + r2scan_ec0(rs, z, gga_s_total(xt)) - r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)))
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

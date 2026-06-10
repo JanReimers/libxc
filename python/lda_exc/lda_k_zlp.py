@@ -18,10 +18,14 @@ c1 = Float('3.2372')*RS_FACTOR
 
 c2 = Float('0.00196')*RS_FACTOR
 
+# 1 - c2/rs*log1p(rs/c2) = c2/rs * xc_x_minus_log1p(rs/c2);
+
+# cancellation-free at small rs.
+
 def f(rs, zeta):
     return (
         c1*f_zeta_k(zeta)/rs**Integer(2)
-        * (Integer(1) - c2/rs*log(Integer(1) + rs/c2))
+        * c2/rs*xc_x_minus_log1p(rs/c2)
     )
 
 TYPE = "lda_exc"

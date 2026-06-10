@@ -20,7 +20,7 @@ params_a_gamma = param_default("gamma")
 
 @helper
 def llp_f(x):
-    return Float('1.0') + params_a_beta/X_FACTOR_C*x**Integer(2)/(Float('1.0') + params_a_gamma*params_a_beta*x*asinh(x))
+    return Float('1.0') + params_a_beta/X_FACTOR_C*x**Integer(2)/(Float('1.0') + params_a_gamma*params_a_beta*x*xc_asinh(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(llp_f, rs, zeta, xs0, xs1)

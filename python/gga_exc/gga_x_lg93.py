@@ -39,7 +39,7 @@ def lg93_f1(s):
 
 @helper
 def lg93_f(x):
-    return lg93_f1(X2S*x)
+    return lg93_f1(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(lg93_f, rs, zeta, xs0, xs1)

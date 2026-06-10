@@ -25,7 +25,7 @@ def reg_f_a(a):
 
 @helper
 def reg_f(x, u, t):
-    return tpss_f(x, u, t) + reg_f_a(tpss_alpha(x, t))*exp(-reg_c*X2S**Integer(2)*x**Integer(2))*(tpss_f(x, u, x**Integer(2)/Integer(8)) - tpss_f(x, u, t))
+    return tpss_f(x, u, t) + reg_f_a(mgga_alpha(x, t))*exp(-reg_c*X2S**Integer(2)*x**Integer(2))*(tpss_f(x, u, x**Integer(2)/Integer(8)) - tpss_f(x, u, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(reg_f, rs, z, xs0, xs1, u0, u1, t0, t1)

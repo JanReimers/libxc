@@ -39,37 +39,56 @@ w20_f2 = Integer(0)
 
 @helper
 def w20_cs(z):
-    return Integer(3)/Integer(10)*(Integer(9)*pi/Integer(4))**(Integer(2)/Integer(3)) * Integer(1)/Integer(2)*((Integer(1)+z)**(Integer(5)/Integer(3)) + (Integer(1)-z)**(Integer(5)/Integer(3)))
+    return Integer(3)/Integer(10)*(Integer(9)*pi/Integer(4))**(Integer(2)/Integer(3)) * Integer(1)/Integer(2)*(opz_pow_n(z, Integer(5)/Integer(3)) + opz_pow_n(-z, Integer(5)/Integer(3)))
 
 # eq 7
 
 @helper
 def w20_cx(z):
-    return -Integer(3)/(Integer(4)*pi)*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3)) * Integer(1)/Integer(2)*((Integer(1)+z)**(Integer(4)/Integer(3)) + (Integer(1)-z)**(Integer(4)/Integer(3)))
+    return -Integer(3)/(Integer(4)*pi)*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3)) * Integer(1)/Integer(2)*(opz_pow_n(z, Integer(4)/Integer(3)) + opz_pow_n(-z, Integer(4)/Integer(3)))
 
 # eq 8
 
-# eqs 9 and 11 only differ by the f_i - c_j(z) term
+# eqs 9 and 11 only differ by the f_i - c_j(z) term.
+
+# Algebraic identity:
+
+# 1 - (-expm1(-y)) = 1 + expm1(-y) = exp(-y),
+
+# so collecting the exp(-2 b0/a0) terms gives
+
+# exp(-2 b0/a0) * exp(-(rs/100)^2) - 2*(-expm1(-(rs/100)^2))*cfterm/a0
+
+# = exp(-2 b0/a0 - (rs/100)^2) - ...
+
+# which removes the partial cancellation between the leading
+
+# exp(-2 b0/a0) and the same term hidden inside the second piece
+
+# at large rs (where -expm1 -> 1).
 
 @helper
 def w20_DF(rs, z, cfterm):
-    return exp(-Integer(2)*w20_b0(z)/w20_a0(z)) - Integer(2) * (Integer(1) - exp(-(rs/Integer(100))**Integer(2)))*( cfterm/w20_a0(z) + Integer(1)/Integer(2) * exp(-Integer(2)*w20_b0(z)/w20_a0(z)) )
+    return (
+        + exp(-Integer(2)*w20_b0(z)/w20_a0(z) - (rs/Integer(100))**Integer(2))
+        - Integer(2)*(-xc_expm1(-(rs/Integer(100))**Integer(2)))*cfterm/w20_a0(z)
+    )
 
 # eq 10
 
 @helper
 def w20_E(rs, z):
-    return - Integer(2)*(Integer(1) - exp(-(rs/Integer(100))**Integer(2)))*w20_f1 / w20_a0(z)
+    return - Integer(2)*(-xc_expm1(-(rs/Integer(100))**Integer(2)))*w20_f1 / w20_a0(z)
 
 # eq 12, rewritten in terms of a decaying exponential to avoid overflow
 
 @helper
 def w20_G(rs, z):
-    return rs*exp(-(rs/Integer(100))**Integer(2)) / (exp(-(rs/Integer(100))**Integer(2)) + Integer(10)*rs**(Integer(5)/Integer(4))) * ( -w20_a1(z)*log(Integer(1) + Integer(1)/rs) + w20_b1(z) )
+    return rs*exp(-(rs/Integer(100))**Integer(2)) / (exp(-(rs/Integer(100))**Integer(2)) + Integer(10)*rs**(Integer(5)/Integer(4))) * ( -w20_a1(z)*xc_log1p(Integer(1)/rs) + w20_b1(z) )
 
 @helper
 def w20_ec(rs, z):
-    return -w20_a0(z)/Integer(2) * log(Integer(1) + w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(Integer(3)/Integer(2)) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**Integer(2)) + w20_G(rs,z)
+    return -w20_a0(z)/Integer(2) * xc_log1p(w20_DF(rs,z,w20_f0-w20_cx(z))/rs + w20_E(rs,z)/rs**(Integer(3)/Integer(2)) + w20_DF(rs,z,w20_f2-w20_cs(z))/rs**Integer(2)) + w20_G(rs,z)
 
 # eq 17
 

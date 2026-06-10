@@ -36,23 +36,63 @@ class mbrxc_x(Function):
 def mbrxc_Q(x, t):
     return mbrxc_a1*(Integer(2)*t) - K_FACTOR_C + mbrxc_a2*x**Integer(2) + mbrxc_a3*x**Integer(4)
 
-# This is unstable for small x
+# The numerator 8 - exp(-x)*(x^2+5x+8) cancels at small x.
+
+# Algebraic identity:
+
+# 8 - exp(-x)*(x^2+5x+8)
+
+# = 8 - (1 + (exp(-x) - 1))*(x^2+5x+8)
+
+# = 8 - (x^2+5x+8) - xc_expm1(-x)*(x^2+5x+8)
+
+# = -x*(x+5) - xc_expm1(-x)*(x^2+5x+8),
+
+# which is cancellation-free at all x (and reproduces the leading
+
+# 3x at small x: -5x + (-x)*8 = -5x + 8x = 3x).  The direct form
+
+# is now full-precision everywhere, so the Taylor branch is kept
+
+# only for derivative correctness at x = 0 exactly (where
+
+# xc_expm1(-x)/x would be 0/0); the boundary mismatch at the
+
+# cutoff is now at the ULP level.
 
 @helper
 def mbrxc_v0(x):
-    return - (Integer(32)*pi)**(Integer(1)/Integer(3))/(Integer(8)*X_FACTOR_C) * exp(x/Integer(3))*(Integer(8) - exp(-x)*(x**Integer(2) + Integer(5)*x + Integer(8)))/(x*(Integer(1) + x)**(Integer(1)/Integer(3)))
+    return - (Integer(32)*pi)**(Integer(1)/Integer(3))/(Integer(8)*X_FACTOR_C) * exp(x/Integer(3))*(-x*(x+Integer(5)) - xc_expm1(-x)*(x**Integer(2) + Integer(5)*x + Integer(8)))/(x*(Integer(1) + x)**(Integer(1)/Integer(3)))
 
-# so we use a series expansion for small x, remembering that we need
+# With the cancellation-free rewrite above, direct mbrxc_v0 is now
 
-# up to 4th derivatives which means that we need to increase the
+# precise at all x > 0, so the Taylor branch is needed only to
 
-# truncation order by 4.
+# handle the formal 0/0 at x = 0 in xc_expm1(-x)/x and to keep
+
+# derivatives correct at the boundary.  Tightened to cutoff
+
+# sqrt(XC_EPSILON) with Maple order 7 (degree-6 polynomial): at
+
+# the boundary the 4th derivative truncation is
+
+# 7*6*5*4 * c_7 * sqrt(eps)^3 ~ O(840) * eps^(3/2) ~ 4e-21,
+
+# well below XC_EPSILON * |actual 4th derivative ~ O(1)|.
+
+# series() through to_elementary: the 1/x factor is a removable
+
+# singularity (the numerator vanishes at x=0) that taylor() refuses,
+
+# and mbrxc_v0 carries the inert xc_expm1 wrapper -- to_elementary
+
+# makes it native so series() can expand through the singularity.
 
 @helper
 def mbrxc_v_smallq(x):
-    return maple_eval(convert(maple_taylor(mbrxc_v0(y), y, Integer(0), Integer(9)), polynom), y, x)
+    return maple_eval(convert(maple_series(to_elementary(mbrxc_v0(y)), y, Integer(0), Integer(7)), polynom), y, x)
 
-mbrxc_v_cutoff = XC_EPSILON**(Integer(1)/Integer(4))
+mbrxc_v_cutoff = sqrt(XC_EPSILON)
 
 @helper
 def mbrxc_v(x):

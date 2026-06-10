@@ -19,13 +19,19 @@ include('gga_x_hjs')
 
 hjs2_xi = Integer(1)/(exp(Integer(20)) - Integer(1))
 
+# (exp(-s) + xi)/(1 + xi) = 1 + expm1(-s)/(1 + xi); at small s this
+
+# would otherwise cancel down to -s/(1+xi). Routed through log1p so
+
+# the small-argument behaviour is exact.
+
 @helper
 def hjs2_fs(s):
-    return -log((exp(-s) + hjs2_xi)/(Integer(1) + hjs2_xi))
+    return -xc_log1p(xc_expm1(-s)/(Integer(1) + hjs2_xi))
 
 @helper
 def hjs_fx(rs, z, x):
-    return hjs_f1(rs, z, hjs2_fs(X2S*x))
+    return hjs_f1(rs, z, hjs2_fs(gga_s(x)))
 
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_x_hjs_params"

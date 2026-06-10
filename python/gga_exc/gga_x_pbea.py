@@ -14,9 +14,13 @@ pbea_mu = Float('0.00361218645365094697')
 
 pbea_alpha = Float('0.52')
 
+# 1 - (1+X)^(-alpha) = -expm1(-alpha*log1p(X)); preserves precision
+
+# at small X where the direct form would cancel down to alpha*X.
+
 @helper
 def pbea_f(x):
-    return Integer(1) + KAPPA_PBE*(Integer(1) - (Integer(1) + pbea_mu*x**Integer(2)/(pbea_alpha*KAPPA_PBE))**(-pbea_alpha))
+    return Integer(1) + KAPPA_PBE*(-xc_expm1(-pbea_alpha*xc_log1p(pbea_mu*x**Integer(2)/(pbea_alpha*KAPPA_PBE))))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbea_f, rs, z, xs0, xs1)

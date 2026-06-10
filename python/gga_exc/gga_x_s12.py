@@ -28,7 +28,7 @@ params_a_bx = param_default("bx")
 
 @helper
 def s12g_f_inner(x):
-    return params_a_A + params_a_B*(Integer(1) - Integer(1)/(Integer(1) + params_a_C*x**Integer(2) + params_a_D*x**Integer(4)))*(Integer(1) - Integer(1)/(Integer(1) + params_a_E*x**Integer(2)))
+    return params_a_A + params_a_B*((params_a_C*x**Integer(2) + params_a_D*x**Integer(4))/(Integer(1) + params_a_C*x**Integer(2) + params_a_D*x**Integer(4)))*(params_a_E*x**Integer(2)/(Integer(1) + params_a_E*x**Integer(2)))
 
 @helper
 def s12g_f(x):

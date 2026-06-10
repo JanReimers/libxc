@@ -29,7 +29,7 @@ def ev93_f0(s):
 
 @helper
 def ev93_f(x):
-    return ev93_f0(X2S*x)
+    return ev93_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(ev93_f, rs, z, xs0, xs1)

@@ -22,11 +22,11 @@ exp4_c2 = Float('1.2264')
 
 @helper
 def exp4_f0(s):
-    return exp4_c1*(Integer(1) - exp(-exp4_a1*s**Integer(2))) + exp4_c2*(Integer(1) - exp(-exp4_a2*s**Integer(4)))
+    return exp4_c1*(-xc_expm1(-exp4_a1*s**Integer(2))) + exp4_c2*(-xc_expm1(-exp4_a2*s**Integer(4)))
 
 @helper
 def exp4_f(x):
-    return exp4_f0(X2S*x)
+    return exp4_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(exp4_f, rs, zeta, xs0, xs1)

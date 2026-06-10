@@ -18,14 +18,6 @@ from libxc_codegen import *  # noqa: F401, F403
 params_a_a = param_default("a")
 params_a_b = param_default("b")
 
-@helper
-def pc07_p(x):
-    return X2S**Integer(2)*x**Integer(2)
-
-@helper
-def pc07_q(u):
-    return X2S**Integer(2)*u
-
 # Equation (15) redefined with decaying exponentials to avoid inf/inf situations
 
 @helper
@@ -52,17 +44,17 @@ def pc07_fab(z):
 
 @helper
 def pc07_Delta(x, u):
-    return Integer(8)*pc07_q(u)**Integer(2)/Integer(81) - pc07_p(x)*pc07_q(u)/Integer(9) + Integer(8)*pc07_p(x)**Integer(2)/Integer(243)
+    return Integer(8)*mgga_q(u)**Integer(2)/Integer(81) - mgga_p(x)*mgga_q(u)/Integer(9) + Integer(8)*mgga_p(x)**Integer(2)/Integer(243)
 
 @helper
 def pc07_f_W(x):
-    return Integer(5)*pc07_p(x)/Integer(3)
+    return Integer(5)*mgga_p(x)/Integer(3)
 
 # Equation (8)
 
 @helper
 def pc07_GE4(x, u):
-    return Integer(1) + Integer(5)*pc07_p(x)/Integer(27) + Integer(20)*pc07_q(u)/Integer(9) + pc07_Delta(x, u)
+    return Integer(1) + Integer(5)*mgga_p(x)/Integer(27) + Integer(20)*mgga_q(u)/Integer(9) + pc07_Delta(x, u)
 
 # Equation (11)
 

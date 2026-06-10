@@ -21,7 +21,7 @@ def pbe_gx(x):
 
 @helper
 def pbe_gx_f(x, u, t):
-    return gx_f_a(gx_alpha(x, t)) * pbe_gx(x)
+    return gx_f_a(mgga_alpha(x, t)) * pbe_gx(x)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(pbe_gx_f, rs, z, xs0, xs1, u0, u1, t0, t1)

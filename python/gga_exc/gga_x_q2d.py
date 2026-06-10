@@ -27,7 +27,7 @@ def q2d_f2(s):
 
 @helper
 def q2d_f(x):
-    return q2d_f1(X2S*x)/q2d_f2(X2S*x)
+    return q2d_f1(gga_s(x))/q2d_f2(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(q2d_f, rs, zeta, xs0, xs1)

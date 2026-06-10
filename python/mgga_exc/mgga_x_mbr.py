@@ -32,15 +32,29 @@ params_a_at = Integer(0)
 
 @helper
 def tm_p(x):
-    return (X2S*x)**Integer(2)
+    return (gga_s(x))**Integer(2)
 
 @helper
 def tm_y(x):
     return (Integer(2)*params_a_lambda - Integer(1))**Integer(2) * tm_p(x)
 
+# This is tm_f0(x)^2 - 1 from eq. 15 in the paper, with
+
+# tm_f0 = (1 + (700/27)*y + beta*y^2)^(1/10) so that
+
+# tm_f0^2 - 1 = (1 + (700/27)*y + beta*y^2)^(1/5) - 1.
+
+# Routed through expm1(log1p(.)/5) so the (1+epsilon)^(1/5) - 1
+
+# cancellation at small x is exact -- the direct form computes
+
+# 1 - close-to-1.  tm_f0 itself isn't used in mbr (only mbr_Q
+
+# needs the squared-m1 quantity), so we keep just the helper.
+
 @helper
-def tm_f0(x):
-    return (Integer(1) + Integer(10)*(Integer(70)/Integer(27))*tm_y(x) + params_a_beta*tm_y(x)**Integer(2))**(Integer(1)/Integer(10))
+def tm_f0_squared_m1(x):
+    return xc_expm1(xc_log1p((Integer(700)/Integer(27))*tm_y(x) + params_a_beta*tm_y(x)**Integer(2))/Integer(5))
 
 # definition below equation 16
 
@@ -65,7 +79,7 @@ def br89_Q(x, u, t):
     return (
         Integer(1)/Integer(6)*(
         + Integer(6)*(params_a_lambda**Integer(2) - params_a_lambda + Integer(1)/Integer(2))*(Integer(2)*t - Integer(2)*K_FACTOR_C - Integer(1)/Integer(36)*x**Integer(2))
-        + Integer(6)/Integer(5)*k_sigma**Integer(2)*(tm_f0(x)**Integer(2) - Integer(1))
+        + Integer(6)/Integer(5)*k_sigma**Integer(2)*tm_f0_squared_m1(x)
         - Integer(2)*params_a_gamma*mbr_D(t, x)
         )
     )

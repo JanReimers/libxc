@@ -30,7 +30,7 @@ def ft97_beta(rs, z, xs):
 def ft97_fx(rs, z, xs):
     return (
         Integer(1) + ft97_beta(rs, z, xs)*xs**Integer(2) /
-        (X_FACTOR_C*sqrt(Integer(1) + Integer(9)*xs**Integer(2)*ft97_beta(rs, z, xs)**Integer(2)*asinh(xs**Integer(2))**Integer(2)))
+        (X_FACTOR_C*sqrt(Integer(1) + Integer(9)*xs**Integer(2)*ft97_beta(rs, z, xs)**Integer(2)*xc_asinh(xs**Integer(2))**Integer(2)))
     )
 
 def f(rs, zeta, xt, xs0, xs1):

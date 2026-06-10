@@ -15,6 +15,8 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+params_a_eta = param_default("eta")
+
 include('mgga_x_scan')
 include('mgga_x_r2scan')
 include('mgga_x_rscan')
@@ -23,7 +25,7 @@ include('mgga_x_rscan')
 
 @helper
 def rscan_alpha(rs, z, x, t):
-    return r2scan_alpha(x, t)
+    return mgga_alpha_reg(x, t, params_a_eta)
 
 TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_x_rppscan_params"

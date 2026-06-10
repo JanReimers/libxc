@@ -26,13 +26,25 @@ rmggac_gamma2 = Float('0.3')
 def rmggac_g(alpha, s):
     return (Integer(1) + rmggac_gamma1)*alpha/(rmggac_gamma1 + alpha + rmggac_gamma2*s**Integer(2))
 
+# Algebraic identity:
+
+# 1 - 3 g^3/(1 + g^3 + g^6)
+
+# = (1 + g^3 + g^6 - 3 g^3)/(1 + g^3 + g^6)
+
+# = (1 - g^3)^2/(1 + g^3 + g^6),
+
+# which is cancellation-free at g = 1 where f2 -> 1 and the direct
+
+# 1 - close-to-1 form loses precision.
+
 @helper
 def rmggac_f2(alpha, s):
     return Integer(3)*rmggac_g(alpha, s)**Integer(3)/(Integer(1) + rmggac_g(alpha, s)**Integer(3) + rmggac_g(alpha, s)**Integer(6))
 
 @helper
 def rmggac_f1(alpha, s):
-    return Integer(1) - rmggac_f2(alpha, s)
+    return (Integer(1) - rmggac_g(alpha, s)**Integer(3))**Integer(2)/(Integer(1) + rmggac_g(alpha, s)**Integer(3) + rmggac_g(alpha, s)**Integer(6))
 
 rmggac_gamma = Float('0.031091')
 
@@ -40,11 +52,11 @@ rmggac_gamma = Float('0.031091')
 
 @helper
 def rmggac_w1(rs, z):
-    return exp(-f_pw(rs, z)/(rmggac_gamma*mphi(z)**Integer(3))) - Integer(1)
+    return xc_expm1(-f_pw(rs, z)/(rmggac_gamma*mphi(z)**Integer(3)))
 
 @helper
 def rmggac_H1(rs, z, t):
-    return rmggac_gamma*mphi(z)**Integer(3)*log(Integer(1) + rmggac_w1(rs, z) * (Integer(1) - scan_e0_g(rs, z, t)))
+    return rmggac_gamma*mphi(z)**Integer(3)*xc_log1p(rmggac_w1(rs, z) * scan_e0_one_minus_g(rs, z, t))
 
 @helper
 def rmggac_eps1(rs, z, t):
@@ -57,10 +69,10 @@ def rmggac_alpha(z, xt, ts0, ts1):
 @helper
 def rmggac_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        + scan_e0(rs, z, XT2S*xt)
-        * rmggac_f1(rmggac_alpha(z, xt, ts0, ts1), XT2S*xt)
+        + scan_e0(rs, z, gga_s_total(xt))
+        * rmggac_f1(rmggac_alpha(z, xt, ts0, ts1), gga_s_total(xt))
         + rmggac_eps1(rs, z, tp(rs, z, xt))
-        * rmggac_f2(rmggac_alpha(z, xt, ts0, ts1), XT2S*xt)
+        * rmggac_f2(rmggac_alpha(z, xt, ts0, ts1), gga_s_total(xt))
     )
 
 # the functional is written for the other convention for tau

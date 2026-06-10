@@ -25,10 +25,6 @@ params_a_b2b = param_default("b2b")
 params_a_xb = param_default("xb")
 
 @helper
-def ktbm_p(x):
-    return X2S**Integer(2)*x**Integer(2)
-
-@helper
 def ktbm_t(t):
     return t/K_FACTOR_C
 
@@ -42,7 +38,7 @@ def ktbm_bot(p, t):
 
 @helper
 def ktbm_f(x, u, t):
-    return ktbm_top(ktbm_p(x),ktbm_t(t))/ktbm_bot(ktbm_p(x),ktbm_t(t))
+    return ktbm_top(mgga_p(x),ktbm_t(t))/ktbm_bot(mgga_p(x),ktbm_t(t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(ktbm_f, rs, z, xs0, xs1, u0, u1, t0, t1)

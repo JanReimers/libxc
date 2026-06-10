@@ -16,7 +16,7 @@ def pearson_f0(s):
 
 @helper
 def pearson_f(x):
-    return pearson_f0(X2S*x)
+    return pearson_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_kinetic(pearson_f, rs, zeta, xs0, xs1)

@@ -24,11 +24,11 @@ ml1_b = maple_list([Float('2.763169'), Float('1.757515'), Float('1.741397'), Flo
 
 @helper
 def ml1_alpha(z):
-    return params_a_fc*((Integer(1) + z)**params_a_q + (Integer(1) - z)**params_a_q)
+    return params_a_fc*(opz_pow_n(z, params_a_q) + opz_pow_n(-z, params_a_q))
 
 @helper
 def ml1_beta(z):
-    return (Integer(1) - z**Integer(2))**(Integer(1)/Integer(3))/((Integer(1) + z)**(Integer(1)/Integer(3)) + (Integer(1) - z)**(Integer(1)/Integer(3)))
+    return one_minus_z_pow_n(z, Integer(2))**(Integer(1)/Integer(3))/((Integer(1) + z)**(Integer(1)/Integer(3)) + (Integer(1) - z)**(Integer(1)/Integer(3)))
 
 # From the paper: "Note that the antiparailel-spin correlation length
 
@@ -46,7 +46,7 @@ def ml1_k(rs, z):
 def ml1_Q(rs, z):
     return (
         - ml1_b[Integer(1)]/(Integer(1) + ml1_b[Integer(2)]*ml1_k(rs, z))
-        + ml1_b[Integer(3)]*log(Integer(1) + ml1_b[Integer(4)]/ml1_k(rs, z))/ml1_k(rs, z)
+        + ml1_b[Integer(3)]*xc_log1p(ml1_b[Integer(4)]/ml1_k(rs, z))/ml1_k(rs, z)
         + ml1_b[Integer(5)]/ml1_k(rs, z)
         - ml1_b[Integer(6)]/ml1_k(rs, z)**Integer(2)
     )
@@ -73,7 +73,7 @@ def ml1_Q(rs, z):
 def ml1_f(rs, z):
     return (
         n_total(rs) *
-        my_piecewise3(Integer(1) - m_abs(z) <= p_a_zeta_threshold, Integer(0), (Integer(1) - z**Integer(2))/Integer(4) * ml1_Q(rs, z_thr(z)))
+        my_piecewise3(Integer(1) - m_abs(z) <= p_a_zeta_threshold, Integer(0), one_minus_z_pow_n(z, Integer(2))/Integer(4) * ml1_Q(rs, z_thr(z)))
     )
 
 def f(rs, z):

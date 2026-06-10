@@ -30,7 +30,7 @@ def hl_xx(k, rs):
 def hl_f0(k, rs):
     return (
         -params_a_hl_c[k]*
-        ((Integer(1) + hl_xx(k, rs)**Integer(3))*log(Integer(1) + Integer(1)/hl_xx(k, rs)) - hl_xx(k, rs)**Integer(2) + Integer(1)/Integer(2)*hl_xx(k, rs) - Integer(1)/Integer(3))
+        ((Integer(1) + hl_xx(k, rs)**Integer(3))*xc_log1p(Integer(1)/hl_xx(k, rs)) - hl_xx(k, rs)**Integer(2) + Integer(1)/Integer(2)*hl_xx(k, rs) - Integer(1)/Integer(3))
     )
 
 @helper

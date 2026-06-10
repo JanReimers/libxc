@@ -34,7 +34,7 @@ lak_e0 := (rs, z, s) -> (lak_eclda0(rs) + lak_H0(rs, s))*lak_Gc(z):
 lak_eclda0 := rs -> -lak_b1c / (1 + lak_b2c*rs):
 
 (* SI eq 15 *)
-lak_H0 := (rs, s) -> lak_b1c*log(m_max(XC_MIN,1 + lak_w0(rs)*(1 - (1 + 4*lak_chi_zero*s^2)^(-1/4)))):
+lak_H0 := (rs, s) -> lak_b1c*log(m_max(XC_MIN,1 + lak_w0(rs)*(-xc_expm1(-(1/4)*xc_log1p(4*lak_chi_zero*s^2))))):
 
 (* SI eq 16 *)
 lak_w0 := rs -> xc_expm1(-lak_eclda0(rs)/lak_b1c):
@@ -47,10 +47,10 @@ lak_Gc := z -> (1 - lak_G_cnst*(2^(1/3) - 1)*f_zeta(z))*one_minus_z_pow_n(z, 12)
    Series at infinity is 1 - 4/(pi^2 x) + 16/(3 pi^4 x^3) - 64/(5 pi^6 x^5) + ...
    (odd 1/x powers only).  Order 6 (terms up to 1/x^5) gives 4th
    derivative truncation 7*6*5*4 * c_7 / x_c^11 ~ O(840) * eps^11
-   at x_c = 1/eps -- absurdly below DBL_EPSILON * |actual 4th
+   at x_c = 1/eps -- absurdly below XC_EPSILON * |actual 4th
    derivative ~ eps^5|, plenty of margin. *)
 lak_fc0 := x -> 2/Pi * arctan(Pi/2 * x):
-lak_fc_taylor := x -> eval(convert(eval(series(lak_fc0(y),y=infinity,9),csgn=1),polynom),y=x):
+lak_fc_taylor := x -> eval(convert(eval(series(lak_fc0(y),y=infinity,6),csgn=1),polynom),y=x):
 lak_fc_piecewise := x -> my_piecewise3(x >= 1/XC_EPSILON, lak_fc_taylor(m_max(x, 1/XC_EPSILON)), lak_fc0(m_min(x,1/XC_EPSILON))):
 (* further extends fc(alpha) to negative alpha *)
 lak_fc := (rs, a) -> my_piecewise3(a < 0, 2+lak_fc_piecewise(lak_fcGE2(rs)*m_abs(lak_at(rs,a))), lak_fc_piecewise(lak_fcGE2(rs)*lak_at(rs,a))):
@@ -86,10 +86,10 @@ lak_Ac := RS_FACTOR * lak_Ax:
 lak_mu_sc := rs -> MU_GE * (lak_Cma(rs)*(1+6*lak_mu_a) - (1+6*lak_mu_ax)):
 
 (* SI eq 33 *)
-lak_H1p := (rs, z, t) -> lak_gamma*mphi(z)^3*log(m_max(1 + lak_w1(rs,z) * (1 - lak_g1p(rs, z, t)) * (1 - lak_g2(rs, z, t) + lak_g3p(rs, z, t)), XC_MIN)):
+lak_H1p := (rs, z, t) -> lak_gamma*mphi(z)^3*log(m_max(1 + lak_w1(rs,z) * lak_one_minus_g1p(rs, z, t) * (lak_one_minus_g2(rs, z, t) + lak_g3p(rs, z, t)), XC_MIN)):
 
 (* SI eq 34 *)
-lak_H1m := (rs, z, t) -> lak_gamma*mphi(z)^3*log(m_max(1 + lak_w1(rs,z) * (1 - lak_g1m(rs, z, t)) * (1 - lak_g2(rs, z, t) - lak_g3m(rs, z, t)), XC_MIN)):
+lak_H1m := (rs, z, t) -> lak_gamma*mphi(z)^3*log(m_max(1 + lak_w1(rs,z) * (1 - lak_g1m(rs, z, t)) * (lak_one_minus_g2(rs, z, t) - lak_g3m(rs, z, t)), XC_MIN)):
 
 (* SI eq 35 *)
 lak_gamma := (1 - log(2))/Pi^2:
@@ -97,8 +97,12 @@ lak_gamma := (1 - log(2))/Pi^2:
 (* SI eq 36, note that SI has missing parentheses: phi zeta should be phi(zeta) *)
 lak_w1 := (rs, z) -> xc_expm1(-f_pw(rs, z)/(lak_gamma*mphi(z)^3)):
 
-(* SI eq 37 *)
-lak_g1p := (rs, z, t) -> (m_max(1 + 4*lak_A(rs,z)*t^2, XC_EPSILON))^(-1/4):
+(* SI eq 37; lak_g1p = (m_max(1 + 4At^2, eps))^(-1/4) only ever appears
+   as `1 - lak_g1p`, so we go straight to that form via expm1/log1p.
+   lak_g1m is kept because its consumer still needs `(1 - lak_g1m)` as
+   a separate quantity (the clamp regime can drive it large/negative
+   in a way that doesn't fit the expm1 pattern cleanly). *)
+lak_one_minus_g1p := (rs, z, t) -> -xc_expm1(-(1/4)*xc_log1p(4*lak_A(rs,z)*t^2)):
 lak_g1m := (rs, z, t) -> (m_max(1 - 4*lak_A(rs,z)*t^2, XC_EPSILON))^(-1/4):
 
 (* SI eq 38; lak_g2 = 1/(1 + X^2) only appears as `1 - lak_g2`, so we

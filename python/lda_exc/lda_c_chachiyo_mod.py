@@ -17,7 +17,14 @@ from libxc_codegen import *  # noqa: F401, F403
 
 # Functional is based on Chachiyo correlation
 include('lda_c_chachiyo')
-# .. but with a different scaling function
+# .. but with a different scaling function.
+# Algebraic identity:
+# 1 - g^3 = (1 - g)*(1 + g + g^2),
+# 1 - g   = -(opz_pow_n_m1(z, 2/3) + opz_pow_n_m1(-z, 2/3))/2,
+# so g_zeta = 2*(1 - g^3)
+# = -(opz_pow_n_m1(z, 2/3) + opz_pow_n_m1(-z, 2/3)) * (1 + g + g^2),
+# which is cancellation-free at z = 0 where g -> 1 and the direct
+# 1 - g^3 form computes 1 - close-to-1.
 
 @helper
 def g(z):
@@ -25,7 +32,7 @@ def g(z):
 
 @helper
 def g_zeta(zeta):
-    return Integer(2)*(Integer(1) - g(zeta)**Integer(3))
+    return -(opz_pow_n_m1(zeta, Integer(2)/Integer(3)) + opz_pow_n_m1(-zeta, Integer(2)/Integer(3)))*(Integer(1) + g(zeta) + g(zeta)**Integer(2))
 
 @helper
 def f_chachiyo(rs, zeta):

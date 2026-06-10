@@ -36,12 +36,8 @@ def mscan_sigma1(rs, z, xt, xs0, xs1):
 # Redefine scaled gradient; since this is now the total density the factor is different
 
 @helper
-def scan_p(x):
-    return (XT2S*x)**Integer(2)
-
-@helper
 def scan_gx(x):
-    return Integer(1) - exp(-scan_a1/sqrt(XT2S*x))
+    return -xc_expm1(-scan_a1/sqrt(XT2S*x))
 
 # modified SCAN alpha, eq 15
 

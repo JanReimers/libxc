@@ -32,13 +32,35 @@ lak_anum = Integer(5)
 
 # SI eq 2
 
-# SI eq 4
+# SI eq 4. lak_one_minus_gx (= m_recexp) is the cancellation-free
+
+# 1 - gx form, used in lak_hx_ge4 below.  lak_gx uses the matching
+
+# m_one_minus_recexp so gx itself is cancellation-free at large s
+
+# (where gx -> 0).  m_one_minus_recexp and m_recexp share the same
+
+# guard/clamp and are exact complements, so the two cannot drift.
+
+@helper
+def lak_one_minus_gx(s):
+    return m_recexp(sqrt(s)/lak_bx)
 
 @helper
 def lak_gx(s):
-    return Integer(1) - m_recexp(sqrt(s)/lak_bx)
+    return m_one_minus_recexp(sqrt(s)/lak_bx)
 
-# SI eq 5. This term has poor behavior around a=0, so we have to do a series expansion
+# SI eq 5. This term has poor behavior around a=0, so we have to do
+
+# a series expansion.  Odd-only series in a (terms 1, a, a^3, a^5,
+
+# ...), so order 6 (degree-5 polynomial) suffices for 4th
+
+# derivative ULP at the XC_EPSILON cutoff: truncation 4th deriv
+
+# is 7*6*5*4 * c_7 * eps^3 ~ O(840) * eps^3 ~ 8e-46, far below
+
+# XC_EPSILON * |actual 4th derivative ~ O(1)|.
 
 # SI eq 6
 
@@ -54,7 +76,7 @@ def lak_fx0(a):
 
 @helper
 def lak_fx_taylor(a):
-    return maple_eval(convert(maple_eval(maple_series(lak_fx0(b), b, Integer(0), Integer(9)), csgn, -Integer(1)),polynom), b, a)
+    return maple_eval(convert(maple_eval(maple_series(lak_fx0(b), b, Integer(0), Integer(6)), csgn, -Integer(1)),polynom), b, a)
 
 @helper
 def lak_fx(a):
@@ -62,11 +84,13 @@ def lak_fx(a):
 
 # SI eq 8
 
-# SI eq 9
+# SI eq 9; uses lak_one_minus_gx so the 1 - close-to-1 cancellation
+
+# at large s (where lak_gx -> 1) is gone.
 
 @helper
 def lak_hx_ge4(s):
-    return Integer(1) + lak_mu_sx*s**Integer(2) + lak_nu_s*s**Integer(4) + lak_h0x*(Integer(1)-lak_gx(s))
+    return Integer(1) + lak_mu_sx*s**Integer(2) + lak_nu_s*s**Integer(4) + lak_h0x*lak_one_minus_gx(s)
 
 # SI eq 10
 
@@ -82,7 +106,7 @@ def lak_h1x(s):
 
 @helper
 def lak_gnum(s):
-    return Integer(1) - m_recexp((s/lak_anum)**Integer(2))
+    return m_one_minus_recexp((s/lak_anum)**Integer(2))
 
 @helper
 def lak_fsa(s, a):
@@ -91,12 +115,8 @@ def lak_fsa(s, a):
 # Build the functional
 
 @helper
-def lak_alpha(x, t):
-    return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))
-
-@helper
 def lak_f(x, u, t):
-    return lak_fsa(x*X2S, lak_alpha(x,t))
+    return lak_fsa(x*X2S, mgga_alpha_safe(x,t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(lak_f, rs, z, xs0, xs1, u0, u1, t0, t1)

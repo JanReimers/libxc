@@ -15,7 +15,7 @@ include('vwn')
 @helper
 def f_vwn(rs, z):
     return (
-        + f_aux(A_rpa[Integer(1)], b_rpa[Integer(1)], c_rpa[Integer(1)], x0_rpa[Integer(1)], rs)*(Integer(1) - f_zeta(z))
+        + f_aux(A_rpa[Integer(1)], b_rpa[Integer(1)], c_rpa[Integer(1)], x0_rpa[Integer(1)], rs)*one_minus_f_zeta(z)
         + f_aux(A_rpa[Integer(2)], b_rpa[Integer(2)], c_rpa[Integer(2)], x0_rpa[Integer(2)], rs)*f_zeta(z)
     )
 

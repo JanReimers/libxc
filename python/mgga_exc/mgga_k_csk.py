@@ -17,14 +17,6 @@ from libxc_codegen import *  # noqa: F401, F403
 
 params_a_csk_a = param_default("csk_a")
 
-@helper
-def csk_p(x):
-    return X2S**Integer(2)*x**Integer(2)
-
-@helper
-def csk_q(u):
-    return X2S**Integer(2)*u
-
 # Equation (21)
 
 @helper
@@ -45,7 +37,7 @@ def csk_z(p, q):
 
 @helper
 def csk_I_negz(z):
-    return (Integer(1) - exp(-Integer(1)/m_abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
+    return (-xc_expm1(-Integer(1)/m_abs(z)**params_a_csk_a))**(Integer(1)/params_a_csk_a)
 
 csk_I_cutoff_small = (-log(XC_EPSILON))**(-Integer(1)/params_a_csk_a)
 
@@ -67,7 +59,7 @@ def csk_f0(p, q, z):
 
 @helper
 def csk_f(x, u):
-    return csk_f0(csk_p(x), csk_q(u), csk_z(csk_p(x), csk_q(u)))
+    return csk_f0(mgga_p(x), mgga_q(u), csk_z(mgga_p(x), mgga_q(u)))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(csk_f, rs, z, xs0, xs1, u0, u1)

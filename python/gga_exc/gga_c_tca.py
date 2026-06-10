@@ -22,7 +22,7 @@ def Bs(s):
 
 @helper
 def f_tcs(rs, z, xt):
-    return f_rc04(rs, z)*Bs(XT2S*xt)
+    return f_rc04(rs, z)*Bs(gga_s_total(xt))
 
 def f(rs, z, xt, xs0, xs1):
     return f_tcs(rs, z, xt)

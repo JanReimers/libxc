@@ -20,26 +20,12 @@ params_a_d = param_default("d")
 params_a_c2 = param_default("c2")
 params_a_k1 = param_default("k1")
 
-@helper
-def scan_p(x):
-    return X2S**Integer(2)*x**Integer(2)
-
-@helper
-def scan_alpha(x, t):
-    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
-
 # The interpolating functions are nasty for a -> 1, so we need to
-
 # truncate them. The natural choice is to cut off the functions to
-
 # zero when the exponential term reaches machine epsilon.
-
 #
-
 # The left cutoff is |log epsilon|/(|log epsilon| + c1) < 1
-
 # and the right one is (|log epsilon| + c2)/|log epsilon| > 1,
-
 # so we don't even really need the step function.
 
 @helper
@@ -70,9 +56,13 @@ def scan_f_alpha(a):
         )
     )
 
+# 1 - k1/(k1 + x) = x/(k1 + x); algebraic identity, cancellation-
+
+# free at small x where the direct form computes 1 - close-to-1.
+
 @helper
 def scan_h1x(x):
-    return Integer(1) + params_a_k1*(Integer(1) - params_a_k1/(params_a_k1 + x))
+    return Integer(1) + params_a_k1*x/(params_a_k1 + x)
 
 scan_b2 = sqrt(Integer(5913)/Integer(405000))
 
@@ -85,23 +75,23 @@ scan_b4 = MU_GE**Integer(2)/params_a_k1 - Integer(1606)/Integer(18225) - scan_b1
 @helper
 def scan_y(x, a):
     return (
-        MU_GE*scan_p(x) + scan_b4*scan_p(x)**Integer(2)*exp(-scan_b4*scan_p(x)/MU_GE)
-        + (scan_b1*scan_p(x) + scan_b2*(Integer(1) - a)*exp(-scan_b3*(Integer(1) - a)**Integer(2)))**Integer(2)
+        MU_GE*mgga_p(x) + scan_b4*mgga_p(x)**Integer(2)*exp(-scan_b4*mgga_p(x)/MU_GE)
+        + (scan_b1*mgga_p(x) + scan_b2*(Integer(1) - a)*exp(-scan_b3*(Integer(1) - a)**Integer(2)))**Integer(2)
     )
 
 scan_a1 = Float('4.9479')
 
 @helper
 def scan_gx(x):
-    return Integer(1) - exp(-scan_a1/sqrt(X2S*x))
+    return -xc_expm1(-scan_a1/sqrt(gga_s(x)))
 
 scan_h0x = Float('1.174')
 
 @helper
 def scan_f(x, u, t):
     return (
-        (scan_h1x(scan_y(x, scan_alpha(x, t)))*(Integer(1) - scan_f_alpha(scan_alpha(x, t)))
-        + scan_h0x*scan_f_alpha(scan_alpha(x, t)))*scan_gx(x)
+        (scan_h1x(scan_y(x, mgga_alpha(x, t)))*(Integer(1) - scan_f_alpha(mgga_alpha(x, t)))
+        + scan_h0x*scan_f_alpha(mgga_alpha(x, t)))*scan_gx(x)
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

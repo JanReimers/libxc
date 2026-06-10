@@ -32,7 +32,7 @@ def lypr_eta(rr):
 @helper
 def lypr_t7(rr, z, xt, xs0, xs1):
     return (
-        -rr * (Integer(1) - z**Integer(2))/Integer(4) * (
+        -rr * one_minus_z_pow_n(z, Integer(2))/Integer(4) * (
         + Integer(7)/Integer(6)*(xt**Integer(2) - lyp_aux6*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3))))
         + (Integer(1) + (Integer(1) + z)/Integer(6))*xs0**Integer(2)*lyp_aux6*opz_pow_n( z, Integer(8)/Integer(3))
         + (Integer(1) + (Integer(1) - z)/Integer(6))*xs1**Integer(2)*lyp_aux6*opz_pow_n(-z, Integer(8)/Integer(3))

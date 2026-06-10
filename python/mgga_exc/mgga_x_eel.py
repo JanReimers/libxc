@@ -21,11 +21,15 @@ params_a_a0 = param_default("a0")
 
 include('mgga_x_scan')
 
-# Equation 14
+# Equation 14. The original form was
+# scan_h0x*(1 - piecewise(x > x0, exp(-c*(x-x0)^(-1/4)), 0))
+# which cancels 1 - close-to-1 at large x where (x-x0)^(-1/4) -> 0.
+# Routed through expm1 in the right branch and the constant 1 in the
+# left branch -- same value, no cancellation.
 
 @helper
 def eel_G(x):
-    return scan_h0x*(Integer(1) - my_piecewise3(x>params_a_x0, exp(-params_a_c*(m_max(x-params_a_x0,Integer(0)))**(-Integer(1)/Integer(4))), Integer(0)))
+    return scan_h0x*my_piecewise3(x>params_a_x0, -xc_expm1(-params_a_c*(m_max(x-params_a_x0,Integer(0)))**(-Integer(1)/Integer(4))), Integer(1))
 
 # Equation 22
 
@@ -49,7 +53,7 @@ def eel_Fx(s, a):
 
 @helper
 def eel_f(x, u, t):
-    return eel_Fx(X2S*x, scan_alpha(x,t))
+    return eel_Fx(gga_s(x), mgga_alpha(x,t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(eel_f, rs, z, xs0, xs1, u0, u1, t0, t1)

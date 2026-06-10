@@ -60,7 +60,7 @@ def htbs_f0(s):
 
 @helper
 def htbs_f(x):
-    return htbs_f0(X2S*x)
+    return htbs_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(htbs_f, rs, z, xs0, xs1)

@@ -40,7 +40,7 @@ def cs1_ess(rs, z, xs):
 @helper
 def cs1_eab(rs, z, xt):
     return (
-        + ((Integer(1) + z)*(Integer(1) - z))/Integer(4) * Integer(1)/(Integer(1) + cs1_d*n_total(rs)**(-Integer(1)/Integer(3)))
+        + one_minus_z_pow_n(z, Integer(2))/Integer(4) * Integer(1)/(Integer(1) + cs1_d*n_total(rs)**(-Integer(1)/Integer(3)))
         * (cs1_C3 + cs1_C4*cs1_gamma**Integer(2)*xt**Integer(4)/(Integer(1) + cs1_gamma*xt**Integer(2))**Integer(2))
     )
 

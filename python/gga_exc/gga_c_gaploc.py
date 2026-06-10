@@ -23,10 +23,6 @@ gaploc_a1 = Float('6.54613') + Integer(2)
 def gaploc_alpha(t):
     return (gaploc_a1 + Integer(3)*t**Integer(3))/(Integer(1) + t**Integer(3))
 
-@helper
-def gaploc_s(xt):
-    return XT2S*xt
-
 # override definition of gap_G
 
 # The pre-factor is completely different from the one in
@@ -37,8 +33,8 @@ def gaploc_s(xt):
 def gap_G(rs, z, xt, par):
     return (
         (Integer(9)*pi/Integer(4))**(Integer(2)/Integer(3))/Float('2.0')
-        * gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt)))/rs**Integer(2)
-        * (gaploc_b + gaploc_s(xt)**Integer(2))/(Integer(1) + gaploc_s(xt)**(gaploc_alpha(gap_t(rs, z, xt))))
+        * gga_s_total(xt)**(gaploc_alpha(gap_t(rs, z, xt)))/rs**Integer(2)
+        * (gaploc_b + gga_s_total(xt)**Integer(2))/(Integer(1) + gga_s_total(xt)**(gaploc_alpha(gap_t(rs, z, xt))))
     )
 
 TYPE = "gga_exc"

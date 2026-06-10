@@ -20,7 +20,7 @@ _2d_b88_csi = Integer(8)
 
 @helper
 def _2d_b88_f(x):
-    return Integer(1) + _2d_b88_beta/X_FACTOR_2D_C*x**Integer(2)/(Integer(1) + _2d_b88_csi*_2d_b88_beta*x*asinh(x))
+    return Integer(1) + _2d_b88_beta/X_FACTOR_2D_C*x**Integer(2)/(Integer(1) + _2d_b88_csi*_2d_b88_beta*x*xc_asinh(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(_2d_b88_f, rs, zeta, xs0, xs1)

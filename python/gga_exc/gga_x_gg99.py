@@ -12,11 +12,16 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+w = Symbol("w")
+
+# d/dx Li_2(g) = -log(1 - g)/g * dg/dx; route log(1 - g) through
+# xc_log1p so the derivative stays precise at g -> 0.
+
 class my_dilog(Function):
     def fdiff(self, argindex=1):
         g, = self.args
         if argindex == 1:
-            return -log(Integer(1) - g)/g * Integer(1)
+            return -xc_log1p(-g)/g * Integer(1)
         return 0
 
 gg99_a = Integer(3)**(Integer(1)/Integer(4))/(Integer(2)*sqrt(Integer(2))*pi**(Integer(3)/Integer(2)))
@@ -29,13 +34,13 @@ gg99_b = Integer(4)*sqrt(Integer(3))*pi**Integer(3)
 
 @helper
 def gg99_r_branch1(x):
-    return asinh( (gg99_a * x * sqrt(x**Integer(2) + (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(2)/Integer(3)))) / (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(1)/Integer(6)) )
+    return xc_asinh( (gg99_a * x * sqrt(x**Integer(2) + (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(2)/Integer(3)))) / (gg99_b + sqrt(gg99_b**Integer(2) - x**Integer(6)))**(Integer(1)/Integer(6)) )
 
 # The second branch is from Andrew Gilbert via email
 
 @helper
 def gg99_r_branch2(x):
-    return asinh(sqrt(x**Integer(3)*(Integer(3)/gg99_b)*cos(atan(sqrt(Integer(1)/(gg99_b**Integer(2))*x**Integer(6)-Integer(1)))/Integer(3))))
+    return xc_asinh(sqrt(x**Integer(3)*(Integer(3)/gg99_b)*cos(atan(sqrt(Integer(1)/(gg99_b**Integer(2))*x**Integer(6)-Integer(1)))/Integer(3))))
 
 # Glue the pieces together. The min and max are required
 
@@ -50,14 +55,41 @@ def gg99_r(x):
         )
     )
 
-# Equation 21
+# Equation 21.  The numerator
+
+# Pi^2 - 12 r log1p(exp(-2r)) + 12 dilog(-exp(-2r))
+
+# collapses to 0 at r = 0 (both constants are pi^2: dilog(-1) =
+
+# -pi^2/12).  Taylor expansion at r = 0 starts with 12*log(2)*r, so
+
+# the direct form loses ~ log10(pi^2/(12*log(2)*r)) digits of
+
+# precision.  Use a Taylor branch for r < 1/4 (where the series
+
+# converges and order 16 gives 4th-derivative ULP) and the direct
+
+# form otherwise.
+
+@helper
+def gg99_f0_num_orig(r):
+    return pi**Integer(2) - Integer(12)*r*xc_log1p(exp(-Integer(2)*r)) + Integer(12)*my_dilog(-exp(-Integer(2)*r))
+
+@helper
+def gg99_f0_num_taylor(r):
+    return maple_eval(convert(maple_series(to_elementary(gg99_f0_num_orig(w)), w, Integer(0), Integer(16)), polynom), w, r)
+
+@helper
+def gg99_f0_num(r):
+    return (
+        my_piecewise3(r < Integer(1)/Integer(4),
+        gg99_f0_num_taylor(r),
+        gg99_f0_num_orig(r))
+    )
 
 @helper
 def gg99_f0(r):
-    return (
-        (pi**Integer(2) - Integer(12)*r*log(Integer(1) + exp(-Integer(2)*r)) +
-        Integer(12)*my_dilog(-exp(-Integer(2)*r))) / (Integer(2)*Integer(3)**(Integer(1)/Integer(3))*pi*r*sech(r)**(Integer(2)/Integer(3))) / X_FACTOR_C
-    )
+    return gg99_f0_num(r) / (Integer(2)*Integer(3)**(Integer(1)/Integer(3))*pi*r*sech(r)**(Integer(2)/Integer(3))) / X_FACTOR_C
 
 # Assemble the function
 

@@ -28,7 +28,7 @@ d = Float('11.02e-3')/RS_FACTOR
 
 @helper
 def f_num(z):
-    return a*sqrt(Integer(1) -  m_max(m_abs(z), Float('1e-10'))**(Integer(5)/Integer(3)))
+    return a*sqrt(Integer(1) - m_min(m_max(m_abs(z), xc_reduced_floor), Integer(1) - xc_reduced_floor)**(Integer(5)/Integer(3)))
 
 @helper
 def f_den(rs, xt):

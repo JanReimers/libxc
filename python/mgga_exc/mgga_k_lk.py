@@ -17,25 +17,28 @@ from libxc_codegen import *  # noqa: F401, F403
 
 params_a_kappa = param_default("kappa")
 
-@helper
-def lk_p(x):
-    return X2S**Integer(2)*x**Integer(2)
-
-@helper
-def lk_q(u):
-    return X2S**Integer(2)*u
-
 # Equation (10)
 
 @helper
 def lk_delta(p, q):
     return Integer(8)/Integer(81)*q**Integer(2) - Integer(1)/Integer(9)*p*q + Integer(8)/Integer(243)*p**Integer(2)
 
-# Equation (15)
+# Equation (15). Algebraic identity:
+
+# 1 - 1/(1 + a) = a/(1 + a)
+
+# so 2 - 1/(1+a) - 1/(1+b) = a/(1+a) + b/(1+b), which is
+
+# cancellation-free at small x1, x2 (where the original form
+
+# subtracts two close-to-1 quantities from 2).
 
 @helper
 def lk_f0(x1, x2):
-    return Integer(1) + params_a_kappa*(Integer(2) - Integer(1)/(Integer(1)+x1/params_a_kappa) - Integer(1)/(Integer(1)+x2/params_a_kappa))
+    return (
+        Integer(1) + params_a_kappa*(
+        x1/(params_a_kappa + x1) + x2/(params_a_kappa + x2))
+    )
 
 # Equation (16)
 
@@ -53,7 +56,7 @@ def lk_x2(p, q):
 
 @helper
 def lk_f(x, u):
-    return lk_f0(lk_x1(lk_p(x),lk_q(u)), lk_x2(lk_p(x),lk_q(u)))
+    return lk_f0(lk_x1(mgga_p(x),mgga_q(u)), lk_x2(mgga_p(x),mgga_q(u)))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(lk_f, rs, z, xs0, xs1, u0, u1)

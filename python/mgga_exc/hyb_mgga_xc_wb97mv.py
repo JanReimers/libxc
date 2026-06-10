@@ -38,13 +38,12 @@ include('lda_x_erf')
 include('b97mv')
 
 @helper
+def wb97mv_fx(xs, u, ts):
+    return b97mv_g(b97mv_gamma_x, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x, b97mv_par_n, xs, ts, Integer(0))
+
+@helper
 def wb97mv_f(rs, z, xs0, xs1, ts0, ts1):
-    return (
-        my_piecewise3(screen_dens_zeta(rs,  z), Integer(0), (Integer(1) + z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1))
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs0, ts0, Integer(0)))
-        +  my_piecewise3(screen_dens_zeta(rs, -z), Integer(0), (Integer(1) - z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)),  Integer(1))
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs1, ts1, Integer(0)))
-    )
+    return mgga_exchange_erf(wb97mv_fx, rs, z, xs0, xs1, Integer(0), Integer(0), ts0, ts1)
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return (

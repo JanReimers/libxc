@@ -15,13 +15,13 @@ from libxc_codegen import *  # noqa: F401, F403
 define('xc_dimensions_2d')
 include('mgga_x_2d_prhg07')
 
-# we add here a threshold of 1e-10 for either tau or the Fermi curvature
+# floor the Fermi curvature (tau - tau_W) precision-relatively (xc_reduced_floor)
 
 @helper
 def prp10_f(rs, z, x, u, t):
     return (
         -(X_FACTOR_2D_C*prhg07_v(prhg07_y(prhg07_C(x, u, t)))
-        - (Integer(2)*sqrt(Integer(2))/(Integer(3)*pi)) * sqrt(Integer(2)*m_max(t - x**Integer(2)/Integer(8), Float('1e-10'))))*n_spin(rs, z)**(Integer(1)/Integer(2))
+        - (Integer(2)*sqrt(Integer(2))/(Integer(3)*pi)) * sqrt(Integer(2)*m_max(t - x**Integer(2)/Integer(8), xc_reduced_floor)))*n_spin(rs, z)**(Integer(1)/Integer(2))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

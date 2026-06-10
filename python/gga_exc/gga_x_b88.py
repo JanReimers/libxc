@@ -22,9 +22,18 @@ if defined('gga_x_b88_params'):
   params_a_beta = Float('0.0042')
   params_a_gamma = Float('6.0')
 
+# The enhancement-minus-one is the precision-preserving primitive --
+# computing it directly avoids the (1 + tiny) - 1 cancellation that
+# shows up if a consumer needs b88_f(x) - 1 at small x. b88_f is then
+# the trivial 1 + b88_f_m1, so the pair stays in sync.
+
+@helper
+def b88_f_m1(x):
+    return params_a_beta/X_FACTOR_C*x**Integer(2)/(Integer(1) + params_a_gamma*params_a_beta*x*xc_asinh(x))
+
 @helper
 def b88_f(x):
-    return Integer(1) + params_a_beta/X_FACTOR_C*x**Integer(2)/(Integer(1) + params_a_gamma*params_a_beta*x*asinh(x))
+    return Integer(1) + b88_f_m1(x)
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(b88_f, rs, zeta, xs0, xs1)

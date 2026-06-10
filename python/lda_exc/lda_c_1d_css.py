@@ -25,7 +25,7 @@ define('xc_dimensions_1d')
 @helper
 def f_aux(a, rs):
     return (
-        -(rs + a[Integer(5)]*rs**Integer(2))*log(Integer(1)+ a[Integer(8)]*rs + a[Integer(9)]*rs**a[Integer(10)])
+        -(rs + a[Integer(5)]*rs**Integer(2))*xc_log1p(a[Integer(8)]*rs + a[Integer(9)]*rs**a[Integer(10)])
         / (Integer(2)*(a[Integer(1)] + a[Integer(2)]*rs + a[Integer(3)]*rs**a[Integer(6)] + a[Integer(4)]*rs**a[Integer(7)]))
     )
 

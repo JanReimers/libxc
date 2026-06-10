@@ -30,7 +30,7 @@ def mn12_vx(rs, z):
 
 @helper
 def mn12_ux(x):
-    return mn12_gamma_x*x**Integer(2)/(Integer(1) + mn12_gamma_x*x**Integer(2))
+    return b97_u(mn12_gamma_x, x)
 
 @helper
 def mn12_wx(t):

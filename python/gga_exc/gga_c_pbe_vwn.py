@@ -42,7 +42,7 @@ def tp(rs, z, xt):
 
 @helper
 def A(rs, z, t):
-    return mbeta(rs, t)/(mgamma*(exp(-f_vwn(rs, z)/(mgamma*mphi(z)**Integer(3))) - Integer(1)))
+    return mbeta(rs, t)/(mgamma*xc_expm1(-f_vwn(rs, z)/(mgamma*mphi(z)**Integer(3))))
 
 # Equation (7)
 
@@ -56,7 +56,7 @@ def f2(rs, z, t):
 
 @helper
 def fH(rs, z, t):
-    return mgamma*mphi(z)**Integer(3)*log(Integer(1) + f2(rs, z, t))
+    return mgamma*mphi(z)**Integer(3)*xc_log1p(f2(rs, z, t))
 
 @helper
 def f_pbe(rs, z, xt, xs0, xs1):

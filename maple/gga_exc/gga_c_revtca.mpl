@@ -15,13 +15,11 @@ $include "gga_c_tca.mpl"
    (degree-6 polynomial, terms 1, y^2, y^4, y^6) is sufficient for
    4th-derivative ULP at the eps^(1/4) cutoff: truncation 4th deriv
    is 8*7*6*5 * (1/9!) * (eps^(1/4))^4 ~ 1e-18, well below
-   DBL_EPSILON * |sinc''''(0) ~ 1/5| ~ 4e-17. *)
+   XC_EPSILON * |sinc''''(0) ~ 1/5| ~ 4e-17. *)
 sinc := x -> sin(x)/x:
 sinc_taylor := x -> eval(convert(taylor(sinc(y),y=0,7),polynom),y=x):
 
-(* Switch to Taylor expansion when x^4 = epsilon. Remember that we
-need further orders in the Taylor series to make the derivatives
-accurate as well. *)
+(* Switch to Taylor when x^4 ~ epsilon, i.e. x ~ eps^(1/4). *)
 sinc_cutoff := XC_EPSILON^(1/4):
 msinc := x -> my_piecewise3(x <= sinc_cutoff, sinc_taylor(x), sinc(m_max(x, sinc_cutoff))):
 

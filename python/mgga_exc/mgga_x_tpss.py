@@ -44,13 +44,15 @@ include('tpss_x')
 
 # Equation (5)
 
-@helper
-def tpss_a1(x, t):
-    return tpss_kappa(x, t)/(tpss_kappa(x, t) + tpss_fx(x, t))
+# Paper has tpss_f = 1 + kappa*(1 - a1) where a1 = kappa/(kappa + fx).
+
+# Inlined here as 1 + kappa*fx/(kappa + fx); algebraic identity, no
+
+# 1 - close-to-1 cancellation at small fx.
 
 @helper
 def tpss_f(x, u, t):
-    return Integer(1) + tpss_kappa(x, t)*(Integer(1) - tpss_a1(x, t))
+    return Integer(1) + tpss_kappa(x, t)*tpss_fx(x, t)/(tpss_kappa(x, t) + tpss_fx(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(tpss_f, rs, z, xs0, xs1, u0, u1, t0, t1)

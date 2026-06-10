@@ -34,9 +34,45 @@ l = maple_list([Float('1.064009'), Float('0.572565')])
 def alpha(t, rs):
     return Integer(2) - (g[Integer(1)] + g[Integer(2)]*rs)/(Integer(1) + g[Integer(3)]*rs)*exp(-t*(l[Integer(1)] + l[Integer(2)]*t*sqrt(rs)))
 
+# Generalised f_zeta with parametric malpha exponent; routed through
+
+# opz_pow_n_m1 so the (1+small)^malpha + (1-small)^malpha - 2
+
+# cancellation around z = 0 is exact.
+
+# KEEP IN SYNC: phi and one_minus_phi.  Algebraic identity:
+
+# (1+z)^a = 2^a*(1 + opz_pow_n_m1((z-1)/2, a))
+
+# (1-z)^a = 2^a*(1 + opz_pow_n_m1((-z-1)/2, a))
+
+# so
+
+# 1 - phi(a, z) = (2^a - (1+z)^a - (1-z)^a)/(2^a - 2)
+
+# = -2^a*(1 + opz_pow_n_m1((z-1)/2, a) + opz_pow_n_m1((-z-1)/2, a))
+
+# /(2^a - 2).
+
+# The halved-argument opz_pow_n_m1 helpers route through xc_expm1/
+
+# xc_log1p with the (1+z)/2 -> 0 (i.e. z -> -1) and (1-z)/2 -> 0
+
+# (i.e. z -> +1) limits cancellation-free, fixing the iso-spin
+
+# 1 - close-to-1 cancellation in the direct phi form.
+
 @helper
 def phi(malpha, z):
-    return (opz_pow_n(z,malpha) + opz_pow_n(-z,malpha) - Integer(2))/(Integer(2)**malpha - Integer(2))
+    return (opz_pow_n_m1(z, malpha) + opz_pow_n_m1(-z, malpha))/(Integer(2)**malpha - Integer(2))
+
+@helper
+def one_minus_phi(malpha, z):
+    return (
+        -Integer(2)**malpha
+        * (Integer(1) + opz_pow_n_m1((z-Integer(1))/Integer(2), malpha) + opz_pow_n_m1((-z-Integer(1))/Integer(2), malpha))
+        /(Integer(2)**malpha - Integer(2))
+    )
 
 lambda_ = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))
 
@@ -78,7 +114,7 @@ def f(rs, z):
     return (
         + fxc(Integer(1),
         params_a_b_0_, params_a_c_0_, params_a_d_0_, params_a_e_0_,
-        rs, mtt(rs, z))*(Integer(1) - phi(alpha(mtt(rs, z), rs), z))
+        rs, mtt(rs, z))*one_minus_phi(alpha(mtt(rs, z), rs), z)
         + fxc(Integer(2)**(Integer(1)/Integer(3)),
         params_a_b_1_, params_a_c_1_, params_a_d_1_, params_a_e_1_,
         rs, mtt(rs, z)/Integer(2)**(Integer(2)/Integer(3)))*phi(alpha(mtt(rs, z), rs), z)

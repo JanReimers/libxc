@@ -29,11 +29,13 @@ def js18_G(x, t):
         + Integer(7)/Integer(18)*(Integer(2)*tm_lambda - Integer(1))**Integer(2)*x**Integer(2))/K_FACTOR_C
     )
 
-# not to run into problems with erfs and exp
+# not to run into problems with erfs and exp; floor precision-relatively
+
+# (cf. wpbeh's aux4) rather than with a hardcoded 1e-10
 
 @helper
 def js18_A(rs, z, x):
-    return m_max(Float('1e-10'), a_cnst*rs/(tm_f0(x)*opz_pow_n(z,Integer(1)/Integer(3))))
+    return m_max(xc_reduced_floor, a_cnst*rs/(tm_f0(x)*opz_pow_n(z,Integer(1)/Integer(3))))
 
 @helper
 def js18_DME_SR(rs, z, x, t):

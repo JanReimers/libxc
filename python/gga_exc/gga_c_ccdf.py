@@ -21,11 +21,15 @@ params_a_c3 = param_default("c3")
 params_a_c4 = param_default("c4")
 params_a_c5 = param_default("c5")
 
-# Equation (26)
+# Equation (26). The sigmoid factor `1 - c3/(1 + exp(-c4*(...)))`
+# is rewritten in algebraically-equivalent form
+# ((1 - c3) + exp(-c4*(...))) / (1 + exp(-c4*(...)))
+# so the `1 - close-to-1` cancellation when c3 is close to 1 and the
+# exponent argument is large/negative is gone.
 
 @helper
 def f_ccdf(rs, z, xt, xs0, xs1):
-    return params_a_c1 / (Integer(1) + params_a_c2*n_total(rs)**(-Integer(1)/Integer(3))) * (Integer(1) - params_a_c3 / (Integer(1) + exp(-params_a_c4*(XT2S*xt - params_a_c5))))
+    return params_a_c1 / (Integer(1) + params_a_c2*n_total(rs)**(-Integer(1)/Integer(3))) * ((Integer(1) - params_a_c3) + exp(-params_a_c4*(gga_s_total(xt) - params_a_c5)))/(Integer(1) + exp(-params_a_c4*(gga_s_total(xt) - params_a_c5)))
 
 def f(rs, z, xt, xs0, xs1):
     return f_ccdf(rs, z, xt, xs0, xs1)

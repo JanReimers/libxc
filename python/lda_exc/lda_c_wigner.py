@@ -19,7 +19,7 @@ params_a_a = param_default("a")
 params_a_b = param_default("b")
 
 def f(rs, z):
-    return (Integer(1) - z**Integer(2))*params_a_a/(params_a_b + rs)
+    return one_minus_z_pow_n(z, Integer(2))*params_a_a/(params_a_b + rs)
 
 TYPE = "lda_exc"
 PARAMS_STRUCT = "lda_c_wigner_params"

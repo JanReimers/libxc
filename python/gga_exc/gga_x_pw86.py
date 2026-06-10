@@ -30,7 +30,7 @@ def pw86_f0(s):
 
 @helper
 def pw86_f(x):
-    return pw86_f0(X2S*x)
+    return pw86_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pw86_f, rs, z, xs0, xs1)

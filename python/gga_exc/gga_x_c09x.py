@@ -18,11 +18,11 @@ c09x_alpha = Float('0.0483')
 
 @helper
 def c09x_f0(s):
-    return Integer(1) + c09x_mu*s**Integer(2)*exp(-c09x_alpha*s**Integer(2)) + c09x_kappa*(Integer(1) - exp(-Integer(1)/Integer(2)*c09x_alpha*s**Integer(2)))
+    return Integer(1) + c09x_mu*s**Integer(2)*exp(-c09x_alpha*s**Integer(2)) + c09x_kappa*(-xc_expm1(-Integer(1)/Integer(2)*c09x_alpha*s**Integer(2)))
 
 @helper
 def c09x_f(x):
-    return c09x_f0(X2S*x)
+    return c09x_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(c09x_f, rs, z, xs0, xs1)

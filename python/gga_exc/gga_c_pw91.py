@@ -29,15 +29,15 @@ pw91_c2 = Integer(2)*pw91_alpha/pw91_beta
 
 @helper
 def A(rs, z):
-    return pw91_c2/(exp(-Integer(2)*pw91_alpha*f_pw(rs, z)/(mphi(z)**Integer(3)*pw91_beta**Integer(2))) - Integer(1))
+    return pw91_c2/xc_expm1(-Integer(2)*pw91_alpha*f_pw(rs, z)/(mphi(z)**Integer(3)*pw91_beta**Integer(2)))
 
 # Equation (13)
 
 @helper
 def H0(rs, z, t):
     return (
-        pw91_c1*mphi(z)**Integer(3)*log(Integer(1)
-        + pw91_c2*(t**Integer(2) + A(rs, z)*t**Integer(4)) / (Integer(1) + A(rs, z)*t**Integer(2) + A(rs, z)**Integer(2)*t**Integer(4))
+        pw91_c1*mphi(z)**Integer(3)*xc_log1p(
+        pw91_c2*(t**Integer(2) + A(rs, z)*t**Integer(4)) / (Integer(1) + A(rs, z)*t**Integer(2) + A(rs, z)**Integer(2)*t**Integer(4))
         )
     )
 

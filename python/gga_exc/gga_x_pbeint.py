@@ -31,7 +31,7 @@ def pbeint_mu(s):
 
 @helper
 def pbeint_f0(s):
-    return Integer(1) + params_a_kappa * (Integer(1) - params_a_kappa/(params_a_kappa + pbeint_mu(s)*s**Integer(2)))
+    return Integer(1) + params_a_kappa*pbeint_mu(s)*s**Integer(2)/(params_a_kappa + pbeint_mu(s)*s**Integer(2))
 
 @helper
 def pbeint_f(x):

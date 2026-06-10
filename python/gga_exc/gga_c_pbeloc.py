@@ -21,6 +21,6 @@ pbeloc_a = Float('0.08')
 
 @helper
 def mbeta(rs, t):
-    return pbeloc_b0 + pbeloc_a*t**Integer(2)*(Integer(1) - exp(-rs**Integer(2)))
+    return pbeloc_b0 + pbeloc_a*t**Integer(2)*(-xc_expm1(-rs**Integer(2)))
 
 TYPE = "gga_exc"

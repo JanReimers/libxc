@@ -22,7 +22,7 @@ def bayesian_f0(s):
 
 @helper
 def bayesian_f(x):
-    return bayesian_theta0 + bayesian_f0(X2S*x)* (bayesian_theta1 + bayesian_f0(X2S*x) * bayesian_theta2)
+    return bayesian_theta0 + bayesian_f0(gga_s(x))* (bayesian_theta1 + bayesian_f0(gga_s(x)) * bayesian_theta2)
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(bayesian_f, rs, zeta, xs0, xs1)

@@ -61,7 +61,7 @@ def rscan_alpha(rs, z, xt, ts0, ts1):
 def rscan_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
         f_pbe(rs, z, xt, xs0, xs1) + rscan_f_alpha(rscan_alpha(rs, z, xt, ts0, ts1), rscan_fc)*(
-        + scan_e0(rs, z, XT2S*xt)
+        + scan_e0(rs, z, gga_s_total(xt))
         - f_pbe(rs, z, xt, xs0, xs1)
         )
     )

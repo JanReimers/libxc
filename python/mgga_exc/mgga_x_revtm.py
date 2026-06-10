@@ -20,7 +20,7 @@ tm_b = Float('0.4')
 @helper
 def tm_qtilde(x, t):
     return (
-        Integer(9)/Integer(20) * (tm_alpha(x, t) - Integer(1))/sqrt(Integer(1) + tm_b*tm_alpha(x, t)*(tm_alpha(x, t) - Integer(1)))
+        Integer(9)/Integer(20) * (mgga_alpha(x, t) - Integer(1))/sqrt(Integer(1) + tm_b*mgga_alpha(x, t)*(mgga_alpha(x, t) - Integer(1)))
         + Integer(2)*tm_p(x)/Integer(3)
     )
 

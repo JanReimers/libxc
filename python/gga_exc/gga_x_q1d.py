@@ -21,7 +21,7 @@ def q1d_f1(s):
 
 @helper
 def q1d_f(x):
-    return q1d_f1(X2S*x)
+    return q1d_f1(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(q1d_f, rs, zeta, xs0, xs1)

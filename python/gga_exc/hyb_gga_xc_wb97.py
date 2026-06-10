@@ -27,11 +27,12 @@ include('lda_x_erf')
 include('b97')
 
 @helper
+def wb97_fx(xs):
+    return b97_g(Float('0.004'), params_a_c_x, xs)
+
+@helper
 def wb97_x(rs, z, xs0, xs1):
-    return (
-        my_piecewise3(screen_dens_zeta(rs,  z), Integer(0), (Integer(1)+z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1)) * b97_g(Float('0.004'), params_a_c_x, xs0))
-        + my_piecewise3(screen_dens_zeta(rs, -z), Integer(0), (Integer(1)-z)/Integer(2) * lda_x_erf_spin(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)),  Integer(1)) * b97_g(Float('0.004'), params_a_c_x, xs1))
-    )
+    return gga_exchange_erf(wb97_fx, rs, z, xs0, xs1)
 
 def f(rs, z, xt, xs0, xs1):
     return (

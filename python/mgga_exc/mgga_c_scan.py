@@ -40,9 +40,15 @@ def scan_eclda0(rs):
 
 scan_chi_infty = Float('0.12802585262625815')
 
+# scan_g_infty = 1/(1 + 4*chi*s^2)^(1/4); appears in the paper only
+
+# as `1 - scan_g_infty`, so we emit that form directly through
+
+# expm1/log1p for cancellation-free evaluation at small 4*chi*s^2.
+
 @helper
-def scan_g_infty(s):
-    return Integer(1)/(Integer(1) + Integer(4)*scan_chi_infty*s**Integer(2))**(Integer(1)/Integer(4))
+def scan_one_minus_g_infty(s):
+    return -xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(4)*scan_chi_infty*s**Integer(2)))
 
 # in the paper it is 2.3631
 
@@ -50,27 +56,25 @@ scan_G_cnst = Float('2.363')
 
 @helper
 def scan_Gc(z):
-    return (Integer(1) - scan_G_cnst*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1))*f_zeta(z))*(Integer(1) - z**Integer(12))
+    return (Integer(1) - scan_G_cnst*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1))*f_zeta(z))*one_minus_z_pow_n(z, Integer(12))
 
 @helper
 def scan_H0(rs, s):
-    return scan_b1c*log(Integer(1) + (exp(-scan_eclda0(rs)/scan_b1c) - Integer(1))*(Integer(1) - scan_g_infty(s)))
+    return scan_b1c*xc_log1p(xc_expm1(-scan_eclda0(rs)/scan_b1c)*scan_one_minus_g_infty(s))
 
 @helper
 def scan_e0(rs, z, s):
     return (scan_eclda0(rs) + scan_H0(rs, s))*scan_Gc(z)
 
-@helper
-def scan_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C*t_total(z, Integer(1), Integer(1)))
+# alpha is the shared mgga_alpha_total from util.mpl
 
 # parameters of f_alpha are baked above, before the $include's
 
 @helper
 def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
-        f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(scan_alpha(z, xt, ts0, ts1))*(
-        + scan_e0(rs, z, XT2S*xt)
+        f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(mgga_alpha_total(z, xt, ts0, ts1))*(
+        + scan_e0(rs, z, gga_s_total(xt))
         - f_pbe(rs, z, xt, xs0, xs1)
         )
     )

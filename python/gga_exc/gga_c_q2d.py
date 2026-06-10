@@ -24,13 +24,25 @@ q2d_dd = Float('1e6')
 def q2d_rs2D(rs, xt):
     return rs2D_factor*rs*sqrt(X2S*xt)/RS_FACTOR
 
+# KEEP IN SYNC: q2d_fac and q2d_one_minus_fac partition unity.
+
+# 1 - t^4*(1+t^2)/(dd + t^6) = (dd - t^4)/(dd + t^6), algebraically
+
+# equivalent and cancellation-free as q2d_fac -> 1 at moderate-to-
+
+# large t (where the direct form computes 1 - close-to-1).
+
 @helper
 def q2d_fac(t):
-    return t**Integer(4)*(Integer(1) + t**Integer(2))/(q2d_dd + t**Integer(6))
+    return (t**Integer(4) + t**Integer(6))/(q2d_dd + t**Integer(6))
+
+@helper
+def q2d_one_minus_fac(t):
+    return (q2d_dd - t**Integer(4))/(q2d_dd + t**Integer(6))
 
 @helper
 def q2d_f(rs, z, xt, xs0, xs1):
-    return (Integer(1) - q2d_fac(tt(rs, z, xt)))*f_pbe(rs, z, xt, xs0, xs1) + q2d_fac(tt(rs, z, xt))*f_amgb(q2d_rs2D(rs, xt), z)
+    return q2d_one_minus_fac(tt(rs, z, xt))*f_pbe(rs, z, xt, xs0, xs1) + q2d_fac(tt(rs, z, xt))*f_amgb(q2d_rs2D(rs, xt), z)
 
 def f(rs, z, xt, xs0, xs1):
     return q2d_f(rs, z, xt, xs0, xs1)

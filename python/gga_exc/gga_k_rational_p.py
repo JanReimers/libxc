@@ -24,7 +24,7 @@ def rational_p_f0(s):
 
 @helper
 def rational_p_f(x):
-    return rational_p_f0(X2S*x)
+    return rational_p_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(rational_p_f, rs, z, xs0, xs1)

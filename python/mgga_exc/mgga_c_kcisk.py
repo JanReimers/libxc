@@ -42,14 +42,14 @@ def kcisk_gamma1(rs):
 def kcis_gga0(rs, xt):
     return (
         f_pw(rs, Integer(0)) /
-        (Integer(1) + kcisk_p*log(Integer(1) + kcisk_gamma0(rs)*kcis_t(rs, xt)**Integer(2)/(kcisk_p*m_abs(f_pw(rs, Integer(0)))) ))
+        (Integer(1) + kcisk_p*xc_log1p(kcisk_gamma0(rs)*kcis_t(rs, xt)**Integer(2)/(kcisk_p*m_abs(f_pw(rs, Integer(0)))) ))
     )
 
 @helper
 def kcis_gga1(rs, xt):
     return (
         f_pw(rs, Integer(1)) /
-        (Integer(1) + kcisk_p*log(Integer(1) + Integer(2)**(-Integer(1)/Integer(3))*kcisk_gamma1(rs)*kcis_t(rs, xt)**Integer(2)/(kcisk_p*m_abs(f_pw(rs, Integer(1)))) ))
+        (Integer(1) + kcisk_p*xc_log1p(Integer(2)**(-Integer(1)/Integer(3))*kcisk_gamma1(rs)*kcis_t(rs, xt)**Integer(2)/(kcisk_p*m_abs(f_pw(rs, Integer(1)))) ))
     )
 
 TYPE = "mgga_exc"

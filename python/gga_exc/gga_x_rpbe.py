@@ -26,13 +26,13 @@ if defined('gga_x_rpbe_params'):
 def rpbe_f0(s):
     return (
         Integer(1) + params_a_rpbe_kappa * (
-        Integer(1) - exp(-params_a_rpbe_mu*s**Integer(2)/params_a_rpbe_kappa)
+        -xc_expm1(-params_a_rpbe_mu*s**Integer(2)/params_a_rpbe_kappa)
         )
     )
 
 @helper
 def rpbe_f(x):
-    return rpbe_f0(X2S*x)
+    return rpbe_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(rpbe_f, rs, zeta, xs0, xs1)

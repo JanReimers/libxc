@@ -10,6 +10,12 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
+m_max = Symbol("m_max")
+m_min = Symbol("m_min")
+my_piecewise3 = Symbol("my_piecewise3")
+ss = Symbol("ss")
+st = Symbol("st")
+
 include('scaling')
 
 # parameters
@@ -107,9 +113,25 @@ def aux2(s):
 def aux3(w, s):
     return aux1(s) + w**Integer(2)
 
+# aux4 -> 0 only when both s -> 0 and w -> 0 (the omega=0 / PBEh
+
+# default at vanishing gradient).  There term1's t1 (~ +A/2 E1_scaled(aux5),
+
+# aux5 ~ aux4) and t10 (~ -A/2 log(aux4/aux6)) each diverge like
+
+# log(aux4); their sum is finite (the log(aux4) cancels), but evaluated
+
+# separately they are +inf and -inf -> inf-inf = NaN / -inf.  Floor aux4
+
+# (as the sibling gga_x_hjs floors its zeta): the floor passes
+
+# identically through aux5 and aux6, so the cancellation is preserved and
+
+# the finite limit is recovered.
+
 @helper
 def aux4(w, s):
-    return s**Integer(2)*wpbeh_H(s) + eb1(w)*w**Integer(2)
+    return m_max(s**Integer(2)*wpbeh_H(s) + eb1(w)*w**Integer(2), xc_reduced_floor)
 
 @helper
 def aux5(w, s):
@@ -121,6 +143,14 @@ def aux6(w, s):
 
 # and now G(s)
 
+# exp(aux2)*(1 - erf(sqrt(aux2))) = exp(u^2)*erfc(u) = erfcx(u)
+
+# with u = sqrt(aux2); xc_erfcx is the scaled complementary erf,
+
+# so it avoids both the 1 - erf cancellation at large u and the
+
+# exp(u^2) overflow.
+
 @helper
 def Ga(s):
     return (
@@ -130,25 +160,59 @@ def Ga(s):
         + Integer(4)*wpbeh_B*aux1(s)**Integer(2)
         + Integer(8)*wpbeh_A*aux1(s)**Integer(3))
         / (Integer(16)*aux1(s)**(Integer(7)/Integer(2)))
-        - (Integer(3)*pi/Integer(4))*sqrt(wpbeh_A)*exp(aux2(s))*(Integer(1) - erf(sqrt(aux2(s))))
+        - (Integer(3)*pi/Integer(4))*sqrt(wpbeh_A)*xc_erfcx(sqrt(aux2(s)))
     )
 
 @helper
 def Gb(s):
     return Integer(15)*sqrt(pi)*s**Integer(2)/(Integer(16)*aux1(s)**(Integer(7)/Integer(2)))
 
-wpbeh_EGa1 = -Float('0.02628417880')
+@helper
+def wpbeh_EG_orig(s):
+    return -(Integer(3)*pi/Integer(4) + Ga(s))/Gb(s)
 
-wpbeh_EGa2 = -Float('0.07117647788')
+# The exact EG is 0/0 as s -> 0: Gb ~ s^2/aux1^(7/2) -> 0 while
 
-wpbeh_EGa3 = Float('0.08534541323')
+# (3*Pi/4 + Ga) -> 0 too (Ga -> -3*Pi/4), so evaluating it directly at
+
+# small s suffers catastrophic cancellation and division by a vanishing
+
+# Gb.  Below EGscut use its small-s Taylor expansion instead -- generated
+
+# here by the Maple pipeline straight from the exact expression rather
+
+# than hard-coded coefficients:
+
+# - to_elementary makes xc_erfcx native so series() can resolve the
+
+# removable s^(-2) singularity;
+
+# - csgn=1 removes the csgn(s^2) that series() emits because it will
+
+# not assume the reduced gradient s >= 0 (sqrt(s^2) = |s|);
+
+# - the parameters are floats, so the limit identity (3*Pi/4+Ga)|_0 = 0
+
+# only holds to ~1e-9 and series() leaves a spurious ~1e-9/s^2
+
+# principal part; keep only the non-negative powers (the true
+
+# expansion is regular at s = 0).
+
+@helper
+def wpbeh_EG_poly(s):
+    return maple_eval(sum((coeff(convert(maple_eval(maple_series(to_elementary(wpbeh_EG_orig(st)), st, Integer(0), Integer(24)), csgn, Integer(1)), polynom), st, k)*st**k) for k in range(Integer(0), (Integer(22)) + Integer(1))), st, s)
+
+# Clamp each branch's argument so the exact form is never evaluated
+
+# below EGscut (its 0/0 region) nor the polynomial far above it.
 
 @helper
 def wpbeh_EG(s):
     return (
         my_piecewise3(s > EGscut,
-        -(Integer(3)*pi/Integer(4) + Ga(s))/Gb(s),
-        wpbeh_EGa1 + wpbeh_EGa2*s**Integer(2) + wpbeh_EGa3*s**Integer(4)
+        wpbeh_EG_orig(m_max(s, EGscut)),
+        wpbeh_EG_poly(m_min(s, EGscut))
         )
     )
 
@@ -196,15 +260,106 @@ def term5(w, s):
         )/(aux1(s)**Integer(3)*aux3(w, s)**(Integer(5)/Integer(2)))
     )
 
+# --- small-s stabilisation of the rational (aux1-based) terms ---
+
+# For s -> 0, aux1 = D + s^2 H(s) rounds to D in double precision
+
+# (s^2 H ~ 1e-31 is lost against D ~ 0.58), so the (aux1 - D) = s^2 H
+
+# factors generated in the second derivatives of term2..term5 collapse
+
+# to 0/0 -> NaN.  This is the HSE03/HSE06 v2sigma2 / v2rhosigma blow-up
+
+# at small gradient and the long-standing low-sigma crash.
+
+#
+
+# term2..term5 are rational in s (EG via its polynomial branch, valid
+
+# below EGscut), so the small-s expansion is an exact, convergent
+
+# Taylor series (the nearest pole, aux1 = 0, sits at |s| ~ sqrt(D/Ha1)
+
+# ~ 7.7, so it converges geometrically).  Maple generates it from the
+
+# explicit-EG-polynomial form; term1 carries the erfcx/E1
+
+# transcendentals but stays smooth in s^2 and is left direct.
+
+@helper
+def term2345(w, s):
+    return term2(s) + term3(w, s) + term4(w, s) + term5(w, s)
+
+# series() cannot expand a my_piecewise3, and term2345 carries one
+
+# through wpbeh_EG (plus the m_max/m_min clamps).  Below the cutoff EG
+
+# is its polynomial branch, so collapse my_piecewise3 to that branch and
+
+# the clamps to the identity, leaving a clean rational whose Taylor
+
+# series is exact.  (wpbeh_EG is the only piecewise inside term2345.)
+
+@helper
+def term2345_series(w, s):
+    return maple_eval(convert(maple_series(maple_eval(term2345(w, ss), my_piecewise3, (lambda c, a, b: b), m_min, (lambda a, b: a), m_max, (lambda a, b: a)), ss, Integer(0), Integer(24)), polynom), ss, s)
+
+# Glue: series below the cutoff, original above it; the m_max/m_min
+
+# clamps keep the unselected branch finite (cf. enforce_smooth_lr).
+
+# The series (radius ~1.5, set by aux1=0) and the original cross near
+
+# s ~ 0.7 -- the series accuracy falls toward the radius while the
+
+# original recovers as the aux1=D absorption eases -- so a cutoff in
+
+# [0.5, 0.7] maximises the junction match.  Note the junction is
+
+# ultimately capped at ~7-8 digits because EG_orig itself carries a
+
+# spurious ~1.2e-9/s^2 (the rounded model constants satisfy the EG
+
+# constraint 3*Pi/4 + Ga|_0 = 0 only to ~1e-8); the series branch,
+
+# built on the regular part, is more accurate than that.
+
+wpbeh_scut = Float('0.5')
+
+@helper
+def term2345_smooth(w, s):
+    return (
+        my_piecewise3(s >= wpbeh_scut,
+        term2345(w, m_max(s, wpbeh_scut)),
+        term2345_series(w, m_min(s, wpbeh_scut)))
+    )
+
+# aux4 - aux6 = -D (since aux6 = D + aux4), so at large w both
+
+# saturate to eb1*w^2 and aux4/aux6 -> 1.  Route through xc_log1p
+
+# with the subtraction written symbolically against the helpers so
+
+# the polynomials stay single-source -- Maple simplifies away the
+
+# matching aux4 terms before codegen, so the emitted C is
+
+# cancellation-free and any future retuning of aux6 flows through
+
+# automatically.
+
 @helper
 def t10(w, s):
-    return Integer(1)/Integer(2)*wpbeh_A*log(aux4(w, s)/aux6(w, s))
+    return Integer(1)/Integer(2)*wpbeh_A*xc_log1p((aux4(w, s) - aux6(w, s))/aux6(w, s))
 
 # Use simple gaussian approximation for large w
 
 @helper
 def term1_largew(w, s):
-    return -Integer(1)/Integer(2)*wpbeh_A*(-xc_E1_scaled(aux5(w, s)) + log(aux6(w, s)) - log(aux4(w, s)))
+    return (
+        -Integer(1)/Integer(2)*wpbeh_A*(-xc_E1_scaled(aux5(w, s))
+        + xc_log1p((aux6(w, s) - aux4(w, s))/aux4(w, s)))
+    )
 
 # For everything else use the full blown expression
 
@@ -312,13 +467,13 @@ def term1(w, s):
 def f_wpbeh0(w, s):
     return (
         - Integer(8)/Integer(9) *(
-        term1(w, s) + term2(s) + term3(w, s) + term4(w, s) + term5(w, s)
+        term1(w, s) + term2345_smooth(w, s)
         )
     )
 
 @helper
 def f_wpbeh(rs, z, x):
-    return f_wpbeh0(nu(rs, z), m_max(Float('1e-15'), s_scaling_2(X2S*x)))
+    return f_wpbeh0(nu(rs, z), m_max(Float('1e-15'), s_scaling_2(gga_s(x))))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange_nsp(f_wpbeh, rs, z, xs0, xs1)

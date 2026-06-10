@@ -34,11 +34,11 @@ def sogga11_yy(rs, z, xt):
 
 @helper
 def sogga11_f0(rs, z, xt):
-    return Integer(1) - Integer(1)/(Integer(1) + sogga11_yy(rs, z, xt))
+    return sogga11_yy(rs, z, xt)/(Integer(1) + sogga11_yy(rs, z, xt))
 
 @helper
 def sogga11_f1(rs, z, xt):
-    return Integer(1) - exp(-sogga11_yy(rs, z, xt))
+    return -xc_expm1(-sogga11_yy(rs, z, xt))
 
 @helper
 def sogga11_t0(rs, z, xt):

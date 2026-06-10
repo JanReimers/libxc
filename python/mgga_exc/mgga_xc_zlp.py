@@ -16,11 +16,15 @@ zlp_d = Float('2.15509e-2') *RS_FACTOR
 
 zlp_k = Float('2.047107e-3')*RS_FACTOR
 
+# 1 - zlp_k*log1p(rs/zlp_k)/rs = zlp_k*xc_x_minus_log1p(rs/zlp_k)/rs;
+
+# cancellation-free at small rs.
+
 @helper
 def zlp_f(rs, z, xt, us0, us1):
     return (
         - (zlp_c + zlp_d*t_vw(z, xt, us0, us1))
-        * (Integer(1) - zlp_k*log(Integer(1) + rs/zlp_k)/rs)/rs
+        * zlp_k*xc_x_minus_log1p(rs/zlp_k)/rs**Integer(2)
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):

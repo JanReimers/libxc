@@ -18,9 +18,21 @@ include('lda_x_erf')
 def ityh_enhancement(xs):
     return b88_f(xs)
 
+# KEEP IN SYNC: ityh_attenuation and ityh_one_minus_attenuation are
+
+# the SR/LR halves of the same kernel.  If a consumer overrides
+
+# ityh_attenuation it must also override ityh_one_minus_attenuation
+
+# with the matching one_minus_* primitive.
+
 @helper
 def ityh_attenuation(a):
     return attenuation_erf(a)
+
+@helper
+def ityh_one_minus_attenuation(a):
+    return one_minus_attenuation_erf(a)
 
 @helper
 def ityh_k_GGA(rs, z, xs):
@@ -33,6 +45,10 @@ def ityh_aa(rs, z, xs):
 @helper
 def ityh_f_aa(rs, z, xs):
     return ityh_attenuation(ityh_aa(rs, z, xs))
+
+@helper
+def ityh_one_minus_f_aa(rs, z, xs):
+    return ityh_one_minus_attenuation(ityh_aa(rs, z, xs))
 
 @helper
 def ityh_f(rs, z, xs):

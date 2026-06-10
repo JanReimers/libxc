@@ -12,13 +12,15 @@ from libxc_codegen import *  # noqa: F401, F403
 
 include('hyb_mgga_x_pjs18')
 
-# This expression (10) has \tilde A, and not A
+# This expression (10) has \tilde A, and not A.
+# Use tm_one_minus_w (defined in mgga_x_tm.mpl) for the SC weight so
+# the iso-orbital cancellation is gone.
 
 @helper
 def js18_f_SR(rs, z, x, t):
     return (
         tm_w(x, t)*js18_DME_SR(rs, z, x, t)
-        + (Integer(1) - tm_w(x, t))*attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))*tm_fx_SC(x, t)
+        + tm_one_minus_w(x, t)*attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))*tm_fx_SC(x, t)
     )
 
 @helper

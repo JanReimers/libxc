@@ -25,23 +25,23 @@ define('_mgga_c_scan_f_alpha_baked')
 
 include('mgga_c_scan')
 
-# we just need to redefine two functions in gga_c_scan_e0 and mgga_c_scan
-# eq 1
+# Override the SCAN definitions of scan_e0_one_minus_g (eq 1) and
+# scan_one_minus_g_infty (eq 2). revSCAN replaces each by a sum of
+# two (1 + cX)^(-p) terms, so 1 - g splits into two (-1/2)*expm1
+# contributions.
 
 @helper
-def scan_e0_g(rs, z, t):
+def scan_e0_one_minus_g(rs, z, t):
     return (
-        Integer(1)/(Integer(2)*(Integer(1) + Integer(8)*A(rs, z, t)*t**Integer(2))**(Integer(1)/Integer(4)))
-        + Integer(1)/(Integer(2)*(Integer(1) + Integer(80)*A(rs, z, t)**Integer(2)*t**Integer(4))**(Integer(1)/Integer(8)))
+        -(Integer(1)/Integer(2))*xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(8)*A(rs, z, t)*t**Integer(2)))
+        -(Integer(1)/Integer(2))*xc_expm1(-(Integer(1)/Integer(8))*xc_log1p(Integer(80)*A(rs, z, t)**Integer(2)*t**Integer(4)))
     )
 
-# eq (2)
-
 @helper
-def scan_g_infty(s):
+def scan_one_minus_g_infty(s):
     return (
-        Integer(1)/(Integer(2)*(Integer(1) + Integer(8)*scan_chi_infty*s**Integer(2))**(Integer(1)/Integer(4)))
-        + Integer(1)/(Integer(2)*(Integer(1) + Integer(80)*scan_chi_infty**Integer(2)*s**Integer(4))**(Integer(1)/Integer(8)))
+        -(Integer(1)/Integer(2))*xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(8)*scan_chi_infty*s**Integer(2)))
+        -(Integer(1)/Integer(2))*xc_expm1(-(Integer(1)/Integer(8))*xc_log1p(Integer(80)*scan_chi_infty**Integer(2)*s**Integer(4)))
     )
 
 # the new correlation parameters

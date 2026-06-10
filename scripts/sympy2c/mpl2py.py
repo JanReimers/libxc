@@ -143,6 +143,13 @@ def _translate_iterators(expr):
 # translated; emitted as module-level Symbols by translate().
 _SERIES_DUMMIES = set()
 
+# Helpers libxc_codegen.py provides natively, so they are not translated from
+# .mpl: the Maple series/asymptotic-truncation scaffolding (padding_order,
+# throw_out_large_n), the SymPy-native enforce_smooth_lr that replaces it, and
+# one_minus_z_pow_n (parse-time type()/add metaprogramming).
+_NATIVE_HELPERS = {"padding_order", "throw_out_large_n", "enforce_smooth_lr",
+                   "one_minus_z_pow_n"}
+
 # set while translating a file that does `with(orthopoly)`, so Maple's
 # Legendre polynomial P(n, x) is rewritten to SymPy's legendre(n, x).
 _ORTHOPOLY = [False]
@@ -170,15 +177,34 @@ def _split_args(s):
   return [a.strip() for a in args]
 
 
+def _maple_arrow_to_lambda(val):
+  """Lower a Maple arrow function `(args) -> body` (or `a -> body`),
+  optionally parenthesized, to a Python lambda. Returns None if `val`
+  is not an arrow. Used for substitution-rule values such as
+  `my_piecewise3 = ((c, a, b) -> b)` inside eval()/subs()."""
+  s = val.strip()
+  if "->" not in s:
+    return None
+  if s.startswith("(") and s.endswith(")") and _balanced(s[1:-1]):
+    s = s[1:-1].strip()
+  m = (re.match(r'\(([^)]*)\)\s*->(.*)$', s, re.S)
+       or re.match(r'(\w+)\s*->(.*)$', s, re.S))
+  if not m:
+    return None
+  return "(lambda {}: {})".format(m.group(1).strip(),
+                                  _translate_expr(m.group(2).strip()))
+
+
 def _translate_series(expr):
   """Rewrite Maple's symbolic-series calls onto the libxc_codegen
-  helpers: taylor/series(BODY, VAR=POINT, ORDER) and
-  eval(EXPR, VAR=VAL [, ...]). convert() and diff() need no rewrite --
-  they map straight onto helpers of the same name. Expansion and
-  substitution variables are collected into _SERIES_DUMMIES."""
+  helpers: taylor/series(BODY, VAR=POINT, ORDER), eval(EXPR, VAR=VAL
+  [, ...]) and subs(VAR=VAL [, ...], EXPR). convert() and diff() need no
+  rewrite -- they map straight onto helpers of the same name. Expansion
+  and substitution variables are collected into _SERIES_DUMMIES."""
   for kw, helper in (("taylor", "maple_taylor"),
                      ("series", "maple_series"),
-                     ("eval", "maple_eval")):
+                     ("eval", "maple_eval"),
+                     ("subs", "maple_eval")):
     while True:
       matches = list(re.finditer(r'\b' + kw + r'\(', expr))
       if not matches:
@@ -201,18 +227,27 @@ def _translate_series(expr):
         var, point = (p.strip() for p in eqn.split("=", 1))
         _SERIES_DUMMIES.add(var)
         new = "{}({}, {}, {}, {})".format(helper, body, var, point, order)
-      elif kw == "eval" and len(args) == 2:
-        target, subst = args[0], args[1].strip()
-        if subst.startswith("[") and subst.endswith("]"):
-          eqns = _split_args(subst[1:-1])
+      elif kw in ("eval", "subs") and len(args) >= 2:
+        # eval(EXPR, eqs...): EXPR first; subs(eqs..., EXPR): EXPR last.
+        if kw == "eval":
+          target, eqn_args = args[0], args[1:]
         else:
-          eqns = [subst]
-        flat = []
-        for eqn in eqns:
+          target, eqn_args = args[-1], args[:-1]
+        # the equations may be wrapped in a single Maple list
+        if len(eqn_args) == 1 and eqn_args[0].strip().startswith("["):
+          eqn_args = _split_args(eqn_args[0].strip()[1:-1])
+        flat, ok = [], True
+        for eqn in eqn_args:
+          if "=" not in eqn:
+            ok = False
+            break
           var, val = (p.strip() for p in eqn.split("=", 1))
           if var != "csgn":
             _SERIES_DUMMIES.add(var)
-          flat += [var, val]
+          lam = _maple_arrow_to_lambda(val)
+          flat += [var, lam if lam is not None else val]
+        if not ok:
+          break  # not a substitution list; leave for the compile check
         new = "maple_eval({}, {})".format(target, ", ".join(flat))
       else:
         break  # unrecognised arity; leave for the compile check to flag
@@ -553,8 +588,14 @@ def _translate_def(text):
           lines.append("    {} = {}".format(
               _safe_ident(am.group(1)), _translate_expr(am.group(2).strip())))
           continue
-        warnings.append("unhandled proc statement: " + s[:50])
-        lines.append("    # TODO(mpl2py): " + s)
+        if re.match(r'(printf|fprintf|print|check_asymptotics)\b', s):
+          continue   # debug / verification scaffolding, not eval math
+        if re.match(r'(for|while|do|od|end|break|next)\b', s):
+          warnings.append("unhandled proc statement: " + s[:50])
+          lines.append("    # TODO(mpl2py): " + s)
+          continue
+        # a bare expression is Maple's implicit return value
+        lines.append("    return " + _translate_expr(s))
       decorator = "" if name == "f" else "@helper\n"
       return ("{}def {}({}):\n{}".format(decorator, name, pargs,
                                          "\n".join(lines)), warnings)
@@ -859,22 +900,27 @@ def translate(mpl_text):
             break
         blk.append(lines[i])
       i += 1
-      branches, cur = [[]], 0
-      for ln in blk:
-        if cur == 0 and re.match(r'\s*\$else\b', ln):
-          branches.append([])
-          cur = 1
-        else:
-          branches[cur].append(ln)
       cond = ("not defined({!r})" if negate
               else "defined({!r})").format(macro)
-      block = ["if {}:".format(cond)]
-      body, warn = _translate_block_body(branches[0])
-      block += _indent(body)
-      warnings.extend(warn)
-      if len(branches) > 1:
-        block.append("else:")
-        body, warn = _translate_block_body(branches[1])
+      # split into (condition, lines) branches at $elif / $else
+      branches = [(cond, [])]
+      for ln in blk:
+        em = re.match(r'\s*\$elif\s+(\w+)', ln)
+        if em:
+          branches.append(("defined({!r})".format(em.group(1)), []))
+        elif re.match(r'\s*\$else\b', ln):
+          branches.append((None, []))
+        else:
+          branches[-1][1].append(ln)
+      block = []
+      for j, (bcond, blines) in enumerate(branches):
+        if j == 0:
+          block.append("if {}:".format(bcond))
+        elif bcond is None:
+          block.append("else:")
+        else:
+          block.append("elif {}:".format(bcond))
+        body, warn = _translate_block_body(blines)
         block += _indent(body)
         warnings.extend(warn)
       (defs if seen_def else preamble).append("\n".join(block))
@@ -1001,6 +1047,13 @@ def translate(mpl_text):
         i += 1
         buf += "\n" + lines[i]
       i += 1
+      # helpers libxc_codegen.py provides natively are not translated
+      _nm = re.match(r'(\w+)', buf.strip())
+      if _nm and _nm.group(1) in _NATIVE_HELPERS:
+        (defs if seen_def else preamble).append(
+            "# {} provided natively by libxc_codegen".format(_nm.group(1)))
+        seen_def = True
+        continue
       # a proc definition is one statement; hand it straight to
       # _translate_def rather than splitting on its inner ':'
       if re.search(r':?=\s*proc\b', buf):

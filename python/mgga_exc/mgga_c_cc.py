@@ -20,11 +20,31 @@ include('lda_c_pw')
 def cc_z(z, xt, ts0, ts1):
     return xt**Integer(2) / (Integer(8)*t_total(z, ts0, ts1))
 
-# equation 9 in Schmidt 2014, equation 6 in Lebeda 2022
+# The Pauli kinetic deficit 1 - tw/t; KEEP IN SYNC with cc_z.
+
+# Computing 1 - cc_z directly cancels at the iso-orbital limit, so
+
+# this form (a single fraction) is the cancellation-free primitive.
+
+@helper
+def cc_one_minus_z(z, xt, ts0, ts1):
+    return (Integer(8)*t_total(z, ts0, ts1) - xt**Integer(2))/(Integer(8)*t_total(z, ts0, ts1))
+
+# equation 9 in Schmidt 2014, equation 6 in Lebeda 2022.
+
+# Algebraic identity:
+
+# 1 - cc_z*z^2 = (1 - z^2) + z^2*(1 - cc_z),
+
+# so the fully-polarized iso-orbital corner -- where cc_z -> 1 and
+
+# z^2 -> 1 and the direct form computes 1 - close-to-1 -- splits into
+
+# two cancellation-free pieces.
 
 @helper
 def f_cc(rs, z, xt, ts0, ts1):
-    return (Integer(1) - cc_z(z,xt,ts0,ts1)*z**Integer(2))*f_pw(rs, z)
+    return (one_minus_z_pow_n(z, Integer(2)) + z**Integer(2)*cc_one_minus_z(z, xt, ts0, ts1))*f_pw(rs, z)
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_cc(rs, z, xt, ts0, ts1)

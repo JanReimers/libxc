@@ -24,7 +24,7 @@ def vmt_f0(s):
 
 @helper
 def vmt_f(x):
-    return vmt_f0(X2S*x)
+    return vmt_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(vmt_f, rs, zeta, xs0, xs1)

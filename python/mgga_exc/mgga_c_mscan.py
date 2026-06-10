@@ -17,7 +17,7 @@ include('mgga_c_scan')
 def mscan_f(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
         f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(mscan_alpha(rs, z, xt, xs0, xs1, ts0, ts1))*(
-        + scan_e0(rs, z, XT2S*xt)
+        + scan_e0(rs, z, gga_s_total(xt))
         - f_pbe(rs, z, xt, xs0, xs1)
         )
     )

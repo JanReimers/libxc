@@ -21,7 +21,7 @@ def mbeef_xi(p):
 
 @helper
 def mbeef_xj0(a):
-    return - (Integer(1) - a**Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + a**Integer(3)))
+    return -one_minus_z_pow_n(a, Integer(2))**Integer(3)/(Integer(1) + a**Integer(3)*(Integer(1) + a**Integer(3)))
 
 @helper
 def mbeef_xj(a):
@@ -34,5 +34,5 @@ def mbeef_expansion(x, t):
     return (
         sum((sum((+ mbeef_coefs[i][j]
         * legendre(j-Integer(1), mbeef_xi(X2S**Integer(2)*x**Integer(2)))
-        * legendre(i-Integer(1), mbeef_xj((t - x**Integer(2)/Integer(8))/K_FACTOR_C))) for i in range(Integer(1), (mbeef_n) + Integer(1)))) for j in range(Integer(1), (mbeef_n) + Integer(1)))
+        * legendre(i-Integer(1), mbeef_xj(mgga_alpha(x, t)))) for i in range(Integer(1), (mbeef_n) + Integer(1)))) for j in range(Integer(1), (mbeef_n) + Integer(1)))
     )

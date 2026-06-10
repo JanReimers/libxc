@@ -43,7 +43,7 @@ def s_scaling_2(s):
     return (
         my_piecewise3(
         s < Integer(1),  s,
-        my_piecewise3(s > Integer(15), smax, m_max(m_min(s, Integer(15)), Integer(1)) - log(Integer(1) + exp(m_max(m_min(s, Integer(15)), Integer(1)) - smax)))
+        my_piecewise3(s > Integer(15), smax, m_max(m_min(s, Integer(15)), Integer(1)) - xc_log1p(exp(m_max(m_min(s, Integer(15)), Integer(1)) - smax)))
         )
     )
 
@@ -53,7 +53,7 @@ def s_scaling_2(s):
 
 @helper
 def s_scaling_3(s):
-    return s - (Integer(1) - exp(-s))*log(Integer(1) + exp(s - smax))
+    return s + xc_expm1(-s)*xc_log1p(exp(s - smax))
 
 # appendix of JCP 128, 194105 (2008), doi:10.1063/1.2921797
 

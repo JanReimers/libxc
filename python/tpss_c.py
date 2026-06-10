@@ -17,7 +17,7 @@ params_a_d = param_default("d")
 
 @helper
 def tpss_xi2(z, xt, xs0, xs1):
-    return (Integer(1) - z**Integer(2))*(t_total(z, xs0**Integer(2), xs1**Integer(2)) - xt**Integer(2))/(Integer(2)*(Integer(3)*pi**Integer(2))**(Integer(1)/Integer(3)))**Integer(2)
+    return one_minus_z_pow_n(z, Integer(2))*(t_total(z, xs0**Integer(2), xs1**Integer(2)) - xt**Integer(2))/(Integer(2)*(Integer(3)*pi**Integer(2))**(Integer(1)/Integer(3)))**Integer(2)
 
 # Equation 33
 
@@ -37,7 +37,7 @@ def tpss_C00(cc, z):
 
 @helper
 def tpss_C0_den(z, xt, xs0, xs1):
-    return Integer(1) + tpss_xi2(z, xt, xs0, xs1)*((Integer(1) + z)**(-Integer(4)/Integer(3)) + (Integer(1) - z)**(-Integer(4)/Integer(3)))/Integer(2)
+    return Integer(1) + tpss_xi2(z, xt, xs0, xs1)*(opz_pow_n(z, -Integer(4)/Integer(3)) + opz_pow_n(-z, -Integer(4)/Integer(3)))/Integer(2)
 
 @helper
 def tpss_C0(cc, z, xt, xs0, xs1):

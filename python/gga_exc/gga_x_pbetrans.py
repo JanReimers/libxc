@@ -46,7 +46,7 @@ def pbetrans_f0(s):
 
 @helper
 def pbetrans_f(x):
-    return pbetrans_f0(X2S*x)
+    return pbetrans_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_exchange(pbetrans_f, rs, z, xs0, xs1)

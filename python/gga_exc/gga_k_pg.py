@@ -23,7 +23,7 @@ def pg_f0(s):
 
 @helper
 def pg_f(x):
-    return pg_f0(X2S*x)
+    return pg_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(pg_f, rs, z, xs0, xs1)

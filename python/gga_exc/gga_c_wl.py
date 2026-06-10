@@ -20,7 +20,7 @@ d = Float('0.90000')
 
 @helper
 def f_num(z, xt):
-    return sqrt(Integer(1) - z**Integer(2))*(a + b*xt)
+    return sqrt(one_minus_z_pow_n(z, Integer(2)))*(a + b*xt)
 
 @helper
 def f_den(rs, xs0, xs1):

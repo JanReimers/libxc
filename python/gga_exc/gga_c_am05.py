@@ -16,20 +16,23 @@
 
 from libxc_codegen import *  # noqa: F401, F403
 
-params_a_alpha = param_default("alpha")
 params_a_gamma = param_default("gamma")
+params_a_alpha = param_default("alpha")
 
 define('lda_c_pw_params')
 define('lda_c_pw_modified_params')
 include('lda_c_pw')
 
-@helper
-def XX(s):
-    return Integer(1)/(Integer(1) + params_a_alpha*s**Integer(2))
+# Algebraic identity:
+# XX + gamma*(1 - XX)
+# = 1/(1 + alpha s^2) + gamma * alpha s^2 / (1 + alpha s^2)
+# = (1 + gamma * alpha s^2) / (1 + alpha s^2).
+# The original 1 - XX(s) cancels 1 - close-to-1 at small s
+# (high density); the single-fraction form is cancellation-free.
 
 @helper
 def ff(s):
-    return XX(s) + params_a_gamma*(Integer(1) - XX(s))
+    return (Integer(1) + params_a_gamma*params_a_alpha*s**Integer(2))/(Integer(1) + params_a_alpha*s**Integer(2))
 
 def f(rs, z, xt, xs0, xs1):
     return (

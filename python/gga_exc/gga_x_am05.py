@@ -35,13 +35,33 @@ def am05_fb(s):
 def am05_flaa(s):
     return (Integer(1) + params_a_c*s**Integer(2))/(Integer(1) + params_a_c*s**Integer(2)/am05_fb(s))
 
+# KEEP IN SYNC: am05_XX and am05_one_minus_XX are paired.
+
+# Algebraic identities (with A = alpha*s^2):
+
+# XX           = 1 - A/(1+A) = 1/(1+A)
+
+# 1 - XX       =     A/(1+A)
+
+# so the direct 1 - A/(1+A) form cancels at large s (A -> infty,
+
+# the fraction -> 1), and 1 - XX cancels at small s (XX -> 1).
+
+# Both are written in their cancellation-free single-fraction
+
+# form below.
+
 @helper
 def am05_XX(s):
-    return Integer(1) - params_a_alpha*s**Integer(2)/(Integer(1) + params_a_alpha*s**Integer(2))
+    return Integer(1)/(Integer(1) + params_a_alpha*s**Integer(2))
+
+@helper
+def am05_one_minus_XX(s):
+    return params_a_alpha*s**Integer(2)/(Integer(1) + params_a_alpha*s**Integer(2))
 
 @helper
 def am05_f(x):
-    return am05_XX(X2S*x) + (Integer(1) - am05_XX(X2S*x))*am05_flaa(X2S*x)
+    return am05_XX(gga_s(x)) + am05_one_minus_XX(gga_s(x))*am05_flaa(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(am05_f, rs, zeta, xs0, xs1)

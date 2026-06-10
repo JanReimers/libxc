@@ -26,23 +26,32 @@ include('mgga_c_cc')
 def ccalda_alpha(z, xt, ts0, ts1):
     return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8)) / K_FACTOR_C * Integer(2)**(Integer(2)/Integer(3))
 
-# equation 10
+# equation 10. KEEP IN SYNC: ccalda_f_alpha and
+
+# ccalda_one_minus_f_alpha are paired -- algebraic identity
+
+# 1 - (1+c)*a/(1+c*a) = (1 - a)/(1 + c*a).
+
+# At alpha -> 1 the direct 1 - close-to-1 form cancels, so the
+
+# one_minus sibling routes through (1-a)/(1+c*a) instead.
 
 @helper
 def ccalda_f_alpha(a):
     return (Integer(1) + params_a_c) * a / (Integer(1) + params_a_c * a)
 
-# functional is defined by equation 9, use short hand to avoid mistakes
-
 @helper
-def f_ccalda0(f_alpha, f_cc, f_pw):
-    return f_alpha*f_cc + (Integer(1)-f_alpha)*f_pw
+def ccalda_one_minus_f_alpha(a):
+    return (Integer(1) - a) / (Integer(1) + params_a_c * a)
 
-# with real arguments
+# functional is defined by equation 9
 
 @helper
 def f_ccalda(rs, z, xt, ts0, ts1):
-    return f_ccalda0(ccalda_f_alpha(ccalda_alpha(z, xt, ts0, ts1)), f_cc(rs, z, xt, ts0, ts1), f_pw(rs, z))
+    return (
+        + ccalda_f_alpha          (ccalda_alpha(z, xt, ts0, ts1))*f_cc(rs, z, xt, ts0, ts1)
+        + ccalda_one_minus_f_alpha(ccalda_alpha(z, xt, ts0, ts1))*f_pw(rs, z)
+    )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return f_ccalda(rs, z, xt, ts0, ts1)

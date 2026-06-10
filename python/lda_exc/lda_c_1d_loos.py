@@ -30,9 +30,15 @@ c2 = Integer(5)*eps0 + eps1/kappa
 
 c3 = eps1
 
+# (sqrt(1 + X) - 1)/X = 1/(sqrt(1 + X) + 1) via conjugate
+
+# multiplication; cancellation-free at small X (where the original
+
+# would lose precision computing sqrt(close-to-1) - 1).
+
 @helper
 def t(rs):
-    return (sqrt(Integer(1) + Integer(4)*kappa*rs) - Integer(1))/(Integer(2)*kappa*rs)
+    return Integer(2)/(sqrt(Integer(1) + Integer(4)*kappa*rs) + Integer(1))
 
 def f(rs, z):
     return t(rs)**Integer(2)*(c0*(Integer(1) - t(rs))**Integer(3) + c1*t(rs)*(Integer(1) - t(rs))**Integer(2) + c2*t(rs)**Integer(2)*(Integer(1) - t(rs)) + c3*t(rs)**Integer(3))

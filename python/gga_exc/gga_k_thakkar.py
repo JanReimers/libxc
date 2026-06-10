@@ -12,7 +12,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 @helper
 def thakkar_f0(x):
-    return Integer(1) + Float('0.0055')*x**Integer(2)/(Integer(1) + Float('0.0253')*x*asinh(x))
+    return Integer(1) + Float('0.0055')*x**Integer(2)/(Integer(1) + Float('0.0253')*x*xc_asinh(x))
 
 @helper
 def thakkar_f1(x):

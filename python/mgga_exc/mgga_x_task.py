@@ -22,20 +22,24 @@ params_a_task_anu = param_default("task_anu")
 params_a_task_bnu = param_default("task_bnu")
 
 @helper
-def task_alpha(x, t):
-    return (t/K_FACTOR_C) * m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), Float('1e-10'))
-
-@helper
 def task_gx(x):
-    return Integer(1) - m_recexp(x**(Integer(1)/Integer(4))/params_a_task_c)
+    return m_one_minus_recexp(x**(Integer(1)/Integer(4))/params_a_task_c)
+
+# expand (not simplify) the Chebyshev sums: Maple 2025's simplify()
+
+# throws an internal "content/content" error on these during the
+
+# codegen derivative processing, while expand() produces the same
+
+# expanded polynomial without tripping it.
 
 @helper
 def task_hx1(r):
-    return simplify(sum((params_a_task_anu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(2)) + Integer(1))))
+    return expand(sum((params_a_task_anu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(2)) + Integer(1))))
 
 @helper
 def task_fx(r):
-    return simplify(sum((params_a_task_bnu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(4)) + Integer(1))))
+    return expand(sum((params_a_task_bnu[i+Integer(1)]*chebyshevt(i, (r - Integer(1))/(r + Integer(1)))) for i in range(Integer(0), (Integer(4)) + Integer(1))))
 
 @helper
 def task_f0(s, a):
@@ -46,7 +50,7 @@ def task_f0(s, a):
 
 @helper
 def task_f(x, u, t):
-    return task_f0(X2S*x, task_alpha(x, t))
+    return task_f0(gga_s(x), mgga_alpha_safe(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(task_f, rs, z, xs0, xs1, u0, u1, t0, t1)

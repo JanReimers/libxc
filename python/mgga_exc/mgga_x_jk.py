@@ -23,17 +23,13 @@ include('gga_x_b88')
 def y(x, u):
     return x**Integer(2) - u
 
-# equation 5
+# equation 24. The paper's "gBecke(x) = b88_f(x) - 1" is just
 
-@helper
-def gBecke(x):
-    return b88_f(x)-Integer(1)
-
-# equation 24
+# b88_f_m1(x); use it directly without the (1 + tiny) - 1 cancellation.
 
 @helper
 def jk_f(x, u, t):
-    return Integer(1) + gBecke(x)/(Integer(1) + Integer(2)*y(x,u)/x**Integer(2))
+    return Integer(1) + b88_f_m1(x)/(Integer(1) + Integer(2)*y(x,u)/x**Integer(2))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(jk_f, rs, z, xs0, xs1, u0, u1, t0, t1)

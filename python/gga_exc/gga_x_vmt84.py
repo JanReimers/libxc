@@ -19,13 +19,18 @@ params_a_alpha = param_default("alpha")
 
 include('gga_x_vmt')
 
+# Algebraic simplification: with e = exp(-alpha*s^4),
+# (1-e)/s^2 + (e-1) = (1-e)*(1/s^2 - 1) = (1-e)*(1-s^2)/s^2
+# so the original `-1 + e` cancellation (which was = expm1(-alpha*s^4))
+# is folded into the single expm1 factor.
+
 @helper
 def vmt84_f0(s):
-    return (Integer(1) - exp(-params_a_alpha*s**Integer(4)))/s**Integer(2) - Integer(1) + exp(-params_a_alpha*s**Integer(4))
+    return -xc_expm1(-params_a_alpha*s**Integer(4))*(Integer(1) - s**Integer(2))/s**Integer(2)
 
 @helper
 def vmt84_f(x):
-    return vmt_f(x) + vmt84_f0(X2S*x)
+    return vmt_f(x) + vmt84_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(vmt84_f, rs, zeta, xs0, xs1)

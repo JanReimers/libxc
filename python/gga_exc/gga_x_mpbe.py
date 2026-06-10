@@ -28,9 +28,9 @@ def mpbe_f0(s):
 def mpbe_f(x):
     return (
         Integer(1)
-        + params_a_c1*mpbe_f0(X2S*x)
-        + params_a_c2*mpbe_f0(X2S*x)**Integer(2)
-        + params_a_c3*mpbe_f0(X2S*x)**Integer(3)
+        + params_a_c1*mpbe_f0(gga_s(x))
+        + params_a_c2*mpbe_f0(gga_s(x))**Integer(2)
+        + params_a_c3*mpbe_f0(gga_s(x))**Integer(3)
     )
 
 def f(rs, z, xt, xs0, xs1):

@@ -22,11 +22,11 @@ params_a_mu = param_default("mu")
 
 @helper
 def lgap_f0(s):
-    return Integer(1) + params_a_kappa*(Integer(1)-exp(-sum((params_a_mu[i]*s**(i)) for i in range(Integer(1), (Integer(3)) + Integer(1)))))
+    return Integer(1) + params_a_kappa*(-xc_expm1(-sum((params_a_mu[i]*s**(i)) for i in range(Integer(1), (Integer(3)) + Integer(1)))))
 
 @helper
 def lgap_f(x):
-    return lgap_f0(X2S*x)
+    return lgap_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(lgap_f, rs, z, xs0, xs1)

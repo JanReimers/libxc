@@ -25,7 +25,7 @@ def att_erf_aux1(a):
 
 @helper
 def att_erf_aux2(a):
-    return exp(-Integer(1)/(Integer(4)*a**Integer(2))) - Integer(1)
+    return xc_expm1(-Integer(1)/(Integer(4)*a**Integer(2)))
 
 @helper
 def att_erf_aux3(a):
@@ -42,6 +42,26 @@ def attenuation_erf0(a):
 @helper
 def attenuation_erf(a):
     return enforce_smooth_lr(attenuation_erf0, a, Float('1.35'), Integer(16))
+
+# Cancellation-free 1 - attenuation_erf.  The direct subtraction
+
+# loses precision at small a (high density / small omega) where
+
+# attenuation_erf -> 1; this primitive evaluates the explicit
+
+# 8/3 a (...)  form that the original 1 - 8/3 a (...) cancels
+
+# into.  The smooth-large-a wrap reuses the same cutoff/order as
+
+# attenuation_erf so the two stay matched.
+
+@helper
+def one_minus_attenuation_erf0(a):
+    return Integer(8)/Integer(3)*a*(att_erf_aux1(a) + Integer(2)*a*(att_erf_aux2(a) - att_erf_aux3(a)))
+
+@helper
+def one_minus_attenuation_erf(a):
+    return enforce_smooth_lr(one_minus_attenuation_erf0, a, Float('1.35'), Integer(16))
 
 # These are for hyb_mgga_x_js18 and hyb_mgga_x_pjs18. This is the
 
@@ -106,7 +126,7 @@ def att_yuk_aux1(a):
 
 @helper
 def att_yuk_aux2(a):
-    return log(Integer(1) + Integer(1)/a**Integer(2))
+    return xc_log1p(Integer(1)/a**Integer(2))
 
 @helper
 def att_yuk_aux3(a):
@@ -121,3 +141,19 @@ def attenuation_yukawa0(a):
 @helper
 def attenuation_yukawa(a):
     return enforce_smooth_lr(attenuation_yukawa0, a, Float('1.92'), Integer(36))
+
+# Cancellation-free 1 - attenuation_yukawa.  Mirrors
+
+# one_minus_attenuation_erf: the direct subtraction cancels at
+
+# small a (high density) where attenuation_yukawa -> 1; this
+
+# primitive evaluates the explicit 8/3 a (...) form.
+
+@helper
+def one_minus_attenuation_yukawa0(a):
+    return Integer(8)/Integer(3)*a*(att_yuk_aux1(a) + a/Integer(4)*(Integer(1) - (att_yuk_aux3(a) + Integer(2))*att_yuk_aux2(a)))
+
+@helper
+def one_minus_attenuation_yukawa(a):
+    return enforce_smooth_lr(one_minus_attenuation_yukawa0, a, Float('1.92'), Integer(36))

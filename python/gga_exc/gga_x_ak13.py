@@ -20,11 +20,11 @@ params_a_B2 = param_default("B2")
 
 @helper
 def ak13_f0(s):
-    return Integer(1) + params_a_B1*s*log(Integer(1) + s) + params_a_B2*s*log(Integer(1) + log(Integer(1) + s))
+    return Integer(1) + params_a_B1*s*xc_log1p(s) + params_a_B2*s*xc_log1p(xc_log1p(s))
 
 @helper
 def ak13_f(x):
-    return ak13_f0(X2S*x)
+    return ak13_f0(gga_s(x))
 
 def f(rs, zeta, xt, xs0, xs1):
     return gga_exchange(ak13_f, rs, zeta, xs0, xs1)

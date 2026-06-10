@@ -26,19 +26,13 @@ params_a_b = param_default("b")
 def mvs_fa(a):
     return (Integer(1) - a) / ((Integer(1) + params_a_e1*a**Integer(2))**Integer(2) + params_a_c1*a**Integer(4))**(Integer(1)/Integer(4))
 
-# alpha
-
-@helper
-def mvs_alpha(t, x):
-    return (t - x**Integer(2)/Integer(8))/K_FACTOR_C
-
-# eq 7
+# eq 7; alpha is the shared mgga_alpha
 
 @helper
 def mvs_f(x, u, t):
     return (
-        (Integer(1) + params_a_k0*mvs_fa(mvs_alpha(t,x)))
-        / (Integer(1) + params_a_b*(X2S*x)**Integer(4))**(Integer(1)/Integer(8))
+        (Integer(1) + params_a_k0*mvs_fa(mgga_alpha(x,t)))
+        / (Integer(1) + params_a_b*(gga_s(x))**Integer(4))**(Integer(1)/Integer(8))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

@@ -26,7 +26,7 @@ def pgslb_f0(s, q):
 
 @helper
 def pgslb_f(x, u):
-    return pgslb_f0(X2S*x, X2S**Integer(2)*u)
+    return pgslb_f0(gga_s(x), X2S**Integer(2)*u)
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_kinetic(pgslb_f, rs, z, xs0, xs1, u0, u1)

@@ -51,11 +51,11 @@ def lak_eclda0(rs):
 
 @helper
 def lak_w0(rs):
-    return exp(-lak_eclda0(rs)/lak_b1c) - Integer(1)
+    return xc_expm1(-lak_eclda0(rs)/lak_b1c)
 
 @helper
 def lak_H0(rs, s):
-    return lak_b1c*log(m_max(XC_MIN,Integer(1) + lak_w0(rs)*(Integer(1) - (Integer(1) + Integer(4)*lak_chi_zero*s**Integer(2))**(-Integer(1)/Integer(4)))))
+    return lak_b1c*log(m_max(XC_MIN,Integer(1) + lak_w0(rs)*(-xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(4)*lak_chi_zero*s**Integer(2))))))
 
 # SI eq 17
 
@@ -63,13 +63,23 @@ lak_G_cnst = Float('2.3631')
 
 @helper
 def lak_Gc(z):
-    return (Integer(1) - lak_G_cnst*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1))*f_zeta(z))*(Integer(1) - z**Integer(12))
+    return (Integer(1) - lak_G_cnst*(Integer(2)**(Integer(1)/Integer(3)) - Integer(1))*f_zeta(z))*one_minus_z_pow_n(z, Integer(12))
 
 @helper
 def lak_e0(rs, z, s):
     return (lak_eclda0(rs) + lak_H0(rs, s))*lak_Gc(z)
 
-# SI eq 19; the expression is ill-behaved for alpha->0 i.e. alpha tilde -> infinity
+# SI eq 19; the expression is ill-behaved for alpha->0 i.e. alpha tilde -> infinity.
+
+# Series at infinity is 1 - 4/(pi^2 x) + 16/(3 pi^4 x^3) - 64/(5 pi^6 x^5) + ...
+
+# (odd 1/x powers only).  Order 6 (terms up to 1/x^5) gives 4th
+
+# derivative truncation 7*6*5*4 * c_7 / x_c^11 ~ O(840) * eps^11
+
+# at x_c = 1/eps -- absurdly below XC_EPSILON * |actual 4th
+
+# derivative ~ eps^5|, plenty of margin.
 
 @helper
 def lak_fc0(x):
@@ -77,7 +87,7 @@ def lak_fc0(x):
 
 @helper
 def lak_fc_taylor(x):
-    return maple_eval(convert(maple_eval(maple_series(lak_fc0(y), y, infinity, Integer(9)), csgn, Integer(1)),polynom), y, x)
+    return maple_eval(convert(maple_eval(maple_series(lak_fc0(y), y, infinity, Integer(6)), csgn, Integer(1)),polynom), y, x)
 
 @helper
 def lak_fc_piecewise(x):
@@ -127,11 +137,23 @@ lak_gamma = (Integer(1) - log(Integer(2)))/pi**Integer(2)
 
 @helper
 def lak_w1(rs, z):
-    return exp(-f_pw(rs, z)/(lak_gamma*mphi(z)**Integer(3))) - Integer(1)
+    return xc_expm1(-f_pw(rs, z)/(lak_gamma*mphi(z)**Integer(3)))
 
-# SI eq 37
+# SI eq 37; lak_g1p = (m_max(1 + 4At^2, eps))^(-1/4) only ever appears
 
-# SI eq 38
+# as `1 - lak_g1p`, so we go straight to that form via expm1/log1p.
+
+# lak_g1m is kept because its consumer still needs `(1 - lak_g1m)` as
+
+# a separate quantity (the clamp regime can drive it large/negative
+
+# in a way that doesn't fit the expm1 pattern cleanly).
+
+# SI eq 38; lak_g2 = 1/(1 + X^2) only appears as `1 - lak_g2`, so we
+
+# write that as X^2/(1 + X^2) directly -- algebraic identity, no
+
+# cancellation.
 
 # SI eq 39
 
@@ -178,16 +200,16 @@ def lak_A(rs, z):
     return lak_beta_t(rs) / (lak_gamma*lak_w1(rs,z))
 
 @helper
-def lak_g1p(rs, z, t):
-    return (m_max(Integer(1) + Integer(4)*lak_A(rs,z)*t**Integer(2), XC_EPSILON))**(-Integer(1)/Integer(4))
+def lak_one_minus_g1p(rs, z, t):
+    return -xc_expm1(-(Integer(1)/Integer(4))*xc_log1p(Integer(4)*lak_A(rs,z)*t**Integer(2)))
 
 @helper
 def lak_g1m(rs, z, t):
     return (m_max(Integer(1) - Integer(4)*lak_A(rs,z)*t**Integer(2), XC_EPSILON))**(-Integer(1)/Integer(4))
 
 @helper
-def lak_g2(rs, z, t):
-    return (Integer(1) + (lak_A(rs,z)*t**Integer(2))**Integer(2))**(-Integer(1))
+def lak_one_minus_g2(rs, z, t):
+    return (lak_A(rs,z)*t**Integer(2))**Integer(2)/(Integer(1) + (lak_A(rs,z)*t**Integer(2))**Integer(2))
 
 @helper
 def lak_g3p(rs, z, t):
@@ -195,7 +217,7 @@ def lak_g3p(rs, z, t):
 
 @helper
 def lak_H1p(rs, z, t):
-    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1p(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) + lak_g3p(rs, z, t)), XC_MIN))
+    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * lak_one_minus_g1p(rs, z, t) * (lak_one_minus_g2(rs, z, t) + lak_g3p(rs, z, t)), XC_MIN))
 
 @helper
 def lak_g3m(rs, z, t):
@@ -203,7 +225,7 @@ def lak_g3m(rs, z, t):
 
 @helper
 def lak_H1m(rs, z, t):
-    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1m(rs, z, t)) * (Integer(1) - lak_g2(rs, z, t) - lak_g3m(rs, z, t)), XC_MIN))
+    return lak_gamma*mphi(z)**Integer(3)*log(m_max(Integer(1) + lak_w1(rs,z) * (Integer(1) - lak_g1m(rs, z, t)) * (lak_one_minus_g2(rs, z, t) - lak_g3m(rs, z, t)), XC_MIN))
 
 @helper
 def lak_H1(rs, z, t):
@@ -215,17 +237,13 @@ def lak_e1(rs, z, t):
 
 @helper
 def lak_ec_rszta(rs, z, xt, a):
-    return lak_e0(rs, z, XT2S*xt) + (Integer(1)-lak_fc(rs, a)) * (lak_e1(rs, z, tt(rs, z, xt)) - lak_e0(rs, z, XT2S*xt)) * lak_gnum(XT2S*xt)
+    return lak_e0(rs, z, gga_s_total(xt)) + (Integer(1)-lak_fc(rs, a)) * (lak_e1(rs, z, tt(rs, z, xt)) - lak_e0(rs, z, gga_s_total(xt))) * lak_gnum(gga_s_total(xt))
 
-# Build the functional
-
-@helper
-def lak_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8))/(K_FACTOR_C * t_total(z, Integer(1), Integer(1)))
+# Build the functional; alpha is the shared mgga_alpha_total from util.mpl
 
 @helper
 def lak_ec(rs, z, xt, xs0, xs1, ts0, ts1):
-    return lak_ec_rszta(rs, z, xt, lak_alpha(z, xt, ts0, ts1))
+    return lak_ec_rszta(rs, z, xt, mgga_alpha_total(z, xt, ts0, ts1))
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return lak_ec(rs, z, xt, xs0, xs1, ts0, ts1)

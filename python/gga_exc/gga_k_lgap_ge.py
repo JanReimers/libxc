@@ -25,7 +25,7 @@ def lgap_ge_f0(s):
 
 @helper
 def lgap_ge_f(x):
-    return lgap_ge_f0(X2S*x)
+    return lgap_ge_f0(gga_s(x))
 
 def f(rs, z, xt, xs0, xs1):
     return gga_kinetic(lgap_ge_f, rs, z, xs0, xs1)

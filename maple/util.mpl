@@ -95,7 +95,7 @@ m_recexp := x -> my_piecewise3(x <= -1/log(XC_EPSILON), 0, exp(-1/m_max(-1/log(X
 #     plain `1 - m_recexp(x)` subtraction loses.
 # Prefer this over `1 - m_recexp(x)` wherever the g (not the 1 - g) form
 # is needed.
-m_one_minus_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 1, -xc_expm1(-1/m_max(-1/log(DBL_EPSILON),x))):
+m_one_minus_recexp := x -> my_piecewise3(x <= -1/log(XC_EPSILON), 1, -xc_expm1(-1/m_max(-1/log(XC_EPSILON),x))):
 
 # a series of useful definitions
 
@@ -343,9 +343,9 @@ nu := (rs, z) -> p_a_cam_omega/kF(rs, z):
    inverse powers in up to 4th derivatives do not overflow).  This
    replaces hard-coded ~1e-10 floors, which silently assume double
    precision and would not scale to higher precision (task #31):
-   DBL_EPSILON^(2/3) is ~3.7e-11 in double and shrinks with the working
+   XC_EPSILON^(2/3) is ~3.7e-11 in double and shrinks with the working
    precision.  (1/floor^5 ~ 1e52 << DBL_MAX, so safe through 4th order.) *)
-xc_reduced_floor := DBL_EPSILON^(2/3):
+xc_reduced_floor := XC_EPSILON^(2/3):
 
 (* meta-GGA iso-orbital indicator alpha = (tau - tau_W)/tau_unif, in
    libxc reduced units tau_W -> x^2/8, tau_unif -> K_FACTOR_C.  Arises in
