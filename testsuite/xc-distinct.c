@@ -133,7 +133,7 @@ int main(void) {
                       f.cam_alpha, f.cam_beta, f.cam_omega);
       fid[nf] = id;
       fname[nf] = xc_functional_get_name(id);
-      ffp[nf] = malloc(strlen(buf) + 1);
+      ffp[nf] = (char *)malloc(strlen(buf) + 1);
       strcpy(ffp[nf], buf);
       nf++;
     }
