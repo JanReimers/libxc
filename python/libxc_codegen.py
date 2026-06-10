@@ -2851,3 +2851,58 @@ def expand(expr):
 
 
 __all__ += ["coeff", "expand"]
+
+
+# ===========================================================================
+# erf-attenuation chain + lda_x_erf_spin, shared so the lifted gga/mgga_
+# exchange_erf helpers (range-separated exchange) resolve them.  Lifted from
+# attenuation.py and lda_x_erf.py.
+# ===========================================================================
+
+@helper
+def att_erf_aux1(a):
+    return sqrt(pi)*erf(Integer(1)/(Integer(2)*a))
+
+
+@helper
+def att_erf_aux2(a):
+    return xc_expm1(-Integer(1)/(Integer(4)*a**Integer(2)))
+
+
+@helper
+def att_erf_aux3(a):
+    return Integer(2)*a**Integer(2)*att_erf_aux2(a) + Integer(1)/Integer(2)
+
+
+@helper
+def attenuation_erf0(a):
+    return Integer(1) - Integer(8)/Integer(3)*a*(att_erf_aux1(a) + Integer(2)*a*(att_erf_aux2(a) - att_erf_aux3(a)))
+
+
+@helper
+def attenuation_erf(a):
+    return enforce_smooth_lr(attenuation_erf0, a, Float('1.35'), Integer(16))
+
+
+@helper
+def one_minus_attenuation_erf0(a):
+    return Integer(8)/Integer(3)*a*(att_erf_aux1(a) + Integer(2)*a*(att_erf_aux2(a) - att_erf_aux3(a)))
+
+
+@helper
+def one_minus_attenuation_erf(a):
+    return enforce_smooth_lr(one_minus_attenuation_erf0, a, Float('1.35'), Integer(16))
+
+
+a_cnst = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))*p_a_cam_omega/Integer(2)
+
+
+lda_x_ax = -RS_FACTOR*X_FACTOR_C/Integer(2)**(Integer(4)/Integer(3))
+
+
+@helper
+def lda_x_erf_spin(rs, z):
+    return lda_x_ax*opz_pow_n(z,Integer(4)/Integer(3))/rs * attenuation_erf(a_cnst*rs/opz_pow_n(z,Integer(1)/Integer(3)))
+
+
+__all__ += ["att_erf_aux1", "att_erf_aux2", "att_erf_aux3", "attenuation_erf0", "attenuation_erf", "one_minus_attenuation_erf0", "one_minus_attenuation_erf", "a_cnst", "lda_x_ax", "lda_x_erf_spin"]

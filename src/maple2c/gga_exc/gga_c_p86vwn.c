@@ -171,6 +171,26 @@ static inline void p86_H(const xc_func_type *p, double rs, double z, double xt, 
 #endif
 }
 
+static inline void fx_vwn(const xc_func_type *p, double b, double c, double rs, double *out) {
+
+  const double _t1 = sqrt(rs);
+
+  const double f = _t1*b + c + rs;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = 0.1e1 + (0.1e1 / 0.2e1)*b/_t1;
+  out[1] = df_drs;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dc = 0.1e1;
+  out[2] = df_dc;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_db = _t1;
+  out[3] = df_db;
+#endif
+}
+
 static inline void Q_vwn(const xc_func_type *p, double b, double c, double *out) {
 
   const double _t1 = sqrt(-(b * b) + 0.4e1*c);
@@ -186,6 +206,25 @@ static inline void Q_vwn(const xc_func_type *p, double b, double c, double *out)
 #endif
 #ifndef XC_DONT_COMPILE_VXC
   const double df_db = -_t2*b;
+  out[2] = df_db;
+#endif
+}
+
+static inline void f1_vwn(const xc_func_type *p, double b, double c, double *out) {
+
+  double _hc0[3];
+  Q_vwn(p, b, c, _hc0);
+  const double _t1 = (0.1e1 / ((_hc0[0])));
+  const double _t2 = _t1*b;
+
+  const double f = 0.2e1*_t2;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dc = -0.2e1*_hc0[1]*b/((_hc0[0]) * (_hc0[0]));
+  out[1] = df_dc;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_db = 0.2e1*_t1*(-_hc0[2]*_t2 + 0.1e1);
   out[2] = df_db;
 #endif
 }
@@ -237,45 +276,6 @@ static inline void f2_vwn(const xc_func_type *p, double b, double c, double x0, 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_db = _t5*(0.1e1 - _t4);
   out[3] = df_db;
-#endif
-}
-
-static inline void fx_vwn(const xc_func_type *p, double b, double c, double rs, double *out) {
-
-  const double _t1 = sqrt(rs);
-
-  const double f = _t1*b + c + rs;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = 0.1e1 + (0.1e1 / 0.2e1)*b/_t1;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dc = 0.1e1;
-  out[2] = df_dc;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_db = _t1;
-  out[3] = df_db;
-#endif
-}
-
-static inline void f1_vwn(const xc_func_type *p, double b, double c, double *out) {
-
-  double _hc0[3];
-  Q_vwn(p, b, c, _hc0);
-  const double _t1 = (0.1e1 / ((_hc0[0])));
-  const double _t2 = _t1*b;
-
-  const double f = 0.2e1*_t2;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dc = -0.2e1*_hc0[1]*b/((_hc0[0]) * (_hc0[0]));
-  out[1] = df_dc;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_db = 0.2e1*_t1*(-_hc0[2]*_t2 + 0.1e1);
-  out[2] = df_db;
 #endif
 }
 
