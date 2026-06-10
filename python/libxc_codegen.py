@@ -17,7 +17,7 @@ import inspect
 import os
 import re
 import sys
-from functools import partial
+from functools import lru_cache, partial
 from itertools import combinations_with_replacement, product
 
 import sympy as sp
@@ -609,6 +609,7 @@ def evalf(x):
     return sp.sympify(x).evalf()
 
 
+@lru_cache(maxsize=None)
 def maple_taylor(expr, var, point, order):
     """Maple taylor()/series(): the series of `expr` about var=point,
     carried to `order`. The O() term is kept; convert(..., polynom)
