@@ -55,7 +55,24 @@ def _import_math(path, name):
     return mod
 
 
+# Per-functional derivative-order caps. A functional that is differentiable only
+# to a limited order (junction continuity -- see the differentiability analysis)
+# must not be generated past it: the higher derivatives are meaningless and (e.g.
+# lda_c_pk09) blow up the generation time. These were maple's Makefile.am
+# *_order_<N> lists; as maple is retired this table is their home. A name absent
+# here is generated to the requested order (default ceiling 4).
+_ORDER_CAPS = {
+    "gga_x_wpbeh": 2,
+    "lda_c_pk09": 3,
+    "mgga_c_b94": 3,
+}
+
+
 def compile_one(name, output=None, spin_density=True, maxorder=1):
+    cap = _ORDER_CAPS.get(name)
+    capped = cap is not None and cap < maxorder
+    if capped:
+        maxorder = cap
     family, src = _find_math_file(name)
     if output is None:
         output = os.path.join(_REPO, "src", "maple2c", family, f"{name}.c")
@@ -63,7 +80,8 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     t0 = time.perf_counter()
     libxc_codegen.compile_module(mod, output, max_order=maxorder,
                                  spin_density=spin_density)
-    print(f"wrote {output} ({time.perf_counter() - t0:.1f}s)")
+    note = f"  [capped at order {cap}]" if capped else ""
+    print(f"wrote {output} ({time.perf_counter() - t0:.1f}s){note}")
 
 
 def write_deorbitalize(order):
