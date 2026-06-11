@@ -1605,16 +1605,30 @@ def _numeric_clean_source(expr):
     return expr
 
 
+def _has_neg_base_pow(m):
+    """True if the Mul carries a `(-base)**e` factor -- the artifact that
+    differentiation creates and a powsimp combine repairs."""
+    return any(a.is_Pow and a.base.could_extract_minus_sign()
+               for a in sp.Mul.make_args(m))
+
+
 def _numeric_clean_postdiff(expr):
-    """Post-differentiation rewrites: applied to each emitted output.
-    Only `powdenest()` -- the `x/(-x)**(2/3) = -(-x)**(1/3)` form is
-    created BY differentiation, never by the source, so it has to be
-    done after diff. force=True is unsafe here: it would also collapse
-    Abs(z) -> z (sympy treats `force` as "every symbol is positive"),
-    silently stripping the m_abs() screens that w94 and others rely
-    on. The boundary-NaN case lands without force=True anyway, since
-    the (-(z-1))^(2/3) form has all the structural info sympy needs."""
-    return sp.powdenest(expr)
+    """Post-differentiation rewrite, applied to each emitted output.
+    Differentiation creates `x/(-x)**(2/3) = -(-x)**(1/3)` forms (the source
+    never does), which a powsimp combine repairs. Running the full sp.powdenest
+    -- a *global* powsimp pass -- over each whole order-4 output is pathological:
+    it was 74% of lda_xc_ksdt's ~3 h generation. Instead apply the combine only
+    to the Muls that actually carry a `(-base)**e` factor, leaving the bulk
+    untouched (~48x faster on ksdt, identical values; the only form differences
+    are combines powsimp would also have done globally, e.g. `2*2**a` vs
+    `2**(a+1)`, or term reordering).
+
+    force=True stays out: it would collapse Abs(z) -> z (sympy reads `force` as
+    "every symbol is positive"), stripping the m_abs() screens w94 and others
+    rely on; the (-(z-1))**(2/3) boundary case carries the structure sympy needs
+    without it."""
+    return expr.replace(lambda m: m.is_Mul and _has_neg_base_pow(m),
+                        lambda m: sp.powsimp(m))
 
 
 # Back-compat alias for the (in-tree) call sites updated separately.
