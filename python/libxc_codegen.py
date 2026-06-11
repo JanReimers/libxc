@@ -680,6 +680,14 @@ def maple_eval(expr, *subs):
     for tgt, val in zip(subs[0::2], subs[1::2]):
         if isinstance(tgt, sp.Basic):
             out = out.subs(tgt, val)
+        elif not isinstance(tgt, type):
+            # A plain inlined python helper (e.g. m_recexp / m_one_minus_recexp,
+            # which to_elementary lists) never appears as an application, so
+            # there is nothing to replace -- and SymPy treats a non-type callable
+            # .replace() query as a match-everything predicate, recursively
+            # wrapping every node. That turned to_elementary into a nested-exp
+            # explosion that stalled sp.series (vt84f/gg99/mbrxc/mggac). Skip it.
+            continue
         elif callable(val) and not isinstance(val, sp.Basic):
             # function -> function rule, e.g. my_piecewise3 = (c,a,b)->b:
             # apply the rule to each application's arguments
