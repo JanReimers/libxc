@@ -18,9 +18,26 @@ a_24_i = maple_list([-Float('113.693369789727190'), Float('24.00502151278711440'
 
 b_24_i = maple_list([-Float('109.74263493216910'), Float('16.2663129444242415'), Float('54.4034331373908366'), -Float('25.154009904187990'), Float('1.0')])
 
+# Screen the rational denominators (they vanish in the dilute limit) and floor
+
+# the screening wave vectors (the Q functions have 1/k, 1/k^2 poles), as in
+
+# Proynov's reference code.
+
+DETOL = Float('0.1e-11')
+
+DTOL = Float('0.1e-10')
+
+@helper
+def f_r_den(rs):
+    return sum((b_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
+
 @helper
 def f_r(rs):
-    return sum((a_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))/sum((b_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
+    return (
+        my_piecewise3(m_abs(f_r_den(rs)) <= DETOL, Integer(0),
+        sum((a_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))/f_r_den(rs))
+    )
 
 # Equations (25)
 
@@ -29,8 +46,15 @@ c_25_i = maple_list([-Float('0.32481568604919886'), Float('1.180131465463191050'
 d_25_i = maple_list([-Float('0.57786103193239430'), Float('2.09708505883490736'), -Float('2.52188183586948180'), Float('1.0')])
 
 @helper
+def f_s_den(z):
+    return sum((d_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(4)) + Integer(1)))
+
+@helper
 def f_s(z):
-    return sum((c_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))/sum((d_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(4)) + Integer(1)))
+    return (
+        my_piecewise3(m_abs(f_s_den(z)) <= DETOL, Integer(0),
+        sum((c_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))/f_s_den(z))
+    )
 
 # Equation (23)
 
@@ -104,19 +128,19 @@ def k_fs(rs, z):
 
 @helper
 def k_uu(rs, z):
-    return alpha_eff(rs,  z)*k_fs(rs,  z)
+    return m_max(alpha_eff(rs,  z)*k_fs(rs,  z), DTOL)
 
 @helper
 def k_dd(rs, z):
-    return alpha_eff(rs, -z)*k_fs(rs, -z)
+    return m_max(alpha_eff(rs, -z)*k_fs(rs, -z), DTOL)
 
 # Equation (18)
 
 @helper
 def k_ud(rs, z):
     return (
-        beta_eff(rs)
-        * Integer(2)*k_fs(rs, z)*k_fs(rs, -z)/(k_fs(rs, z) + k_fs(rs, -z))
+        m_max(beta_eff(rs)
+        * Integer(2)*k_fs(rs, z)*k_fs(rs, -z)/(k_fs(rs, z) + k_fs(rs, -z)), DTOL)
     )
 
 # Table III
