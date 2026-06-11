@@ -18,15 +18,17 @@ a_24_i = maple_list([-Float('113.693369789727190'), Float('24.00502151278711440'
 
 b_24_i = maple_list([-Float('109.74263493216910'), Float('16.2663129444242415'), Float('54.4034331373908366'), -Float('25.154009904187990'), Float('1.0')])
 
-# Screen the rational denominators (they vanish in the dilute limit) and floor
+# den_b vanishes at rs ~ 22.74 (the dilute tail), giving f_r a pole there;
 
-# the screening wave vectors (the Q functions have 1/k, 1/k^2 poles), as in
+# screen the rational at that point. f_r is otherwise FP-stable across its whole
 
-# Proynov's reference code.
+# domain -- no cancellation, smooth at rs=0 -- so no Taylor branch is needed.
 
 DETOL = Float('0.1e-11')
 
-DTOL = Float('0.1e-10')
+@helper
+def f_r_num(rs):
+    return sum((a_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))
 
 @helper
 def f_r_den(rs):
@@ -34,10 +36,7 @@ def f_r_den(rs):
 
 @helper
 def f_r(rs):
-    return (
-        my_piecewise3(m_abs(f_r_den(rs)) <= DETOL, Integer(0),
-        sum((a_24_i[i]*rs**(i-Integer(1))) for i in range(Integer(1), (Integer(6)) + Integer(1)))/f_r_den(rs))
-    )
+    return my_piecewise3(m_abs(f_r_den(rs)) <= DETOL, Integer(0), f_r_num(rs)/f_r_den(rs))
 
 # Equations (25)
 
@@ -45,16 +44,23 @@ c_25_i = maple_list([-Float('0.32481568604919886'), Float('1.180131465463191050'
 
 d_25_i = maple_list([-Float('0.57786103193239430'), Float('2.09708505883490736'), -Float('2.52188183586948180'), Float('1.0')])
 
+# den_d has no root in z in [-1,1] (nearest at z=1.037), so f_s has no pole and
+
+# needs no screen; the mild ~3-digit cancellation as z->1 leaves value and
+
+# derivatives accurate, so no Taylor branch either.
+
+@helper
+def f_s_num(z):
+    return sum((c_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
+
 @helper
 def f_s_den(z):
     return sum((d_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(4)) + Integer(1)))
 
 @helper
 def f_s(z):
-    return (
-        my_piecewise3(m_abs(f_s_den(z)) <= DETOL, Integer(0),
-        sum((c_25_i[i]*z**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))/f_s_den(z))
-    )
+    return f_s_num(z)/f_s_den(z)
 
 # Equation (23)
 
@@ -124,15 +130,23 @@ ax = (Integer(3)*pi**Integer(2))**(Integer(1)/Integer(3))
 def k_fs(rs, z):
     return ax*RS_FACTOR/rs * opz_pow_n(z,Integer(1)/Integer(3))
 
+# Floor the screening wave vectors at K_TOL (the Q functions have 1/k, 1/k^2
+
+# poles that blow up as k->0 in the dilute / strongly-polarized limit), as in
+
+# Proynov's reference code.
+
+K_TOL = Float('0.1e-10')
+
 # Equation (17)
 
 @helper
 def k_uu(rs, z):
-    return m_max(alpha_eff(rs,  z)*k_fs(rs,  z), DTOL)
+    return m_max(alpha_eff(rs,  z)*k_fs(rs,  z), K_TOL)
 
 @helper
 def k_dd(rs, z):
-    return m_max(alpha_eff(rs, -z)*k_fs(rs, -z), DTOL)
+    return m_max(alpha_eff(rs, -z)*k_fs(rs, -z), K_TOL)
 
 # Equation (18)
 
@@ -140,7 +154,7 @@ def k_dd(rs, z):
 def k_ud(rs, z):
     return (
         m_max(beta_eff(rs)
-        * Integer(2)*k_fs(rs, z)*k_fs(rs, -z)/(k_fs(rs, z) + k_fs(rs, -z)), DTOL)
+        * Integer(2)*k_fs(rs, z)*k_fs(rs, -z)/(k_fs(rs, z) + k_fs(rs, -z)), K_TOL)
     )
 
 # Table III
