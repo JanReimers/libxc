@@ -806,6 +806,18 @@ def helper(func):
         if slot["done"]:
             return slot
         slot["done"] = True
+        if not on and not _MODULE_HAS_EXCHANGE:
+            # No separable wrapper ran with exchange live anywhere in this
+            # functional, so the exchange-off body equals the on body. Reuse the
+            # on helper directly rather than re-evaluating func and structurally
+            # comparing it (both O(tree) per helper -- the dominant cost for
+            # heavy correlation functionals such as gga_c_gapc). Sound because
+            # f_x_func evaluates f on (setting the flag) before f_rest runs off.
+            on_slot = _resolve_flag(True)
+            slot["helper"] = on_slot["helper"]
+            slot["zero"] = on_slot["zero"]
+            slot["raw"] = on_slot.get("raw")
+            return slot
         try:
             expr = func(*arg_syms)
         except (TypeError, AttributeError, IndexError, NameError):
@@ -2707,6 +2719,8 @@ _MISSING = object()
 
 def _compile_module_inner(mod, output_path, max_order, spin_density,
                           type_str, params_struct, split, dim):
+    global _MODULE_HAS_EXCHANGE
+    _MODULE_HAS_EXCHANGE = False
     # Per-functional helpers. Resolve every helper now that the module
     # and all its $includes have finished loading, so each name in a
     # helper body binds to its final (possibly overridden) definition.
@@ -2996,12 +3010,20 @@ _SEPARABLE_WRAPPERS = (
     "mgga_exchange", "mgga_kinetic", "mgga_exchange_erf",
 )
 _EMIT_EXCHANGE = True
+# Set True (per compile) the first time a separable wrapper actually runs with
+# exchange live. If it stays False the functional has no spin-scalable exchange,
+# so the exchange-off (f_rest) pass is identical to the on pass and the off
+# helpers can be reused without the costly per-helper re-eval + structural
+# compare -- see the _resolve_flag short-circuit.
+_MODULE_HAS_EXCHANGE = False
 
 
 def _make_splittable(fn):
     def wrapper(*args, **kwargs):
         if not _EMIT_EXCHANGE:
             return sp.S.Zero
+        global _MODULE_HAS_EXCHANGE
+        _MODULE_HAS_EXCHANGE = True
         return fn(*args, **kwargs)
     wrapper.__name__ = getattr(fn, "__name__", "wrapper")
     return wrapper
