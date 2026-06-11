@@ -147,18 +147,41 @@ _opz_pow_n_4_3_helper = _build_library_helper(
 )
 
 
+# Built lazily the first time a non-constant exponent is seen (lda_c_pk09's
+# ss(rs,z), lda_xc_ksdt, lda_x_sloc), so functionals that never need it pay no
+# build/emit cost. Created during helper resolution (before the order maps), so
+# it lands in the library pool and is emitted normally.
+_opz_pow_n_gen_helper = None
+
+
 def opz_pow_n(z, n):
-    """Mirrors maple opz_pow_n. n = 4/3 is wrapped as a helper; any other
-    exponent -- including a non-constant one (lda_c_pk09, lda_xc_ksdt and
-    lda_x_sloc raise the exponent to a runtime expression) -- is inlined."""
+    """Mirrors maple opz_pow_n. n = 4/3 is a dedicated helper; any other
+    *constant* exponent is inlined; a *non-constant* exponent routes through the
+    2-arg opz_pow_n_gen helper so (1+z)^n -- and its log-laden high-order
+    derivatives -- are differentiated once and chained, not re-expanded at every
+    use (the dominant cost in lda_c_pk09's alpha_z)."""
+    global _opz_pow_n_gen_helper
     n = sp.sympify(n)
     if n == sp.Rational(4, 3):
         return _opz_pow_n_4_3_helper.call(z)
-    return my_piecewise3(
-        sp.Le(1 + z, p_a_zeta_threshold),
-        p_a_zeta_threshold ** n,
-        (1 + z) ** n,
-    )
+    if n.is_number:
+        return my_piecewise3(
+            sp.Le(1 + z, p_a_zeta_threshold),
+            p_a_zeta_threshold ** n,
+            (1 + z) ** n,
+        )
+    if _opz_pow_n_gen_helper is None:
+        _zg = sp.Symbol("z", real=True)
+        _ng = sp.Symbol("n", real=True)
+        _opz_pow_n_gen_helper = _build_library_helper(
+            "opz_pow_n_gen", [_zg, _ng],
+            my_piecewise3(
+                sp.Le(1 + _zg, p_a_zeta_threshold),
+                p_a_zeta_threshold ** _ng,
+                (1 + _zg) ** _ng,
+            ),
+        )
+    return _opz_pow_n_gen_helper.call(z, n)
 
 
 # z_thr -- zeta clamping helper.
