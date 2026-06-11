@@ -1629,6 +1629,34 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     return lines, strs
 
 
+def _coalesce_guards(lines):
+    """Merge consecutive '#ifndef X ... #endif' blocks that share the same guard
+    X into a single block, dropping the redundant '#endif'/'#ifndef X' pairs the
+    per-statement order guards emit (cuts the helper boilerplate ~3x)."""
+    out = []
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("#ifndef ") and out and out[-1].strip() == "#endif":
+            # The guard the trailing #endif closes. Blocks may already span
+            # several statements (after a prior merge), so scan back to the
+            # matching #ifndef tracking depth.
+            depth, j = 0, len(out) - 1
+            while j >= 0:
+                t = out[j].strip()
+                if t == "#endif":
+                    depth += 1
+                elif t.startswith("#ifndef "):
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j -= 1
+            if j >= 0 and out[j].strip() == s:
+                out.pop()      # drop the closing #endif and reuse the open block
+                continue       # without re-opening with a duplicate #ifndef
+        out.append(ln)
+    return out
+
+
 def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     """Emit a helper as one inline C routine computing its value and every
     derivative slot into `out`.
@@ -1716,7 +1744,7 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
             out.append("#endif")
     out.append("}")
     out.append("")
-    return "\n".join(out)
+    return "\n".join(_coalesce_guards(out))
 
 
 def _emit_outputs(outputs, printer, kmap):
