@@ -1855,8 +1855,8 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
         + ["double *out"])
     out = [f"static inline void {h.name}({arg_list}) {{"]
     if getattr(h, "params_struct", None):
-        out.append(f"  {h.params_struct} *params = "
-                   f"({h.params_struct} *)(p->params);")
+        out.append(f"  const {h.params_struct} *params = "
+                   f"(const {h.params_struct} *)(p->params);")
     out.append("")
     for k, (chunk, _defs, _uses) in enumerate(records):
         g = guard(rec_order[k])
@@ -2107,10 +2107,9 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, split=False,
             ]
             if params_struct:
                 lines += [
-                    f"  {params_struct} *params;",
-                    "",
                     "  assert(p->params != NULL);",
-                    f"  params = ({params_struct} *)(p->params);",
+                    f"  const {params_struct} *params ="
+                    f" (const {params_struct} *)(p->params);",
                     "",
                 ]
             for i, s in enumerate(rho_syms):
@@ -2214,10 +2213,9 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, split=False,
             ]
             if params_struct:
                 lines += [
-                    f"  {params_struct} *params;",
-                    "",
                     "  assert(p->params != NULL);",
-                    f"  params = ({params_struct} *)(p->params);",
+                    f"  const {params_struct} *params ="
+                    f" (const {params_struct} *)(p->params);",
                     "",
                 ]
             outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
@@ -2379,10 +2377,9 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
             ]
             if params_struct:
                 lines += [
-                    f"  {params_struct} *params;",
-                    "",
                     "  assert(p->params != NULL);",
-                    f"  params = ({params_struct} *)(p->params);",
+                    f"  const {params_struct} *params ="
+                    f" (const {params_struct} *)(p->params);",
                     "",
                 ]
             # Determine which inputs are alive in the value-producing
@@ -2571,10 +2568,9 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
             ]
             if params_struct:
                 lines += [
-                    f"  {params_struct} *params;",
-                    "",
                     "  assert(p->params != NULL);",
-                    f"  params = ({params_struct} *)(p->params);",
+                    f"  const {params_struct} *params ="
+                    f" (const {params_struct} *)(p->params);",
                     "",
                 ]
             outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
