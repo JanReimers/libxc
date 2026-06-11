@@ -1718,6 +1718,22 @@ def _specialize_const_helpers(expr):
     return expr
 
 
+def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
+    """For the unpol spinmode (constant spin polarization: z=0 for correlation,
+    z=1 per channel for spin-scaled exchange) specialize the helpers called with
+    that constant so their spin-polarization branches fold, registering the new
+    variants in kmap so the kernel emission resolves them. Pol is left generic."""
+    if spinmode != "unpol":
+        return f_expr, nf
+    f_expr = _specialize_const_helpers(f_expr)
+    nf = _specialize_const_helpers(nf)
+    for spec in _SPECIALIZED_ORDER:
+        if id(spec) not in kmap:
+            spec.ensure_order(max_order)
+            kmap[id(spec)] = max_order
+    return f_expr, nf
+
+
 def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     """Emit a helper as one inline C routine computing its value and every
     derivative slot into `out`.
@@ -2007,6 +2023,7 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
                 _kernel_clean(f_func(rs_expr, z_expr),
                               rho_syms[0], nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
+        f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         n_rho = len(rho_syms)
 
         for top_order in range(0, max_order + 1):
@@ -2107,6 +2124,7 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
                 f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr),
                 na_for_clean, nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
+        f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         n_rho = len(rho_syms)
         n_sigma = len(sigma_syms)
 
@@ -2266,6 +2284,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
                        u0_expr, u1_expr, t0_expr, t1_expr),
                 na_for_clean, nb_for_clean)))
             nf = simplify_conditions(n_total_expr * f_expr)
+        f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
         nvars = tuple(len(g) for g in groups)
 
@@ -2678,8 +2697,16 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
 
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
+    _reset_specialized()
     bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
                                         printer, kmap, spin_scaled, dim=dim)
+    # z=const helpers synthesized for the unpol kernels (registered in kmap as
+    # they were created). Register them in each per-order guard map too -- each
+    # is a leaf needed up to the top-level order -- so they can be emitted.
+    for spec in _SPECIALIZED_ORDER:
+        kmap.setdefault(id(spec), max_order)
+        for order in guard_kmaps:
+            guard_kmaps[order].setdefault(id(spec), order)
 
     family = type_str          # the python/<family>/ dir matches TYPE
     name = mod.__name__.split(".")[-1]
@@ -2715,6 +2742,8 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     for h in _LIBRARY_HELPERS:
         out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     for h in per_functional_helpers:
+        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
+    for h in _SPECIALIZED_ORDER:
         out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
