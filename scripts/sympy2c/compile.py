@@ -166,6 +166,13 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
 
 
 def main():
+    # Line-buffer stdout so progress (per-functional "wrote"/"ok"/"FAIL" lines)
+    # is flushed on every newline when redirected to a file or pipe, rather than
+    # held in a block buffer until the run ends.
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except (AttributeError, ValueError):
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("name", nargs="?", help="functional name (e.g. lda_x)")
     ap.add_argument("output", nargs="?", help="explicit output path")
