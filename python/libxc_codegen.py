@@ -2953,8 +2953,14 @@ def mgga_exchange_erf(func, rs, z, xs0, xs1, u0, u1, t0, t1):
 #   f_rest = f|wrappers->0   (evaluated on the (rs, zeta) path)
 #   f_x    = f - f_rest      (evaluated per channel, spin-scaled).
 # ---------------------------------------------------------------------------
+# Only the high-level separable wrappers trigger the split: func receives only
+# per-channel reduced quantities, so the contribution is genuinely separable.
+# lda_x_spin / lda_k_spin are low-level building blocks -- a functional may
+# multiply them by a NON-separable factor (e.g. mgga_x_mscan scales them by an
+# enhancement of the total reduced gradient xt), so they must NOT trigger spin
+# scaling; the separable LDA case uses lda_exchange.
 _SEPARABLE_WRAPPERS = (
-    "lda_x_spin", "lda_k_spin", "lda_exchange",
+    "lda_exchange",
     "gga_exchange", "gga_kinetic", "gga_exchange_erf",
     "mgga_exchange", "mgga_kinetic", "mgga_exchange_erf",
 )
