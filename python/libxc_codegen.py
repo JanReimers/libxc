@@ -1657,6 +1657,67 @@ def _coalesce_guards(lines):
     return out
 
 
+# z=const specialized helpers for the spin-restricted (unpol) kernels: a helper
+# called with a constant spin argument is re-emitted with that arg fixed and its
+# spin-polarization branches folded.  Collected per functional.
+_SPECIALIZED = {}          # (helper name, fixed) -> specialized Helper
+_SPECIALIZED_ORDER = []    # creation order (dependencies first), for emission
+
+
+def _reset_specialized():
+    _SPECIALIZED.clear()
+    _SPECIALIZED_ORDER.clear()
+
+
+def _const_tag(v):
+    return str(v).replace("-", "m").replace("/", "_").replace(".", "p")
+
+
+def _get_specialized(h, fixed):
+    """(Cached) Helper equal to `h` with the args in `fixed` (a tuple of
+    (arg_index, constant)) removed and its body partially evaluated there,
+    folded, and with nested constant-arg helper calls specialized too."""
+    key = (h.name, fixed)
+    if key in _SPECIALIZED:
+        return _SPECIALIZED[key]
+    fixed_d = dict(fixed)
+    new_args = [h.args[i] for i in range(len(h.args)) if i not in fixed_d]
+    subs = {h.args[i]: v for i, v in fixed_d.items()}
+    body = _specialize_const_helpers(simplify_conditions(h.expr.subs(subs)))
+    tag = "".join(f"_{h.args[i].name}{_const_tag(v)}"
+                  for i, v in sorted(fixed_d.items()))
+    spec = Helper(h.name + tag, new_args, body, h.max_order)
+    _SPECIALIZED[key] = spec
+    _SPECIALIZED_ORDER.append(spec)
+    return spec
+
+
+def _specialize_const_helpers(expr):
+    """Replace each value-slot helper application that has constant arguments
+    with a specialized variant (those args fixed and folded); an all-constant
+    application folds to its value at this slot."""
+    if not isinstance(expr, sp.Basic) or expr.is_Atom:
+        return expr
+    new_args = tuple(_specialize_const_helpers(a) for a in expr.args)
+    if any(na is not oa for na, oa in zip(new_args, expr.args)):
+        expr = expr.func(*new_args)
+    cls = expr.func
+    if (isinstance(expr, sp.Function) and hasattr(cls, "helper")
+            and all(c == 0 for c in cls.multiindex)):
+        h = cls.helper
+        args = expr.args
+        fixed = tuple((i, a) for i, a in enumerate(args) if a.is_number)
+        if fixed:
+            if len(fixed) == len(args):
+                val = h.expr.subs(dict(zip(h.args, args)))
+                return _specialize_const_helpers(simplify_conditions(val))
+            spec = _get_specialized(h, fixed)
+            drop = {i for i, _ in fixed}
+            keep = [a for i, a in enumerate(args) if i not in drop]
+            return spec.call(*keep)
+    return expr
+
+
 def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     """Emit a helper as one inline C routine computing its value and every
     derivative slot into `out`.

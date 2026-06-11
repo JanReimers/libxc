@@ -18,6 +18,8 @@ Mirrors the pieces of scripts/maple2c.py that we need for an LDA prototype:
 
 from __future__ import annotations
 
+from itertools import product
+
 import sympy as sp
 from sympy.printing.c import C99CodePrinter
 
@@ -92,6 +94,15 @@ cam_omega = sp.Symbol("cam_omega", positive=True)
 cam_alpha = sp.Symbol("cam_alpha", real=True)
 cam_beta = sp.Symbol("cam_beta", real=True)
 params_alpha = sp.Symbol("params_alpha", positive=True)
+
+def _is_small_threshold(s):
+    """A positive parameter named like a screening threshold -- a cutoff known
+    to lie in (0, 1) (zeta_threshold, dens_threshold, p_a_*_threshold, ...).
+    A condition over only such symbols folds to a constant when smallness alone
+    decides it -- e.g. at z=0 the clamp 1 <= zeta_threshold is always false,
+    pruning dead spin-polarization branches."""
+    return (getattr(s, "is_Symbol", False) and bool(s.is_positive)
+            and "threshold" in getattr(s, "name", ""))
 
 
 def opz_pow_n(z, n):
@@ -329,11 +340,31 @@ class LibxcCPrinter(C99CodePrinter):
 # ---------------------------------------------------------------------------
 
 def _simplify_cond(c):
-    """Simplify a Le/Lt/Ge/Gt by canonicalizing as cancel(lhs - rhs) <relop> 0."""
+    """Canonicalize a Le/Lt/Ge/Gt as cancel(lhs - rhs) <relop> 0, and fold it to
+    a constant when it involves only bounded threshold params (each known to lie
+    in (0,1)) and no physical variable -- e.g. at z=0 the full-polarization clamp
+    1 <= zeta_threshold is always false.  This prunes the dead spin-polarization
+    branches in the spin-restricted (z=0) path; my_piecewise3.eval then drops the
+    selected-away branch."""
     if c.func not in (sp.Le, sp.Lt, sp.Ge, sp.Gt):
         return c
     diff = sp.cancel(sp.together(c.lhs - c.rhs))
-    return c.func(diff, sp.S.Zero)
+    cond = c.func(diff, sp.S.Zero)
+    syms = cond.free_symbols
+    if syms and all(_is_small_threshold(s) for s in syms):
+        # Only bounded thresholds remain. Probe two well-separated small values
+        # per threshold; fold only if every combination agrees on one truth
+        # value, so smallness (not the exact value) is what decides.
+        order = list(syms)
+        results = {cond.subs(dict(zip(order, vals)))
+                   for vals in product((sp.Rational(1, 10**6),
+                                        sp.Rational(1, 10**12)),
+                                       repeat=len(order))}
+        if results == {sp.true}:
+            return sp.true
+        if results == {sp.false}:
+            return sp.false
+    return cond
 
 
 def simplify_conditions(expr):
