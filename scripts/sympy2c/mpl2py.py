@@ -1194,6 +1194,14 @@ def main():
 
   fam = os.path.basename(os.path.dirname(args.mpl))
   name = os.path.basename(args.mpl)[:-len(".mpl")]
+  if fam == "maple" and name == "util":
+    # util.mpl's helpers are hand-ported into libxc_codegen.py, which every
+    # functional pulls in via `from libxc_codegen import *` (a `<util.mpl>`
+    # system include is deliberately not re-emitted). A generated python/util.py
+    # would be dead, duplicated code -- don't write it.
+    sys.stderr.write("{}: provided by libxc_codegen; not generating python/"
+                     "util.py\n".format(args.mpl))
+    return
   if fam == "maple":
     # shared library file (maple/<name>.mpl) -> top-level python module
     dest = os.path.join("python", name + ".py")
