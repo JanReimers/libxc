@@ -442,11 +442,22 @@ def lda_x_spin(rs, z):
 def lda_k_spin(rs, z):
     return simplify(K_FACTOR_C*opz_pow_n(z,Integer(5)/Integer(3))*Integer(2)**(-Integer(5)/Integer(3))*(RS_FACTOR/rs)**Integer(2))
 
+# Separable LDA exchange (both screened channels). No enhancement -- LDA has no
+
+# reduced gradient -- so unlike gga/mgga_exchange it takes no func.
+
 # Screen out small densities as well as the zero component from fully spin polarized densities due to terms of the form (1+z)^{-n}
 
 @helper
 def screen_dens(rs, z):
     return (n_spin(rs,  z) <= p_a_dens_threshold)
+
+@helper
+def lda_exchange(rs, z):
+    return (
+        + my_piecewise3(screen_dens(rs,  z), Integer(0), lda_x_spin(rs,  z))
+        + my_piecewise3(screen_dens(rs, -z), Integer(0), lda_x_spin(rs, -z))
+    )
 
 # For most functionals zeta screening occurs inside the funcitonal,
 

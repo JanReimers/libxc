@@ -22,6 +22,8 @@ params_a_b2 = param_default("b2")
 params_a_a = param_default("a")
 params_a_b = param_default("b")
 
+qt = Symbol("qt")
+
 # eq. 23
 
 @helper
@@ -36,39 +38,73 @@ def ft98_f1(xi):
 def ft98_q1(xi, chi):
     return (xi-chi)**Integer(2) / (Integer(1) + xi)**Integer(2)
 
-# eq. 24c.  1/(q3 + sqrt(1+q3^2)) cancels at q3 -> -infty (the two
+# eq. 24c
 
-# terms in the denominator approach each other from opposite signs).
+@helper
+def ft98_q2_orig(q3):
+    return Integer(1)/(q3 + (Integer(1) + q3**Integer(2))**(Integer(1)/Integer(2)))
 
-# Conjugate rationalization: 1/(q3 + sqrt(1+q3^2)) = sqrt(1+q3^2) -
+# handle small-|q| and very negative q regions separately.
 
-# q3, which is cancellation-free for q3 < 0 (both terms are
+#
 
-# positive there).  Use the original form for q3 >= 0 (where it is
+# The small-q expansion is
 
-# already cancellation-free) and the conjugate for q3 < 0; together
+# 1 - q + 1/2 q^2 - 1/8 q^4 + ...
 
-# they cover all finite q3 at full precision.  Both branches yield
+#
 
-# identical values and identical derivatives at q3 = 0 (they are
+# which is accurate to epsilon when q ~ epsilon^(1/4)
 
-# the same function written two ways), so no smallq Taylor branch
+@helper
+def ft98_q2term_smallq(q3):
+    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, Integer(0), Integer(9)), polynom), qt, q3)
 
-# is needed for smoothness at the seam.
+ft98_q2_cutoff_smallq = XC_EPSILON**(Integer(1)/Integer(4))
+
+# when q->-infty, there's danger for overflow.
+
+#
+
+# The expansion at -infty is
+
+#
+
+# -2q - 1/(2q) + 1/(8q^3) - ...
+
+#
+
+# which will be accurate when q < -epsilon^(-1/4)
+
+@helper
+def ft98_q2term_minfty(q3):
+    return maple_eval(convert(maple_taylor(ft98_q2_orig(qt), qt, -infinity, Integer(9)), polynom), qt, q3)
+
+ft98_q2_cutoff_minfty = -XC_EPSILON**(-Integer(1)/Integer(4))
+
+# assemble the result. Linting the argument for the original argument
+
+# is tricky since the arguments have several branches:
+
+#
+
+# q <= minfty: ft98_q2term_minfty
+
+# minfty <= q <= -smallq: ft98_q2_orig
+
+# -smallq <= q <= +smallq: ft98_q2_smallq
+
+# smallq <= q: ft98_q2_orig
 
 @helper
 def ft98_q20(q3):
     return (
-        my_piecewise3(q3 >= Integer(0),
-        Integer(1)/(q3 + (Integer(1) + q3**Integer(2))**(Integer(1)/Integer(2))),
-        (Integer(1) + q3**Integer(2))**(Integer(1)/Integer(2)) - q3)
+        my_piecewise5(
+        q3 < ft98_q2_cutoff_minfty, ft98_q2term_minfty(q3),
+        m_abs(q3) < ft98_q2_cutoff_smallq, ft98_q2term_smallq(q3),
+        ft98_q2_orig(m_max(q3, ft98_q2_cutoff_minfty))
+        )
     )
-
-# sqrt(b2^2 + 1) - b2 = 1/(sqrt(b2^2 + 1) + b2);  conjugate
-
-# rationalization, cancellation-free at large b2 where the direct
-
-# form computes close-to-b2 minus b2.
 
 # eq. 24d
 
@@ -78,7 +114,7 @@ def ft98_q3(xi, chi):
 
 @helper
 def ft98_q2(xi, chi):
-    return Integer(1)/((params_a_b2**Integer(2)+Integer(1))**(Integer(1)/Integer(2)) + params_a_b2)*ft98_q20(ft98_q3(xi, chi))
+    return ((params_a_b2**Integer(2)+Integer(1))**(Integer(1)/Integer(2)) - params_a_b2)*ft98_q20(ft98_q3(xi, chi))
 
 @helper
 def ft98_f2(xi, chi):
