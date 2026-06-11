@@ -749,48 +749,72 @@ def helper(func):
     arg_syms = [sp.Symbol(name + "_" if name in ("p", "out", "ip")
                           else name, real=True)
                 for name in sig.parameters]
-    state = {"resolved": False}
+    # Per-flag resolution. The body is built once with the separable exchange
+    # wrappers live (_EMIT_EXCHANGE True) and, on demand, once with them off
+    # (for the spin-scaling energy split). The off body reuses the on helper
+    # when unchanged (this helper holds no exchange), folds away when it is pure
+    # exchange, and otherwise becomes a _rest variant queued for emission.
+    res = {True: {"done": False, "helper": None, "zero": False},
+           False: {"done": False, "helper": None, "zero": False}}
 
-    def _resolve():
-        """Build the helper's expression (idempotent). Runs after the
-        module is fully loaded, so every name the body references binds
-        to its final, possibly overridden, definition."""
-        if state["resolved"]:
-            return
-        state["resolved"] = True
+    def _resolve_flag(on):
+        """Build the helper's expression for the current exchange flag
+        (idempotent). Runs after the module is fully loaded, so every name the
+        body references binds to its final, possibly overridden, definition."""
+        slot = res[on]
+        if slot["done"]:
+            return slot
+        slot["done"] = True
         try:
             expr = func(*arg_syms)
         except (TypeError, AttributeError, IndexError, NameError):
-            # Cannot be wrapped as a standalone helper: it takes a
-            # callable or array-valued argument (a higher-order helper,
-            # or one indexing a param_array), and the builder only feeds
-            # plain scalar Symbols. Leaving _helper None makes the proxy
-            # inline the call instead.
-            return
-        h = Helper(func.__name__, arg_syms, expr, max_order=4)
+            # Takes a callable or array-valued argument (a higher-order helper
+            # or one indexing a param_array); it cannot be a standalone helper,
+            # so leave it to inline -- which then respects the flag itself.
+            return slot
+        # Keep the raw (pre-clean) body: the on-helper's .expr is cleaned in
+        # place later, so the off body must be compared against this instead.
+        slot["raw"] = expr
+        if not on:
+            on_slot = res[True]
+            if on_slot["done"] and expr == on_slot.get("raw"):
+                slot["helper"] = on_slot["helper"]   # no exchange in this helper
+                return slot
+            if expr == 0:
+                slot["zero"] = True                  # pure exchange -> gone
+                return slot
+        h = Helper(func.__name__ + ("" if on else "_rest"),
+                   arg_syms, expr, max_order=4)
         h._needs_params = any(
             isinstance(s, sp.Symbol)
             and (s.name.startswith("params_a_") or s.name == "params")
             for s in expr.free_symbols
         )
-        _call._helper = h
+        slot["helper"] = h
+        if not on:
+            _SPECIALIZED_ORDER.append(h)
+        return slot
+
+    def _resolve():
+        _call._helper = _resolve_flag(True)["helper"]
 
     def _call(*args):
-        _resolve()
-        # Maple `->` procedures silently drop surplus arguments; match
-        # that, so a helper called with extra args does not build a
-        # sympy Function of the wrong arity (which then breaks fdiff).
+        slot = _resolve_flag(_EMIT_EXCHANGE)
+        # Maple `->` procedures silently drop surplus arguments; match that, so
+        # a helper called with extra args does not build a sympy Function of the
+        # wrong arity (which then breaks fdiff).
         args = args[:len(arg_syms)]
-        if _call._helper is not None and any(
+        if slot["helper"] is not None and any(
                 callable(a) or isinstance(a, _MapleList) for a in args):
-            # Called with a callable or list-valued argument -- a
-            # higher-order helper (e.g. op.py's op_b88_zab, which takes
-            # an exchange enhancement) or one taking a coefficient
+            # Called with a callable or list-valued argument -- a higher-order
+            # helper (e.g. op.py's op_b88_zab) or one taking a coefficient
             # table. It cannot be a standalone C function; inline it.
-            _call._helper = None
-        if _call._helper is None:
-            return func(*args)
-        return _call._helper.call(*args)
+            slot["helper"] = None
+            if _EMIT_EXCHANGE:
+                _call._helper = None
+        if slot["helper"] is None:
+            return sp.S.Zero if slot["zero"] else func(*args)
+        return slot["helper"].call(*args)
 
     _call.__name__ = func.__name__
     _call._is_helper_proxy = True
@@ -1718,6 +1742,15 @@ def _specialize_const_helpers(expr):
     return expr
 
 
+def _register_specialized(kmap, max_order):
+    """Register every newly-synthesized helper (z=const specializations and the
+    spin-scaled xchan kernel) in kmap so the kernel emission resolves it."""
+    for spec in _SPECIALIZED_ORDER:
+        if id(spec) not in kmap:
+            spec.ensure_order(max_order)
+            kmap[id(spec)] = max_order
+
+
 def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
     """For the unpol spinmode (constant spin polarization: z=0 for correlation,
     z=1 per channel for spin-scaled exchange) specialize the helpers called with
@@ -1727,11 +1760,23 @@ def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
         return f_expr, nf
     f_expr = _specialize_const_helpers(f_expr)
     nf = _specialize_const_helpers(nf)
-    for spec in _SPECIALIZED_ORDER:
-        if id(spec) not in kmap:
-            spec.ensure_order(max_order)
-            kmap[id(spec)] = max_order
+    _register_specialized(kmap, max_order)
     return f_expr, nf
+
+
+def _build_xchan(arg_syms, xbody, kmap, max_order):
+    """Build the single-channel spin-scaled exchange/kinetic helper xchan(...)
+    from its per-channel energy density `xbody` (n_s * f_x evaluated at z=1),
+    folding the z=1 branches and registering it plus any nested specializations
+    in kmap and the emission queue. Returns None when there is no spin-scalable
+    part (pure correlation), in which case the functional stays fully z-based."""
+    xbody = _specialize_const_helpers(simplify_conditions(xbody))
+    if xbody == 0:
+        return None
+    xchan = Helper("xchan", list(arg_syms), xbody, max_order)
+    _SPECIALIZED_ORDER.append(xchan)
+    _register_specialized(kmap, max_order)
+    return xchan
 
 
 def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
@@ -1984,10 +2029,22 @@ def _gga_partials(order_rho, order_sigma, n_rho, n_sigma):
     return [(r, s) for r in rho_combos for s in sigma_combos]
 
 
-def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+def _emit_lda(f_func, max_order, params_struct, printer, kmap, split=False,
               dim=3):
     bodies = []
     inv_dim = sp.Rational(1, dim)
+    # The separable exchange/kinetic part obeys exact spin scaling, so it is
+    # emitted once as a single-channel helper xchan(n_s) and called per spin
+    # (from its own density at z=1: well-conditioned, cross-spin derivatives
+    # structurally zero); the remainder stays on the (rs, zeta) path. split=False
+    # (--no-spin-density) keeps the whole functional z-based.
+    if split:
+        f_rest_func, f_x_func = _split_xc(f_func)
+        _ns = sp.Symbol("n_s", positive=True)
+        xchan = _build_xchan([_ns], _ns * f_x_func(r_ws(_ns), sp.S.One),
+                             kmap, max_order)
+    else:
+        f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -1999,30 +2056,21 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             rho_syms = [na, nb]
             n_total_expr = na + nb
 
-        if spin_scaled:
-            # Spin-density path: exchange / kinetic functionals obey
-            # exact spin scaling, so each channel is evaluated from its
-            # own spin density at full polarization (z = 1). This avoids
-            # reconstructing the spin densities from (rs, zeta), which is
-            # ill-conditioned for small or strongly polarized densities;
-            # cross-spin derivatives also become structurally zero.
-            def f_chan(n_s):
-                return n_s * f_func(r_ws(n_s), sp.S.One)
-            if spinmode == "unpol":
-                nf = 2 * f_chan(na / 2)
-            else:
-                nf = f_chan(na) + f_chan(nb)
-            nf = simplify_conditions(nf)
-            f_expr = simplify_conditions(nf / n_total_expr)
+        rs_expr = RS_FACTOR / n_total_expr ** inv_dim
+        z_expr = (sp.S.Zero if spinmode == "unpol"
+                  else (na - nb) / n_total_expr)
+        nb_for_clean = rho_syms[1] if len(rho_syms) > 1 else sp.S.Zero
+        f_rest_expr = simplify_conditions(_numeric_clean_source(
+            _kernel_clean(f_rest_func(rs_expr, z_expr),
+                          rho_syms[0], nb_for_clean)))
+        nf_rest = n_total_expr * f_rest_expr
+        if xchan is not None:
+            nf_x = (2 * xchan.call(na / 2) if spinmode == "unpol"
+                    else xchan.call(na) + xchan.call(nb))
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
-            z_expr = (sp.S.Zero if spinmode == "unpol"
-                      else (na - nb) / n_total_expr)
-            nb_for_clean = rho_syms[1] if len(rho_syms) > 1 else sp.S.Zero
-            f_expr = simplify_conditions(_numeric_clean_source(
-                _kernel_clean(f_func(rs_expr, z_expr),
-                              rho_syms[0], nb_for_clean)))
-            nf = simplify_conditions(n_total_expr * f_expr)
+            nf_x = sp.S.Zero
+        nf = simplify_conditions(nf_rest + nf_x)
+        f_expr = simplify_conditions(nf / n_total_expr)
         f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         n_rho = len(rho_syms)
 
@@ -2066,11 +2114,22 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
     return bodies
 
 
-def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+def _emit_gga(f_func, max_order, params_struct, printer, kmap, split=False,
               dim=3):
     bodies = []
     inv_dim = sp.Rational(1, dim)
     exp_grad = sp.Integer(1) + inv_dim       # 4/3 in 3D, 3/2 in 2D, 2 in 1D
+    if split:
+        f_rest_func, f_x_func = _split_xc(f_func)
+        _ns = sp.Symbol("n_s", positive=True)
+        _ss = sp.Symbol("sigma_ss", positive=True)
+        _xc = sp.sqrt(_ss) / _ns ** exp_grad
+        xchan = _build_xchan(
+            [_ns, _ss],
+            _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero, _xc, _xc),
+            kmap, max_order)
+    else:
+        f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -2088,42 +2147,32 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False
             sigma_syms = [gaa, gab, gbb]
             n_total_expr = na + nb
 
-        if spin_scaled:
-            # Spin-density path for exchange / kinetic functionals (see
-            # _emit_lda). Each channel is evaluated from its own
-            # same-spin density and gradient at full polarization
-            # (z = 1); the total reduced gradient xt is unused by
-            # spin-scaled exchange and is passed as zero, and the
-            # opposite-channel argument feeds only a screened-out branch.
-            def f_chan(n_s, sigma_ss):
-                xc = sp.sqrt(sigma_ss) / n_s ** exp_grad
-                return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero, xc, xc)
-            if spinmode == "unpol":
-                nf = 2 * f_chan(na / 2, gaa / 4)
-            else:
-                nf = f_chan(na, gaa) + f_chan(nb, gbb)
-            nf = simplify_conditions(nf)
-            f_expr = simplify_conditions(nf / n_total_expr)
+        rs_expr = RS_FACTOR / n_total_expr ** inv_dim
+        if spinmode == "unpol":
+            z_expr = sp.S.Zero
+            xt_expr = sp.sqrt(gaa) / na ** exp_grad
+            xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
+            xs1_expr = xs0_expr
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
-            if spinmode == "unpol":
-                z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(gaa) / na ** exp_grad
-                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
-                xs1_expr = xs0_expr
-            else:
-                z_expr = (na - nb) / n_total_expr
-                sigma_total = gaa + 2 * gab + gbb
-                xt_expr = (sp.sqrt(sigma_total)
-                           / n_total_expr ** exp_grad)
-                xs0_expr = sp.sqrt(gaa) / na ** exp_grad
-                xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
-            nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
-            na_for_clean = na
-            f_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
-                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr),
-                na_for_clean, nb_for_clean)))
-            nf = simplify_conditions(n_total_expr * f_expr)
+            z_expr = (na - nb) / n_total_expr
+            sigma_total = gaa + 2 * gab + gbb
+            xt_expr = (sp.sqrt(sigma_total)
+                       / n_total_expr ** exp_grad)
+            xs0_expr = sp.sqrt(gaa) / na ** exp_grad
+            xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
+        nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
+        na_for_clean = na
+        f_rest_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
+            f_rest_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr),
+            na_for_clean, nb_for_clean)))
+        nf_rest = n_total_expr * f_rest_expr
+        if xchan is not None:
+            nf_x = (2 * xchan.call(na / 2, gaa / 4) if spinmode == "unpol"
+                    else xchan.call(na, gaa) + xchan.call(nb, gbb))
+        else:
+            nf_x = sp.S.Zero
+        nf = simplify_conditions(nf_rest + nf_x)
+        f_expr = simplify_conditions(nf / n_total_expr)
         f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         n_rho = len(rho_syms)
         n_sigma = len(sigma_syms)
@@ -2202,12 +2251,28 @@ def _mixed_partials(orders, nvars):
     return [tuple(combo) for combo in product(*groups)]
 
 
-def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=False,
+def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
                dim=3):
     bodies = []
     inv_dim = sp.Rational(1, dim)
     exp_grad = sp.Integer(1) + inv_dim       # 4/3 in 3D, 3/2 in 2D
     exp_kin = sp.Integer(1) + 2 * inv_dim    # 5/3 in 3D, 2   in 2D
+    if split:
+        f_rest_func, f_x_func = _split_xc(f_func)
+        _ns = sp.Symbol("n_s", positive=True)
+        _ss = sp.Symbol("sigma_ss", positive=True)
+        _ls = sp.Symbol("lapl_s", real=True)
+        _ts = sp.Symbol("tau_s", positive=True)
+        _xc = sp.sqrt(_ss) / _ns ** exp_grad
+        _uc = _ls / _ns ** exp_kin
+        _tc = _ts / _ns ** exp_kin
+        xchan = _build_xchan(
+            [_ns, _ss, _ls, _ts],
+            _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero,
+                           _xc, _xc, _uc, _uc, _tc, _tc),
+            kmap, max_order)
+    else:
+        f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
         if spinmode == "unpol":
             na = sp.Symbol("na", positive=True)
@@ -2235,55 +2300,43 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, spin_scaled=Fals
             tau_syms = [ta, tb]
             n_total_expr = na + nb
 
-        if spin_scaled:
-            # Spin-density path for meta-GGA exchange / kinetic
-            # functionals (see _emit_lda). Each channel is evaluated from
-            # its own same-spin density, gradient, laplacian and kinetic
-            # energy density at full polarization (z = 1); xt is unused
-            # and passed as zero, opposite-channel arguments feed only a
-            # screened-out branch.
-            def f_chan(n_s, sigma_ss, lapl_s, tau_s):
-                xc = sp.sqrt(sigma_ss) / n_s ** exp_grad
-                uc = lapl_s / n_s ** exp_kin
-                tc = tau_s / n_s ** exp_kin
-                return n_s * f_func(r_ws(n_s), sp.S.One, sp.S.Zero,
-                                    xc, xc, uc, uc, tc, tc)
-            if spinmode == "unpol":
-                nf = 2 * f_chan(na / 2, gaa / 4, la / 2, ta / 2)
-            else:
-                nf = (f_chan(na, gaa, la, ta)
-                      + f_chan(nb, gbb, lb, tb))
-            nf = simplify_conditions(nf)
-            f_expr = simplify_conditions(nf / n_total_expr)
+        rs_expr = RS_FACTOR / n_total_expr ** inv_dim
+        if spinmode == "unpol":
+            z_expr = sp.S.Zero
+            xt_expr = sp.sqrt(gaa) / na ** exp_grad
+            xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
+            xs1_expr = xs0_expr
+            u0_expr = (la / 2) / (na / 2) ** exp_kin
+            u1_expr = u0_expr
+            t0_expr = (ta / 2) / (na / 2) ** exp_kin
+            t1_expr = t0_expr
         else:
-            rs_expr = RS_FACTOR / n_total_expr ** inv_dim
-            if spinmode == "unpol":
-                z_expr = sp.S.Zero
-                xt_expr = sp.sqrt(gaa) / na ** exp_grad
-                xs0_expr = sp.sqrt(gaa / 4) / (na / 2) ** exp_grad
-                xs1_expr = xs0_expr
-                u0_expr = (la / 2) / (na / 2) ** exp_kin
-                u1_expr = u0_expr
-                t0_expr = (ta / 2) / (na / 2) ** exp_kin
-                t1_expr = t0_expr
-            else:
-                z_expr = (na - nb) / n_total_expr
-                sigma_total = gaa + 2 * gab + gbb
-                xt_expr = (sp.sqrt(sigma_total)
-                           / n_total_expr ** exp_grad)
-                xs0_expr = sp.sqrt(gaa) / na ** exp_grad
-                xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
-                u0_expr = la / na ** exp_kin
-                u1_expr = lb / nb ** exp_kin
-                t0_expr = ta / na ** exp_kin
-                t1_expr = tb / nb ** exp_kin
-            nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
-            na_for_clean = na
-            f_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
-                f_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
-                       u0_expr, u1_expr, t0_expr, t1_expr),
-                na_for_clean, nb_for_clean)))
-            nf = simplify_conditions(n_total_expr * f_expr)
+            z_expr = (na - nb) / n_total_expr
+            sigma_total = gaa + 2 * gab + gbb
+            xt_expr = (sp.sqrt(sigma_total)
+                       / n_total_expr ** exp_grad)
+            xs0_expr = sp.sqrt(gaa) / na ** exp_grad
+            xs1_expr = sp.sqrt(gbb) / nb ** exp_grad
+            u0_expr = la / na ** exp_kin
+            u1_expr = lb / nb ** exp_kin
+            t0_expr = ta / na ** exp_kin
+            t1_expr = tb / nb ** exp_kin
+        nb_for_clean = nb if spinmode != "unpol" else sp.S.Zero
+        na_for_clean = na
+        f_rest_expr = simplify_conditions(_numeric_clean_source(_kernel_clean(
+            f_rest_func(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
+                        u0_expr, u1_expr, t0_expr, t1_expr),
+            na_for_clean, nb_for_clean)))
+        nf_rest = n_total_expr * f_rest_expr
+        if xchan is not None:
+            nf_x = (2 * xchan.call(na / 2, gaa / 4, la / 2, ta / 2)
+                    if spinmode == "unpol"
+                    else xchan.call(na, gaa, la, ta)
+                    + xchan.call(nb, gbb, lb, tb))
+        else:
+            nf_x = sp.S.Zero
+        nf = simplify_conditions(nf_rest + nf_x)
+        f_expr = simplify_conditions(nf / n_total_expr)
         f_expr, nf = _specialize_unpol(spinmode, f_expr, nf, kmap, max_order)
         groups = [rho_syms, sigma_syms, lapl_syms, tau_syms]
         nvars = tuple(len(g) for g in groups)
@@ -2542,42 +2595,6 @@ _FAMILY_DISPATCH = {
 }
 
 
-# Spin-scaling wrappers (mirrors maple/util.mpl). A functional routing
-# through one of these is exchange or kinetic energy and obeys exact
-# spin scaling, so the spin-density evaluation path applies. The
-# non-separable *_nsp wrappers genuinely depend on the total density
-# and are excluded by the \b word boundaries.
-_SPIN_SCALED_WRAPPERS = ("lda_x_spin", "lda_k_spin", "gga_exchange",
-                         "gga_kinetic", "mgga_exchange", "mgga_kinetic")
-
-
-def _is_spin_scaled(mod):
-    """True only for a *pure* spin-scaled exchange or kinetic functional.
-
-    Spin scaling -- evaluating each channel from its own same-spin density at
-    full polarization -- is exact for the exchange and orbital-free kinetic
-    energies, but NEVER for a functional as a whole: an exchange-correlation or
-    correlation functional couples the spins (e.g. opposite-spin correlation),
-    so it must stay on the (rs, zeta) path even when it uses mgga_exchange for
-    its exchange part. Gate on the name's kind token (lda/gga/mgga _x_ or _k_)
-    so a wrapper reference inside an xc/c functional no longer mis-routes the
-    whole thing through the per-channel path."""
-    name = mod.__name__.split(".")[-1]
-    if not re.search(r'(lda|gga|mgga)_(x|k)(_|$)', name):
-        return False
-    src_path = getattr(mod, "__file__", None)
-    try:
-        if src_path and os.path.isfile(src_path):
-            with open(src_path) as fh:
-                src = fh.read()
-        else:
-            src = inspect.getsource(mod)
-    except (OSError, TypeError):
-        return False
-    return any(re.search(r'\b' + w + r'\b', src)
-               for w in _SPIN_SCALED_WRAPPERS)
-
-
 class _ParamPrefixPrinter(HelperCPrinter):
     """Printer that auto-maps `params_a_NAME` symbols to `params->NAME`."""
 
@@ -2610,7 +2627,11 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     density. Set spin_density=False to force the legacy (rs, zeta) path."""
     type_str = mod.TYPE
     params_struct = getattr(mod, "PARAMS_STRUCT", None)
-    spin_scaled = spin_density and _is_spin_scaled(mod)
+    # Every functional is split: its separable exchange/kinetic part is
+    # spin-scaled (evaluated per channel), the remainder stays on the (rs, zeta)
+    # path. spin_density=False (--no-spin-density) forces the whole functional
+    # onto the legacy z-based path.
+    split = spin_density
 
     # Dimension detection: a functional advertises 1D/2D via define() at
     # module top-level. We mutate libxc_codegen's DIMENSIONS / RS_FACTOR
@@ -2634,7 +2655,7 @@ def compile_module(mod, output_path, max_order=1, spin_density=True):
     try:
         return _compile_module_inner(
             mod, output_path, max_order, spin_density,
-            type_str, params_struct, spin_scaled, dim)
+            type_str, params_struct, split, dim)
     finally:
         for k, v in _mod_saved.items():
             if v is _MISSING:
@@ -2648,7 +2669,7 @@ _MISSING = object()
 
 
 def _compile_module_inner(mod, output_path, max_order, spin_density,
-                          type_str, params_struct, spin_scaled, dim):
+                          type_str, params_struct, split, dim):
     # Per-functional helpers. Resolve every helper now that the module
     # and all its $includes have finished loading, so each name in a
     # helper body binds to its final (possibly overridden) definition.
@@ -2710,7 +2731,7 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
     _reset_specialized()
     bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
-                                        printer, kmap, spin_scaled, dim=dim)
+                                        printer, kmap, split, dim=dim)
     # z=const helpers synthesized for the unpol kernels (registered in kmap as
     # they were created). Register them in each per-order guard map too -- each
     # is a leaf needed up to the top-level order -- so they can be emitted.
@@ -2910,6 +2931,57 @@ def mgga_exchange_erf(func, rs, z, xs0, xs1, u0, u1, t0, t1):
         + my_piecewise3(screen_dens(rs,  z), Integer(0), lda_x_erf_spin(rs, z_thr( z))*func(xs0, u0, t0))
         + my_piecewise3(screen_dens(rs, -z), Integer(0), lda_x_erf_spin(rs, z_thr(-z))*func(xs1, u1, t1))
     )
+
+
+# ---------------------------------------------------------------------------
+# Spin-scaled exchange/kinetic split (the exchange part of any functional is
+# spin-scalable even when the rest is not). The separable wrappers below obey
+# exact spin scaling -- func sees only per-channel reduced quantities -- so
+# their contribution is evaluated per spin channel from its own same-spin
+# density (well-conditioned; cross-spin derivatives structurally zero). The
+# non-separable *_nsp wrappers (func also gets rs, z) are deliberately excluded.
+#
+# A module flag toggles these wrappers off, letting the emitter split any f as
+#   f_rest = f|wrappers->0   (evaluated on the (rs, zeta) path)
+#   f_x    = f - f_rest      (evaluated per channel, spin-scaled).
+# ---------------------------------------------------------------------------
+_SEPARABLE_WRAPPERS = (
+    "lda_x_spin", "lda_k_spin",
+    "gga_exchange", "gga_kinetic", "gga_exchange_erf",
+    "mgga_exchange", "mgga_kinetic", "mgga_exchange_erf",
+)
+_EMIT_EXCHANGE = True
+
+
+def _make_splittable(fn):
+    def wrapper(*args, **kwargs):
+        if not _EMIT_EXCHANGE:
+            return sp.S.Zero
+        return fn(*args, **kwargs)
+    wrapper.__name__ = getattr(fn, "__name__", "wrapper")
+    return wrapper
+
+
+for _w in _SEPARABLE_WRAPPERS:
+    globals()[_w] = _make_splittable(globals()[_w])
+
+
+def _split_xc(f_func):
+    """Split f into (f_rest_func, f_x_func): the non-spin-scalable remainder
+    (separable exchange/kinetic wrappers off) and the spin-scalable
+    exchange/kinetic part (the difference)."""
+    def f_rest_func(*args):
+        global _EMIT_EXCHANGE
+        _EMIT_EXCHANGE = False
+        try:
+            return f_func(*args)
+        finally:
+            _EMIT_EXCHANGE = True
+
+    def f_x_func(*args):
+        return f_func(*args) - f_rest_func(*args)
+
+    return f_rest_func, f_x_func
 
 
 @helper

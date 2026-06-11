@@ -48,6 +48,11 @@ class my_piecewise3(sp.Function):
             return t
         if c is sp.false:
             return e
+        if t == e:
+            # Both branches identical: the condition is irrelevant. Also lets a
+            # screened term whose value branch was zeroed (then == else == 0,
+            # e.g. an exchange wrapper turned off for the split) fold to 0.
+            return t
 
     def _eval_is_real(self):
         # Both branches are real-valued physical quantities, so the
