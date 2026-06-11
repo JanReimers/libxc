@@ -16,6 +16,7 @@ import importlib.util
 import os
 import subprocess
 import sys
+import time
 from argparse import BooleanOptionalAction
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -59,9 +60,10 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     if output is None:
         output = os.path.join(_REPO, "src", "maple2c", family, f"{name}.c")
     mod = _import_math(src, name)
+    t0 = time.perf_counter()
     libxc_codegen.compile_module(mod, output, max_order=maxorder,
                                  spin_density=spin_density)
-    print(f"wrote {output}")
+    print(f"wrote {output} ({time.perf_counter() - t0:.1f}s)")
 
 
 def write_deorbitalize(order):
@@ -114,29 +116,32 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
                    "--maxorder", str(maxorder)]
             if not spin_density:
                 cmd.append("--no-spin-density")
+        t0 = time.perf_counter()
         try:
             r = subprocess.run(cmd, capture_output=True, text=True,
                                timeout=timeout)
         except subprocess.TimeoutExpired:
-            return label, False, f"timeout (>{timeout}s)"
+            return label, False, f"timeout (>{timeout}s)", time.perf_counter() - t0
+        dt = time.perf_counter() - t0
         if r.returncode == 0:
-            return label, True, ""
+            return label, True, "", dt
         last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
-        return label, False, last
+        return label, False, last, dt
 
-    ok, failed = 0, []
+    ok, failed, t_all = 0, [], time.perf_counter()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = {pool.submit(_run, t): t for t in tasks}
         for fut in as_completed(futures):
-            name, success, err = fut.result()
+            name, success, err, dt = fut.result()
             if success:
                 ok += 1
-                print(f"  ok    {name}", flush=True)
+                print(f"  ok    {name}  ({dt:.1f}s)", flush=True)
             else:
                 failed.append(name)
-                print(f"  FAIL  {name}: {err}", flush=True)
+                print(f"  FAIL  {name}: {err}  ({dt:.1f}s)", flush=True)
     print(f"\ncompiled {ok} ok, {len(failed)} failed "
-          f"(jobs={jobs}, maxorder={maxorder})")
+          f"(jobs={jobs}, maxorder={maxorder}, "
+          f"wall {time.perf_counter() - t_all:.1f}s)")
     if failed:
         print("failed: " + " ".join(sorted(failed)))
     return len(failed)
