@@ -2744,10 +2744,12 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     name = mod.__name__.split(".")[-1]
 
     import sympy as _sympy
+    _pyver = ".".join(map(str, sys.version_info[:3]))
     out = []
     out.append("/*")
     out.append(f"  Generated from python/{family}/{name}.py via")
-    out.append(f"  python/libxc_codegen.py with SymPy {_sympy.__version__}.")
+    out.append(f"  python/libxc_codegen.py with Python {_pyver}, "
+               f"SymPy {_sympy.__version__}.")
     out.append(f"  Do not edit -- regenerate via")
     out.append(f"  scripts/sympy2c/compile.py {name}")
     out.append("*/")
