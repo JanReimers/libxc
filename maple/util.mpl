@@ -235,6 +235,12 @@ beta_Hu_Langreth := rs -> 0.066724550603149220*(1 + 0.1*rs)/(1 + 0.1778*rs):
 lda_x_spin := (rs, z) -> simplify(LDA_X_FACTOR*opz_pow_n(z,1 + 1/DIMENSIONS)*2^(-1-1/DIMENSIONS)*(RS_FACTOR/rs)):
 lda_k_spin := (rs, z) -> simplify(K_FACTOR_C*opz_pow_n(z,5/3)*2^(-5/3)*(RS_FACTOR/rs)^2):
 
+# Separable LDA exchange (both screened channels). No enhancement -- LDA has no
+# reduced gradient -- so unlike gga/mgga_exchange it takes no func.
+lda_exchange := (rs, z) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs,  z))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, -z)):
+
 # Screen out small densities as well as the zero component from fully spin polarized densities due to terms of the form (1+z)^{-n}
 screen_dens := (rs, z) -> (n_spin(rs,  z) <= p_a_dens_threshold):
 
