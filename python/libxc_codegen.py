@@ -2552,8 +2552,19 @@ _SPIN_SCALED_WRAPPERS = ("lda_x_spin", "lda_k_spin", "gga_exchange",
 
 
 def _is_spin_scaled(mod):
-    """True if the functional's math file references a spin-scaling
-    wrapper, i.e. it is a spin-scaled exchange / kinetic functional."""
+    """True only for a *pure* spin-scaled exchange or kinetic functional.
+
+    Spin scaling -- evaluating each channel from its own same-spin density at
+    full polarization -- is exact for the exchange and orbital-free kinetic
+    energies, but NEVER for a functional as a whole: an exchange-correlation or
+    correlation functional couples the spins (e.g. opposite-spin correlation),
+    so it must stay on the (rs, zeta) path even when it uses mgga_exchange for
+    its exchange part. Gate on the name's kind token (lda/gga/mgga _x_ or _k_)
+    so a wrapper reference inside an xc/c functional no longer mis-routes the
+    whole thing through the per-channel path."""
+    name = mod.__name__.split(".")[-1]
+    if not re.search(r'(lda|gga|mgga)_(x|k)(_|$)', name):
+        return False
     src_path = getattr(mod, "__file__", None)
     try:
         if src_path and os.path.isfile(src_path):
