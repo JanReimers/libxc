@@ -39,20 +39,21 @@ include('lda_x')
 
 include('b97mv')
 
-# This is the exchange term that also has to be added to the functional
+# Exchange: the B97-type enhancement of the per-spin LDA exchange, routed
+
+# through the shared spin-scaled mgga_exchange wrapper (was hand-rolled as
+
+# b97mv_f_aux). The enhancement uses the reduced gradient and tau, not the
+
+# laplacian, so the u argument is unused.
 
 @helper
-def b97mv_f_aux(rs, z, xs0, xs1, ts0, ts1):
-    return (
-        + opz_pow_n( z,Integer(1))/Integer(2) * f_lda_x(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1))
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs0, ts0, Integer(0))
-        + opz_pow_n(-z,Integer(1))/Integer(2) * f_lda_x(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)),  Integer(1))
-        * b97mv_g(b97mv_gamma_x,  b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x,  b97mv_par_n, xs1, ts1, Integer(0))
-    )
+def b97mv_fx(x, u, t):
+    return b97mv_g(b97mv_gamma_x, b97mv_wx_ss, b97mv_ux_ss, b97mv_par_x, b97mv_par_n, x, t, Integer(0))
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return (
-        + b97mv_f_aux(rs, z, xs0, xs1, ts0, ts1)
+        + mgga_exchange(b97mv_fx, rs, z, xs0, xs1, us0, us1, ts0, ts1)
         + b97mv_f(rs, z, xs0, xs1, ts0, ts1)
     )
 
