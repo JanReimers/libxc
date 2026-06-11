@@ -2771,12 +2771,17 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
                    for order in range(max_order + 1)}
     kmap = guard_kmaps[max_order]
 
-    # Drop helpers unreachable from f (dead code pulled in by include()),
-    # then emit the rest callee-before-caller -- namespace order is not
-    # safe once an included helper has been overridden. kmap is left
+    # Drop helpers unreachable from f: dead code pulled in by include(), or an
+    # eagerly-built library helper the functional never calls (e.g. lda_x_spin in
+    # a range-separated functional that only uses lda_x_erf_spin). One
+    # reachability pass over the whole pool so chains *through* library helpers
+    # are followed. Library helpers keep their build order (already
+    # callee-before-caller); per-functional ones are toposorted. kmap is left
     # over the full set, so it still resolves any helper.
-    per_functional_helpers = _reachable_helpers(mod.f, per_functional_helpers)
-    per_functional_helpers = _toposort_helpers(per_functional_helpers)
+    reachable = set(_reachable_helpers(mod.f, helper_pool))
+    library_helpers = [h for h in _LIBRARY_HELPERS if h in reachable]
+    per_functional_helpers = _toposort_helpers(
+        [h for h in per_functional_helpers if h in reachable])
 
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
@@ -2824,7 +2829,7 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     out.append("")
     out.append("/* ---- helpers ---- */")
     out.append("")
-    for h in _LIBRARY_HELPERS:
+    for h in library_helpers:
         out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     for h in per_functional_helpers:
         out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
