@@ -205,6 +205,16 @@ def lda_x_spin(rs, z):
             / rs)
 
 
+def lda_exchange(rs, z):
+    """Mirrors maple lda_exchange: separable LDA exchange -- the per-spin LDA
+    exchange of both channels, screened. No enhancement (LDA has no reduced
+    gradient), so unlike gga/mgga_exchange it takes no func."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs,  z))
+      + my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, -z))
+    )
+
+
 def gga_exchange(func, rs, z, xs0, xs1):
     """Mirrors maple gga_exchange: separable GGA exchange."""
     return (
@@ -2805,7 +2815,7 @@ __all__ = [
     "p_a_zeta_threshold", "p_a_dens_threshold",
     "r_ws", "n_total", "n_spin", "sigma_spin", "screen_dens",
     "screen_dens_zeta",
-    "z_thr", "lda_x_spin", "lda_k_spin", "opz_pow_n",
+    "z_thr", "lda_x_spin", "lda_k_spin", "lda_exchange", "opz_pow_n",
     "m_min", "m_max", "m_abs", "m_recexp",
     "t_total", "u_total", "t_vw",
     "f_zeta", "f_zeta_2d", "mphi", "tt", "beta_Hu_Langreth",
@@ -2948,7 +2958,7 @@ def mgga_exchange_erf(func, rs, z, xs0, xs1, u0, u1, t0, t1):
 #   f_x    = f - f_rest      (evaluated per channel, spin-scaled).
 # ---------------------------------------------------------------------------
 _SEPARABLE_WRAPPERS = (
-    "lda_x_spin", "lda_k_spin",
+    "lda_x_spin", "lda_k_spin", "lda_exchange",
     "gga_exchange", "gga_kinetic", "gga_exchange_erf",
     "mgga_exchange", "mgga_kinetic", "mgga_exchange_erf",
 )
