@@ -1,0 +1,535 @@
+"""
+Hash-consed DAG + Taylor-mode forward AD for libxc code generation.
+
+The legacy path differentiates the assembled SymPy expression with repeated
+``sp.diff``. The k-th derivative of a product is intrinsically large, so the
+intermediate tree grows ~exponentially in the derivative order even though the
+final CSE'd C is small -- this is what makes the high-order generation of
+helper-heavy correlation functionals take hours.
+
+This engine avoids materialising that tree. The computation is lowered to a
+hash-consed straight-line DAG, and every requested mixed partial is built by
+Taylor-mode forward AD *over the DAG*: each derivative quantity is a new node
+referencing existing nodes (incremental common-subexpression elimination), so
+intermediates never expand. The emitted program is the DAG itself -- already
+CSE'd.
+
+Each unary function's jet recurrence is derived from the identity
+``D_i w = f'(u) * D_i u`` matched coefficient-wise, where ``D_i`` is the partial
+in variable i; this generalises cleanly to mixed partials. f'(u) is either an
+independently computable jet (erf, log1p) or, for the exp/Riccati family
+(exp, expm1, tanh), depends on the lower-order coefficients already in hand.
+
+This module is intentionally standalone and dependency-light (just SymPy); the
+``__main__`` self-test validates every rule against ``sp.diff`` numerically.
+Helper inlining, libxc input-variable mapping, and C emission build on top.
+"""
+import itertools
+import math
+from fractions import Fraction
+from math import factorial, prod
+
+import sympy as sp
+
+
+# ---------------------------------------------------------------------------
+# Hash-consed DAG of straight-line operations.
+# Leaves are variables; constants carry an exact SymPy value (rationals and
+# functional parameters). Identical (op, args, data) tuples collapse to one
+# node, so the DAG is CSE'd by construction.
+# ---------------------------------------------------------------------------
+class DAG:
+    def __init__(self):
+        self.op, self.l, self.r, self.k = [], [], [], []
+        self._hc = {}
+        self._leaves = {}
+        self.ZERO = self.const(sp.Integer(0))
+        self.ONE = self.const(sp.Integer(1))
+
+    def _node(self, op, l=-1, r=-1, k=None):
+        key = (op, l, r, k)
+        j = self._hc.get(key)
+        if j is not None:
+            return j
+        j = len(self.op)
+        self.op.append(op)
+        self.l.append(l)
+        self.r.append(r)
+        self.k.append(k)
+        self._hc[key] = j
+        return j
+
+    # -- leaves and constants --
+    def const(self, value):
+        return self._node("const", k=sp.sympify(value))
+
+    def leaf(self, sym):
+        if sym not in self._leaves:
+            self._leaves[sym] = self._node("leaf", k=sym)
+        return self._leaves[sym]
+
+    def _cval(self, a):
+        return self.k[a] if self.op[a] == "const" else None
+
+    # -- arithmetic with constant folding and the 0/1 identities --
+    def add(self, a, b):
+        if a == self.ZERO:
+            return b
+        if b == self.ZERO:
+            return a
+        ca, cb = self._cval(a), self._cval(b)
+        if ca is not None and cb is not None:
+            return self.const(ca + cb)
+        if b < a:
+            a, b = b, a
+        return self._node("add", a, b)
+
+    def mul(self, a, b):
+        if a == self.ZERO or b == self.ZERO:
+            return self.ZERO
+        if a == self.ONE:
+            return b
+        if b == self.ONE:
+            return a
+        ca, cb = self._cval(a), self._cval(b)
+        if ca is not None and cb is not None:
+            return self.const(ca * cb)
+        if b < a:
+            a, b = b, a
+        return self._node("mul", a, b)
+
+    def cmul(self, c, a):
+        """Multiply node a by an exact constant c (rational/SymPy)."""
+        c = sp.sympify(c)
+        if c == 0:
+            return self.ZERO
+        if c == 1:
+            return a
+        cv = self._cval(a)
+        if cv is not None:
+            return self.const(c * cv)
+        return self._node("cmul", a, k=c)
+
+    def sub(self, a, b):
+        return self.add(a, self.cmul(-1, b))
+
+    def div(self, a, b):
+        if a == self.ZERO:
+            return self.ZERO
+        if b == self.ONE:
+            return a
+        ca, cb = self._cval(a), self._cval(b)
+        if ca is not None and cb is not None:
+            return self.const(ca / cb)
+        return self._node("div", a, b)
+
+    def powc(self, a, p):
+        """a raised to a constant power p."""
+        p = sp.sympify(p)
+        if p == 0:
+            return self.ONE
+        if p == 1:
+            return a
+        cv = self._cval(a)
+        if cv is not None:
+            return self.const(cv ** p)
+        return self._node("powc", a, k=p)
+
+    def unary(self, op, a):
+        return self._node(op, a)
+
+    # -- numeric evaluation (self-test oracle) --
+    def evaluate(self, var_env, param_env=None):
+        param_env = param_env or {}
+        val = [0.0] * len(self.op)
+        for i, o in enumerate(self.op):
+            if o == "const":
+                e = self.k[i]
+                val[i] = float(e) if e.is_number else float(e.subs(param_env))
+            elif o == "leaf":
+                val[i] = var_env[self.k[i]]
+            elif o == "add":
+                val[i] = val[self.l[i]] + val[self.r[i]]
+            elif o == "mul":
+                val[i] = val[self.l[i]] * val[self.r[i]]
+            elif o == "cmul":
+                val[i] = float(self.k[i]) * val[self.l[i]]
+            elif o == "div":
+                val[i] = val[self.l[i]] / val[self.r[i]]
+            elif o == "powc":
+                val[i] = val[self.l[i]] ** float(self.k[i])
+            elif o == "exp":
+                val[i] = math.exp(val[self.l[i]])
+            elif o == "log":
+                val[i] = math.log(val[self.l[i]])
+            elif o == "expm1":
+                val[i] = math.expm1(val[self.l[i]])
+            elif o == "log1p":
+                val[i] = math.log1p(val[self.l[i]])
+            elif o == "tanh":
+                val[i] = math.tanh(val[self.l[i]])
+            elif o == "erf":
+                val[i] = math.erf(val[self.l[i]])
+            elif o == "erfc":
+                val[i] = math.erfc(val[self.l[i]])
+            else:
+                raise ValueError(f"eval: unknown op {o}")
+        return val
+
+    def size(self):
+        return len(self.op)
+
+
+# ---------------------------------------------------------------------------
+# Multi-index machinery.
+# ---------------------------------------------------------------------------
+def multi_indices(n, order):
+    """All length-n multi-indices of total degree <= order, sorted by total."""
+    out = []
+    for tot in range(order + 1):
+        for combo in itertools.combinations_with_replacement(range(n), tot):
+            a = [0] * n
+            for k in combo:
+                a[k] += 1
+            out.append(tuple(a))
+    return out
+
+
+def _below(alpha):
+    return itertools.product(*[range(a + 1) for a in alpha])
+
+
+def _sub(a, b):
+    return tuple(x - y for x, y in zip(a, b))
+
+
+def _first_nonzero(a):
+    for i, x in enumerate(a):
+        if x:
+            return i
+    return -1
+
+
+class Jet:
+    """Sparse multi-index -> DAG node, holding Taylor coefficients
+    a[alpha] = (D^alpha f) / alpha!."""
+
+    __slots__ = ("d", "c")
+
+    def __init__(self, dag):
+        self.d = dag
+        self.c = {}
+
+    def get(self, alpha):
+        return self.c.get(alpha, self.d.ZERO)
+
+    def put(self, alpha, node):
+        if node != self.d.ZERO:
+            self.c[alpha] = node
+
+
+# ---------------------------------------------------------------------------
+# Jet construction rules.
+# ---------------------------------------------------------------------------
+def jet_const(d, value, n):
+    J = Jet(d)
+    J.put((0,) * n, d.const(value))
+    return J
+
+
+def jet_leaf(d, sym, pos, n):
+    J = Jet(d)
+    J.put((0,) * n, d.leaf(sym))
+    J.put(tuple(1 if i == pos else 0 for i in range(n)), d.ONE)
+    return J
+
+
+def jet_add(d, U, V, idx):
+    W = Jet(d)
+    for a in idx:
+        W.put(a, d.add(U.get(a), V.get(a)))
+    return W
+
+
+def jet_mul(d, U, V, idx):
+    W = Jet(d)
+    for a in idx:
+        s = d.ZERO
+        for b in _below(a):
+            s = d.add(s, d.mul(U.get(b), V.get(_sub(a, b))))
+        W.put(a, s)
+    return W
+
+
+def _chain(d, U, P, w0, idx):
+    """w with w[0]=w0 and D_i w = (df/du)*D_i u given the jet P=df/du (known)."""
+    n = len(idx[0])
+    W = Jet(d)
+    W.put((0,) * n, w0)
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        s = d.ZERO
+        rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]  # b_i<=a_i-1
+        for b in itertools.product(*rng):
+            s = d.add(s, d.cmul(a[i] - b[i], d.mul(P.get(b), U.get(_sub(a, b)))))
+        W.put(a, d.cmul(Fraction(1, a[i]), s))
+    return W
+
+
+def jet_exp(d, U, idx, value_op="exp"):
+    """w = exp(u): here df/du = w itself, so the recurrence is self-referential
+    but only on strictly-lower-order coefficients (so well-defined)."""
+    n = len(idx[0])
+    z = (0,) * n
+    W = Jet(d)
+    W.put(z, d.unary(value_op, U.get(z)))
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        s = d.ZERO
+        rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+        for b in itertools.product(*rng):
+            s = d.add(s, d.cmul(a[i] - b[i], d.mul(W.get(b), U.get(_sub(a, b)))))
+        W.put(a, d.cmul(Fraction(1, a[i]), s))
+    return W
+
+
+def jet_expm1(d, U, idx):
+    """Derivatives equal exp's; only the value coefficient uses expm1 (the
+    cancellation-free form for u -> 0)."""
+    W = jet_exp(d, U, idx)
+    W.c[(0,) * len(idx[0])] = d.unary("expm1", U.get((0,) * len(idx[0])))
+    return W
+
+
+def jet_log(d, U, idx, value_op="log", inner=None):
+    """w = log(u): u*D_i w = D_i u. inner overrides the argument used for the
+    value op (log1p passes u-1 ... handled by caller)."""
+    n = len(idx[0])
+    z = (0,) * n
+    u0 = U.get(z)
+    W = Jet(d)
+    W.put(z, d.unary(value_op, inner if inner is not None else u0))
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        s = d.cmul(a[i], U.get(a))
+        rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+        for b in itertools.product(*rng):
+            if sum(b) == 0:
+                continue
+            s = d.sub(s, d.cmul(a[i] - b[i], d.mul(U.get(b), W.get(_sub(a, b)))))
+        W.put(a, d.div(d.cmul(Fraction(1, a[i]), s), u0))
+    return W
+
+
+def jet_log1p(d, V, idx):
+    """w = log(1+v). Same recurrence as log on u=1+v, but the value coefficient
+    is xc_log1p(v) (cancellation-free for v -> 0)."""
+    n = len(idx[0])
+    one = jet_const(d, 1, n)
+    U = jet_add(d, one, V, idx)            # u = 1 + v
+    return jet_log(d, U, idx, value_op="log1p", inner=V.get((0,) * n))
+
+
+def jet_powc(d, U, p, idx):
+    """w = u**p: u*D_i w = p*(D_i u)*w."""
+    p = sp.sympify(p)
+    n = len(idx[0])
+    z = (0,) * n
+    u0 = U.get(z)
+    W = Jet(d)
+    W.put(z, d.powc(u0, p))
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        rng1 = [range(1, a[i] + 1) if k == i else range(a[k] + 1) for k in range(n)]
+        s1 = d.ZERO
+        for g in itertools.product(*rng1):
+            s1 = d.add(s1, d.cmul(g[i], d.mul(U.get(g), W.get(_sub(a, g)))))
+        rng2 = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+        s2 = d.ZERO
+        for g in itertools.product(*rng2):
+            if sum(g) == 0:
+                continue
+            s2 = d.add(s2, d.cmul(a[i] - g[i], d.mul(U.get(g), W.get(_sub(a, g)))))
+        num = d.sub(d.cmul(p, s1), s2)
+        W.put(a, d.div(d.cmul(Fraction(1, a[i]), num), u0))
+    return W
+
+
+def jet_tanh(d, U, idx):
+    """w = tanh(u): df/du = 1 - w**2 (Riccati). P depends only on lower-order
+    coefficients of w, so it is built on the fly."""
+    n = len(idx[0])
+    z = (0,) * n
+    W = Jet(d)
+    W.put(z, d.unary("tanh", U.get(z)))
+
+    def P(beta):                            # (1 - w*w)[beta]
+        s = d.ZERO
+        for g in _below(beta):
+            s = d.add(s, d.mul(W.get(g), W.get(_sub(beta, g))))
+        base = d.ONE if sum(beta) == 0 else d.ZERO
+        return d.sub(base, s)
+
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        s = d.ZERO
+        rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+        for b in itertools.product(*rng):
+            s = d.add(s, d.cmul(a[i] - b[i], d.mul(P(b), U.get(_sub(a, b)))))
+        W.put(a, d.cmul(Fraction(1, a[i]), s))
+    return W
+
+
+def jet_erf(d, U, idx, sign=1):
+    """w = erf(u) (sign=+1) or erfc(u) (sign=-1): df/du = sign*2/sqrt(pi)*exp(-u^2)."""
+    n = len(idx[0])
+    z = (0,) * n
+    u2 = jet_mul(d, U, U, idx)
+    negu2 = Jet(d)
+    for a in idx:
+        negu2.put(a, d.cmul(-1, u2.get(a)))
+    E = jet_exp(d, negu2, idx)
+    coeff = sp.sympify(sign) * 2 / sp.sqrt(sp.pi)
+    P = Jet(d)
+    for a in idx:
+        P.put(a, d.cmul(coeff, E.get(a)))
+    w0 = d.unary("erf" if sign == 1 else "erfc", U.get(z))
+    return _chain(d, U, P, w0, idx)
+
+
+_UNARY_JETS = {
+    sp.exp: lambda d, A, idx: jet_exp(d, A, idx),
+    sp.log: lambda d, A, idx: jet_log(d, A, idx),
+    sp.tanh: lambda d, A, idx: jet_tanh(d, A, idx),
+    sp.erf: lambda d, A, idx: jet_erf(d, A, idx, sign=1),
+    sp.erfc: lambda d, A, idx: jet_erf(d, A, idx, sign=-1),
+}
+
+
+def to_jet(d, expr, syms, idx, memo, extra_unary=None):
+    """Lower a SymPy expression to its jet (memoised on subexpression identity,
+    which is what gives the DAG its sharing)."""
+    if expr in memo:
+        return memo[expr]
+    n = len(syms)
+    if expr.is_Number:
+        J = jet_const(d, expr, n)
+    elif expr.is_Symbol:
+        if expr in syms:
+            J = jet_leaf(d, expr, syms.index(expr), n)
+        else:                               # a parameter: a constant leaf
+            J = jet_const(d, expr, n)
+    elif expr.is_Add:
+        J = jet_const(d, 0, n)
+        for t in expr.args:
+            J = jet_add(d, J, to_jet(d, t, syms, idx, memo, extra_unary), idx)
+    elif expr.is_Mul:
+        J = jet_const(d, 1, n)
+        for t in expr.args:
+            J = jet_mul(d, J, to_jet(d, t, syms, idx, memo, extra_unary), idx)
+    elif expr.is_Pow:
+        base, e = expr.args
+        if not e.has(*syms) and e.is_Number:
+            J = jet_powc(d, to_jet(d, base, syms, idx, memo, extra_unary), e, idx)
+        else:
+            raise ValueError(f"non-constant exponent not supported: {expr}")
+    else:
+        rule = (extra_unary or {}).get(expr.func) or _UNARY_JETS.get(expr.func)
+        if rule is None:
+            raise ValueError(f"unsupported function {expr.func} in {expr}")
+        A = to_jet(d, expr.args[0], syms, idx, memo, extra_unary)
+        J = rule(d, A, idx)
+    memo[expr] = J
+    return J
+
+
+def derivatives(expr, syms, order):
+    """Return (dag, jet, idx): the DAG and the jet of every mixed partial of
+    `expr` in `syms` up to total `order`. The partial D^alpha = alpha! * a[alpha]."""
+    d = DAG()
+    idx = multi_indices(len(syms), order)
+    J = to_jet(d, expr, list(syms), idx, {})
+    return d, J, idx
+
+
+# ---------------------------------------------------------------------------
+# Self-test: every rule against sp.diff, numerically at a random point.
+# ---------------------------------------------------------------------------
+def _selftest():
+    import random
+    random.seed(7)
+    x, y, z, u, w = sp.symbols("x y z u w", positive=True)
+
+    cases = [
+        ("exp(x+y)", sp.exp(x + y), [x, y]),
+        ("log(1+x+x*y+y**2)", sp.log(1 + x + x * y + y**2), [x, y]),
+        ("(x*y+x**2)**(3/2)", (x * y + x**2) ** sp.Rational(3, 2), [x, y]),
+        ("tanh(x*y+y)", sp.tanh(x * y + y), [x, y]),
+        ("erf(x+y**2)", sp.erf(x + y**2), [x, y]),
+        ("erfc(x*y)", sp.erfc(x * y), [x, y]),
+        ("expm1(-x*y)", sp.exp(-x * y) - 1, [x, y]),          # value via expm1 rule below
+        ("log1p(x+y**2)", sp.log(1 + x + y**2), [x, y]),
+        ("nested 4-var",
+         sp.exp(-(x**2 + y**2 + z**2 + u**2) ** sp.Rational(3, 4))
+         * sp.log(1 + x + y + z + u + x * y) * sp.tanh(z + u),
+         [x, y, z, u]),
+    ]
+    # route the expm1/log1p test exprs through their stable rules explicitly
+    expm1f = sp.Function("xc_expm1")
+    log1pf = sp.Function("xc_log1p")
+    extra = {expm1f: lambda d, A, idx: jet_expm1(d, A, idx),
+             log1pf: lambda d, A, idx: jet_log1p(d, A, idx)}
+
+    print(f"{'case':24} {'n':>2} {'idx':>4} {'nodes':>6}  maxrelerr")
+    worst = 0.0
+    for name, expr, vs in cases:
+        order = 4
+        d = DAG()
+        idx = multi_indices(len(vs), order)
+        # for the stable-form cases, swap in the xc_* function head
+        texpr = expr
+        if name.startswith("expm1"):
+            texpr = expm1f(-vs[0] * vs[1])
+        elif name.startswith("log1p"):
+            texpr = log1pf(vs[0] + vs[1] ** 2)
+        J = to_jet(d, texpr, vs, idx, {}, extra_unary=extra)
+        env = {s: random.uniform(0.3, 0.8) for s in vs}
+        val = d.evaluate(env)
+        # reference derivatives from the plain expr (expm1/log1p == their plain forms)
+        cache = {(0,) * len(vs): expr}
+
+        def deriv(a):
+            if a in cache:
+                return cache[a]
+            i = _first_nonzero(a)
+            pa = list(a)
+            pa[i] -= 1
+            e = sp.diff(deriv(tuple(pa)), vs[i])
+            cache[a] = e
+            return e
+
+        err = 0.0
+        for a in idx:
+            ref = float(deriv(a).evalf(subs=env))
+            got = float(prod(factorial(k) for k in a)) * val[J.get(a)]
+            err = max(err, abs(got - ref) / (abs(ref) + 1e-10))
+        worst = max(worst, err)
+        print(f"{name:24} {len(vs):>2} {len(idx):>4} {d.size():>6}  {err:.2e}")
+    print(f"\nworst relative error: {worst:.2e}  "
+          f"{'PASS' if worst < 1e-9 else 'FAIL'}")
+    return worst < 1e-9
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(0 if _selftest() else 1)
