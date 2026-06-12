@@ -463,6 +463,68 @@ def derivatives(expr, syms, order):
 
 
 # ---------------------------------------------------------------------------
+# C emission. The DAG is already a CSE'd straight-line program, so each node
+# becomes one assignment; leaves and constants are inlined.
+# ---------------------------------------------------------------------------
+_C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p",
+            "tanh": "tanh", "erf": "erf", "erfc": "erfc"}
+
+
+def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
+    """Emit straight-line C for `outputs` (list of (lhs_string, node_id)).
+
+    leaf_names maps a leaf's SymPy symbol to its C expression; ccode prints a
+    constant SymPy value to C (defaults to sympy.ccode, e.g. params -> their
+    symbol name). Returns the C body (declarations + assignments)."""
+    ccode = ccode or sp.ccode
+    needed = set()
+    stack = [nid for _, nid in outputs]
+    while stack:
+        i = stack.pop()
+        if i in needed:
+            continue
+        needed.add(i)
+        if dag.l[i] >= 0:
+            stack.append(dag.l[i])
+        if dag.r[i] >= 0:
+            stack.append(dag.r[i])
+
+    def ref(i):
+        o = dag.op[i]
+        if o == "const":
+            return f"({ccode(dag.k[i])})"
+        if o == "leaf":
+            return leaf_names[dag.k[i]]
+        return f"{prefix}{i}"
+
+    lines = []
+    for i in range(dag.size()):
+        if i not in needed:
+            continue
+        o = dag.op[i]
+        if o in ("const", "leaf"):
+            continue
+        if o == "add":
+            rhs = f"{ref(dag.l[i])} + {ref(dag.r[i])}"
+        elif o == "mul":
+            rhs = f"{ref(dag.l[i])} * {ref(dag.r[i])}"
+        elif o == "div":
+            rhs = f"{ref(dag.l[i])} / {ref(dag.r[i])}"
+        elif o == "cmul":
+            rhs = f"({ccode(dag.k[i])}) * {ref(dag.l[i])}"
+        elif o == "powc":
+            rhs = f"pow({ref(dag.l[i])}, {ccode(dag.k[i])})"
+        elif o in _C_UNARY:
+            rhs = f"{_C_UNARY[o]}({ref(dag.l[i])})"
+        else:
+            raise ValueError(f"emit: unknown op {o}")
+        lines.append(f"  const double {prefix}{i} = {rhs};")
+    for lhs, nid in outputs:
+        lines.append(f"  {lhs} = {ref(nid)};")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
 # Self-test: every rule against sp.diff, numerically at a random point.
 # ---------------------------------------------------------------------------
 def _selftest():
@@ -530,6 +592,63 @@ def _selftest():
     return worst < 1e-9
 
 
+def _emit_test():
+    """Emit C for a real-shaped expression, compile it, and check the compiled
+    partials against sp.diff."""
+    import ctypes
+    import os
+    import random
+    import subprocess
+    import tempfile
+    random.seed(11)
+    x, y, z, u = sp.symbols("x y z u", positive=True)
+    syms = [x, y, z, u]
+    expr = (sp.exp(-(x**2 + y**2 + z**2 + u**2) ** sp.Rational(3, 4))
+            * sp.log(1 + x + y + z + u + x * y) * sp.tanh(z + u))
+    order = 2
+    d, J, idx = derivatives(expr, syms, order)
+    outputs = [(f"out[{k}]", d.cmul(prod(factorial(t) for t in a), J.get(a)))
+               for k, a in enumerate(idx)]
+    leaf_names = {s: f"v[{i}]" for i, s in enumerate(syms)}
+    body = emit_c(d, leaf_names, outputs)
+    src = ("#include <math.h>\n"
+           "void fn(const double* v, double* out) {\n" + body + "\n}\n")
+    env = {s: random.uniform(0.3, 0.8) for s in syms}
+    with tempfile.TemporaryDirectory() as td:
+        cpath, sopath = os.path.join(td, "a.c"), os.path.join(td, "a.so")
+        with open(cpath, "w") as fh:
+            fh.write(src)
+        subprocess.run(["gcc", "-shared", "-fPIC", "-O2", "-o", sopath, cpath,
+                        "-lm"], check=True)
+        lib = ctypes.CDLL(sopath)
+        lib.fn.argtypes = [ctypes.POINTER(ctypes.c_double),
+                           ctypes.POINTER(ctypes.c_double)]
+        vin = (ctypes.c_double * len(syms))(*[env[s] for s in syms])
+        out = (ctypes.c_double * len(idx))()
+        lib.fn(vin, out)
+    cache = {(0,) * len(syms): expr}
+
+    def deriv(a):
+        if a in cache:
+            return cache[a]
+        i = _first_nonzero(a)
+        pa = list(a)
+        pa[i] -= 1
+        e = sp.diff(deriv(tuple(pa)), syms[i])
+        cache[a] = e
+        return e
+
+    err = max(abs(out[k] - float(deriv(a).evalf(subs=env)))
+              / (abs(float(deriv(a).evalf(subs=env))) + 1e-10)
+              for k, a in enumerate(idx))
+    print(f"emit+compile: {len(idx)} partials, C vs sp.diff maxrelerr={err:.2e}  "
+          f"{'PASS' if err < 1e-9 else 'FAIL'}")
+    return err < 1e-9
+
+
 if __name__ == "__main__":
     import sys
-    sys.exit(0 if _selftest() else 1)
+    ok = _selftest()
+    print()
+    ok = _emit_test() and ok
+    sys.exit(0 if ok else 1)
