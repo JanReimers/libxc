@@ -221,7 +221,7 @@ def generate_lda(name, max_order):
     mod, fam = _load(name)
     if fam != "lda_exc":
         raise ValueError("generate_lda is LDA-only")
-    pstruct = getattr(mod, "PARAMS_STRUCT", f"{name}_params")
+    pstruct = getattr(mod, "PARAMS_STRUCT", None)
     _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
@@ -260,14 +260,18 @@ def generate_lda(name, max_order):
                 f"  if(out->{fld} != NULL && (p->info->flags & {_FLAG[o]}))\n"
                 f"    out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
                 for cv, _, fld, comp, o in named)
-            params_use = "" if "params->" in body else "  (void)params;\n"
+            if pstruct:
+                _pu = "" if "params->" in body else "  (void)params;\n"
+                preamble = (f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
+                            f"  params = ({pstruct} *)(p->params);\n{_pu}\n")
+            else:
+                preamble = ""
             out.append(
                 f"#ifndef {_GUARD[T]}\n"
                 "GPU_DEVICE_FUNCTION static inline void\n"
                 f"func_{_ORD[T]}_{spin}(const xc_func_type *p, size_t ip, "
                 "const double *rho, xc_lda_out_params *out)\n{\n"
-                f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
-                f"  params = ({pstruct} *)(p->params);\n{params_use}\n"
+                f"{preamble}"
                 f"{body}\n\n{assigns}\n}}\n#endif")
     return "\n\n".join(out) + "\n"
 
@@ -299,7 +303,7 @@ def generate_gga(name, max_order):
     mod, fam = _load(name)
     if fam != "gga_exc":
         raise ValueError("generate_gga is GGA-only")
-    pstruct = getattr(mod, "PARAMS_STRUCT", f"{name}_params")
+    pstruct = getattr(mod, "PARAMS_STRUCT", None)
     _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
@@ -344,14 +348,122 @@ def generate_gga(name, max_order):
                 f"  if(out->{fld} != NULL && (p->info->flags & {_FLAG[o]}))\n"
                 f"    out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
                 for cv, _, fld, comp, o in named)
-            params_use = "" if "params->" in body else "  (void)params;\n"
+            if pstruct:
+                _pu = "" if "params->" in body else "  (void)params;\n"
+                preamble = (f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
+                            f"  params = ({pstruct} *)(p->params);\n{_pu}\n")
+            else:
+                preamble = ""
             out.append(
                 f"#ifndef {_GUARD[T]}\n"
                 "GPU_DEVICE_FUNCTION static inline void\n"
                 f"func_{_ORD[T]}_{spin}(const xc_func_type *p, size_t ip, "
                 "const double *rho, const double *sigma, xc_gga_out_params *out)\n{\n"
-                f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
-                f"  params = ({pstruct} *)(p->params);\n{params_use}\n"
+                f"{preamble}"
+                f"{body}\n\n{assigns}\n}}\n#endif")
+    return "\n\n".join(out) + "\n"
+
+
+def _assemble_mgga_spin(mod, spin):
+    eg, ek = sp.Rational(4, 3), sp.Rational(5, 3)
+    na = sp.Symbol("na", positive=True)
+    if spin == "unpol":
+        gaa = sp.Symbol("gaa", positive=True)
+        la = sp.Symbol("la")
+        ta = sp.Symbol("ta", positive=True)
+        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
+        u = (la / 2) / (na / 2) ** ek
+        t = (ta / 2) / (na / 2) ** ek
+        f = mod.f(rs, sp.S.Zero, sp.sqrt(gaa) / na ** eg, xs, xs, u, u, t, t)
+        return f, [na], [gaa], [la], [ta], na
+    nb = sp.Symbol("nb", positive=True)
+    gaa, gbb = sp.symbols("gaa gbb", positive=True)
+    gab = sp.Symbol("gab")
+    la, lb = sp.symbols("la lb")
+    ta, tb = sp.symbols("ta tb", positive=True)
+    nt = na + nb
+    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    f = mod.f(rs, (na - nb) / nt, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
+              sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg,
+              la / na ** ek, lb / nb ** ek, ta / na ** ek, tb / nb ** ek)
+    return f, [na, nb], [gaa, gab, gbb], [la, lb], [ta, tb], nt
+
+
+def generate_mgga(name, max_order):
+    """Emit a full src/maple2c MGGA .c via the AD engine: func_<order>_<spin>(p,
+    ip, rho, sigma, lapl, tau, out) kernels. Derivatives split across the four
+    variable groups (MGGA_FIELDS); zk = f, the rest are derivatives of
+    n_total*f."""
+    from math import factorial, prod
+    mod, fam = _load(name)
+    if fam != "mgga_exc":
+        raise ValueError("generate_mgga is MGGA-only")
+    pstruct = getattr(mod, "PARAMS_STRUCT", None)
+    _resolve(mod, max_order)
+    ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
+             "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
+    out = [f"/*\n  Generated from python/mgga_exc/{name}.py via the AD engine\n"
+           f"  (scripts/sympy2c/ad_bridge.py generate_mgga). Do not edit.\n*/\n\n"
+           f"#define maple2c_order {max_order}\n"
+           f"#define MAPLE2C_FLAGS ({' | '.join(ihave[:max_order + 1])})"]
+    for spin in ("unpol", "pol"):
+        f, rho_s, sig_s, lap_s, tau_s, nt = _assemble_mgga_spin(mod, spin)
+        groups = [rho_s, sig_s, lap_s, tau_s]
+        vs = rho_s + sig_s + lap_s + tau_s
+        nvars = tuple(len(g) for g in groups)
+        offs = [0]
+        for g in groups:
+            offs.append(offs[-1] + len(g))
+        n = len(vs)
+        fx = _inline(f)
+        funcs, _ = _funcs_for(fx)
+        idx = AE.multi_indices(n, max_order)
+        d = AE.DAG()
+        memo = {}
+        fj = AE.to_jet(d, fx, vs, idx, memo, funcs)
+        nfj = AE.to_jet(d, nt * fx, vs, idx, memo, funcs)
+        arrs = ["rho", "sigma", "lapl", "tau"]
+        smap = {}
+        for gi, g in enumerate(groups):
+            for j, s in enumerate(g):
+                smap[str(s)] = f"{arrs[gi]}[{j}]"
+        pr = L._ParamPrefixPrinter(extra_symbol_map=smap)
+        leaf_names = {s: pr.doprint(s) for s in vs}
+        for T in range(max_order + 1):
+            named = []
+            for o in range(T + 1):
+                for field, oR, oS, oL, oT in L.MGGA_FIELDS[o]:
+                    for k, combo in enumerate(
+                            L._mgga_partials((oR, oS, oL, oT), nvars)):
+                        a = [0] * n
+                        for gi, gidx in enumerate(combo):
+                            for i in gidx:
+                                a[offs[gi] + i] += 1
+                        a = tuple(a)
+                        node = (fj.get(a) if o == 0
+                                else d.cmul(prod(factorial(t) for t in a), nfj.get(a)))
+                        named.append((f"r{o}_{field}_{k}", node, field, k, o))
+            body = AE.emit_c(d, leaf_names,
+                             [(f"const double {cv}", nd) for cv, nd, *_ in named],
+                             ccode=pr.doprint)
+            assigns = "\n".join(
+                f"  if(out->{fld} != NULL && (p->info->flags & {_FLAG[o]}))\n"
+                f"    out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
+                for cv, _, fld, comp, o in named)
+            if pstruct:
+                _pu = "" if "params->" in body else "  (void)params;\n"
+                preamble = (f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
+                            f"  params = ({pstruct} *)(p->params);\n{_pu}\n")
+            else:
+                preamble = ""
+            out.append(
+                f"#ifndef {_GUARD[T]}\n"
+                "GPU_DEVICE_FUNCTION static inline void\n"
+                f"func_{_ORD[T]}_{spin}(const xc_func_type *p, size_t ip, "
+                "const double *rho, const double *sigma, const double *lapl, "
+                "const double *tau, xc_mgga_out_params *out)\n{\n"
+                f"{preamble}"
                 f"{body}\n\n{assigns}\n}}\n#endif")
     return "\n\n".join(out) + "\n"
 
