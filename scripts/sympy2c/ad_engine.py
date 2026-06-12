@@ -138,12 +138,23 @@ class DAG:
     def unary(self, op, a):
         return self._node(op, a)
 
+    def select(self, cond, a, b):
+        """Frozen-condition branch select: cond is a SymPy Boolean carried
+        through unchanged (mirrors my_piecewise3's termwise derivative rule)."""
+        if a == b:
+            return a
+        return self._node("select", a, b, k=cond)
+
     # -- numeric evaluation (self-test oracle) --
     def evaluate(self, var_env, param_env=None):
         param_env = param_env or {}
+        cond_env = {**var_env, **param_env}
         val = [0.0] * len(self.op)
         for i, o in enumerate(self.op):
-            if o == "const":
+            if o == "select":
+                val[i] = (val[self.l[i]] if bool(self.k[i].subs(cond_env))
+                          else val[self.r[i]])
+            elif o == "const":
                 e = self.k[i]
                 val[i] = float(e) if e.is_number else float(e.subs(param_env))
             elif o == "leaf":
@@ -153,11 +164,15 @@ class DAG:
             elif o == "mul":
                 val[i] = val[self.l[i]] * val[self.r[i]]
             elif o == "cmul":
-                val[i] = float(self.k[i]) * val[self.l[i]]
+                c = self.k[i]
+                cf = float(c) if c.is_number else float(c.subs(param_env))
+                val[i] = cf * val[self.l[i]]
             elif o == "div":
                 val[i] = val[self.l[i]] / val[self.r[i]]
             elif o == "powc":
-                val[i] = val[self.l[i]] ** float(self.k[i])
+                p = self.k[i]
+                pf = float(p) if p.is_number else float(p.subs(param_env))
+                val[i] = val[self.l[i]] ** pf
             elif o == "exp":
                 val[i] = math.exp(val[self.l[i]])
             elif o == "log":
@@ -407,48 +422,69 @@ def jet_erf(d, U, idx, sign=1):
     return _chain(d, U, P, w0, idx)
 
 
+def jet_piecewise3(d, cond, T, E, idx):
+    """my_piecewise3(cond, then, else): termwise branch select per coefficient,
+    the condition frozen (not differentiated)."""
+    W = Jet(d)
+    for a in idx:
+        W.put(a, d.select(cond, T.get(a), E.get(a)))
+    return W
+
+
+# Default unary rules, keyed by SymPy function head. Extra/overriding rules
+# (e.g. the functional-specific xc_expm1/xc_log1p/my_piecewise3 heads) are
+# passed in via `funcs`; an n-ary handler receives the whole expression and a
+# `recur` callback to lower its sub-expressions.
 _UNARY_JETS = {
-    sp.exp: lambda d, A, idx: jet_exp(d, A, idx),
-    sp.log: lambda d, A, idx: jet_log(d, A, idx),
-    sp.tanh: lambda d, A, idx: jet_tanh(d, A, idx),
+    sp.exp: jet_exp,
+    sp.log: jet_log,
+    sp.tanh: jet_tanh,
     sp.erf: lambda d, A, idx: jet_erf(d, A, idx, sign=1),
     sp.erfc: lambda d, A, idx: jet_erf(d, A, idx, sign=-1),
 }
 
 
-def to_jet(d, expr, syms, idx, memo, extra_unary=None):
+def to_jet(d, expr, syms, idx, memo, funcs=None):
     """Lower a SymPy expression to its jet (memoised on subexpression identity,
-    which is what gives the DAG its sharing)."""
+    which is what gives the DAG its sharing).
+
+    funcs maps a SymPy function head to an n-ary handler
+    ``handler(dag, expr, syms, idx, memo, recur) -> Jet`` (recur lowers a
+    sub-expression); it overrides the built-in unary rules."""
+    funcs = funcs or {}
     if expr in memo:
         return memo[expr]
     n = len(syms)
-    if expr.is_Number:
+
+    def recur(e):
+        return to_jet(d, e, syms, idx, memo, funcs)
+
+    if not expr.has(*syms):
+        # No active variable: a constant (number, pi, parameter, or any pure
+        # constant subexpression) -- a single const leaf, derivative 0.
         J = jet_const(d, expr, n)
     elif expr.is_Symbol:
-        if expr in syms:
-            J = jet_leaf(d, expr, syms.index(expr), n)
-        else:                               # a parameter: a constant leaf
-            J = jet_const(d, expr, n)
+        J = jet_leaf(d, expr, syms.index(expr), n)
     elif expr.is_Add:
         J = jet_const(d, 0, n)
         for t in expr.args:
-            J = jet_add(d, J, to_jet(d, t, syms, idx, memo, extra_unary), idx)
+            J = jet_add(d, J, recur(t), idx)
     elif expr.is_Mul:
         J = jet_const(d, 1, n)
         for t in expr.args:
-            J = jet_mul(d, J, to_jet(d, t, syms, idx, memo, extra_unary), idx)
+            J = jet_mul(d, J, recur(t), idx)
     elif expr.is_Pow:
         base, e = expr.args
-        if not e.has(*syms) and e.is_Number:
-            J = jet_powc(d, to_jet(d, base, syms, idx, memo, extra_unary), e, idx)
+        if not e.has(*syms):                # constant exponent (number or param)
+            J = jet_powc(d, recur(base), e, idx)
         else:
-            raise ValueError(f"non-constant exponent not supported: {expr}")
+            raise ValueError(f"variable exponent not supported: {expr}")
+    elif expr.func in funcs:
+        J = funcs[expr.func](d, expr, syms, idx, memo, recur)
+    elif expr.func in _UNARY_JETS:
+        J = _UNARY_JETS[expr.func](d, recur(expr.args[0]), idx)
     else:
-        rule = (extra_unary or {}).get(expr.func) or _UNARY_JETS.get(expr.func)
-        if rule is None:
-            raise ValueError(f"unsupported function {expr.func} in {expr}")
-        A = to_jet(d, expr.args[0], syms, idx, memo, extra_unary)
-        J = rule(d, A, idx)
+        raise ValueError(f"unsupported function {expr.func} in {expr}")
     memo[expr] = J
     return J
 
@@ -516,6 +552,8 @@ def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
             rhs = f"pow({ref(dag.l[i])}, {ccode(dag.k[i])})"
         elif o in _C_UNARY:
             rhs = f"{_C_UNARY[o]}({ref(dag.l[i])})"
+        elif o == "select":
+            rhs = f"(({ccode(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
         else:
             raise ValueError(f"emit: unknown op {o}")
         lines.append(f"  const double {prefix}{i} = {rhs};")
@@ -549,8 +587,8 @@ def _selftest():
     # route the expm1/log1p test exprs through their stable rules explicitly
     expm1f = sp.Function("xc_expm1")
     log1pf = sp.Function("xc_log1p")
-    extra = {expm1f: lambda d, A, idx: jet_expm1(d, A, idx),
-             log1pf: lambda d, A, idx: jet_log1p(d, A, idx)}
+    extra = {expm1f: lambda d, e, s, idx, m, rec: jet_expm1(d, rec(e.args[0]), idx),
+             log1pf: lambda d, e, s, idx, m, rec: jet_log1p(d, rec(e.args[0]), idx)}
 
     print(f"{'case':24} {'n':>2} {'idx':>4} {'nodes':>6}  maxrelerr")
     worst = 0.0
@@ -564,7 +602,7 @@ def _selftest():
             texpr = expm1f(-vs[0] * vs[1])
         elif name.startswith("log1p"):
             texpr = log1pf(vs[0] + vs[1] ** 2)
-        J = to_jet(d, texpr, vs, idx, {}, extra_unary=extra)
+        J = to_jet(d, texpr, vs, idx, {}, funcs=extra)
         env = {s: random.uniform(0.3, 0.8) for s in vs}
         val = d.evaluate(env)
         # reference derivatives from the plain expr (expm1/log1p == their plain forms)
