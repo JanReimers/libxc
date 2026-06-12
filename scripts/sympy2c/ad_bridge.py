@@ -1,0 +1,178 @@
+"""
+Bridge between the existing functional definitions and the AD engine.
+
+Loads a python/<family>/<name>.py math module, resolves its @helpers, assembles
+f in libxc's input variables exactly as the legacy emitter does, inlines the
+helper sym-functions to a pure SymPy expression, and runs ad_engine on it.
+
+This is the development-time correctness harness (validate() checks the AD
+partials against sp.diff). The production gate -- comparing the engine's emitted
+C against the current generated C -- and the LDA/GGA/MGGA variable assembly will
+be shared with libxc_codegen's _emit_* when the engine is wired into compile.py;
+for now the assembly is mirrored here for the families already supported.
+"""
+import importlib.util
+import os
+import sys
+
+import sympy as sp
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
+_PY = os.path.join(_REPO, "python")
+for _p in [_PY, os.path.join(_REPO, "scripts"), _HERE] + \
+        [os.path.join(_PY, d) for d in os.listdir(_PY)
+         if os.path.isdir(os.path.join(_PY, d))]:
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import libxc_codegen as L          # noqa: E402
+import ad_engine as AE             # noqa: E402
+
+
+def _load(name):
+    for fam in os.listdir(_PY):
+        path = os.path.join(_PY, fam, f"{name}.py")
+        if os.path.isfile(path):
+            spec = importlib.util.spec_from_file_location(name, path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod, fam
+    raise FileNotFoundError(name)
+
+
+def _resolve(mod, order):
+    L._MODULE_HAS_EXCHANGE = False
+    L._GEN_MAX_ORDER = order
+    for obj in list(vars(mod).values()):
+        if getattr(obj, "_is_helper_proxy", False):
+            obj._resolve()
+
+
+def _inline(expr):
+    """Replace every @helper sym-function by its (recursively inlined) body."""
+    funcs = [a for a in expr.atoms(sp.Function) if hasattr(type(a), "helper")]
+    if not funcs:
+        return expr
+    reps = {}
+    for fa in funcs:
+        h = type(fa).helper
+        mi = type(fa).multiindex
+        body = h._derivs[mi] if mi in h._derivs else h.expr
+        reps[fa] = _inline(body.xreplace(dict(zip(h.args, fa.args))))
+    return expr.xreplace(reps)
+
+
+def _assemble(mod, fam):
+    """Return (f_expr, libxc_variable_symbols), spin-polarised."""
+    eg = sp.Rational(4, 3)
+    na, nb = sp.symbols("na nb", positive=True)
+    nt = na + nb
+    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    z = (na - nb) / nt
+    if fam == "lda_exc":
+        return mod.f(rs, z), [na, nb]
+    if fam == "gga_exc":
+        gaa, gbb = sp.symbols("gaa gbb", positive=True)
+        gab = sp.Symbol("gab")
+        st = gaa + 2 * gab + gbb
+        f = mod.f(rs, z, sp.sqrt(st) / nt ** eg,
+                  sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg)
+        return f, [na, nb, gaa, gab, gbb]
+    raise NotImplementedError(f"family {fam} not yet bridged")
+
+
+# xc_* heads map to the FP-stable jet rules; my_piecewise3 to the select rule.
+def _funcs_for(expr):
+    heads = {type(a).__name__: type(a) for a in expr.atoms(sp.Function)}
+    funcs = {}
+    if "my_piecewise3" in heads:
+        funcs[heads["my_piecewise3"]] = (
+            lambda d, e, s, idx, m, rec:
+            AE.jet_piecewise3(d, e.args[0], rec(e.args[1]), rec(e.args[2]), idx))
+    for nm, rule in (("xc_expm1", AE.jet_expm1), ("xc_log1p", AE.jet_log1p)):
+        if nm in heads:
+            funcs[heads[nm]] = (lambda d, e, s, idx, m, rec, _r=rule:
+                                _r(d, rec(e.args[0]), idx))
+    return funcs, heads
+
+
+def build(name, order):
+    """Lower a functional to (dag, jet, idx, vars, expr). The partial for
+    multi-index alpha is alpha! * dag.evaluate(...)[jet.get(alpha)]."""
+    mod, fam = _load(name)
+    _resolve(mod, order)
+    f, vs = _assemble(mod, fam)
+    fx = _inline(f)
+    funcs, _ = _funcs_for(fx)
+    idx = AE.multi_indices(len(vs), order)
+    d = AE.DAG()
+    J = AE.to_jet(d, fx, vs, idx, {}, funcs=funcs)
+    return d, J, idx, vs, fx
+
+
+def validate(name, order, point=None, params=None):
+    """Check the AD partials against sp.diff at a numeric point. Returns the
+    max relative error. (The sp.diff oracle is slow -- that is the blowup the
+    engine avoids -- so prefer low order for routine checks.)"""
+    import time
+    from math import factorial, prod
+    d, J, idx, vs, fx = build(name, order)
+
+    # AD == sp.diff for any consistent parameter values; map the few that have a
+    # natural range and give every other parameter a deterministic small value.
+    import random
+    pvals = {"params_a_alpha": 1.8, "params_a_omega": 4.5,
+             "params_a_beta": 0.06672455, "params_a_gamma": 0.031091,
+             "zeta_threshold": 1e-12, "dens_threshold": 1e-12, **(params or {})}
+    param_env = {}
+    for s in fx.free_symbols:
+        if s in vs:
+            continue
+        if str(s) in pvals:
+            param_env[s] = pvals[str(s)]
+        else:
+            param_env[s] = random.Random(str(s)).uniform(0.2, 0.9)
+    if point is None:
+        point = {vs[0]: 0.7, vs[1]: 0.4}
+        for extra, v in zip(vs[2:], (0.3, 0.1, 0.2)):
+            point[extra] = v
+    full = {**point, **param_env}
+
+    t0 = time.perf_counter()
+    val = d.evaluate(point, param_env)
+    ad_ms = (time.perf_counter() - t0) * 1e3
+
+    heads = {type(a).__name__: type(a) for a in fx.atoms(sp.Function)}
+    ox = fx
+    if "xc_expm1" in heads:
+        ox = ox.replace(heads["xc_expm1"], lambda a: sp.exp(a) - 1)
+    if "xc_log1p" in heads:
+        ox = ox.replace(heads["xc_log1p"], lambda a: sp.log(1 + a))
+    cache = {(0,) * len(vs): ox}
+
+    def deriv(a):
+        if a in cache:
+            return cache[a]
+        i = next(k for k, v in enumerate(a) if v)
+        pa = list(a)
+        pa[i] -= 1
+        e = sp.diff(deriv(tuple(pa)), vs[i])
+        cache[a] = e
+        return e
+
+    err = 0.0
+    for a in idx:
+        ref = float(deriv(a).subs(full))
+        got = float(prod(factorial(k) for k in a)) * val[J.get(a)]
+        err = max(err, abs(got - ref) / (abs(ref) + 1e-12))
+    print(f"{name} order {order}: {len(idx)} partials  nodes={d.size()}  "
+          f"AD={ad_ms:.1f}ms  maxrelerr={err:.2e}  "
+          f"{'PASS' if err < 1e-9 else 'FAIL'}")
+    return err
+
+
+if __name__ == "__main__":
+    name = sys.argv[1] if len(sys.argv) > 1 else "gga_c_zvpbeint"
+    order = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+    sys.exit(0 if validate(name, order) < 1e-9 else 1)

@@ -477,8 +477,8 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
         base, e = expr.args
         if not e.has(*syms):                # constant exponent (number or param)
             J = jet_powc(d, recur(base), e, idx)
-        else:
-            raise ValueError(f"variable exponent not supported: {expr}")
+        else:                               # variable exponent: u**v = exp(v*log(u))
+            J = recur(sp.exp(e * sp.log(base)))
     elif expr.func in funcs:
         J = funcs[expr.func](d, expr, syms, idx, memo, recur)
     elif expr.func in _UNARY_JETS:
