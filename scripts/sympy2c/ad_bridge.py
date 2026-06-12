@@ -222,16 +222,23 @@ def emit_check(name, order, params=None):
     from math import factorial, prod
     d, J, idx, vs, fx = build(name, order)
     params_syms = sorted((s for s in fx.free_symbols if s not in vs), key=str)
-    if any("[" in str(s) for s in params_syms):
-        raise NotImplementedError(f"{name} has array parameters")
     penv = _param_env(fx, vs, params)
     point = _default_point(vs)
 
+    # Sanitise array-parameter names (params_a_b_0_[0]) to valid C identifiers
+    # for the standalone test; the real libxc emission rewrites params_a_* to
+    # params->member[i] via LibxcCPrinter.
+    def _san(nm):
+        return nm.replace("[", "_").replace("]", "_")
+
+    def _ccode(e):
+        return sp.ccode(e).replace("[", "_").replace("]", "_")
+
     outputs = [(f"out[{k}]", d.cmul(prod(factorial(t) for t in a), J.get(a)))
                for k, a in enumerate(idx)]
-    body = AE.emit_c(d, {s: str(s) for s in vs}, outputs)
+    body = AE.emit_c(d, {s: str(s) for s in vs}, outputs, ccode=_ccode)
     args = list(vs) + params_syms
-    decl = ", ".join(f"double {s}" for s in args)
+    decl = ", ".join(f"double {_san(str(s))}" for s in args)
     src = ("#include <math.h>\n#ifndef M_PI\n#define M_PI 3.14159265358979323846\n"
            "#endif\n"
            "static inline double xc_expm1(double x){return expm1(x);}\n"
