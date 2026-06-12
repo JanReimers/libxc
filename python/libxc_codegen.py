@@ -837,7 +837,7 @@ def helper(func):
                 slot["zero"] = True                  # pure exchange -> gone
                 return slot
         h = Helper(func.__name__ + ("" if on else "_rest"),
-                   arg_syms, expr, max_order=4)
+                   arg_syms, expr, max_order=_GEN_MAX_ORDER)
         h._needs_params = any(
             isinstance(s, sp.Symbol)
             and (s.name.startswith("params_a_") or s.name == "params")
@@ -2733,8 +2733,9 @@ _MISSING = object()
 
 def _compile_module_inner(mod, output_path, max_order, spin_density,
                           type_str, params_struct, split, dim):
-    global _MODULE_HAS_EXCHANGE
+    global _MODULE_HAS_EXCHANGE, _GEN_MAX_ORDER
     _MODULE_HAS_EXCHANGE = False
+    _GEN_MAX_ORDER = max_order
     # Per-functional helpers. Resolve every helper now that the module
     # and all its $includes have finished loading, so each name in a
     # helper body binds to its final (possibly overridden) definition.
@@ -3035,6 +3036,15 @@ _EMIT_EXCHANGE = True
 # helpers can be reused without the costly per-helper re-eval + structural
 # compare -- see the _resolve_flag short-circuit.
 _MODULE_HAS_EXCHANGE = False
+
+# Highest derivative order the current module is being generated to. A helper's
+# derivative table is eagerly built to this order at construction; the
+# _helper_order_map fixpoint then tops up (incrementally) any helper that a
+# nesting chain needs beyond it. Hardcoding order 4 here forced every helper to
+# be differentiated four orders deep even for an order-1 (exc+vxc) build -- the
+# dominant cost for helper-heavy correlation functionals. Set per module in
+# _compile_module_inner.
+_GEN_MAX_ORDER = 4
 
 
 def _make_splittable(fn):
