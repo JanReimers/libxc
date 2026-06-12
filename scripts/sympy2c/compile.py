@@ -88,8 +88,11 @@ def compile_one(name, output=None, spin_density=True, maxorder=1, use_ad=False):
         if gen is None:
             raise NotImplementedError(
                 f"--ad: the AD engine does not yet support family '{family}'")
+        # Generate fully BEFORE opening the file, so a generation failure leaves
+        # the existing .c untouched instead of truncating it to an empty file.
+        text = gen(name, maxorder)
         with open(output, "w") as fh:
-            fh.write(gen(name, maxorder))
+            fh.write(text)
         note = f"  [capped at order {cap}]" if capped else ""
         print(f"wrote {output} ({time.perf_counter() - t0:.1f}s) [AD]{note}")
         return
