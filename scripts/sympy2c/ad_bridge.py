@@ -79,6 +79,17 @@ def _assemble(mod, fam):
         f = mod.f(rs, z, sp.sqrt(st) / nt ** eg,
                   sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg)
         return f, [na, nb, gaa, gab, gbb]
+    if fam == "mgga_exc":
+        ek = sp.Rational(5, 3)
+        gaa, gbb = sp.symbols("gaa gbb", positive=True)
+        gab = sp.Symbol("gab")
+        la, lb = sp.symbols("la lb")
+        ta, tb = sp.symbols("ta tb", positive=True)
+        st = gaa + 2 * gab + gbb
+        f = mod.f(rs, z, sp.sqrt(st) / nt ** eg,
+                  sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg,
+                  la / na ** ek, lb / nb ** ek, ta / na ** ek, tb / nb ** ek)
+        return f, [na, nb, gaa, gab, gbb, la, lb, ta, tb]
     raise NotImplementedError(f"family {fam} not yet bridged")
 
 
@@ -90,6 +101,14 @@ def _funcs_for(expr):
         funcs[heads["my_piecewise3"]] = (
             lambda d, e, s, idx, m, rec:
             AE.jet_piecewise3(d, e.args[0], rec(e.args[1]), rec(e.args[2]), idx))
+    if "my_piecewise5" in heads:
+        # t1 if c1 else (t2 if c2 else e) -- nested selects.
+        funcs[heads["my_piecewise5"]] = (
+            lambda d, e, s, idx, m, rec:
+            AE.jet_piecewise3(
+                d, e.args[0], rec(e.args[1]),
+                AE.jet_piecewise3(d, e.args[2], rec(e.args[3]), rec(e.args[4]), idx),
+                idx))
     for nm, rule in (("xc_expm1", AE.jet_expm1), ("xc_log1p", AE.jet_log1p)):
         if nm in heads:
             funcs[heads[nm]] = (lambda d, e, s, idx, m, rec, _r=rule:
@@ -134,9 +153,9 @@ def validate(name, order, point=None, params=None):
         else:
             param_env[s] = random.Random(str(s)).uniform(0.2, 0.9)
     if point is None:
-        point = {vs[0]: 0.7, vs[1]: 0.4}
-        for extra, v in zip(vs[2:], (0.3, 0.1, 0.2)):
-            point[extra] = v
+        defaults = {"na": 0.7, "nb": 0.4, "gaa": 0.3, "gbb": 0.2, "gab": 0.1,
+                    "la": 0.05, "lb": 0.03, "ta": 0.9, "tb": 0.6}
+        point = {s: defaults.get(str(s), 0.5) for s in vs}
     full = {**point, **param_env}
 
     t0 = time.perf_counter()
