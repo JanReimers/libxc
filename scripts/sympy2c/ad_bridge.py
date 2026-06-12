@@ -191,7 +191,78 @@ def validate(name, order, point=None, params=None):
     return err
 
 
+def _param_env(fx, vs, params=None):
+    import random
+    pvals = {"params_a_alpha": 1.8, "params_a_omega": 4.5,
+             "params_a_beta": 0.06672455, "params_a_gamma": 0.031091,
+             "zeta_threshold": 1e-12, "dens_threshold": 1e-12, **(params or {})}
+    env = {}
+    for s in fx.free_symbols:
+        if s in vs:
+            continue
+        env[s] = pvals.get(str(s)) or random.Random(str(s)).uniform(0.2, 0.9)
+    return env
+
+
+def _default_point(vs):
+    defaults = {"na": 0.7, "nb": 0.4, "gaa": 0.3, "gbb": 0.2, "gab": 0.1,
+                "la": 0.05, "lb": 0.03, "ta": 0.9, "tb": 0.6}
+    return {s: defaults.get(str(s), 0.5) for s in vs}
+
+
+def emit_check(name, order, params=None):
+    """Emit C for every order-<=`order` partial, compile it, and check the
+    compiled output against the engine's own evaluation (which validate() has
+    in turn checked against sp.diff). Confirms emit_c is correct on the real
+    functional's constructs. Restricted to scalar-parameter functionals."""
+    import ctypes
+    import os as _os
+    import subprocess
+    import tempfile
+    from math import factorial, prod
+    d, J, idx, vs, fx = build(name, order)
+    params_syms = sorted((s for s in fx.free_symbols if s not in vs), key=str)
+    if any("[" in str(s) for s in params_syms):
+        raise NotImplementedError(f"{name} has array parameters")
+    penv = _param_env(fx, vs, params)
+    point = _default_point(vs)
+
+    outputs = [(f"out[{k}]", d.cmul(prod(factorial(t) for t in a), J.get(a)))
+               for k, a in enumerate(idx)]
+    body = AE.emit_c(d, {s: str(s) for s in vs}, outputs)
+    args = list(vs) + params_syms
+    decl = ", ".join(f"double {s}" for s in args)
+    src = ("#include <math.h>\n#ifndef M_PI\n#define M_PI 3.14159265358979323846\n"
+           "#endif\n"
+           "static inline double xc_expm1(double x){return expm1(x);}\n"
+           "static inline double xc_log1p(double x){return log1p(x);}\n"
+           "void k(" + decl + ", double* out) {\n" + body + "\n}\n")
+
+    with tempfile.TemporaryDirectory() as td:
+        cp, so = _os.path.join(td, "k.c"), _os.path.join(td, "k.so")
+        with open(cp, "w") as fh:
+            fh.write(src)
+        subprocess.run(["gcc", "-shared", "-fPIC", "-O2", "-o", so, cp, "-lm"],
+                       check=True)
+        lib = ctypes.CDLL(so)
+        lib.k.argtypes = [ctypes.c_double] * len(args) + [ctypes.POINTER(ctypes.c_double)]
+        cargs = [point[s] for s in vs] + [penv[s] for s in params_syms]
+        out = (ctypes.c_double * len(idx))()
+        lib.k(*cargs, out)
+
+    val = d.evaluate(point, penv)
+    err = max(abs(out[k] - prod(factorial(t) for t in a) * val[J.get(a)])
+              / (abs(prod(factorial(t) for t in a) * val[J.get(a)]) + 1e-12)
+              for k, a in enumerate(idx))
+    print(f"{name} order {order}: emit+compile {len(idx)} partials, "
+          f"{len(src.splitlines())} lines C, compiled-vs-engine maxrelerr={err:.2e}  "
+          f"{'PASS' if err < 1e-9 else 'FAIL'}")
+    return err
+
+
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else "gga_c_zvpbeint"
     order = int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    sys.exit(0 if validate(name, order) < 1e-9 else 1)
+    mode = sys.argv[3] if len(sys.argv) > 3 else "validate"
+    fn = emit_check if mode == "emit" else validate
+    sys.exit(0 if fn(name, order) < 1e-9 else 1)
