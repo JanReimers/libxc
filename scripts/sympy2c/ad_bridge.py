@@ -191,6 +191,32 @@ def validate(name, order, point=None, params=None):
     return err
 
 
+# libxc input-array names for the engine's variable symbols.
+_LIBXC_VAR_MAP = {"na": "rho[0]", "nb": "rho[1]",
+                  "gaa": "sigma[0]", "gab": "sigma[1]", "gbb": "sigma[2]",
+                  "la": "lapl[0]", "lb": "lapl[1]", "ta": "tau[0]", "tb": "tau[1]"}
+
+
+def emit_libxc_body(name, order):
+    """Emit the engine's straight-line DAG as libxc-style C using the production
+    _ParamPrefixPrinter: params_a_* -> params->member[i], variables -> rho[]/
+    sigma[]/lapl[]/tau[], n/3 powers -> POW_1_3/M_CBRT*, thresholds -> p->...,
+    my_piecewise3/m_max via LibxcCPrinter. Returns (body, idx).
+
+    Proves the DAG -> production-C path (resolves the my_piecewise3-in-condition
+    case generic sp.ccode cannot print). Remaining for a drop-in .c: AD the
+    energy density n_total*f rather than f, map each partial to its libxc out[]
+    field (zk/vrho/vsigma/...), split into unpol/pol kernels, and wrap with the
+    #ifndef XC_DONT_COMPILE_* order guards and the work_*.c kernel signature."""
+    from math import factorial, prod
+    pr = L._ParamPrefixPrinter(extra_symbol_map=_LIBXC_VAR_MAP)
+    d, J, idx, vs, fx = build(name, order)
+    leaf_names = {s: pr.doprint(s) for s in vs}
+    outputs = [(f"out[{k}]", d.cmul(prod(factorial(t) for t in a), J.get(a)))
+               for k, a in enumerate(idx)]
+    return AE.emit_c(d, leaf_names, outputs, ccode=pr.doprint), idx
+
+
 def _param_env(fx, vs, params=None):
     import random
     pvals = {"params_a_alpha": 1.8, "params_a_omega": 4.5,
