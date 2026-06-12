@@ -221,6 +221,25 @@ class LibxcCPrinter(C99CodePrinter):
     def _print_Symbol(self, expr):
         return self.symbol_map.get(expr.name, expr.name)
 
+    @staticmethod
+    def _is_enclosed(s):
+        """True if s is wrapped in one balanced outer paren pair, i.e. the '('
+        at position 0 matches the ')' at the end. A bare `s.startswith("(")` is
+        NOT enough: `(1/2)*x + 1/2` starts with '(' (its first factor) yet is an
+        unenclosed Add, so multiplying it by a POW_1_3 chain without wrapping
+        binds only the trailing term -- the SCAN alpha-indicator bug."""
+        if not (s.startswith("(") and s.endswith(")")):
+            return False
+        depth = 0
+        for i, c in enumerate(s):
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    return i == len(s) - 1
+        return False
+
     def _print_Pow(self, expr):
         base, exp = expr.base, expr.exp
         # Recognize special bases
@@ -254,7 +273,7 @@ class LibxcCPrinter(C99CodePrinter):
                              and " " not in inner
                              and inner.split("[", 1)[0] in
                              ("rho", "sigma", "lapl", "tau"))
-            if (inner.isidentifier() or inner.startswith("(")
+            if (inner.isidentifier() or self._is_enclosed(inner)
                     or inner.startswith("POW_1_3(")
                     or inner.startswith("M_")
                     or atomic_access):
@@ -281,7 +300,7 @@ class LibxcCPrinter(C99CodePrinter):
         # Integer powers: x^2 -> (x*x), x^3 -> (x*x*x), small only
         if exp.is_Integer and 0 < int(exp) <= 4:
             inner = self._print(base)
-            if not (inner.isidentifier() or inner.startswith("(")
+            if not (inner.isidentifier() or self._is_enclosed(inner)
                     or inner.startswith("POW_1_3(") or inner.startswith("M_")
                     or (inner.endswith("]") and inner.count("[") == 1
                         and " " not in inner and inner.split("[", 1)[0]
@@ -290,7 +309,7 @@ class LibxcCPrinter(C99CodePrinter):
             return "(" + " * ".join([inner] * int(exp)) + ")"
         if exp.is_Integer and -4 <= int(exp) < 0:
             inner = self._print(base)
-            if not (inner.isidentifier() or inner.startswith("(")
+            if not (inner.isidentifier() or self._is_enclosed(inner)
                     or inner.startswith("POW_1_3(") or inner.startswith("M_")
                     or (inner.endswith("]") and inner.count("[") == 1
                         and " " not in inner and inner.split("[", 1)[0]

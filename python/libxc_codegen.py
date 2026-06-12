@@ -110,7 +110,24 @@ def n_total(rs):
     return (RS_FACTOR / rs) ** DIMENSIONS
 
 
+# When set (by ad_bridge) to (zsym, n_up, n_dn), n_spin returns the caller's
+# raw spin density for the two channels z = +zsym / -zsym instead of the
+# (1 +/- z)*nt/2 reconstruction. At full polarization the reconstruction's
+# 1 +/- z cancels catastrophically (z ~ +/-1), so the empty-channel screen
+# n_spin <= dens_threshold can miss; screening on the raw channel density is
+# exact. Legacy generation never sets this (it passes z as an expression, not
+# the marker symbol), so its behaviour is unchanged.
+_NSPIN_OVERRIDE = None
+
+
 def n_spin(rs, z):
+    ov = _NSPIN_OVERRIDE
+    if ov is not None:
+        zsym, n_up, n_dn = ov
+        if z == zsym:
+            return n_up
+        if z == -zsym:
+            return n_dn
     return (1 + z) * n_total(rs) / 2
 
 

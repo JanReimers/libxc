@@ -63,6 +63,65 @@ def _inline(expr):
     return expr.xreplace(reps)
 
 
+def _fold_const_piecewise(expr):
+    """Collapse my_piecewise3/5 whose branch conditions are decided solely by the
+    thresholds. zeta_threshold and dens_threshold are always in (0, 1), so a
+    condition like `1 <= zeta_threshold` is constant-False and the piecewise is
+    just its else branch -- but the generator carries the thresholds as opaque
+    symbols, so without this the whole (e.g. unpol z=0) `opz_pow_n(z_thr(0))`
+    tree is emitted as an inlined symbolic 'constant' and duplicated at every
+    use. We decide a condition only when (a) it depends on no non-threshold
+    variable and (b) it agrees at both ends of (0, 1) -- sound for the
+    monotone-in-threshold relationals these screens use -- so density/zeta
+    screens that genuinely depend on rho stay intact. Bottom-up so nested
+    clamps (z_thr inside opz_pow_n) fold before their parent's condition."""
+    thr = [s for s in expr.free_symbols if "threshold" in getattr(s, "name", "")]
+    if not thr:
+        return expr
+    lo = {s: sp.Float("1e-300") for s in thr}
+    hi = {s: sp.Float(1) - sp.Float("1e-12") for s in thr}
+    mp = {}
+    for f in expr.atoms(sp.Function):
+        n = type(f).__name__
+        if n in ("my_piecewise3", "my_piecewise5"):
+            mp[n] = type(f)
+
+    def decide(cond):
+        if not hasattr(cond, "free_symbols"):
+            return None
+        if any("threshold" not in getattr(s, "name", "") for s in cond.free_symbols):
+            return None
+        a, b = cond.subs(lo), cond.subs(hi)
+        if a == sp.true and b == sp.true:
+            return True
+        if a == sp.false and b == sp.false:
+            return False
+        return None
+
+    def rec(e):
+        if not e.args:
+            return e
+        e = e.func(*[rec(a) for a in e.args])
+        if e.func is mp.get("my_piecewise3"):
+            cond, t, f = e.args
+            d = decide(cond)
+            return t if d is True else f if d is False else e
+        if e.func is mp.get("my_piecewise5"):
+            c1, x1, c2, x2, x3 = e.args
+            d1 = decide(c1)
+            if d1 is True:
+                return x1
+            if d1 is False:
+                d2 = decide(c2)
+                if d2 is True:
+                    return x2
+                if d2 is False:
+                    return x3
+        return e
+
+    return rec(expr)
+
+
 def _assemble(mod, fam):
     """Return (f_expr, libxc_variable_symbols), spin-polarised."""
     eg = sp.Rational(4, 3)
@@ -124,7 +183,7 @@ def build(name, order):
     mod, fam = _load(name)
     _resolve(mod, order)
     f, vs = _assemble(mod, fam)
-    fx = _inline(f)
+    fx = _fold_const_piecewise(_inline(f))
     funcs, _ = _funcs_for(fx)
     idx = AE.multi_indices(len(vs), order)
     d = AE.DAG()
@@ -204,6 +263,22 @@ _GUARD = {0: "XC_DONT_COMPILE_EXC", 1: "XC_DONT_COMPILE_VXC",
           4: "XC_DONT_COMPILE_LXC"}
 
 
+def _clean_screen(na, nb, nt, build):
+    """Call build(z) with z passed as a marker symbol so the separable
+    exchange/kinetic empty-channel screen (libxc_codegen.n_spin) binds to the
+    raw spin densities na, nb -- exact -- instead of the (1 +/- z)*nt/2
+    reconstruction, which cancels catastrophically at full polarization (z ~
+    +/-1) and lets the screen miss (NaN/overflow in the unscreened singular
+    branch). The real z = (na - nb)/nt is then substituted everywhere else."""
+    z = sp.Symbol("_z_screen_marker", real=True)
+    L._NSPIN_OVERRIDE = (z, na, nb)
+    try:
+        f = build(z)
+    finally:
+        L._NSPIN_OVERRIDE = None
+    return f.subs(z, (na - nb) / nt)
+
+
 def _assemble_lda(mod, spin):
     na = sp.Symbol("na", positive=True)
     if spin == "unpol":
@@ -211,7 +286,9 @@ def _assemble_lda(mod, spin):
         return mod.f(rs, sp.S.Zero), [na], na
     nb = sp.Symbol("nb", positive=True)
     nt = na + nb
-    return mod.f(L.RS_FACTOR / nt ** sp.Rational(1, 3), (na - nb) / nt), [na, nb], nt
+    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    f = _clean_screen(na, nb, nt, lambda z: mod.f(rs, z))
+    return f, [na, nb], nt
 
 
 def generate_lda(name, max_order):
@@ -233,7 +310,7 @@ def generate_lda(name, max_order):
            f"#define MAPLE2C_FLAGS ({' | '.join(ihave[:max_order + 1])})"]
     for spin in ("unpol", "pol"):
         f, vs, nt = _assemble_lda(mod, spin)
-        fx = _inline(f)
+        fx = _fold_const_piecewise(_inline(f))
         funcs, _ = _funcs_for(fx)
         n = len(vs)
         idx = AE.multi_indices(n, max_order)
@@ -292,8 +369,9 @@ def _assemble_gga_spin(mod, spin):
     gab = sp.Symbol("gab")
     nt = na + nb
     rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
-    f = mod.f(rs, (na - nb) / nt, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
-              sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg)
+    f = _clean_screen(na, nb, nt, lambda z: mod.f(
+        rs, z, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
+        sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg))
     return f, [na, nb], [gaa, gab, gbb], nt
 
 
@@ -317,7 +395,7 @@ def generate_gga(name, max_order):
         f, rho_s, sig_s, nt = _assemble_gga_spin(mod, spin)
         vs = rho_s + sig_s
         n_rho, n_sigma, n = len(rho_s), len(sig_s), len(rho_s) + len(sig_s)
-        fx = _inline(f)
+        fx = _fold_const_piecewise(_inline(f))
         funcs, _ = _funcs_for(fx)
         idx = AE.multi_indices(n, max_order)
         d = AE.DAG()
@@ -386,9 +464,10 @@ def _assemble_mgga_spin(mod, spin):
     ta, tb = sp.symbols("ta tb", positive=True)
     nt = na + nb
     rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
-    f = mod.f(rs, (na - nb) / nt, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
-              sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg,
-              la / na ** ek, lb / nb ** ek, ta / na ** ek, tb / nb ** ek)
+    f = _clean_screen(na, nb, nt, lambda z: mod.f(
+        rs, z, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
+        sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg,
+        la / na ** ek, lb / nb ** ek, ta / na ** ek, tb / nb ** ek))
     return f, [na, nb], [gaa, gab, gbb], [la, lb], [ta, tb], nt
 
 
@@ -418,7 +497,7 @@ def generate_mgga(name, max_order):
         for g in groups:
             offs.append(offs[-1] + len(g))
         n = len(vs)
-        fx = _inline(f)
+        fx = _fold_const_piecewise(_inline(f))
         funcs, _ = _funcs_for(fx)
         idx = AE.multi_indices(n, max_order)
         d = AE.DAG()
