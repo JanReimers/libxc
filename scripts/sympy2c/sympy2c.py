@@ -243,16 +243,24 @@ class LibxcCPrinter(C99CodePrinter):
         if exp.is_Rational and exp.q == 3:
             p = int(exp.p)
             inner = self._print(base)
-            # If base is not atomic (e.g. "z + 0.1e1"), parenthesize it so
-            # the surrounding multiplication doesn't bind the wrong way.
-            if not (inner.isidentifier() or inner.startswith("(")
+            # If base is not atomic (e.g. "z + 0.1e1"), parenthesize it so the
+            # surrounding multiplication in the POW_1_3 chain doesn't bind the
+            # wrong way. A *bare* array element (rho[0], sigma[2], ...) is
+            # atomic, but a COMPOUND expression that merely starts with rho[ --
+            # e.g. the total density "rho[0] + rho[1]", which arises when the
+            # input variables are inlined rather than read into named locals --
+            # is not, and must be parenthesized.
+            atomic_access = (inner.endswith("]") and inner.count("[") == 1
+                             and " " not in inner
+                             and inner.split("[", 1)[0] in
+                             ("rho", "sigma", "lapl", "tau"))
+            if (inner.isidentifier() or inner.startswith("(")
                     or inner.startswith("POW_1_3(")
                     or inner.startswith("M_")
-                    or inner.startswith("rho[")
-                    or inner.startswith("sigma[")):
-                inner_paren = f"({inner})"
-            else:
+                    or atomic_access):
                 inner_paren = inner
+            else:
+                inner_paren = f"({inner})"
             if p == 0:
                 return "0.1e1"
             sign = ""
