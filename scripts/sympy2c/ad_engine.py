@@ -195,6 +195,16 @@ class DAG:
                 val[i] = math.atanh(val[self.l[i]])
             elif o == "x_minus_log1p":
                 val[i] = val[self.l[i]] - math.log1p(val[self.l[i]])
+            elif o == "sin":
+                val[i] = math.sin(val[self.l[i]])
+            elif o == "cos":
+                val[i] = math.cos(val[self.l[i]])
+            elif o == "sinh":
+                val[i] = math.sinh(val[self.l[i]])
+            elif o == "cosh":
+                val[i] = math.cosh(val[self.l[i]])
+            elif o == "atan2":
+                val[i] = math.atan2(val[self.l[i]], val[self.r[i]])
             else:
                 raise ValueError(f"eval: unknown op {o}")
         return val
@@ -467,6 +477,60 @@ def jet_x_minus_log1p(d, U, idx):
     return _chain(d, U, P, d.unary("x_minus_log1p", U.get((0,) * n)), idx)
 
 
+def _jet_circ(d, U, idx, s0, c0, c_sign):
+    """Coupled pair S,C with S' = C*u' and C' = c_sign*S*u'. Built together in
+    increasing order (each coefficient uses only lower-order ones).
+      sin/cos:  S=sin, C=cos, c_sign=-1
+      sinh/cosh: S=sinh, C=cosh, c_sign=+1"""
+    n = len(idx[0])
+    z = (0,) * n
+    S, C = Jet(d), Jet(d)
+    S.put(z, s0)
+    C.put(z, c0)
+    for a in idx:
+        if sum(a) == 0:
+            continue
+        i = _first_nonzero(a)
+        rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+        ss = cc = d.ZERO
+        for b in itertools.product(*rng):
+            coeff = a[i] - b[i]
+            ss = d.add(ss, d.cmul(coeff, d.mul(C.get(b), U.get(_sub(a, b)))))
+            cc = d.add(cc, d.cmul(coeff, d.mul(S.get(b), U.get(_sub(a, b)))))
+        S.put(a, d.cmul(Fraction(1, a[i]), ss))
+        C.put(a, d.cmul(Fraction(c_sign, a[i]), cc))
+    return S, C
+
+
+def jet_sin(d, U, idx):
+    z = (0,) * len(idx[0])
+    return _jet_circ(d, U, idx, d.unary("sin", U.get(z)),
+                     d.unary("cos", U.get(z)), -1)[0]
+
+
+def jet_cos(d, U, idx):
+    z = (0,) * len(idx[0])
+    return _jet_circ(d, U, idx, d.unary("sin", U.get(z)),
+                     d.unary("cos", U.get(z)), -1)[1]
+
+
+def jet_cosh(d, U, idx):
+    z = (0,) * len(idx[0])
+    return _jet_circ(d, U, idx, d.unary("sinh", U.get(z)),
+                     d.unary("cosh", U.get(z)), 1)[1]
+
+
+def jet_atan2(d, Y, X, idx):
+    """w = atan2(y, x): derivatives equal those of atan(y/x) (the quadrant
+    offset is locally constant); only the value coefficient takes the
+    correct-quadrant atan2."""
+    z = (0,) * len(idx[0])
+    ratio = jet_mul(d, Y, jet_powc(d, X, sp.Integer(-1), idx), idx)
+    W = jet_atan(d, ratio, idx)
+    W.c[z] = d._node("atan2", Y.get(z), X.get(z))
+    return W
+
+
 def jet_piecewise3(d, cond, T, E, idx):
     """my_piecewise3(cond, then, else): termwise branch select per coefficient,
     the condition frozen (not differentiated)."""
@@ -489,6 +553,9 @@ _UNARY_JETS = {
     sp.atan: jet_atan,
     sp.asinh: jet_asinh,
     sp.atanh: jet_atanh,
+    sp.sin: jet_sin,
+    sp.cos: jet_cos,
+    sp.cosh: jet_cosh,
 }
 
 
@@ -529,6 +596,8 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
             J = recur(sp.exp(e * sp.log(base)))
     elif expr.func in funcs:
         J = funcs[expr.func](d, expr, syms, idx, memo, recur)
+    elif expr.func is sp.atan2:                # 2-argument atan2(y, x)
+        J = jet_atan2(d, recur(expr.args[0]), recur(expr.args[1]), idx)
     elif expr.func in _UNARY_JETS:
         J = _UNARY_JETS[expr.func](d, recur(expr.args[0]), idx)
     else:
@@ -553,7 +622,8 @@ def derivatives(expr, syms, order):
 _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p",
             "tanh": "tanh", "erf": "erf", "erfc": "erfc",
             "atan": "atan", "asinh": "xc_asinh", "atanh": "xc_atanh",
-            "x_minus_log1p": "xc_x_minus_log1p"}
+            "x_minus_log1p": "xc_x_minus_log1p",
+            "sin": "sin", "cos": "cos", "sinh": "sinh", "cosh": "cosh"}
 
 
 def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
@@ -602,6 +672,8 @@ def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
             rhs = f"pow({ref(dag.l[i])}, {ccode(dag.k[i])})"
         elif o in _C_UNARY:
             rhs = f"{_C_UNARY[o]}({ref(dag.l[i])})"
+        elif o == "atan2":
+            rhs = f"atan2({ref(dag.l[i])}, {ref(dag.r[i])})"
         elif o == "select":
             rhs = f"(({ccode(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
         else:
@@ -630,6 +702,10 @@ def _selftest():
         ("atan(x*y+x)", sp.atan(x * y + x), [x, y]),
         ("asinh(x*y+y**2)", sp.asinh(x * y + y**2), [x, y]),
         ("atanh(x*y/3)", sp.atanh(x * y / 3), [x, y]),
+        ("sin(x*y+x)", sp.sin(x * y + x), [x, y]),
+        ("cos(x**2+y)", sp.cos(x**2 + y), [x, y]),
+        ("cosh(x*y)", sp.cosh(x * y), [x, y]),
+        ("atan2(x+y,x*y+1)", sp.atan2(x + y, x * y + 1), [x, y]),
         ("expm1(-x*y)", sp.exp(-x * y) - 1, [x, y]),          # value via expm1 rule below
         ("log1p(x+y**2)", sp.log(1 + x + y**2), [x, y]),
         ("nested 4-var",
