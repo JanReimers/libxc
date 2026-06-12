@@ -193,6 +193,8 @@ class DAG:
                 val[i] = math.asinh(val[self.l[i]])
             elif o == "atanh":
                 val[i] = math.atanh(val[self.l[i]])
+            elif o == "x_minus_log1p":
+                val[i] = val[self.l[i]] - math.log1p(val[self.l[i]])
             else:
                 raise ValueError(f"eval: unknown op {o}")
         return val
@@ -457,6 +459,14 @@ def jet_atanh(d, U, idx):
     return _chain(d, U, P, d.unary("atanh", U.get((0,) * len(idx[0]))), idx)
 
 
+def jet_x_minus_log1p(d, U, idx):
+    """w = u - log1p(u): df/du = u/(1+u); value uses the cancellation-free form."""
+    n = len(idx[0])
+    inv = jet_powc(d, jet_add(d, jet_const(d, 1, n), U, idx), sp.Integer(-1), idx)
+    P = jet_mul(d, U, inv, idx)
+    return _chain(d, U, P, d.unary("x_minus_log1p", U.get((0,) * n)), idx)
+
+
 def jet_piecewise3(d, cond, T, E, idx):
     """my_piecewise3(cond, then, else): termwise branch select per coefficient,
     the condition frozen (not differentiated)."""
@@ -542,7 +552,8 @@ def derivatives(expr, syms, order):
 # ---------------------------------------------------------------------------
 _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p",
             "tanh": "tanh", "erf": "erf", "erfc": "erfc",
-            "atan": "atan", "asinh": "xc_asinh", "atanh": "xc_atanh"}
+            "atan": "atan", "asinh": "xc_asinh", "atanh": "xc_atanh",
+            "x_minus_log1p": "xc_x_minus_log1p"}
 
 
 def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):

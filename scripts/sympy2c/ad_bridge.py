@@ -110,7 +110,8 @@ def _funcs_for(expr):
                 AE.jet_piecewise3(d, e.args[2], rec(e.args[3]), rec(e.args[4]), idx),
                 idx))
     for nm, rule in (("xc_expm1", AE.jet_expm1), ("xc_log1p", AE.jet_log1p),
-                     ("xc_asinh", AE.jet_asinh), ("xc_atanh", AE.jet_atanh)):
+                     ("xc_asinh", AE.jet_asinh), ("xc_atanh", AE.jet_atanh),
+                     ("xc_x_minus_log1p", AE.jet_x_minus_log1p)):
         if nm in heads:
             funcs[heads[nm]] = (lambda d, e, s, idx, m, rec, _r=rule:
                                 _r(d, rec(e.args[0]), idx))
