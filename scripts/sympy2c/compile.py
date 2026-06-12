@@ -68,7 +68,7 @@ _ORDER_CAPS = {
 }
 
 
-def compile_one(name, output=None, spin_density=True, maxorder=1):
+def compile_one(name, output=None, spin_density=True, maxorder=1, use_ad=False):
     cap = _ORDER_CAPS.get(name)
     capped = cap is not None and cap < maxorder
     if capped:
@@ -76,8 +76,24 @@ def compile_one(name, output=None, spin_density=True, maxorder=1):
     family, src = _find_math_file(name)
     if output is None:
         output = os.path.join(_REPO, "src", "maple2c", family, f"{name}.c")
-    mod = _import_math(src, name)
     t0 = time.perf_counter()
+    if use_ad:
+        # Hash-consed DAG Taylor-mode AD path (scripts/sympy2c/ad_bridge.py).
+        # Supported for the exc-defined LDA/GGA/MGGA families; other families
+        # (vxc-direct, hybrids, deorbitalized) still need the legacy path.
+        import ad_bridge
+        gen = {"lda_exc": ad_bridge.generate_lda,
+               "gga_exc": ad_bridge.generate_gga,
+               "mgga_exc": ad_bridge.generate_mgga}.get(family)
+        if gen is None:
+            raise NotImplementedError(
+                f"--ad: the AD engine does not yet support family '{family}'")
+        with open(output, "w") as fh:
+            fh.write(gen(name, maxorder))
+        note = f"  [capped at order {cap}]" if capped else ""
+        print(f"wrote {output} ({time.perf_counter() - t0:.1f}s) [AD]{note}")
+        return
+    mod = _import_math(src, name)
     libxc_codegen.compile_module(mod, output, max_order=maxorder,
                                  spin_density=spin_density)
     note = f"  [capped at order {cap}]" if capped else ""
@@ -95,7 +111,8 @@ def write_deorbitalize(order):
         gen_deorbitalize.write(order, fh)
 
 
-def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
+def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
+                use_ad=False):
     """Regenerate every functional in parallel.
 
     Each functional is compiled in its own subprocess, up to `jobs` at a
@@ -134,6 +151,8 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None):
                    "--maxorder", str(maxorder)]
             if not spin_density:
                 cmd.append("--no-spin-density")
+            if use_ad:
+                cmd.append("--ad")
         t0 = time.perf_counter()
         try:
             r = subprocess.run(cmd, capture_output=True, text=True,
@@ -199,6 +218,11 @@ def main():
     ap.add_argument("--deorbitalize", type=int, default=None,
                     help="regenerate one src/maple2c/deorbitalize_N.c "
                          "(used internally by --all's parallel pool)")
+    ap.add_argument("--ad", action="store_true",
+                    help="use the hash-consed DAG Taylor-mode AD engine "
+                         "(ad_bridge) instead of the legacy sp.diff path; "
+                         "currently supports the exc-defined LDA/GGA/MGGA "
+                         "families")
     args = ap.parse_args()
 
     if args.deorbitalize is not None:
@@ -207,10 +231,11 @@ def main():
 
     if args.all:
         compile_all(spin_density=args.spin_density, maxorder=args.maxorder,
-                    jobs=args.jobs, timeout=(args.timeout or None))
+                    jobs=args.jobs, timeout=(args.timeout or None),
+                    use_ad=args.ad)
     elif args.name:
         compile_one(args.name, args.output, spin_density=args.spin_density,
-                    maxorder=args.maxorder)
+                    maxorder=args.maxorder, use_ad=args.ad)
     else:
         ap.error("specify a name or --all")
 
