@@ -282,19 +282,19 @@ class LibxcCPrinter(C99CodePrinter):
         if exp.is_Integer and 0 < int(exp) <= 4:
             inner = self._print(base)
             if not (inner.isidentifier() or inner.startswith("(")
-                    or inner.startswith("POW_1_3(")
-                    or inner.startswith("M_")
-                    or inner.startswith("rho[")
-                    or inner.startswith("sigma[")):
+                    or inner.startswith("POW_1_3(") or inner.startswith("M_")
+                    or (inner.endswith("]") and inner.count("[") == 1
+                        and " " not in inner and inner.split("[", 1)[0]
+                        in ("rho", "sigma", "lapl", "tau"))):
                 inner = f"({inner})"
             return "(" + " * ".join([inner] * int(exp)) + ")"
         if exp.is_Integer and -4 <= int(exp) < 0:
             inner = self._print(base)
             if not (inner.isidentifier() or inner.startswith("(")
-                    or inner.startswith("POW_1_3(")
-                    or inner.startswith("M_")
-                    or inner.startswith("rho[")
-                    or inner.startswith("sigma[")):
+                    or inner.startswith("POW_1_3(") or inner.startswith("M_")
+                    or (inner.endswith("]") and inner.count("[") == 1
+                        and " " not in inner and inner.split("[", 1)[0]
+                        in ("rho", "sigma", "lapl", "tau"))):
                 inner = f"({inner})"
             return "(0.1e1 / (" + " * ".join([inner] * (-int(exp))) + "))"
         return super()._print_Pow(expr)
