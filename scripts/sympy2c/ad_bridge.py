@@ -191,6 +191,87 @@ def validate(name, order, point=None, params=None):
     return err
 
 
+from itertools import combinations_with_replacement as _cwr
+
+_LDA_FIELD = {0: "zk", 1: "vrho", 2: "v2rho2", 3: "v3rho3", 4: "v4rho4"}
+_ORD = ["exc", "vxc", "fxc", "kxc", "lxc"]
+_FLAG = {0: "XC_FLAGS_HAVE_EXC", 1: "XC_FLAGS_HAVE_VXC", 2: "XC_FLAGS_HAVE_FXC",
+         3: "XC_FLAGS_HAVE_KXC", 4: "XC_FLAGS_HAVE_LXC"}
+_GUARD = {0: "XC_DONT_COMPILE_EXC", 1: "XC_DONT_COMPILE_VXC",
+          2: "XC_DONT_COMPILE_FXC", 3: "XC_DONT_COMPILE_KXC",
+          4: "XC_DONT_COMPILE_LXC"}
+
+
+def _assemble_lda(mod, spin):
+    na = sp.Symbol("na", positive=True)
+    if spin == "unpol":
+        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        return mod.f(rs, sp.S.Zero), [na], na
+    nb = sp.Symbol("nb", positive=True)
+    nt = na + nb
+    return mod.f(L.RS_FACTOR / nt ** sp.Rational(1, 3), (na - nb) / nt), [na, nb], nt
+
+
+def generate_lda(name, max_order):
+    """Emit a full src/maple2c LDA .c via the AD engine: func_<order>_<spin>
+    kernels that compute every output up to their order from one flat inlined
+    CSE'd DAG. zk = f; the potentials are derivatives of the energy density
+    n_total*f."""
+    from math import factorial, prod
+    mod, fam = _load(name)
+    if fam != "lda_exc":
+        raise ValueError("generate_lda is LDA-only")
+    pstruct = getattr(mod, "PARAMS_STRUCT", f"{name}_params")
+    _resolve(mod, max_order)
+    ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
+             "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
+    out = [f"/*\n  Generated from python/lda_exc/{name}.py via the AD engine\n"
+           f"  (scripts/sympy2c/ad_bridge.py generate_lda). Do not edit.\n*/\n\n"
+           f"#define maple2c_order {max_order}\n"
+           f"#define MAPLE2C_FLAGS ({' | '.join(ihave[:max_order + 1])})"]
+    for spin in ("unpol", "pol"):
+        f, vs, nt = _assemble_lda(mod, spin)
+        fx = _inline(f)
+        funcs, _ = _funcs_for(fx)
+        n = len(vs)
+        idx = AE.multi_indices(n, max_order)
+        d = AE.DAG()
+        memo = {}
+        fj = AE.to_jet(d, fx, vs, idx, memo, funcs)
+        nfj = AE.to_jet(d, nt * fx, vs, idx, memo, funcs)
+        pr = L._ParamPrefixPrinter(
+            extra_symbol_map={str(s): f"rho[{i}]" for i, s in enumerate(vs)})
+        leaf_names = {s: pr.doprint(s) for s in vs}
+        for T in range(max_order + 1):
+            named = []          # (cvar, node, field, comp, order)
+            for o in range(T + 1):
+                for j, combo in enumerate(_cwr(range(n), o)):
+                    a = [0] * n
+                    for c in combo:
+                        a[c] += 1
+                    a = tuple(a)
+                    node = (fj.get(a) if o == 0
+                            else d.cmul(prod(factorial(t) for t in a), nfj.get(a)))
+                    named.append((f"r{o}_{j}", node, _LDA_FIELD[o], j, o))
+            body = AE.emit_c(d, leaf_names,
+                             [(f"const double {cv}", nd) for cv, nd, *_ in named],
+                             ccode=pr.doprint)
+            assigns = "\n".join(
+                f"  if(out->{fld} != NULL && (p->info->flags & {_FLAG[o]}))\n"
+                f"    out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
+                for cv, _, fld, comp, o in named)
+            params_use = "" if "params->" in body else "  (void)params;\n"
+            out.append(
+                f"#ifndef {_GUARD[T]}\n"
+                "GPU_DEVICE_FUNCTION static inline void\n"
+                f"func_{_ORD[T]}_{spin}(const xc_func_type *p, size_t ip, "
+                "const double *rho, xc_lda_out_params *out)\n{\n"
+                f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
+                f"  params = ({pstruct} *)(p->params);\n{params_use}\n"
+                f"{body}\n\n{assigns}\n}}\n#endif")
+    return "\n\n".join(out) + "\n"
+
+
 # libxc input-array names for the engine's variable symbols.
 _LIBXC_VAR_MAP = {"na": "rho[0]", "nb": "rho[1]",
                   "gaa": "sigma[0]", "gab": "sigma[1]", "gbb": "sigma[2]",
