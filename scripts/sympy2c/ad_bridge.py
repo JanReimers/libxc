@@ -272,6 +272,90 @@ def generate_lda(name, max_order):
     return "\n\n".join(out) + "\n"
 
 
+def _assemble_gga_spin(mod, spin):
+    eg = sp.Rational(4, 3)
+    na = sp.Symbol("na", positive=True)
+    if spin == "unpol":
+        gaa = sp.Symbol("gaa", positive=True)
+        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        xt = sp.sqrt(gaa) / na ** eg
+        xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
+        return mod.f(rs, sp.S.Zero, xt, xs, xs), [na], [gaa], na
+    nb = sp.Symbol("nb", positive=True)
+    gaa, gbb = sp.symbols("gaa gbb", positive=True)
+    gab = sp.Symbol("gab")
+    nt = na + nb
+    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    f = mod.f(rs, (na - nb) / nt, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
+              sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg)
+    return f, [na, nb], [gaa, gab, gbb], nt
+
+
+def generate_gga(name, max_order):
+    """Emit a full src/maple2c GGA .c via the AD engine. Each derivative splits
+    into a rho-part and a sigma-part (GGA_FIELDS); zk = f, the rest are
+    derivatives of n_total*f, mapped to out-><field>[ip*dim+component]."""
+    from math import factorial, prod
+    mod, fam = _load(name)
+    if fam != "gga_exc":
+        raise ValueError("generate_gga is GGA-only")
+    pstruct = getattr(mod, "PARAMS_STRUCT", f"{name}_params")
+    _resolve(mod, max_order)
+    ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
+             "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
+    out = [f"/*\n  Generated from python/gga_exc/{name}.py via the AD engine\n"
+           f"  (scripts/sympy2c/ad_bridge.py generate_gga). Do not edit.\n*/\n\n"
+           f"#define maple2c_order {max_order}\n"
+           f"#define MAPLE2C_FLAGS ({' | '.join(ihave[:max_order + 1])})"]
+    for spin in ("unpol", "pol"):
+        f, rho_s, sig_s, nt = _assemble_gga_spin(mod, spin)
+        vs = rho_s + sig_s
+        n_rho, n_sigma, n = len(rho_s), len(sig_s), len(rho_s) + len(sig_s)
+        fx = _inline(f)
+        funcs, _ = _funcs_for(fx)
+        idx = AE.multi_indices(n, max_order)
+        d = AE.DAG()
+        memo = {}
+        fj = AE.to_jet(d, fx, vs, idx, memo, funcs)
+        nfj = AE.to_jet(d, nt * fx, vs, idx, memo, funcs)
+        smap = {str(rho_s[i]): f"rho[{i}]" for i in range(n_rho)}
+        smap.update({str(sig_s[j]): f"sigma[{j}]" for j in range(n_sigma)})
+        pr = L._ParamPrefixPrinter(extra_symbol_map=smap)
+        leaf_names = {s: pr.doprint(s) for s in vs}
+        for T in range(max_order + 1):
+            named = []          # (cvar, node, field, comp, order)
+            for o in range(T + 1):
+                for field, oR, oS in L.GGA_FIELDS[o]:
+                    for k, (ridx, sidx) in enumerate(
+                            L._mixed_partials([oR, oS], [n_rho, n_sigma])):
+                        a = [0] * n
+                        for i in ridx:
+                            a[i] += 1
+                        for j in sidx:
+                            a[n_rho + j] += 1
+                        a = tuple(a)
+                        node = (fj.get(a) if o == 0
+                                else d.cmul(prod(factorial(t) for t in a), nfj.get(a)))
+                        named.append((f"r{o}_{field}_{k}", node, field, k, o))
+            body = AE.emit_c(d, leaf_names,
+                             [(f"const double {cv}", nd) for cv, nd, *_ in named],
+                             ccode=pr.doprint)
+            assigns = "\n".join(
+                f"  if(out->{fld} != NULL && (p->info->flags & {_FLAG[o]}))\n"
+                f"    out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
+                for cv, _, fld, comp, o in named)
+            params_use = "" if "params->" in body else "  (void)params;\n"
+            out.append(
+                f"#ifndef {_GUARD[T]}\n"
+                "GPU_DEVICE_FUNCTION static inline void\n"
+                f"func_{_ORD[T]}_{spin}(const xc_func_type *p, size_t ip, "
+                "const double *rho, const double *sigma, xc_gga_out_params *out)\n{\n"
+                f"  {pstruct} *params;\n\n  assert(p->params != NULL);\n"
+                f"  params = ({pstruct} *)(p->params);\n{params_use}\n"
+                f"{body}\n\n{assigns}\n}}\n#endif")
+    return "\n\n".join(out) + "\n"
+
+
 # libxc input-array names for the engine's variable symbols.
 _LIBXC_VAR_MAP = {"na": "rho[0]", "nb": "rho[1]",
                   "gaa": "sigma[0]", "gab": "sigma[1]", "gbb": "sigma[2]",
