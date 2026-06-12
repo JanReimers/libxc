@@ -187,6 +187,12 @@ class DAG:
                 val[i] = math.erf(val[self.l[i]])
             elif o == "erfc":
                 val[i] = math.erfc(val[self.l[i]])
+            elif o == "atan":
+                val[i] = math.atan(val[self.l[i]])
+            elif o == "asinh":
+                val[i] = math.asinh(val[self.l[i]])
+            elif o == "atanh":
+                val[i] = math.atanh(val[self.l[i]])
             else:
                 raise ValueError(f"eval: unknown op {o}")
         return val
@@ -422,6 +428,35 @@ def jet_erf(d, U, idx, sign=1):
     return _chain(d, U, P, w0, idx)
 
 
+def _one_pm_u2(d, U, idx, sign):
+    """jet of 1 + sign*u^2."""
+    n = len(idx[0])
+    u2 = jet_mul(d, U, U, idx)
+    W = jet_const(d, 1, n)
+    out = Jet(d)
+    for a in idx:
+        out.put(a, d.add(W.get(a), d.cmul(sign, u2.get(a))))
+    return out
+
+
+def jet_atan(d, U, idx):
+    """w = atan(u): df/du = 1/(1+u^2)."""
+    P = jet_powc(d, _one_pm_u2(d, U, idx, 1), sp.Integer(-1), idx)
+    return _chain(d, U, P, d.unary("atan", U.get((0,) * len(idx[0]))), idx)
+
+
+def jet_asinh(d, U, idx):
+    """w = asinh(u): df/du = (1+u^2)^(-1/2)."""
+    P = jet_powc(d, _one_pm_u2(d, U, idx, 1), sp.Rational(-1, 2), idx)
+    return _chain(d, U, P, d.unary("asinh", U.get((0,) * len(idx[0]))), idx)
+
+
+def jet_atanh(d, U, idx):
+    """w = atanh(u): df/du = 1/(1-u^2)."""
+    P = jet_powc(d, _one_pm_u2(d, U, idx, -1), sp.Integer(-1), idx)
+    return _chain(d, U, P, d.unary("atanh", U.get((0,) * len(idx[0]))), idx)
+
+
 def jet_piecewise3(d, cond, T, E, idx):
     """my_piecewise3(cond, then, else): termwise branch select per coefficient,
     the condition frozen (not differentiated)."""
@@ -441,6 +476,9 @@ _UNARY_JETS = {
     sp.tanh: jet_tanh,
     sp.erf: lambda d, A, idx: jet_erf(d, A, idx, sign=1),
     sp.erfc: lambda d, A, idx: jet_erf(d, A, idx, sign=-1),
+    sp.atan: jet_atan,
+    sp.asinh: jet_asinh,
+    sp.atanh: jet_atanh,
 }
 
 
@@ -503,7 +541,8 @@ def derivatives(expr, syms, order):
 # becomes one assignment; leaves and constants are inlined.
 # ---------------------------------------------------------------------------
 _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p",
-            "tanh": "tanh", "erf": "erf", "erfc": "erfc"}
+            "tanh": "tanh", "erf": "erf", "erfc": "erfc",
+            "atan": "atan", "asinh": "xc_asinh", "atanh": "xc_atanh"}
 
 
 def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
@@ -577,6 +616,9 @@ def _selftest():
         ("tanh(x*y+y)", sp.tanh(x * y + y), [x, y]),
         ("erf(x+y**2)", sp.erf(x + y**2), [x, y]),
         ("erfc(x*y)", sp.erfc(x * y), [x, y]),
+        ("atan(x*y+x)", sp.atan(x * y + x), [x, y]),
+        ("asinh(x*y+y**2)", sp.asinh(x * y + y**2), [x, y]),
+        ("atanh(x*y/3)", sp.atanh(x * y / 3), [x, y]),
         ("expm1(-x*y)", sp.exp(-x * y) - 1, [x, y]),          # value via expm1 rule below
         ("log1p(x+y**2)", sp.log(1 + x + y**2), [x, y]),
         ("nested 4-var",
