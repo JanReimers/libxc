@@ -264,19 +264,74 @@ _GUARD = {0: "XC_DONT_COMPILE_EXC", 1: "XC_DONT_COMPILE_VXC",
           4: "XC_DONT_COMPILE_LXC"}
 
 
-def _clean_screen(na, nb, nt, build):
-    """Call build(z) with z passed as a marker symbol so the separable
-    exchange/kinetic empty-channel screen (libxc_codegen.n_spin) binds to the
-    raw spin densities na, nb -- exact -- instead of the (1 +/- z)*nt/2
-    reconstruction, which cancels catastrophically at full polarization (z ~
-    +/-1) and lets the screen miss (NaN/overflow in the unscreened singular
-    branch). The real z = (na - nb)/nt is then substituted everywhere else."""
-    z = sp.Symbol("_z_screen_marker", real=True)
-    L._NSPIN_OVERRIDE = (z, na, nb)
+import contextlib  # noqa: E402
+
+
+@contextlib.contextmanager
+def _screen_dens_mode():
+    """Enable spin-density screening (screen_dens emits the _screen_dens(z)
+    marker) for the enclosed block. Used around BOTH _resolve (so @helper bodies
+    bake the marker -- the only way to reach screens inside helpers like OP's
+    b88_zab) and the mod.f assembly call (top-level screens)."""
+    L._SCREEN_DENS_MODE = True
     try:
-        f = build(z)
+        yield
     finally:
-        L._NSPIN_OVERRIDE = None
+        L._SCREEN_DENS_MODE = False
+
+
+def _resolve_screen_dens(f, na, nb, nt):
+    """Resolve every _screen_dens(zform) marker on the fully inlined expression
+    (so it reaches screens buried in @helpers). Polarized (nb given): replace by
+    the RAW channel density -- na for the +z channel, nb for -z, by the sign of
+    the z_thr-stripped zform -- so the floored empty-channel screen is exact
+    rather than the cancelling (1 +/- z)*nt/2. GUARDED: only do this when the raw
+    density actually EQUALS the reconstruction at a consistent generic point
+    (z = (na-nb)/nt), confirming zform is a genuine channel zeta. Some functionals
+    call screen_dens with a non-channel zeta where (1+z)*nt/2 is the intended
+    density (e.g. gga_c_op_pw91); for those the guard fails and we keep the
+    reconstruction -- no regression. Unpolarized (nb None): z=0, no cancellation,
+    always the reconstruction. Only the SCREEN is rewritten; energy n_spin is
+    untouched."""
+    sd = L._screen_dens_marker
+    is_marker = lambda e: getattr(e, "is_Function", False) and e.func is sd
+    recon = lambda zform: (1 + zform) * nt / 2
+    if nb is None:
+        return f.replace(is_marker, lambda e: recon(e.args[0]))
+    z = sp.Symbol("_z_screen_marker", real=True)
+    # consistent generic point: z = (na - nb)/nt = (0.7-0.3)/1.0 = 0.4
+    gen = {z: sp.Float("0.4"), na: sp.Float("0.7"), nb: sp.Float("0.3")}
+    strip = lambda e: e.replace(
+        lambda x: getattr(x, "is_Function", False) and x.func.__name__ == "z_thr",
+        lambda x: x.args[0])
+
+    def pick(e):
+        zform = e.args[0]
+        zz = strip(zform)
+        try:
+            sval = float(zz.subs(gen))
+            recon_g = float(recon(zz).subs(gen))
+        except (TypeError, ValueError):
+            return recon(zform)
+        raw = na if sval > 0 else nb if sval < 0 else (na + nb) / 2
+        if abs(float(raw.subs(gen)) - recon_g) < 1e-9 * (abs(recon_g) + 1.0):
+            return raw
+        return recon(zform)
+
+    return f.replace(is_marker, pick)
+
+
+def _clean_screen(na, nb, nt, build):
+    """Assemble the polarized channel with spin-density screening: build(z) runs
+    with _SCREEN_DENS_MODE on (set by the generator around _resolve too, so
+    helper-internal screens get the marker), and after inlining each
+    _screen_dens marker resolves to the raw channel density na/nb. Exact at the
+    floored empty channel, unlike the (1 +/- z)*nt/2 reconstruction. The real
+    z = (na - nb)/nt is substituted everywhere else."""
+    z = sp.Symbol("_z_screen_marker", real=True)
+    with _screen_dens_mode():
+        raw = build(z)
+    f = _resolve_screen_dens(_inline(raw), na, nb, nt)
     return f.subs(z, (na - nb) / nt)
 
 
@@ -301,7 +356,9 @@ def _assemble_lda(mod, spin):
     na = sp.Symbol("na", positive=True)
     if spin == "unpol":
         rs = L.RS_FACTOR / na ** _inv_dim()
-        return mod.f(rs, sp.S.Zero), [na], na
+        with _screen_dens_mode():
+            raw = mod.f(rs, sp.S.Zero)
+        return _resolve_screen_dens(_inline(raw), na, None, na), [na], na
     nb = sp.Symbol("nb", positive=True)
     nt = na + nb
     rs = L.RS_FACTOR / nt ** _inv_dim()
@@ -320,7 +377,8 @@ def generate_lda(name, max_order):
         raise ValueError("generate_lda is LDA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
     _apply_dimension(mod)
-    _resolve(mod, max_order)
+    with _screen_dens_mode():
+        _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
     out = [f"/*\n  Generated from python/lda_exc/{name}.py via the AD engine\n"
@@ -383,7 +441,10 @@ def _assemble_gga_spin(mod, spin):
         rs = L.RS_FACTOR / na ** idim
         xt = sp.sqrt(gaa) / na ** eg
         xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
-        return mod.f(rs, sp.S.Zero, xt, xs, xs), [na], [gaa], na
+        with _screen_dens_mode():
+            raw = mod.f(rs, sp.S.Zero, xt, xs, xs)
+        f = _resolve_screen_dens(_inline(raw), na, None, na)
+        return f, [na], [gaa], na
     nb = sp.Symbol("nb", positive=True)
     gaa, gbb = sp.symbols("gaa gbb", positive=True)
     gab = sp.Symbol("gab")
@@ -405,7 +466,8 @@ def generate_gga(name, max_order):
         raise ValueError("generate_gga is GGA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
     _apply_dimension(mod)
-    _resolve(mod, max_order)
+    with _screen_dens_mode():
+        _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
     out = [f"/*\n  Generated from python/gga_exc/{name}.py via the AD engine\n"
@@ -478,7 +540,10 @@ def _assemble_mgga_spin(mod, spin):
         xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
         u = (la / 2) / (na / 2) ** ek
         t = (ta / 2) / (na / 2) ** ek
-        f = mod.f(rs, sp.S.Zero, sp.sqrt(gaa) / na ** eg, xs, xs, u, u, t, t)
+        with _screen_dens_mode():
+            raw = mod.f(rs, sp.S.Zero, sp.sqrt(gaa) / na ** eg,
+                        xs, xs, u, u, t, t)
+        f = _resolve_screen_dens(_inline(raw), na, None, na)
         return f, [na], [gaa], [la], [ta], na
     nb = sp.Symbol("nb", positive=True)
     gaa, gbb = sp.symbols("gaa gbb", positive=True)
@@ -505,7 +570,8 @@ def generate_mgga(name, max_order):
         raise ValueError("generate_mgga is MGGA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
     _apply_dimension(mod)
-    _resolve(mod, max_order)
+    with _screen_dens_mode():
+        _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
     out = [f"/*\n  Generated from python/mgga_exc/{name}.py via the AD engine\n"

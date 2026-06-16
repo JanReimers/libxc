@@ -110,25 +110,24 @@ def n_total(rs):
     return (RS_FACTOR / rs) ** DIMENSIONS
 
 
-# When set (by ad_bridge) to (zsym, n_up, n_dn), n_spin returns the caller's
-# raw spin density for the two channels z = +zsym / -zsym instead of the
-# (1 +/- z)*nt/2 reconstruction. At full polarization the reconstruction's
-# 1 +/- z cancels catastrophically (z ~ +/-1), so the empty-channel screen
-# n_spin <= dens_threshold can miss; screening on the raw channel density is
-# exact. Legacy generation never sets this (it passes z as an expression, not
-# the marker symbol), so its behaviour is unchanged.
-_NSPIN_OVERRIDE = None
-
-
 def n_spin(rs, z):
-    ov = _NSPIN_OVERRIDE
-    if ov is not None:
-        zsym, n_up, n_dn = ov
-        if z == zsym:
-            return n_up
-        if z == -zsym:
-            return n_dn
     return (1 + z) * n_total(rs) / 2
+
+
+# Spin-density screening (set by the codegen around assembly). When True,
+# screen_dens emits its density as a symbolic marker _screen_dens(z) instead of
+# n_spin(rs, z) = (1 +/- z)*nt/2. The marker is baked into @helper bodies at
+# resolve time, survives inlining, and the codegen then resolves each
+# _screen_dens(zform) -- on the fully inlined expression -- to the RAW channel
+# density (na for the +z channel, nb for -z). This makes the empty-channel
+# screen exact: at full polarization the reconstruction's 1 +/- z cancels and
+# the work_* per-channel floor parks the empty channel exactly on dens_threshold,
+# so the comparison flips; the raw channel density does not. Only the SCREEN
+# uses the marker -- n_spin in energy contexts (e.g. OP's b88_zab, which calls
+# n_spin at non-channel zeta) keeps its reconstruction, so energies are
+# unchanged. Legacy paths never enable the mode.
+_SCREEN_DENS_MODE = False
+_screen_dens_marker = sp.Function("_screen_dens")
 
 
 def sigma_spin(rs, z, xs):
@@ -136,7 +135,8 @@ def sigma_spin(rs, z, xs):
 
 
 def screen_dens(rs, z):
-    return sp.Le(n_spin(rs, z), p_a_dens_threshold)
+    dens = _screen_dens_marker(z) if _SCREEN_DENS_MODE else n_spin(rs, z)
+    return sp.Le(dens, p_a_dens_threshold)
 
 
 # ============================================================================
