@@ -181,6 +181,7 @@ def build(name, order):
     """Lower a functional to (dag, jet, idx, vars, expr). The partial for
     multi-index alpha is alpha! * dag.evaluate(...)[jet.get(alpha)]."""
     mod, fam = _load(name)
+    _apply_dimension(mod)
     _resolve(mod, order)
     f, vs = _assemble(mod, fam)
     fx = _fold_const_piecewise(_inline(f))
@@ -279,14 +280,31 @@ def _clean_screen(na, nb, nt, build):
     return f.subs(z, (na - nb) / nt)
 
 
+def _apply_dimension(mod):
+    """Set libxc_codegen's dimension globals from the module's XC_DIMENSIONS_*
+    macro (1D/2D functionals) so RS_FACTOR, the exchange/kinetic exponents, and
+    the dimension-sensitive library helpers (lda_x_spin, ...) match. Must run
+    before _resolve (helpers bake in the dimension) and the assembly. Returns
+    the saved globals for _restore_dimension."""
+    dim = L._detect_dimension(mod)
+    saved = L._set_dimension(dim)
+    mod.DIMENSIONS, mod.RS_FACTOR, mod.LDA_X_FACTOR = (
+        L.DIMENSIONS, L.RS_FACTOR, L.LDA_X_FACTOR)
+    return dim, saved
+
+
+def _inv_dim():
+    return sp.Rational(1, L.DIMENSIONS)
+
+
 def _assemble_lda(mod, spin):
     na = sp.Symbol("na", positive=True)
     if spin == "unpol":
-        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        rs = L.RS_FACTOR / na ** _inv_dim()
         return mod.f(rs, sp.S.Zero), [na], na
     nb = sp.Symbol("nb", positive=True)
     nt = na + nb
-    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    rs = L.RS_FACTOR / nt ** _inv_dim()
     f = _clean_screen(na, nb, nt, lambda z: mod.f(rs, z))
     return f, [na, nb], nt
 
@@ -301,6 +319,7 @@ def generate_lda(name, max_order):
     if fam != "lda_exc":
         raise ValueError("generate_lda is LDA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
+    _apply_dimension(mod)
     _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
@@ -356,11 +375,12 @@ def generate_lda(name, max_order):
 
 
 def _assemble_gga_spin(mod, spin):
-    eg = sp.Rational(4, 3)
+    idim = _inv_dim()
+    eg = sp.Integer(1) + idim          # reduced-gradient exponent (4/3 in 3D)
     na = sp.Symbol("na", positive=True)
     if spin == "unpol":
         gaa = sp.Symbol("gaa", positive=True)
-        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        rs = L.RS_FACTOR / na ** idim
         xt = sp.sqrt(gaa) / na ** eg
         xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
         return mod.f(rs, sp.S.Zero, xt, xs, xs), [na], [gaa], na
@@ -368,7 +388,7 @@ def _assemble_gga_spin(mod, spin):
     gaa, gbb = sp.symbols("gaa gbb", positive=True)
     gab = sp.Symbol("gab")
     nt = na + nb
-    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    rs = L.RS_FACTOR / nt ** idim
     f = _clean_screen(na, nb, nt, lambda z: mod.f(
         rs, z, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
         sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg))
@@ -384,6 +404,7 @@ def generate_gga(name, max_order):
     if fam != "gga_exc":
         raise ValueError("generate_gga is GGA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
+    _apply_dimension(mod)
     _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
@@ -445,13 +466,15 @@ def generate_gga(name, max_order):
 
 
 def _assemble_mgga_spin(mod, spin):
-    eg, ek = sp.Rational(4, 3), sp.Rational(5, 3)
+    idim = _inv_dim()
+    eg = sp.Integer(1) + idim          # reduced-gradient exponent (4/3 in 3D)
+    ek = sp.Integer(1) + 2 * idim      # kinetic/laplacian exponent (5/3 in 3D)
     na = sp.Symbol("na", positive=True)
     if spin == "unpol":
         gaa = sp.Symbol("gaa", positive=True)
         la = sp.Symbol("la")
         ta = sp.Symbol("ta", positive=True)
-        rs = L.RS_FACTOR / na ** sp.Rational(1, 3)
+        rs = L.RS_FACTOR / na ** idim
         xs = sp.sqrt(gaa / 4) / (na / 2) ** eg
         u = (la / 2) / (na / 2) ** ek
         t = (ta / 2) / (na / 2) ** ek
@@ -463,7 +486,7 @@ def _assemble_mgga_spin(mod, spin):
     la, lb = sp.symbols("la lb")
     ta, tb = sp.symbols("ta tb", positive=True)
     nt = na + nb
-    rs = L.RS_FACTOR / nt ** sp.Rational(1, 3)
+    rs = L.RS_FACTOR / nt ** idim
     f = _clean_screen(na, nb, nt, lambda z: mod.f(
         rs, z, sp.sqrt(gaa + 2 * gab + gbb) / nt ** eg,
         sp.sqrt(gaa) / na ** eg, sp.sqrt(gbb) / nb ** eg,
@@ -481,6 +504,7 @@ def generate_mgga(name, max_order):
     if fam != "mgga_exc":
         raise ValueError("generate_mgga is MGGA-only")
     pstruct = getattr(mod, "PARAMS_STRUCT", None)
+    _apply_dimension(mod)
     _resolve(mod, max_order)
     ihave = ["XC_FLAGS_I_HAVE_EXC", "XC_FLAGS_I_HAVE_VXC", "XC_FLAGS_I_HAVE_FXC",
              "XC_FLAGS_I_HAVE_KXC", "XC_FLAGS_I_HAVE_LXC"]
