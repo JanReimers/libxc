@@ -17,6 +17,7 @@ import inspect
 import os
 import re
 import sys
+from contextlib import contextmanager
 from functools import lru_cache, partial
 from itertools import combinations_with_replacement, product
 
@@ -125,9 +126,78 @@ def n_spin(rs, z):
 # so the comparison flips; the raw channel density does not. Only the SCREEN
 # uses the marker -- n_spin in energy contexts (e.g. OP's b88_zab, which calls
 # n_spin at non-channel zeta) keeps its reconstruction, so energies are
-# unchanged. Legacy paths never enable the mode.
+# unchanged. Both the AD bridge and the legacy sp.diff emitter enable the mode
+# around helper resolution and assembly; _resolve_screen_dens_kernel then resolves
+# the markers on the assembled (na, nb) expression.
 _SCREEN_DENS_MODE = False
 _screen_dens_marker = sp.Function("_screen_dens")
+
+
+@contextmanager
+def _screen_dens_context(enabled=True):
+    """Enable (or, with enabled=False, disable) spin-density screening for the
+    block: screen_dens emits the _screen_dens(z) marker instead of the
+    (1 +/- z)*nt/2 reconstruction. Used around @helper resolution and kernel
+    assembly so helper-internal screens (e.g. b88_zab's per-channel screen) also
+    get the marker. Disabled around the spin-scaled exchange/kinetic xchan
+    construction: there the channel zeta is the literal +/-1 (exact, no
+    cancellation), so the plain reconstruction already screens on the raw
+    per-channel density and needs no marker (which xchan, built outside
+    _kernel_clean, would otherwise leak unresolved)."""
+    global _SCREEN_DENS_MODE
+    saved = _SCREEN_DENS_MODE
+    _SCREEN_DENS_MODE = enabled
+    try:
+        yield
+    finally:
+        _SCREEN_DENS_MODE = saved
+
+
+def _resolve_screen_dens_kernel(expr, na, nb):
+    """Resolve every _screen_dens(zform) marker on a fully assembled kernel
+    expression (z already substituted to (na - nb)/(na + nb), so zform is in
+    na/nb terms). Polarized: replace by the RAW channel density -- na for the +z
+    channel, nb for -z, by the sign of zform at a generic point -- so the floored
+    empty-channel screen is exact rather than the cancelling (1 +/- z)*nt/2.
+    GUARDED: only when the raw density EQUALS the reconstruction at that generic
+    point (confirming zform is a genuine channel zeta); a non-channel zeta keeps
+    its reconstruction. Unpolarized (nb == 0): always the reconstruction (z = 0,
+    no cancellation). Mirrors ad_bridge._resolve_screen_dens in (na, nb) space."""
+    sd = _screen_dens_marker
+    is_marker = lambda e: getattr(e, "is_Function", False) and e.func is sd
+    if not expr.has(sd):
+        return expr
+    nt = na + nb
+    recon = lambda zform: (1 + zform) * nt / 2
+    if nb == 0 or nb is sp.S.Zero:
+        return expr.replace(is_marker, lambda e: recon(e.args[0]))
+    # generic interior point; the tiny threshold values fold any inlined z_thr
+    # clamp (a my_piecewise5 over p_a_zeta_threshold) so float() succeeds.
+    gen = {na: sp.Float("0.7"), nb: sp.Float("0.3"),
+           p_a_zeta_threshold: sp.Float("1e-12"),
+           p_a_dens_threshold: sp.Float("1e-12")}
+    # z_thr is a library helper kept opaque in the legacy emitter, so it appears
+    # as a z_thr(...) Function (not the inlined clamp). It is the identity in the
+    # interior, so strip it for the generic-point sign/guard evaluation.
+    strip = lambda e: e.replace(
+        lambda x: getattr(x, "is_Function", False)
+        and getattr(x.func, "__name__", "") == "z_thr",
+        lambda x: x.args[0])
+
+    def pick(e):
+        zform = e.args[0]
+        zz = strip(zform)
+        try:
+            sval = float(zz.subs(gen))
+            recon_g = float(recon(zz).subs(gen))
+        except (TypeError, ValueError):
+            return recon(zform)
+        raw = na if sval > 0 else nb if sval < 0 else (na + nb) / 2
+        if abs(float(raw.subs(gen)) - recon_g) < 1e-9 * (abs(recon_g) + 1.0):
+            return raw
+        return recon(zform)
+
+    return expr.replace(is_marker, pick)
 
 
 def sigma_spin(rs, z, xs):
@@ -926,6 +996,17 @@ def param(name):
     return _Param(f"params_a_{name}", real=True)
 
 
+def _expr_uses_params(expr):
+    """True if `expr` references a per-functional parameter (a params_a_* symbol,
+    including an array element like params_a_c_x[3], or the bare `params`), so the
+    emitter must declare `params` in the helper/kernel that contains it."""
+    return any(
+        getattr(s, "is_Symbol", False)
+        and (s.name.startswith("params_a_") or s.name == "params")
+        for s in expr.free_symbols
+    )
+
+
 def _find_include(name):
     """Locate a math fragment <name>.py anywhere under the python/ tree."""
     for root, _dirs, files in os.walk(_HERE):
@@ -1503,6 +1584,29 @@ def _helper_has_through_z_chain(helper):
     return False
 
 
+def _helper_reaches_screen(helper, _seen=None):
+    """True if this helper's body contains a _screen_dens marker, directly or
+    through a (per-functional) helper it calls. Such helpers MUST be inlined into
+    the kernel: a standalone C helper only has (rs, z) and so can only express the
+    screen as the cancelling (1 +/- z)*nt/2 reconstruction, whereas the kernel has
+    the raw channel densities na/nb. Inlining lets _resolve_screen_dens_kernel
+    rewrite the screen to the exact raw form."""
+    if _seen is None:
+        _seen = set()
+    if id(helper) in _seen:
+        return False
+    _seen.add(id(helper))
+    sd = _screen_dens_marker
+    for sub in sp.preorder_traversal(helper.expr):
+        if getattr(sub, "is_Function", False):
+            if sub.func is sd:
+                return True
+            sub_helper = getattr(sub.func, "helper", None)
+            if sub_helper is not None and _helper_reaches_screen(sub_helper, _seen):
+                return True
+    return False
+
+
 # If the inlined kernel expression grows past this many sympy ops we
 # bail out: the post-inline xreplace + diff become quadratic-ish and
 # blow past compile.py's per-functional timeout. The 1500-op threshold
@@ -1536,9 +1640,10 @@ def _inline_perfunc_helpers(expr):
         hid = id(helper)
         if hid in _benefit_cache:
             return _benefit_cache[hid]
-        # A helper needs inlining if it has the chain OR if any of its
-        # nested per-functional helper callees do (chains propagate up).
-        ok = _helper_has_through_z_chain(helper)
+        # A helper needs inlining if it has the chain, reaches a screen marker
+        # (which must be resolved against na/nb at the kernel), OR if any of its
+        # nested per-functional helper callees do (both propagate up).
+        ok = _helper_has_through_z_chain(helper) or _helper_reaches_screen(helper)
         if not ok:
             for sub in sp.preorder_traversal(helper.expr):
                 cls = getattr(sub, "func", None)
@@ -1568,7 +1673,10 @@ def _inline_perfunc_helpers(expr):
         return e
 
     result = go(expr)
-    if sp.count_ops(result) > _KERNEL_INLINE_SIZE_CAP:
+    # A screen marker that survives to the C output is undefined (won't compile),
+    # so screen-reaching helpers must inline regardless of the size cap.
+    if (sp.count_ops(result) > _KERNEL_INLINE_SIZE_CAP
+            and not result.has(_screen_dens_marker)):
         return expr
     return result
 
@@ -1599,6 +1707,10 @@ def _kernel_clean(expr, na, nb):
     `na`, `nb` are the kernel symbols against which the substitution
     was built; the rules below are written in their terms."""
     expr = _inline_perfunc_helpers(expr)
+    # Resolve spin-density screen markers to the raw channel density (na/nb)
+    # before the (1 +/- z) energy terms collapse below, so empty-channel screens
+    # are exact rather than the cancelling reconstruction.
+    expr = _resolve_screen_dens_kernel(expr, na, nb)
     ntot = na + nb
     z = (na - nb) / ntot
     rules = {
@@ -1778,7 +1890,11 @@ def _reset_specialized():
 
 
 def _const_tag(v):
-    return str(v).replace("-", "m").replace("/", "_").replace(".", "p")
+    # Build a valid C identifier fragment from a constant value. Besides the
+    # common -, /, . the constant may be a symbolic number (e.g. 6*pi**2), so
+    # map every remaining non-alphanumeric character to '_'.
+    s = str(v).replace("-", "m").replace("/", "_").replace(".", "p")
+    return re.sub(r"[^0-9A-Za-z_]", "_", s)
 
 
 def _get_specialized(h, fixed):
@@ -1792,9 +1908,28 @@ def _get_specialized(h, fixed):
     new_args = [h.args[i] for i in range(len(h.args)) if i not in fixed_d]
     subs = {h.args[i]: v for i, v in fixed_d.items()}
     body = _specialize_const_helpers(simplify_conditions(h.expr.subs(subs)))
+    # Const-z (z=+/-1 for spin-scaled exchange, z=0 for correlation) specialized
+    # helpers feed the unpol kernels, which bypass _kernel_clean. The z here is an
+    # exact constant, so the screen has no (1+/-z) cancellation: resolve any
+    # _screen_dens marker to the plain n_spin(rs, z) reconstruction (identical to
+    # what mode-off screen_dens would have produced).
+    if body.has(_screen_dens_marker):
+        rs_syms = [a for a in new_args if getattr(a, "name", "") == "rs"]
+        if rs_syms:
+            rs_s = rs_syms[0]
+            body = body.replace(
+                lambda e: getattr(e, "is_Function", False)
+                and e.func is _screen_dens_marker,
+                lambda e: n_spin(rs_s, e.args[0]))
     tag = "".join(f"_{h.args[i].name}{_const_tag(v)}"
                   for i, v in sorted(fixed_d.items()))
     spec = Helper(h.name + tag, new_args, body, h.max_order)
+    # Carry params info so an emitted specialized helper that uses params->...
+    # gets its `params` declaration (else it references an undeclared name).
+    if getattr(h, "params_struct", None):
+        spec.params_struct = h.params_struct
+    if getattr(h, "_needs_params", False):
+        spec._needs_params = True
     _SPECIALIZED[key] = spec
     _SPECIALIZED_ORDER.append(spec)
     return spec
@@ -1848,16 +1983,28 @@ def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
     return f_expr, nf
 
 
-def _build_xchan(arg_syms, xbody, kmap, max_order):
+def _build_xchan(arg_syms, xbody, kmap, max_order, params_struct=None):
     """Build the single-channel spin-scaled exchange/kinetic helper xchan(...)
     from its per-channel energy density `xbody` (n_s * f_x evaluated at z=1),
     folding the z=1 branches and registering it plus any nested specializations
     in kmap and the emission queue. Returns None when there is no spin-scalable
     part (pure correlation), in which case the functional stays fully z-based."""
+    # Screen the channel on its own (raw, floored) density, mirroring the
+    # non-split gga/lda_exchange screen. work_mgga floors an empty channel to
+    # dens_threshold and still calls xchan there; without this screen a
+    # special-function exchange (e.g. the Becke-Roussel solver in mgga_x_mbr)
+    # is evaluated at that degenerate density and can crash. n_s is the channel
+    # density (the first xchan argument).
+    n_s = arg_syms[0]
+    xbody = my_piecewise3(sp.Le(n_s, p_a_dens_threshold), sp.S.Zero, xbody)
     xbody = _specialize_const_helpers(simplify_conditions(xbody))
     if xbody == 0:
         return None
     xchan = Helper("xchan", list(arg_syms), xbody, max_order)
+    # A parametrized exchange (e.g. B97's c_x[]) references params-> in xchan's
+    # body, so it needs the params declaration emitted (mirrors the kernel).
+    if params_struct:
+        xchan.params_struct = params_struct
     _SPECIALIZED_ORDER.append(xchan)
     _register_specialized(kmap, max_order)
     return xchan
@@ -2024,6 +2171,17 @@ def _zero_out_dead_helper_calls(expr):
         helper = cls.helper
         if _is_helper_call_zero(helper, cls.multiindex):
             return sp.S.Zero
+        # Replace each argument passed to a formal that does not deeply
+        # influence this slot's value with 0, so a dead input (notably the
+        # laplacian for tau-only mGGAs) is not read at all. The runtime
+        # `lapl != NULL` guard is insufficient: work_mgga forms &lapl[ip*dim]
+        # from a NULL base, yielding a non-NULL-but-invalid pointer for ip>0.
+        if len(helper.args) == len(expr.args):
+            used = _deeply_used_formals(helper, cls.multiindex)
+            zeroed = tuple(a if f in used else sp.S.Zero
+                           for f, a in zip(helper.args, expr.args))
+            if zeroed != expr.args:
+                expr = expr.func(*zeroed)
     return expr
 
 
@@ -2054,6 +2212,16 @@ def _deeply_used_formals(helper, multiindex):
             if e in formals:
                 used.add(e)
             return
+        if e.is_Mul:
+            # A product with a zero (dead derivative-slot) helper factor is
+            # identically zero, so none of its other factors influence the
+            # value -- don't let their symbols (e.g. a laplacian arriving via
+            # d(uc)/dn_s next to a zero br89_f u-derivative) leak in as used.
+            for fac in e.args:
+                fcls = getattr(fac, "func", None)
+                if (isinstance(fac, sp.Function) and hasattr(fcls, "helper")
+                        and _is_helper_call_zero(fcls.helper, fcls.multiindex)):
+                    return
         cls = e.func
         if isinstance(e, sp.Function) and hasattr(cls, "helper"):
             inner = cls.helper
@@ -2125,8 +2293,9 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, split=False,
     if split:
         f_rest_func, f_x_func = _split_xc(f_func)
         _ns = sp.Symbol("n_s", positive=True)
-        xchan = _build_xchan([_ns], _ns * f_x_func(r_ws(_ns), sp.S.One),
-                             kmap, max_order)
+        with _screen_dens_context(False):
+            xchan = _build_xchan([_ns], _ns * f_x_func(r_ws(_ns), sp.S.One),
+                                 kmap, max_order, params_struct)
     else:
         f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
@@ -2207,10 +2376,11 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, split=False,
         _ns = sp.Symbol("n_s", positive=True)
         _ss = sp.Symbol("sigma_ss", positive=True)
         _xc = sp.sqrt(_ss) / _ns ** exp_grad
-        xchan = _build_xchan(
-            [_ns, _ss],
-            _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero, _xc, _xc),
-            kmap, max_order)
+        with _screen_dens_context(False):
+            xchan = _build_xchan(
+                [_ns, _ss],
+                _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero, _xc, _xc),
+                kmap, max_order, params_struct)
     else:
         f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
@@ -2348,11 +2518,12 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
         _xc = sp.sqrt(_ss) / _ns ** exp_grad
         _uc = _ls / _ns ** exp_kin
         _tc = _ts / _ns ** exp_kin
-        xchan = _build_xchan(
-            [_ns, _ss, _ls, _ts],
-            _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero,
-                           _xc, _xc, _uc, _uc, _tc, _tc),
-            kmap, max_order)
+        with _screen_dens_context(False):
+            xchan = _build_xchan(
+                [_ns, _ss, _ls, _ts],
+                _ns * f_x_func(r_ws(_ns), sp.S.One, sp.S.Zero,
+                               _xc, _xc, _uc, _uc, _tc, _tc),
+                kmap, max_order, params_struct)
     else:
         f_rest_func, xchan = f_func, None
     for spinmode in ("unpol", "pol"):
@@ -2476,10 +2647,20 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
                               ("lapl", lapl_syms),
                               ("tau", tau_syms)):
                 for i, s in enumerate(syms):
-                    if s in used_live:
+                    if s not in all_syms:
+                        continue
+                    # `lapl` may be a NULL pointer at runtime: tau-only
+                    # meta-GGAs (e.g. mgga_x_mbr) don't set NEEDS_LAPLACIAN, so
+                    # pylibxc passes lapl=NULL. Always read it NULL-safe -- when
+                    # the value genuinely uses the laplacian the caller provides
+                    # it; when lapl is NULL the read is dead and 0.0 is correct.
+                    # (The live/dead detection is exact for unpol but can mark a
+                    # dead lapl arg live in the pol derivative chain, so guarding
+                    # unconditionally is the robust choice.)
+                    if arr != "lapl" and s in used_live:
                         lines.append(
                             f"  const double {s.name} = {arr}[{i}];")
-                    elif s in all_syms:
+                    else:
                         lines.append(
                             f"  const double {s.name} = "
                             f"({arr} != NULL) ? {arr}[{i}] : 0.0;")
@@ -2756,9 +2937,13 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     # Per-functional helpers. Resolve every helper now that the module
     # and all its $includes have finished loading, so each name in a
     # helper body binds to its final (possibly overridden) definition.
-    for obj in list(vars(mod).values()):
-        if getattr(obj, "_is_helper_proxy", False):
-            obj._resolve()
+    # Screen-dens mode is on so helper-internal screens (e.g. b88_zab's
+    # per-channel screen) bake the _screen_dens marker into their bodies;
+    # _emit_* resolves it to the raw channel density after assembly.
+    with _screen_dens_context():
+        for obj in list(vars(mod).values()):
+            if getattr(obj, "_is_helper_proxy", False):
+                obj._resolve()
     # Collect the resolved helpers from the module namespace, in order.
     # A REPLACE rule that injects `params->` or `params,` into the
     # generated C body needs a `params` declaration in scope wherever it
@@ -2776,8 +2961,13 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         h = obj._helper
         if h is None:                  # resolved to an inlined fallback
             continue
-        if (getattr(h, "_needs_params", False) or replace_uses_params) \
-                and params_struct:
+        # A helper that references a params_a_* symbol (scalar or an array element
+        # like params_a_c_x[3]) needs the `params` declaration emitted. Detect it
+        # uniformly from the body -- the per-split _needs_params flag only covers
+        # the exchange/rest split helpers, not plain @helpers (e.g. b97mv_fx).
+        needs_params = (getattr(h, "_needs_params", False) or replace_uses_params
+                        or _expr_uses_params(h.expr))
+        if needs_params and params_struct:
             h.params_struct = params_struct
         # Apply source-level numerical-stability rewrites to the helper
         # body once, before _helper_order_map below triggers
@@ -2811,15 +3001,24 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     # callee-before-caller); per-functional ones are toposorted. kmap is left
     # over the full set, so it still resolves any helper.
     reachable = set(_reachable_helpers(mod.f, helper_pool))
-    library_helpers = [h for h in _LIBRARY_HELPERS if h in reachable]
+    # Screen-reaching helpers are force-inlined into the kernel (so the screen
+    # resolves against na/nb); they must not also be emitted standalone, where
+    # the unresolved _screen_dens marker would be undefined C. They stay in
+    # helper_pool/kmap above so the inliner can still pull their derivative slots.
+    emit_ok = lambda h: not _helper_reaches_screen(h)
+    library_helpers = [h for h in _LIBRARY_HELPERS
+                       if h in reachable and emit_ok(h)]
     per_functional_helpers = _toposort_helpers(
-        [h for h in per_functional_helpers if h in reachable])
+        [h for h in per_functional_helpers if h in reachable and emit_ok(h)])
 
     if type_str not in _FAMILY_DISPATCH:
         raise NotImplementedError(f"Unsupported TYPE: {type_str}")
     _reset_specialized()
-    bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
-                                        printer, kmap, split, dim=dim)
+    # Mode stays on through assembly so top-level screen_dens calls (e.g. op_f's
+    # screen) also emit the marker; _emit_* resolves them per spinmode.
+    with _screen_dens_context():
+        bodies = _FAMILY_DISPATCH[type_str](mod.f, max_order, params_struct,
+                                            printer, kmap, split, dim=dim)
     # z=const helpers synthesized for the unpol kernels (registered in kmap as
     # they were created). Register them in each per-order guard map too -- each
     # is a leaf needed up to the top-level order -- so they can be emitted.
@@ -2861,6 +3060,13 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     out.append("")
     out.append("/* ---- helpers ---- */")
     out.append("")
+    # Final uniform pass: any emitted helper whose body references params_a_*
+    # needs the `params` declaration. Covers helpers synthesized outside the
+    # per-functional collection (split _rest, z=const specializations, xchan).
+    if params_struct:
+        for h in library_helpers + per_functional_helpers + _SPECIALIZED_ORDER:
+            if not getattr(h, "params_struct", None) and _expr_uses_params(h.expr):
+                h.params_struct = params_struct
     for h in library_helpers:
         out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
     for h in per_functional_helpers:
