@@ -299,8 +299,15 @@ def _resolve_screen_dens(f, na, nb, nt):
     if nb is None:
         return f.replace(is_marker, lambda e: recon(e.args[0]))
     z = sp.Symbol("_z_screen_marker", real=True)
-    # consistent generic point: z = (na - nb)/nt = (0.7-0.3)/1.0 = 0.4
-    gen = {z: sp.Float("0.4"), na: sp.Float("0.7"), nb: sp.Float("0.3")}
+    # consistent generic point: z = (na - nb)/nt = (0.7-0.3)/1.0 = 0.4. The
+    # threshold symbols get a tiny positive value so any inlined z_thr clamp
+    # (a my_piecewise5 over p_a_zeta_threshold) folds: at z=0.4 the clamp's
+    # conditions are concretely false and my_piecewise3.eval reduces it to 0.4.
+    # Without this the clamp stays symbolic, float() raises, and the screen
+    # falls back to the cancelling reconstruction -- the empty-channel leak.
+    gen = {z: sp.Float("0.4"), na: sp.Float("0.7"), nb: sp.Float("0.3"),
+           L.p_a_zeta_threshold: sp.Float("1e-12"),
+           L.p_a_dens_threshold: sp.Float("1e-12")}
     strip = lambda e: e.replace(
         lambda x: getattr(x, "is_Function", False) and x.func.__name__ == "z_thr",
         lambda x: x.args[0])
