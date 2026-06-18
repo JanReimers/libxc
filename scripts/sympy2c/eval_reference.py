@@ -139,6 +139,32 @@ def _read_c_array(text, arrname):
     return m.group(1) if m else None
 
 
+def _import_functional(name):
+    """Import the functional's python module with its OWN parameter-default
+    block activated. The generated .py guards default params behind
+    `if defined('<name>_params')` -- the analog of Maple's $ifdef block --
+    which a plain import leaves inactive, so params declared only there
+    (lda_c_pw's params_a_a PW92 coefficient lists) stay unbound symbols.
+    Pre-injecting the macro before exec mirrors maple_reference's
+    `$define <name>_params`."""
+    import importlib.util
+    path = None
+    for sub in ("lda_exc", "gga_exc", "mgga_exc",
+                "lda_vxc", "gga_vxc", "mgga_vxc"):
+        cand = os.path.join(_PYTHON, sub, name + ".py")
+        if os.path.isfile(cand):
+            path = cand
+            break
+    if path is None:
+        return importlib.import_module(name)
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    mod.__dict__["_macro_" + name + "_params"] = True
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _read_parameters(name, mod):
     """Return ``{params_a_<paramname>_symbol: default_value}`` for the
     parameters declared in ``src/<name>.c``. The names and default-value
@@ -478,7 +504,7 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         return _orig_ensure_order(self, min(order, max_order))
     _helper_mod.Helper.ensure_order = _capped_ensure_order
     try:
-        mod = importlib.import_module(name)
+        mod = _import_functional(name)
         for obj in list(vars(mod).values()):
             if getattr(obj, "_is_helper_proxy", False):
                 obj._resolve()
