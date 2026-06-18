@@ -701,8 +701,75 @@ def _cam_coef(reg, spin):
                 getattr(f, "_cam_beta", 0.0))
 
 
-def generate(name, spin, system, max_order, digits, fd=True):
+def _has_mpl(name):
+    return any(os.path.exists(os.path.join(_MAPLE_DIR, sub, name + ".mpl"))
+               for sub in _FAMILY_SUBDIRS)
+
+
+def _mix_constituents(reg, spin):
+    """For a C 'mix' hybrid (xc_mix_init: a linear combination of constituent
+    functionals, e.g. B3LYP = 0.08 lda_x + 0.72 gga_x_b88 + 0.19 lda_c_vwn_rpa
+    + 0.81 gga_c_lyp), return [(constituent_name, coef), ...] read straight
+    from the built functional's func_aux/mix_coef. None if not a mix."""
+    try:
+        import ctypes
+        import pylibxc
+        from pylibxc.structs import xc_func_type
+        getname = pylibxc.core.xc_functional_get_name
+        getname.restype = ctypes.c_char_p
+        getname.argtypes = [ctypes.c_int]
+        f = pylibxc.LibXCFunctional(reg, spin)
+        st = f.xc_func.contents
+        n = st.n_func_aux
+        if not n:
+            return None
+        # the func_aux array (xc_func_type**) is exposed by the binding under
+        # the mislabelled void* field named 'xc_func_type'.
+        arr = ctypes.cast(st.xc_func_type,
+                          ctypes.POINTER(ctypes.POINTER(xc_func_type)))
+        out = []
+        for i in range(n):
+            num = arr[i].contents.info.contents.number
+            out.append((getname(num).decode(), float(st.mix_coef[i])))
+        return out
+    except Exception:
+        return None
+
+
+def _generate_mix(mix, spin, system, max_order, digits, fd):
+    """Arbitrary-precision reference for a mix hybrid: evaluate each
+    constituent's .mpl and linearly combine the per-field/per-point
+    components with the build's coefficients. A constituent missing a field
+    that another supplies (an LDA piece has no vsigma) contributes 0 there."""
+    combined, npts, errs = {}, 0, []
+    for cname, coef in mix:
+        res, npts, cerr = generate(cname, spin, system, max_order, digits, fd)
+        errs += [f"[{cname}] {e}" for e in cerr]
+        for field, perpt in res.items():
+            dst = combined.setdefault(field, {})
+            for ip, comps in perpt.items():
+                acc = dst.setdefault(ip, [])
+                for k, val in enumerate(comps):
+                    term = coef * float(val)
+                    if k < len(acc):
+                        acc[k] += term
+                    else:
+                        acc.append(term)
+    # back to the string form the comparison path expects
+    results = {f: {ip: [repr(x) for x in comps] for ip, comps in pp.items()}
+               for f, pp in combined.items()}
+    return results, npts, errs
+
+
+def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
     base, c_path, reg = _resolve(name)
+    # C 'mix' hybrids (B3LYP etc.) have no .mpl of their own: their energy is a
+    # linear combination of constituent functionals assembled in C. Evaluate
+    # the constituents and combine.
+    if not _has_mpl(base):
+        mix = _mix_constituents(reg, spin)
+        if mix:
+            return _generate_mix(mix, spin, system, max_order, digits, fd)
     family, _ = _find_mpl(base)
     from pylibxc.example_densities import test_data
     inp = test_data[system]
@@ -716,8 +783,9 @@ def generate(name, spin, system, max_order, digits, fd=True):
     # Range-separation / hybrid coefficients (p_a_cam_omega/alpha/beta in the
     # .mpl) are set by per-functional C setters (xc_hyb_init_*, the cam_sr/lc
     # ext-params setters) -- too many shapes to replay, so read the exact
-    # values the build resolved to straight from pylibxc.
-    cam = _cam_coef(reg, spin)
+    # values the build resolved to straight from pylibxc. cam_override lets a
+    # mix parent impose its range-separation omega on a constituent.
+    cam = cam_override or _cam_coef(reg, spin)
     # dimension marker may be mid-name (lda_c_1d_loos) or a suffix (lda_x_2d)
     dim = (1 if re.search(r"_1d(_|$)", reg)
            else 2 if re.search(r"_2d(_|$)", reg) else 3)
