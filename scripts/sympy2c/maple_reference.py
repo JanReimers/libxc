@@ -125,27 +125,36 @@ def _mpl_param_overrides(base):
     hyb_mgga_x_dldf sets kappa/mu before $include gga_x_pbe, whose block
     then resets them to PBE's defaults. The value may be a util.mpl macro
     (mgga_x_m08: params_a_rpbe_mu := MU_GE), re-emitted verbatim."""
-    try:
-        _, path = _find_mpl(base)
-    except FileNotFoundError:
-        return {}
-    out, depth = {}, 0
-    for line in open(path):
-        s = line.strip()
-        if s.startswith(("$ifdef", "$ifndef")):
-            depth += 1
-            continue
-        if s.startswith("$endif"):
-            depth = max(0, depth - 1)
-            continue
-        if depth:
-            continue
-        # value may be a number or a util.mpl macro (MU_GE/KAPPA_PBE); take
-        # the single-line RHS verbatim, but not a function definition (->).
-        m = re.match(r"params_a_(\w+)\s*:=\s*([^:]+?)\s*:\s*$", s)
-        if m and "->" not in m.group(2):
-            out["params_a_" + m.group(1)] = m.group(2)
-    return out
+    def collect(name):
+        try:
+            _, path = _find_mpl(name)
+        except FileNotFoundError:
+            return {}
+        out, depth = {}, 0
+        for line in open(path):
+            s = line.strip()
+            if s.startswith(("$ifdef", "$ifndef")):
+                depth += 1
+                continue
+            if s.startswith("$endif"):
+                depth = max(0, depth - 1)
+                continue
+            if depth:
+                continue
+            # value may be a number or a util.mpl macro (MU_GE/KAPPA_PBE); take
+            # the single-line RHS verbatim, but not a function definition (->).
+            m = re.match(r"params_a_(\w+)\s*:=\s*([^:]+?)\s*:\s*$", s)
+            if m and "->" not in m.group(2):
+                out["params_a_" + m.group(1)] = m.group(2)
+        return out
+
+    # Collect from the included files too (m11 includes m08, whose rpbe_kappa/
+    # rpbe_mu overrides would otherwise be clobbered by the deeper gga_x_rpbe
+    # $ifdef block with nothing re-asserting them). The base wins on conflicts.
+    result = {}
+    for nm in sorted(_included(base)) + [base]:
+        result.update(collect(nm))
+    return result
 
 
 def _included(name, seen=None):
