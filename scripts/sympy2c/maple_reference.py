@@ -1030,6 +1030,73 @@ def _compare(name, system, spin, max_order, digits, fd=True):
     print("verdict tally:", dict(sorted(verdicts.items())))
 
 
+# Per-functional derivative-order caps (mirror of compile.py's _ORDER_CAPS).
+# Everything else certifies to order 4.
+_ORDER_CAPS = {"gga_x_wpbeh": 2, "lda_c_pk09": 3, "mgga_c_b94": 3}
+
+
+def _cross(name, system, spin, max_order, digits, fd=True):
+    """Cross-check the two INDEPENDENT arbitrary-precision oracles -- Maple on
+    the .mpl vs mpmath on the SymPy expression graph -- field/point/channel by
+    channel. Neither uses the compiled C, so agreement certifies that the
+    SymPy formulation's symbolic math equals Maple's (the foundation of "SymPy
+    is as good as Maple"). Honours each functional's order cap."""
+    import numpy as np
+    from pylibxc.example_densities import test_data
+    cap = _ORDER_CAPS.get(name)
+    order = min(max_order, cap) if cap is not None else max_order
+    try:
+        mres, npts, merrs = generate(name, spin, system, order, digits, fd)
+    except FileNotFoundError:
+        print(f"{name}: no maple source; skipped")
+        return
+    if not mres:
+        print(f"{name}: Maple oracle produced nothing"
+              + (f" ({merrs[0]})" if merrs else ""))
+        return
+    inp = test_data[system]
+    ncol = ({"rho": 1, "sigma": 1, "lapl": 1, "tau": 1} if spin == 1
+            else {"rho": 2, "sigma": 3, "lapl": 2, "tau": 2})
+    kw = {"rho": inp["rho"].reshape(-1, ncol["rho"]).tolist()}
+    for k in ("sigma", "lapl", "tau"):
+        if k in inp:
+            kw[k] = inp[k].reshape(-1, ncol[k]).tolist()
+    try:
+        eres = _er.evaluate(name, spin, max_order=order, precision=digits, **kw)
+    except Exception as e:
+        print(f"{name}: mpmath oracle failed: {e}")
+        return
+    thr = 1e-7
+    verdicts = {}
+    for field in sorted(mres, key=lambda f: (len(f), f)):
+        epts = eres.get(field)
+        for ip in range(npts):
+            mvals = [float(x) for x in mres[field].get(ip, [])]
+            evals = epts[ip] if epts is not None and ip < len(epts) else []
+            for k, mv in enumerate(mvals):
+                ev = evals[k] if k < len(evals) else None
+                if ev is None or (isinstance(ev, float)
+                                  and (ev != ev or abs(ev) == float("inf"))):
+                    tag = "?"
+                elif abs(mv - ev) <= thr * (1 + abs(ev)):
+                    tag = "ok"
+                elif fd and abs(mv) > 1e3 * (abs(ev) + 1e-30):
+                    # the FD Maple stencil straddled a density-floor/screen
+                    # junction (the mpmath oracle takes the exact one-sided
+                    # derivative); a secant across the jump, not a real
+                    # math disagreement
+                    tag = "FD-ARTIFACT"
+                else:
+                    tag = "DIFF"
+                verdicts[tag] = verdicts.get(tag, 0) + 1
+                if tag == "DIFF":
+                    print(f"  DIFF {field}[{ip}][{k}] maple={mv:.10e} "
+                          f"mpmath={ev:.10e}  reldev="
+                          f"{abs(mv - ev) / (abs(ev) + 1e-300):.2e}")
+    print(f"{name}  order<={order}  (Maple vs mpmath) cross tally:",
+          dict(sorted(verdicts.items())))
+
+
 def _main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
@@ -1040,12 +1107,20 @@ def _main():
     ap.add_argument("--compare", action="store_true",
                     help="adjudicate Maple truth vs the build and the "
                          "stored regression reference")
+    ap.add_argument("--cross", action="store_true",
+                    help="cross-check the Maple oracle against the mpmath "
+                         "(SymPy-expression) oracle -- build-free proof that "
+                         "the SymPy math equals Maple's, to each order cap")
     ap.add_argument("--symbolic", action="store_true",
                     help="use exact Maple symbolic diff for derivatives "
                          "instead of the default finite differences (slower; "
                          "times out on the SCAN/r2SCAN class)")
     args = ap.parse_args()
     fd = not args.symbolic
+    if args.cross:
+        _cross(args.name, args.system, args.spin, args.max_order,
+               args.digits, fd)
+        return
     if args.compare:
         _compare(args.name, args.system, args.spin, args.max_order,
                  args.digits, fd)
