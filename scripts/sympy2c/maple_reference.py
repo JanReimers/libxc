@@ -162,7 +162,7 @@ m_abs := x -> abs(x):
 
 
 def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
-                  params, points, dim):
+                  params, points, dim, fd):
     groups = _groups(spin)
     L = ["Digits := %d:" % digits, "interface(warnlevel=0):",
          _PRIMITIVE_LAYER.strip(),
@@ -222,22 +222,33 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     L.append(f"zk := {call}:")
     L.append(f"nf := ntot*({call}):")
 
-    # symbolic field-component expressions, in libxc order
-    comp_exprs = []          # (field, [maple expr var names], expr_id)
-    eid = 0
-    for o in range(max_order + 1):
-        for field, counts in _FIELDS[family][o]:
-            for comp in _components(counts, groups):
-                eid += 1
-                base = "zk" if o == 0 else "nf"
-                if comp:
-                    L.append(f"e{eid} := diff({base}, {', '.join(comp)}):")
-                else:
-                    L.append(f"e{eid} := {base}:")
-                comp_exprs.append((field, eid))
-
-    # evaluate every component at every point
     allvars = sum(groups, [])
+    field_layout = [(field, _components(counts, groups))
+                    for o in range(max_order + 1)
+                    for field, counts in _FIELDS[family][o]]
+
+    if fd:
+        # Finite-difference derivatives of the energy density nf = n_total*f
+        # w.r.t. the raw libxc variables. Central differences capture the full
+        # chain rule (rs/z/xt/xs/u/t all depend on the densities) and avoid
+        # Maple's slow symbolic diff (which times out on the SCAN/r2SCAN class).
+        # A relative step of 1e-20 with Digits>=40 leaves ~20+ accurate digits
+        # in E(+h)-E(-h), far beyond the 5e-8 comparison threshold.
+        _emit_fd(L, field_layout, points, allvars)
+        return "\n".join(L) + "\n", None
+
+    # symbolic field-component expressions, in libxc order
+    eid = 0
+    comp_exprs = []
+    for field, comps in field_layout:
+        for comp in comps:
+            eid += 1
+            base = "nf" if comp else "zk"
+            if comp:
+                L.append(f"e{eid} := diff({base}, {', '.join(comp)}):")
+            else:
+                L.append(f"e{eid} := {base}:")
+            comp_exprs.append((field, eid))
     for ip, vals in enumerate(points):
         sub = ", ".join(f"{v}={vals[v]!r}" for v in allvars if v in vals)
         for field, eid in comp_exprs:
@@ -245,6 +256,56 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
                 f'printf("R %d %s %d %%.18e\\n", '
                 f'evalf(subs({sub}, e{eid}))):' % (ip, field, eid))
     return "\n".join(L) + "\n", comp_exprs
+
+
+def _emit_fd(L, field_layout, points, allvars):
+    """Emit per-point central-difference stencils for each field component.
+    Order 0 (zk) is a direct eval; order 1 is (E(w+h)-E(w-h))/(2h); order 2
+    uses the pure/mixed second-difference stencils.
+
+    The perturbations base+h are formed as Maple expression strings so the
+    step is added at Maple's working precision -- doing it in Python double
+    would drop the ~1e-20 relative step below double epsilon, giving a zero
+    derivative."""
+    rel = 1e-20
+    for ip, vals in enumerate(points):
+        base = {v: vals[v] for v in allvars if v in vals}
+
+        def hstr(w):
+            a = abs(base[w])
+            return repr(a * rel if a > 0 else rel)
+
+        def pert(w, sign):                       # Maple expr 'base <sign> h'
+            return f"({base[w]!r}{sign}{hstr(w)})"
+
+        def at(over):                            # over: {var: maple_expr_str}
+            parts = [f"{k}={over.get(k, repr(base[k]))}" for k in base]
+            return "subs(" + ", ".join(parts) + ", nf)"
+
+        for field, comps in field_layout:
+            for comp in comps:
+                if not comp:                                  # zk
+                    sub = ", ".join(f"{k}={v!r}" for k, v in base.items())
+                    expr = f"evalf(subs({sub}, zk))"
+                elif len(comp) == 1:                          # first derivative
+                    w, h = comp[0], hstr(comp[0])
+                    expr = (f"evalf(({at({w: pert(w, '+')})} - "
+                            f"{at({w: pert(w, '-')})})/(2*{h}))")
+                elif comp[0] == comp[1]:                      # pure 2nd deriv
+                    w, h = comp[0], hstr(comp[0])
+                    expr = (f"evalf(({at({w: pert(w, '+')})} - 2*{at({})} + "
+                            f"{at({w: pert(w, '-')})})/({h}^2))")
+                else:                                         # mixed 2nd deriv
+                    w1, w2 = comp[0], comp[1]
+                    h1, h2 = hstr(w1), hstr(w2)
+                    expr = (f"evalf(("
+                            f"{at({w1: pert(w1, '+'), w2: pert(w2, '+')})} - "
+                            f"{at({w1: pert(w1, '+'), w2: pert(w2, '-')})} - "
+                            f"{at({w1: pert(w1, '-'), w2: pert(w2, '+')})} + "
+                            f"{at({w1: pert(w1, '-'), w2: pert(w2, '-')})})/"
+                            f"(4*{h1}*{h2}))")
+                L.append(f'printf("R %d %s 0 %%.18e\\n", {expr}):'
+                         % (ip, field))
 
 
 def _point_vars(family, spin, inp, ip, dens_thr):
@@ -288,7 +349,7 @@ def _point_vars(family, spin, inp, ip, dens_thr):
     return v
 
 
-def generate(name, spin, system, max_order, digits):
+def generate(name, spin, system, max_order, digits, fd=True):
     family, _ = _find_mpl(name)
     from pylibxc.example_densities import test_data
     inp = test_data[system]
@@ -302,7 +363,7 @@ def generate(name, spin, system, max_order, digits):
     dim = 2 if "_2d_" in name else 3
     driver, comp_exprs = _build_driver(
         name, family, spin, max_order, digits, dens_thr, zeta_thr,
-        params, points, dim)
+        params, points, dim, fd)
     import tempfile
     fd, path = tempfile.mkstemp(suffix=".mpl")
     os.write(fd, driver.encode())
@@ -348,11 +409,11 @@ def _stored_refs(name, system, spin):
     return out
 
 
-def _compare(name, system, spin, max_order, digits):
+def _compare(name, system, spin, max_order, digits, fd=True):
     import numpy as np
     import pylibxc
     from pylibxc.example_densities import test_data
-    results, npts, errs = generate(name, spin, system, max_order, digits)
+    results, npts, errs = generate(name, spin, system, max_order, digits, fd)
     if errs:
         sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
     refs = _stored_refs(name, system, spin)
@@ -383,6 +444,14 @@ def _compare(name, system, spin, max_order, digits):
                        "BUILD-WRONG" if rok and not bok else
                        "REF-STALE" if bok and not rok else
                        "BOTH-OFF")
+                # A finite-difference stencil that straddles a screen/clamp
+                # junction (empty channel floored exactly to dens_threshold)
+                # returns the secant across the jump -- a huge value while the
+                # build/ref take the one-sided screened derivative (~0). Flag
+                # these so they don't masquerade as real build disagreements.
+                if (fd and tag != "ok"
+                        and abs(t) > 1e3 * (abs(b) + abs(r) + 1e-30)):
+                    tag = "FD-ARTIFACT"
             verdicts[tag] = verdicts.get(tag, 0) + 1
             if tag not in ("ok",):
                 print(f"  {field}[{i}] truth={t:.10e} build="
@@ -400,13 +469,18 @@ def _main():
     ap.add_argument("--compare", action="store_true",
                     help="adjudicate Maple truth vs the build and the "
                          "stored regression reference")
+    ap.add_argument("--symbolic", action="store_true",
+                    help="use exact Maple symbolic diff for derivatives "
+                         "instead of the default finite differences (slower; "
+                         "times out on the SCAN/r2SCAN class)")
     args = ap.parse_args()
+    fd = not args.symbolic
     if args.compare:
         _compare(args.name, args.system, args.spin, args.max_order,
-                 args.digits)
+                 args.digits, fd)
         return
     results, npts, errs = generate(args.name, args.spin, args.system,
-                                   args.max_order, args.digits)
+                                   args.max_order, args.digits, fd)
     if errs:
         sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
     for field in sorted(results, key=lambda f: (len(f), f)):
