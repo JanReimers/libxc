@@ -360,8 +360,10 @@ def _params(name, c_path=None, base=None):
     env = _local_macros(text)
     anchor = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
     tail = text[anchor.start():] if anchor else text
+    # 5th field is the setter; accept a prefixed name (cam_s12's
+    # s12h_set_ext_params, which is still a standard cpy-cam copy setter).
     block = re.search(
-        r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*set_ext_params",
+        r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*\w*set_ext_params",
         tail)
     if block:
         nb = _er._read_c_array(text, block.group(1))
