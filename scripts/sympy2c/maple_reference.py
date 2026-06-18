@@ -247,35 +247,44 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     return "\n".join(L) + "\n", comp_exprs
 
 
-def _point_vars(family, spin, inp, ip):
+def _point_vars(family, spin, inp, ip, dens_thr):
     """Map a test-data point to the maple raw-variable values, applying
-    the same per-channel density/sigma floors work_*.c uses."""
+    the EXACT per-channel clipping eval_reference / work_*.c use: rho
+    floored to dens_thr, sigma diagonal to dens_thr**(8/3), the
+    off-diagonal sigma clamped to +/- the diagonal average, tau and lapl
+    left raw. Matching this is essential -- a wrong floor at extreme-low
+    density makes the tool disagree with the build/eval_reference (the
+    q2d / r2scan-pt6 false positives)."""
     import numpy as np
-    dthr = 1e-32
+    sig_thr = dens_thr ** (4.0 / 3.0)
+    s2thr = sig_thr * sig_thr
     rho = np.atleast_2d(inp["rho"])
     r = rho[ip] if rho.shape[0] > ip else rho[0]
     v = {}
     if spin == 1:
-        v["na"] = max(dthr, float(r if r.ndim == 0 else r[0]))
+        v["na"] = max(dens_thr, float(r if r.ndim == 0 else r[0]))
     else:
-        v["na"] = max(dthr, float(r[0]))
-        v["nb"] = max(dthr, float(r[1]))
+        v["na"] = max(dens_thr, float(r[0]))
+        v["nb"] = max(dens_thr, float(r[1]))
     if family != "lda":
         sg = np.atleast_2d(inp["sigma"])[ip]
         if spin == 1:
-            v["gaa"] = float(sg if sg.ndim == 0 else sg[0])
+            v["gaa"] = max(s2thr, float(sg if sg.ndim == 0 else sg[0]))
         else:
-            v["gaa"], v["gab"], v["gbb"] = (float(sg[0]), float(sg[1]),
-                                            float(sg[2]))
+            gaa = max(s2thr, float(sg[0]))
+            gbb = max(s2thr, float(sg[2]))
+            s_ave = 0.5 * (gaa + gbb)
+            gab = max(-s_ave, min(s_ave, float(sg[1])))
+            v["gaa"], v["gab"], v["gbb"] = gaa, gab, gbb
     if family == "mgga":
         la = np.atleast_2d(inp["lapl"])[ip]
         ta = np.atleast_2d(inp["tau"])[ip]
         if spin == 1:
             v["la"] = float(la if la.ndim == 0 else la[0])
-            v["ta"] = max(dthr, float(ta if ta.ndim == 0 else ta[0]))
+            v["ta"] = float(ta if ta.ndim == 0 else ta[0])
         else:
             v["la"], v["lb"] = float(la[0]), float(la[1])
-            v["ta"], v["tb"] = max(dthr, float(ta[0])), max(dthr, float(ta[1]))
+            v["ta"], v["tb"] = float(ta[0]), float(ta[1])
     return v
 
 
@@ -285,8 +294,9 @@ def generate(name, spin, system, max_order, digits):
     inp = test_data[system]
     import numpy as np
     npts = np.atleast_2d(inp["rho"]).shape[0]
-    points = [_point_vars(family, spin, inp, ip) for ip in range(npts)]
     dens_thr = _er._read_dens_threshold(name)
+    points = [_point_vars(family, spin, inp, ip, dens_thr)
+              for ip in range(npts)]
     zeta_thr = 1e-15
     params = _params(name)
     dim = 2 if "_2d_" in name else 3
