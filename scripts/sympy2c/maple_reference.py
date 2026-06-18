@@ -109,11 +109,47 @@ def _maple_exe():
     raise FileNotFoundError("maple not found on PATH or /opt/maple*/bin")
 
 
+def _brace_block(text, open_idx):
+    """Return the contents of the {...} block whose opening brace is at
+    text[open_idx]."""
+    depth = 0
+    for i in range(open_idx, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1:i]
+    return text[open_idx + 1:]
+
+
+def _init_params(name, text):
+    """Parameters hard-coded in the C *_init function as `params->X = <val>;`
+    (the common libxc pattern for non-ext_params functionals, e.g. mpbe).
+    If the init switches on p->info->number, narrow to this functional's
+    XC_<NAME> case."""
+    out = {}
+    m = re.search(r"\b" + re.escape(name) + r"_init\s*\([^)]*\)\s*\{", text)
+    if not m:
+        return out
+    body = _brace_block(text, m.end() - 1)
+    enum = "XC_" + name.upper()
+    cm = re.search(r"case\s+" + re.escape(enum) + r"\s*:(.*?)"
+                   r"(?:\bbreak\b|\bcase\s+XC_|\bdefault\s*:)", body, re.S)
+    scope = cm.group(1) if cm else body
+    for am in re.finditer(r"params->(\w+)\s*=\s*([^;]+);", scope):
+        v = _er._eval_param_value(am.group(2).strip())
+        if v is not None:
+            out["params_a_" + am.group(1)] = repr(float(v))
+    return out
+
+
 def _params(name):
-    """{maple_name: value_string} from src/<name>.c, reusing
-    eval_reference's ext_params parsing (which handles both the
-    <prefix>_values and par_<name> conventions plus macro/arith
-    defaults)."""
+    """{maple_name: value_string} from src/<name>.c. Sources, in order:
+    the set_ext_params defaults (reusing eval_reference's <prefix>_values /
+    par_<name> parsing), then the C *_init hard-coded `params->X = <val>`
+    defaults (for functionals without ext_params). Array params split into
+    flat scalars are assembled into Maple lists last."""
     fname = os.path.join(_SRC, name + ".c")
     out = {}
     if not os.path.exists(fname):
@@ -124,18 +160,19 @@ def _params(name):
     block = re.search(
         r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*set_ext_params",
         tail)
-    if not block:
-        return out
-    nb = _er._read_c_array(text, block.group(1))
-    vb = _er._read_c_array(text, block.group(2))
-    if nb is None or vb is None:
-        return out
-    names = [s.strip().strip('"').lstrip("_")
-             for s in nb.split(",") if s.strip()]
-    vals = [_er._eval_param_value(s) for s in vb.split(",")]
-    for n, v in zip(names, vals):
-        if v is not None:
-            out["params_a_" + n] = repr(float(v))
+    if block:
+        nb = _er._read_c_array(text, block.group(1))
+        vb = _er._read_c_array(text, block.group(2))
+        if nb is not None and vb is not None:
+            names = [s.strip().strip('"').lstrip("_")
+                     for s in nb.split(",") if s.strip()]
+            vals = [_er._eval_param_value(s) for s in vb.split(",")]
+            for n, v in zip(names, vals):
+                if v is not None:
+                    out["params_a_" + n] = repr(float(v))
+    # Fill in any params hard-coded in the *_init (don't override ext_params).
+    for k, v in _init_params(name, text).items():
+        out.setdefault(k, v)
     # Some functionals split an array parameter into flat ext_params scalars
     # (e.g. TPSS's C0_c -> C0_c0,C0_c1,C0_c2,C0_c3) but the .mpl uses it as a
     # Maple list `params_a_C0_c` (indexed cc[i]). When the functional has no
@@ -215,6 +252,15 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     for nm in [name] + sorted(_included(name)):
         L.append(f'$define {nm}_params')
     L.append(f'$include <{name}.mpl>')
+
+    # Re-assert this functional's own scalar params AFTER the includes so they
+    # override an included base's block defaults -- e.g. gga_c_zpbeint sets
+    # beta=0.052 but $include gga_c_pbe would otherwise reset beta to PBE's
+    # 0.0667. Only plain scalars: the array-list params (and [N]-indexed forms)
+    # are owned by the .mpl blocks and must not be clobbered here.
+    for k, v in params.items():
+        if "[" not in k and not v.lstrip().startswith("["):
+            L.append(f"{k} := {v}:")
 
     # Re-assert the functional's true dimension AFTER its includes: some
     # functionals (e.g. gga_c_q2d) $include a 2D piece and toggle
