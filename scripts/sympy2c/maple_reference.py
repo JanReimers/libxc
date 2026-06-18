@@ -454,8 +454,10 @@ def _compare(name, system, spin, max_order, digits, fd=True):
                     tag = "FD-ARTIFACT"
             verdicts[tag] = verdicts.get(tag, 0) + 1
             if tag not in ("ok",):
-                print(f"  {field}[{i}] truth={t:.10e} build="
-                      f"{b:.6e} ref={r:.6e}  -> {tag}")
+                fb = f"{b:.6e}" if b is not None else "--"
+                fr = f"{r:.6e}" if r is not None else "--"
+                print(f"  {field}[{i}] truth={t:.10e} build={fb} "
+                      f"ref={fr}  -> {tag}")
     print("verdict tally:", dict(sorted(verdicts.items())))
 
 
