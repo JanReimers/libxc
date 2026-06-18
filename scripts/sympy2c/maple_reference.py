@@ -729,8 +729,12 @@ def _mix_constituents(reg, spin):
                           ctypes.POINTER(ctypes.POINTER(xc_func_type)))
         out = []
         for i in range(n):
-            num = arr[i].contents.info.contents.number
-            out.append((getname(num).decode(), float(st.mix_coef[i])))
+            c = arr[i].contents
+            num = c.info.contents.number
+            # each constituent carries its own resolved range-separation
+            # (the parent imposes omega on the SR/LR pieces of a CAM mix)
+            cam = (float(c.cam_omega), float(c.cam_alpha), float(c.cam_beta))
+            out.append((getname(num).decode(), float(st.mix_coef[i]), cam))
         return out
     except Exception:
         return None
@@ -742,8 +746,9 @@ def _generate_mix(mix, spin, system, max_order, digits, fd):
     components with the build's coefficients. A constituent missing a field
     that another supplies (an LDA piece has no vsigma) contributes 0 there."""
     combined, npts, errs = {}, 0, []
-    for cname, coef in mix:
-        res, npts, cerr = generate(cname, spin, system, max_order, digits, fd)
+    for cname, coef, cam in mix:
+        res, npts, cerr = generate(cname, spin, system, max_order, digits, fd,
+                                   cam_override=cam)
         errs += [f"[{cname}] {e}" for e in cerr]
         for field, perpt in res.items():
             dst = combined.setdefault(field, {})
