@@ -48,29 +48,25 @@ _FAMILY_SUBDIRS = ("lda_exc", "gga_exc", "mgga_exc",
 
 # libxc out-field layout per family/order: (field, per-group deriv counts).
 # rho / sigma / lapl / tau groups; sizes depend on spin.
-_FIELDS = {
-    "lda": {
-        0: [("zk", (0,))],
-        1: [("vrho", (1,))],
-        2: [("v2rho2", (2,))],
-    },
-    "gga": {
-        0: [("zk", (0, 0))],
-        1: [("vrho", (1, 0)), ("vsigma", (0, 1))],
-        2: [("v2rho2", (2, 0)), ("v2rhosigma", (1, 1)),
-            ("v2sigma2", (0, 2))],
-    },
-    "mgga": {
-        0: [("zk", (0, 0, 0, 0))],
-        1: [("vrho", (1, 0, 0, 0)), ("vsigma", (0, 1, 0, 0)),
-            ("vlapl", (0, 0, 1, 0)), ("vtau", (0, 0, 0, 1))],
-        2: [("v2rho2", (2, 0, 0, 0)), ("v2rhosigma", (1, 1, 0, 0)),
-            ("v2rholapl", (1, 0, 1, 0)), ("v2rhotau", (1, 0, 0, 1)),
-            ("v2sigma2", (0, 2, 0, 0)), ("v2sigmalapl", (0, 1, 1, 0)),
-            ("v2sigmatau", (0, 1, 0, 1)), ("v2lapl2", (0, 0, 2, 0)),
-            ("v2lapltau", (0, 0, 1, 1)), ("v2tau2", (0, 0, 0, 2))],
-    },
-}
+def _build_fields():
+    """Per-family/order out-field layout {family: {order: [(field, per-group
+    deriv-count tuple)]}} built from libxc_codegen's canonical field tables
+    (the single source of truth, covering orders 0-4) rather than a local
+    duplicate -- so the kxc/lxc field names and group distributions always
+    match eval_reference / the build."""
+    import libxc_codegen as L
+    out = {"lda": {}, "gga": {}, "mgga": {}}
+    for o in range(5):
+        out["lda"][o] = [(n, (o,)) for n in L.LDA_FIELDS.get(o, [])]
+        out["gga"][o] = [(n, (a, b)) for n, a, b in L.GGA_FIELDS.get(o, [])]
+        out["mgga"][o] = [(n, (a, b, c, d))
+                          for n, a, b, c, d in L.MGGA_FIELDS.get(o, [])]
+    return out
+
+
+# libxc out-field layout per family/order: (field, per-group deriv counts).
+# rho / sigma / lapl / tau groups; sizes depend on spin.
+_FIELDS = _build_fields()
 
 
 def _find_mpl(name):
@@ -670,7 +666,7 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
         # Maple's slow symbolic diff (which times out on the SCAN/r2SCAN class).
         # A relative step of 1e-20 with Digits>=40 leaves ~20+ accurate digits
         # in E(+h)-E(-h), far beyond the 5e-8 comparison threshold.
-        _emit_fd(L, field_layout, points, allvars)
+        _emit_fd(L, field_layout, points, allvars, digits)
         return "\n".join(L) + "\n", None
 
     # symbolic field-component expressions, in libxc order
@@ -694,25 +690,39 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
     return "\n".join(L) + "\n", comp_exprs
 
 
-def _emit_fd(L, field_layout, points, allvars):
-    """Emit per-point central-difference stencils for each field component.
-    Order 0 (zk) is a direct eval; order 1 is (E(w+h)-E(w-h))/(2h); order 2
-    uses the pure/mixed second-difference stencils.
+# Minimal symmetric central-difference stencils for the n-th derivative:
+# {n: (offsets, coeffs, denom)} -> d^n f/dx^n ~ sum(coeffs[j]*f(x+offset[j]*h))
+# / (denom * h^n). A mixed partial is the tensor product of these per variable.
+_CENTRAL = {
+    1: ([1, -1], [1, -1], 2),
+    2: ([1, 0, -1], [1, -2, 1], 1),
+    3: ([2, 1, -1, -2], [1, -2, 2, -1], 2),
+    4: ([2, 1, 0, -1, -2], [1, -4, 6, -4, 1], 1),
+}
 
-    The perturbations base+h are formed as Maple expression strings so the
-    step is added at Maple's working precision -- doing it in Python double
-    would drop the ~1e-20 relative step below double epsilon, giving a zero
-    derivative."""
-    rel = 1e-20
+
+def _emit_fd(L, field_layout, points, allvars, digits=50):
+    """Emit per-point central-difference stencils for each field component, to
+    arbitrary order: a component is a multi-index of raw variables, grouped by
+    variable into per-variable derivative orders, and the stencil is the tensor
+    product of the 1-D central differences (_CENTRAL).
+
+    The perturbations base+j*h are Maple expression strings so the step is
+    added at Maple's working precision. The relative step is order-aware:
+    10^(-digits/(n+2)) balances the O(h^2) truncation against the O(eps/h^n)
+    roundoff of the 1/h^n stencil (a fixed 1e-20 underflows at order >= 3)."""
+    import itertools
+    from collections import Counter
     for ip, vals in enumerate(points):
         base = {v: vals[v] for v in allvars if v in vals}
 
-        def hstr(w):
+        def hval(w, n):
+            rel = 10.0 ** (-digits / (n + 2.0))
             a = abs(base[w])
             return repr(a * rel if a > 0 else rel)
 
-        def pert(w, sign):                       # Maple expr 'base <sign> h'
-            return f"({base[w]!r}{sign}{hstr(w)})"
+        def pert(w, offset, h):                  # Maple expr 'base + offset*h'
+            return f"({base[w]!r}+({offset})*{h})"
 
         def at(over):                            # over: {var: maple_expr_str}
             parts = [f"{k}={over.get(k, repr(base[k]))}" for k in base]
@@ -727,23 +737,28 @@ def _emit_fd(L, field_layout, points, allvars):
                 if not comp:                                  # zk
                     sub = ", ".join(f"{k}={v!r}" for k, v in base.items())
                     expr = f"evalf(eval(subs({sub}, zk)))"
-                elif len(comp) == 1:                          # first derivative
-                    w, h = comp[0], hstr(comp[0])
-                    expr = (f"evalf(({at({w: pert(w, '+')})} - "
-                            f"{at({w: pert(w, '-')})})/(2*{h}))")
-                elif comp[0] == comp[1]:                      # pure 2nd deriv
-                    w, h = comp[0], hstr(comp[0])
-                    expr = (f"evalf(({at({w: pert(w, '+')})} - 2*{at({})} + "
-                            f"{at({w: pert(w, '-')})})/({h}^2))")
-                else:                                         # mixed 2nd deriv
-                    w1, w2 = comp[0], comp[1]
-                    h1, h2 = hstr(w1), hstr(w2)
-                    expr = (f"evalf(("
-                            f"{at({w1: pert(w1, '+'), w2: pert(w2, '+')})} - "
-                            f"{at({w1: pert(w1, '+'), w2: pert(w2, '-')})} - "
-                            f"{at({w1: pert(w1, '-'), w2: pert(w2, '+')})} + "
-                            f"{at({w1: pert(w1, '-'), w2: pert(w2, '-')})})/"
-                            f"(4*{h1}*{h2}))")
+                else:
+                    # group the multi-index into per-variable orders and form
+                    # the tensor product of the 1-D central differences
+                    counts = Counter(comp)
+                    cvars = list(counts)
+                    sten = [_CENTRAL[counts[w]] for w in cvars]
+                    hs = [hval(w, counts[w]) for w in cvars]
+                    denom = " * ".join(
+                        [str(s[2]) for s in sten]
+                        + [f"({h})^{counts[w]}" for w, h in zip(cvars, hs)])
+                    terms = []
+                    for combo in itertools.product(
+                            *[range(len(s[0])) for s in sten]):
+                        coef = 1
+                        for k, j in enumerate(combo):
+                            coef *= sten[k][1][j]
+                        if coef == 0:
+                            continue
+                        over = {cvars[k]: pert(cvars[k], sten[k][0][j], hs[k])
+                                for k, j in enumerate(combo)}
+                        terms.append(f"({coef})*{at(over)}")
+                    expr = f"evalf(({' + '.join(terms)})/({denom}))"
                 L.append(f'printf("R %d %s 0 %%.18e\\n", {expr}):'
                          % (ip, field))
 
