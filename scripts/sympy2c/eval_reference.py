@@ -128,15 +128,30 @@ def _eval_param_value(s):
         return None
 
 
+def _read_c_array(text, arrname):
+    """Return the brace-delimited initializer body of the C array named
+    ``arrname`` in ``text`` (``static`` optional, ``const char *`` or
+    ``const double``), or ``None`` if not declared."""
+    m = re.search(
+        r"(?:static\s+)?const\s+(?:char\s*\*\s*|double\s+)"
+        + re.escape(arrname) + r"\s*\[[^]]*\]\s*=\s*\{([^}]*)\}",
+        text)
+    return m.group(1) if m else None
+
+
 def _read_parameters(name, mod):
     """Return ``{params_a_<paramname>_symbol: default_value}`` for the
-    parameters declared in ``src/<name>.c``. Parses the conventional
-    ``<prefix>_names`` and ``<prefix>_values`` C arrays that the
-    set_ext_params_cpy machinery feeds the kernel. The substituent
-    keys are the actual ``_Param`` instances bound in the functional
-    module (subclass of ``sp.Symbol`` with real=True), looked up by
-    name -- a plain ``sp.Symbol`` would not match for subs because
-    SymPy distinguishes objects by class + assumptions."""
+    parameters declared in ``src/<name>.c``. The names and default-value
+    C arrays are linked through the ext_params block of the
+    ``xc_func_info_<name>`` struct -- ``{N_PAR, <names>, <desc>,
+    <values>, set_ext_params...}`` -- rather than guessed from a naming
+    convention, because the values array may be called ``<prefix>_values``
+    or ``par_<name>`` (both are in wide use) and a single functional file
+    holds one such block per variant. The substituent keys are the actual
+    ``_Param`` instances bound in the functional module (subclass of
+    ``sp.Symbol`` with real=True), looked up by name -- a plain
+    ``sp.Symbol`` would not match for subs because SymPy distinguishes
+    objects by class + assumptions."""
     key = name
     if key in _PARAMS_CACHE:
         return _PARAMS_CACHE[key]
@@ -145,26 +160,30 @@ def _read_parameters(name, mod):
     if os.path.exists(fname):
         with open(fname) as f:
             text = f.read()
-        for m in re.finditer(
-                r"const\s+char\s*\*\s*(\w+)_names\s*\[[^]]*\]\s*=\s*"
-                r"\{([^}]*)\};",
-                text):
-            prefix = m.group(1)
-            names = [s.strip().strip('"') for s in m.group(2).split(",")]
-            names = [n.lstrip("_") for n in names if n]
-            vm = re.search(
-                r"const\s+double\s+" + re.escape(prefix)
-                + r"_values\s*\[[^]]*\]\s*=\s*\{([^}]*)\};",
-                text)
-            if not vm:
-                continue
-            values = [_eval_param_value(s) for s in vm.group(1).split(",")]
-            for n, v in zip(names, values):
-                if v is None:
-                    continue
-                sym = getattr(mod, "params_a_" + n, None)
-                if isinstance(sym, sp.Symbol):
-                    out[sym] = sp.Float(v, 80)
+        # Anchor on this functional's own func_info struct so the right
+        # variant's default values are picked (e.g. gga_x_pbe vs the
+        # pbe_*_values variants that share pbe_names).
+        anchor = re.search(
+            r"xc_func_info_" + re.escape(name) + r"\b", text)
+        tail = text[anchor.start():] if anchor else text
+        block = re.search(
+            r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,"
+            r"\s*set_ext_params",
+            tail)
+        if block:
+            names_body = _read_c_array(text, block.group(1))
+            values_body = _read_c_array(text, block.group(2))
+            if names_body is not None and values_body is not None:
+                names = [s.strip().strip('"').lstrip("_")
+                         for s in names_body.split(",") if s.strip()]
+                values = [_eval_param_value(s)
+                          for s in values_body.split(",")]
+                for n, v in zip(names, values):
+                    if v is None:
+                        continue
+                    sym = getattr(mod, "params_a_" + n, None)
+                    if isinstance(sym, sp.Symbol):
+                        out[sym] = sp.Float(v, 80)
     _PARAMS_CACHE[key] = out
     return out
 
@@ -360,7 +379,11 @@ def _build_outputs(mod, family, spin, max_order,
             f_expr = mod.f(rs_expr, z_expr, xt_expr, xs0_expr, xs1_expr,
                            u0_expr, u1_expr, t0_expr, t1_expr)
 
-    f_expr = _lower_piecewise(_inline_helpers(f_expr))
+    # to_elementary lowers the xc_* / m_* primitives (xc_expm1, xc_log1p,
+    # my_dilog, xc_erfcx, ...) to plain SymPy so lambdify('mpmath') can
+    # evaluate them, and so their derivatives are taken in elementary form
+    # rather than leaving an unknown function head behind.
+    f_expr = _lower_piecewise(L.to_elementary(_inline_helpers(f_expr)))
     nf = ntot * f_expr
 
     # Build the per-family field table.
@@ -640,10 +663,15 @@ def _main():
 
     from pylibxc.example_densities import test_data
     inp = test_data[args.system]
-    kw = {"rho": inp["rho"].tolist()}
+    # Restricted systems are stored flat (N,), unrestricted as (N,ncol).
+    # Reshape to (N, nchannel) for the spin so evaluate() can index
+    # rho[ip][channel] uniformly.
+    ncol = ({"rho": 1, "sigma": 1, "lapl": 1, "tau": 1} if args.spin == 1
+            else {"rho": 2, "sigma": 3, "lapl": 2, "tau": 2})
+    kw = {"rho": inp["rho"].reshape(-1, ncol["rho"]).tolist()}
     for k in ("sigma", "lapl", "tau"):
         if k in inp:
-            kw[k] = inp[k].tolist()
+            kw[k] = inp[k].reshape(-1, ncol[k]).tolist()
 
     if args.converge:
         refs, status = evaluate_converged(
