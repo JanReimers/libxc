@@ -15,7 +15,7 @@ def test_hyb_mgga_xc_x1b95_H_restr_1_zk():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-1.665223734610336e-01, -1.558074005549449e-01, -1.002233544223149e-01, -3.663874098778913e-02, -1.154667656189142e-02]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.774514352953208e-01, -3.563400440142162e-01, -2.280147055543079e-01, -9.077615483147927e-02, -3.053320259090780e-02]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
@@ -31,7 +31,7 @@ def test_hyb_mgga_xc_x1b95_H_restr_1_vrho():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-2.153573749676603e-01, -1.966013315168893e-01, -1.230252997677458e-01, -3.468039560200005e-02, -2.770655463592692e-03]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-4.958947976175302e-01, -4.370269853591793e-01, -2.577391436272151e-01, -7.591081651871108e-02, -7.321357633892247e-03]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
@@ -47,7 +47,7 @@ def test_hyb_mgga_xc_x1b95_H_restr_1_vsigma():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vsigma"])
     tgt = out["vsigma"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([5.036445707359273e-03, 1.242763253896837e-03, -2.154770055510596e-03, -1.510544150607901e+00, -1.008821222655704e+04]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-5.720988542793452e-03, -1.127579942828857e-02, -8.006578015001792e-02, -4.994589601977149e+00, -2.668080467967831e+04]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
@@ -63,6 +63,6 @@ def test_hyb_mgga_xc_x1b95_H_restr_1_vtau():
     out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vtau"])
     tgt = out["vtau"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-2.272354225184871e-02, -1.040165031558828e-02, -7.370265716615514e-03, -5.500000858959946e-04, -8.018349806541590e-08]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-2.272354225184872e-02, -1.040165031558829e-02, -7.370265716615517e-03, -5.500000858959954e-04, -8.018349806541355e-08]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05

@@ -193,13 +193,13 @@ const xc_func_info_type xc_func_info_hyb_mgga_xc_mpwb1k = {
 void
 xc_hyb_mgga_xc_x1b95_init(xc_func_type *p)
 {
-  const double a1=0.675, a2=0.235, a0=0.30;
+  const double a1=0.765, a2=0.235, a0=0.30;
 
   static int   funcs_id  [3] = {XC_GGA_X_B88, XC_GGA_X_PW91, XC_MGGA_C_BC95};
   double funcs_coef[3];
 
-  funcs_coef[0] = a0*a1;
-  funcs_coef[1] = a0*a2;
+  funcs_coef[0] = (1.0 - a0)*a1;
+  funcs_coef[1] = (1.0 - a0)*a2;
   funcs_coef[2] = 1.0;
 
   xc_mix_init(p, 3, funcs_id, funcs_coef);
@@ -227,13 +227,13 @@ const xc_func_info_type xc_func_info_hyb_mgga_xc_x1b95 = {
 void
 xc_hyb_mgga_xc_xb1k_init(xc_func_type *p)
 {
-  const double a1=0.675, a2=0.235, a0=0.43;
+  const double a1=0.765, a2=0.235, a0=0.43;
 
   static int   funcs_id  [3] = {XC_GGA_X_B88, XC_GGA_X_PW91, XC_MGGA_C_BC95};
   double funcs_coef[3];
 
-  funcs_coef[0] = a0*a1;
-  funcs_coef[1] = a0*a2;
+  funcs_coef[0] = (1.0 - a0)*a1;
+  funcs_coef[1] = (1.0 - a0)*a2;
   funcs_coef[2] = 1.0;
 
   xc_mix_init(p, 3, funcs_id, funcs_coef);
