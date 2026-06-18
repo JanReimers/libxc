@@ -2839,9 +2839,16 @@ def _emit_vxc(family, f_func, max_order, params_struct, printer, kmap,
                 pot_dn = (None if unpol else
                           f_func(rs, -z, xt, xs1, xs0, u1, u0, t1, t0))
 
-        pot_up = simplify_conditions(pot_up)
+        # Rewrite the (1 +/- z) spin-density reconstructions to the raw na/nb
+        # form (as the energy emitters do via _kernel_clean), so a model
+        # potential evaluated on the floored empty channel uses that channel's
+        # own density rather than the cancelling (1 - z)*nt/2 -- which otherwise
+        # couples the empty-channel potential to the occupied channel (tb09's
+        # down-channel vrho on the H atom).
+        nb_clean = nb if not unpol else sp.S.Zero
+        pot_up = simplify_conditions(_kernel_clean(pot_up, na, nb_clean))
         if pot_dn is not None:
-            pot_dn = simplify_conditions(pot_dn)
+            pot_dn = simplify_conditions(_kernel_clean(pot_dn, na, nb_clean))
         nvars = tuple(len(g) for g in groups)
 
         for top_order in range(1, top + 1):
