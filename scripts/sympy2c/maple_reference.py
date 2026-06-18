@@ -116,6 +116,35 @@ def _resolve(name):
     return name, self_c, name
 
 
+def _mpl_param_overrides(base):
+    """Literal `params_a_<x> := <number>` assignments made UNCONDITIONALLY
+    (outside any $ifdef) at the top of the base .mpl. They express the
+    functional's own intent and must be re-asserted AFTER its $includes:
+    we $define every included functional's <inc>_params guard, so an
+    included $ifdef block would otherwise clobber them -- e.g.
+    hyb_mgga_x_dldf sets kappa/mu before $include gga_x_pbe, whose block
+    then resets them to PBE's defaults."""
+    try:
+        _, path = _find_mpl(base)
+    except FileNotFoundError:
+        return {}
+    out, depth = {}, 0
+    for line in open(path):
+        s = line.strip()
+        if s.startswith(("$ifdef", "$ifndef")):
+            depth += 1
+            continue
+        if s.startswith("$endif"):
+            depth = max(0, depth - 1)
+            continue
+        if depth:
+            continue
+        m = re.match(r"params_a_(\w+)\s*:=\s*([-+0-9.eE]+)\s*:", s)
+        if m:
+            out["params_a_" + m.group(1)] = m.group(2)
+    return out
+
+
 def _included(name, seen=None):
     """Recursively collect the functionals a .mpl $includes (quoted or
     angle-bracket form), so their `$ifdef <X>_params` default blocks can be
@@ -416,13 +445,18 @@ m_abs := x -> abs(x):
 
 
 def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
-                  zeta_thr, params, points, dim, fd):
+                  zeta_thr, params, points, dim, fd, cam=None):
     groups = _groups(spin)
     L = ["Digits := %d:" % digits, "interface(warnlevel=0):",
          _PRIMITIVE_LAYER.strip(),
          "p_a_zeta_threshold := %r:" % zeta_thr,
          "p_a_dens_threshold := %r:" % dens_thr,
          "XC_EPSILON := 0.22204460492503131e-15:"]
+    if cam is not None:
+        omega, alpha, beta = cam
+        L += ["p_a_cam_omega := %r:" % float(omega),
+              "p_a_cam_alpha := %r:" % float(alpha),
+              "p_a_cam_beta := %r:" % float(beta)]
     for k, v in params.items():
         L.append(f"{k} := {v}:")
     L.append('$include <util.mpl>')
@@ -446,6 +480,11 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
     for k, v in params.items():
         if "[" not in k and not v.lstrip().startswith("["):
             L.append(f"{k} := {v}:")
+    # Likewise re-assert the base .mpl's OWN unconditional params_a_X literals
+    # (e.g. hyb_mgga_x_dldf's kappa/mu set before $include gga_x_pbe), which an
+    # included $ifdef block would otherwise clobber.
+    for k, v in _mpl_param_overrides(base).items():
+        L.append(f"{k} := {v}:")
 
     # Re-assert the functional's true dimension AFTER its includes: some
     # functionals (e.g. gga_c_q2d) $include a 2D piece and toggle
@@ -619,6 +658,24 @@ def _point_vars(family, spin, inp, ip, dens_thr):
     return v
 
 
+def _cam_coef(reg, spin):
+    """(cam_omega, cam_alpha, cam_beta) the build resolves for `reg`, or None
+    for a non-hybrid / unregistered functional. Read from pylibxc so every
+    range-separation setter shape is honoured exactly."""
+    try:
+        import pylibxc
+        f = pylibxc.LibXCFunctional(reg, spin)
+    except Exception:
+        return None
+    if not getattr(f, "_have_cam", False):
+        return None
+    try:
+        return f.get_cam_coef()
+    except Exception:
+        return (getattr(f, "_cam_omega", 0.0), getattr(f, "_cam_alpha", 0.0),
+                getattr(f, "_cam_beta", 0.0))
+
+
 def generate(name, spin, system, max_order, digits, fd=True):
     base, c_path, reg = _resolve(name)
     family, _ = _find_mpl(base)
@@ -631,12 +688,17 @@ def generate(name, spin, system, max_order, digits, fd=True):
               for ip in range(npts)]
     zeta_thr = 1e-15
     params = _params(reg, c_path, base)
+    # Range-separation / hybrid coefficients (p_a_cam_omega/alpha/beta in the
+    # .mpl) are set by per-functional C setters (xc_hyb_init_*, the cam_sr/lc
+    # ext-params setters) -- too many shapes to replay, so read the exact
+    # values the build resolved to straight from pylibxc.
+    cam = _cam_coef(reg, spin)
     # dimension marker may be mid-name (lda_c_1d_loos) or a suffix (lda_x_2d)
     dim = (1 if re.search(r"_1d(_|$)", reg)
            else 2 if re.search(r"_2d(_|$)", reg) else 3)
     driver, comp_exprs = _build_driver(
         base, reg, family, spin, max_order, digits, dens_thr, zeta_thr,
-        params, points, dim, fd)
+        params, points, dim, fd, cam)
     import tempfile
     fd, path = tempfile.mkstemp(suffix=".mpl")
     os.write(fd, driver.encode())
