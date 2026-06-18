@@ -14,6 +14,7 @@ Adding a new functional:
 from __future__ import annotations
 
 import inspect
+import math
 import os
 import re
 import sys
@@ -2292,6 +2293,15 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, split=False,
     # (--no-spin-density) keeps the whole functional z-based.
     if split:
         f_rest_func, f_x_func = _split_xc(f_func)
+        na_ = sp.Symbol("na", positive=True)
+        nb_ = sp.Symbol("nb", positive=True)
+        nt_ = na_ + nb_
+        z_ = (na_ - nb_) / nt_
+        xdirect = nt_ * f_x_func(r_ws(nt_), z_)
+        xrecon = (na_ * f_x_func(r_ws(na_), sp.S.One)
+                  + nb_ * f_x_func(r_ws(nb_), sp.S.One))
+        split = _split_exact(xdirect, xrecon)
+    if split:
         _ns = sp.Symbol("n_s", positive=True)
         with _screen_dens_context(False):
             xchan = _build_xchan([_ns], _ns * f_x_func(r_ws(_ns), sp.S.One),
@@ -2373,6 +2383,21 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, split=False,
     exp_grad = sp.Integer(1) + inv_dim       # 4/3 in 3D, 3/2 in 2D, 2 in 1D
     if split:
         f_rest_func, f_x_func = _split_xc(f_func)
+        na_ = sp.Symbol("na", positive=True)
+        nb_ = sp.Symbol("nb", positive=True)
+        gaa_ = sp.Symbol("gaa", positive=True)
+        gab_ = sp.Symbol("gab")
+        gbb_ = sp.Symbol("gbb", positive=True)
+        nt_ = na_ + nb_
+        z_ = (na_ - nb_) / nt_
+        xa_ = sp.sqrt(gaa_) / na_ ** exp_grad
+        xb_ = sp.sqrt(gbb_) / nb_ ** exp_grad
+        xt_ = sp.sqrt(gaa_ + 2 * gab_ + gbb_) / nt_ ** exp_grad
+        xdirect = nt_ * f_x_func(r_ws(nt_), z_, xt_, xa_, xb_)
+        xrecon = (na_ * f_x_func(r_ws(na_), sp.S.One, sp.S.Zero, xa_, xa_)
+                  + nb_ * f_x_func(r_ws(nb_), sp.S.One, sp.S.Zero, xb_, xb_))
+        split = _split_exact(xdirect, xrecon)
+    if split:
         _ns = sp.Symbol("n_s", positive=True)
         _ss = sp.Symbol("sigma_ss", positive=True)
         _xc = sp.sqrt(_ss) / _ns ** exp_grad
@@ -2511,6 +2536,30 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
     exp_kin = sp.Integer(1) + 2 * inv_dim    # 5/3 in 3D, 2   in 2D
     if split:
         f_rest_func, f_x_func = _split_xc(f_func)
+        na_ = sp.Symbol("na", positive=True)
+        nb_ = sp.Symbol("nb", positive=True)
+        gaa_ = sp.Symbol("gaa", positive=True)
+        gab_ = sp.Symbol("gab")
+        gbb_ = sp.Symbol("gbb", positive=True)
+        la_ = sp.Symbol("la", real=True)
+        lb_ = sp.Symbol("lb", real=True)
+        ta_ = sp.Symbol("ta", positive=True)
+        tb_ = sp.Symbol("tb", positive=True)
+        nt_ = na_ + nb_
+        z_ = (na_ - nb_) / nt_
+        xa_ = sp.sqrt(gaa_) / na_ ** exp_grad
+        xb_ = sp.sqrt(gbb_) / nb_ ** exp_grad
+        xt_ = sp.sqrt(gaa_ + 2 * gab_ + gbb_) / nt_ ** exp_grad
+        ua_, ub_ = la_ / na_ ** exp_kin, lb_ / nb_ ** exp_kin
+        tta_, ttb_ = ta_ / na_ ** exp_kin, tb_ / nb_ ** exp_kin
+        xdirect = nt_ * f_x_func(r_ws(nt_), z_, xt_, xa_, xb_,
+                                 ua_, ub_, tta_, ttb_)
+        xrecon = (na_ * f_x_func(r_ws(na_), sp.S.One, sp.S.Zero,
+                                 xa_, xa_, ua_, ua_, tta_, tta_)
+                  + nb_ * f_x_func(r_ws(nb_), sp.S.One, sp.S.Zero,
+                                   xb_, xb_, ub_, ub_, ttb_, ttb_))
+        split = _split_exact(xdirect, xrecon)
+    if split:
         _ns = sp.Symbol("n_s", positive=True)
         _ss = sp.Symbol("sigma_ss", positive=True)
         _ls = sp.Symbol("lapl_s", real=True)
@@ -3283,6 +3332,67 @@ def _make_splittable(fn):
 
 for _w in _SEPARABLE_WRAPPERS:
     globals()[_w] = _make_splittable(globals()[_w])
+
+
+def _generic_point(syms):
+    """A numeric value for each symbol so an algebraic identity can be tested
+    numerically. Densities na/nb are fixed to a polarized point; cube-root macros
+    (M_CBRT2/3/...) take their real value; everything else gets a distinct,
+    positive, generic value (avoiding 0 / coincidences that could hide a
+    difference)."""
+    pt = {}
+    for s in syms:
+        name = getattr(s, "name", "")
+        if name == "na":
+            pt[s] = sp.Float("0.7")
+        elif name == "nb":
+            pt[s] = sp.Float("0.3")
+        elif name == "dens_threshold":
+            pt[s] = sp.Float("1e-8")
+        elif name == "zeta_threshold":
+            pt[s] = sp.Float("1e-12")
+        else:
+            m = re.fullmatch(r"M_CBRT(\d+)", name)
+            if m:
+                pt[s] = sp.Integer(int(m.group(1))) ** sp.Rational(1, 3)
+            else:
+                pt[s] = sp.Float(0.137 + (abs(hash(name)) % 89) * 0.011)
+    return pt
+
+
+def _split_exact(direct, split):
+    """True if the spin-scaled `split` energy density reproduces the `direct`
+    functional. For a separable exchange this is an algebraic identity, so it
+    holds at a generic numeric point; when the exchange carries a non-spin-scalable
+    factor (lda_x_rel's phi(rs), cc06's laplacian factor) the split evaluates that
+    factor at the per-channel density instead of the total and the two differ.
+    On any evaluation failure, assume valid (don't disable a working split)."""
+    # Cheap structural short-circuit: when there is no separable exchange (pure
+    # correlation) f_x is 0, so direct and split are the same expression and their
+    # difference cancels symbolically. Return before the expensive _deep_inline,
+    # which would otherwise expand the whole (e.g. PBE-correlation) functional.
+    if (direct - split) == 0:
+        return True
+    sd = _screen_dens_marker
+    # The channel density behind a _screen_dens(zform) marker is proportional to
+    # 1 + zform (zero exactly at the empty channel), and the marker dropped its rs.
+    # Map it to 1 + zform so the screen still fires only for an empty channel
+    # (e.g. the minority of a fully-polarized single-channel evaluation) -- which
+    # is load-bearing for the spin-scaling identity of a plain exchange.
+    drop_screen = lambda e: e.replace(
+        lambda x: getattr(x, "is_Function", False) and x.func is sd,
+        lambda x: 1 + x.args[0])
+    try:
+        d = to_elementary(drop_screen(_deep_inline(direct)))
+        s = to_elementary(drop_screen(_deep_inline(split)))
+        pt = _generic_point((d - s).free_symbols)
+        dv = complex(sp.N(d.subs(pt)))
+        sv = complex(sp.N(s.subs(pt)))
+    except (TypeError, ValueError, AttributeError, ZeroDivisionError):
+        return True
+    if not all(math.isfinite(x) for x in (dv.real, dv.imag, sv.real, sv.imag)):
+        return True
+    return abs(dv - sv) <= 1e-7 * (abs(dv) + 1.0)
 
 
 def _split_xc(f_func):
