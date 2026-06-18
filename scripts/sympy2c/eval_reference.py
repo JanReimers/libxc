@@ -565,11 +565,20 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     # are bare symbol -> value (no algebraic simplification needed) and
     # xreplace is O(tree) versus subs's O(tree * #substitutes); the
     # difference is ~10x on the kernel-level expressions we evaluate.
+    # to_elementary lowers a few primitives to special functions whose head
+    # lambdify('mpmath') does not auto-map (xc_E1_scaled -> Ei(1,q), a 2-arg
+    # generalized exponential integral = mpmath.expint; Bessel I/K). Supply
+    # them explicitly so the callable resolves.
+    _special = {
+        "Ei": (lambda *a: mpmath.expint(*a) if len(a) == 2 else mpmath.ei(*a)),
+        "BesselI": mpmath.besseli,
+        "BesselK": mpmath.besselk,
+    }
     compiled = {}
     for field, exprs in fields.items():
         compiled[field] = [
             lambdify(arg_syms, e.xreplace(threshold_subs),
-                     modules='mpmath')
+                     modules=[_special, "mpmath"])
             for e in exprs]
 
     sig_thr = float(

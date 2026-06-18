@@ -30,7 +30,7 @@ from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, atan2, sinh, cosh, tanh,
     asinh, acosh, atanh, acsch, asech, acoth,
     erf, erfc, legendre, sech, csch, coth,
-    chebyshevt, chebyshevu, LambertW,
+    chebyshevt, chebyshevu, LambertW, expint,
     Eq, Ne, And, Or, Not, Integer, Float, Rational,
 )
 
@@ -3468,7 +3468,7 @@ def m_one_minus_recexp(x):
 
 
 def to_elementary(expr):
-    return maple_eval(expr, xc_expm1, (lambda q: exp(q) - Integer(1)), xc_log1p, (lambda q: log(Integer(1) + q)), xc_asinh, (lambda q: asinh(q)), xc_atanh, (lambda q: atanh(q)), xc_x_minus_log1p, (lambda q: q - log(Integer(1) + q)), my_dilog, (lambda q: polylog(Integer(2), q)), m_recexp, (lambda q: exp(-Integer(1)/q)), m_one_minus_recexp, (lambda q: Integer(1) - exp(-Integer(1)/q)), xc_erfcx, (lambda q: exp(q**Integer(2))*erfc(q)), xc_E1_scaled, (lambda q: exp(q)*Ei(Integer(1), q)))
+    return maple_eval(expr, xc_expm1, (lambda q: exp(q) - Integer(1)), xc_log1p, (lambda q: log(Integer(1) + q)), xc_asinh, (lambda q: asinh(q)), xc_atanh, (lambda q: atanh(q)), xc_x_minus_log1p, (lambda q: q - log(Integer(1) + q)), my_dilog, (lambda q: polylog(Integer(2), q)), m_recexp, (lambda q: exp(-Integer(1)/q)), m_one_minus_recexp, (lambda q: Integer(1) - exp(-Integer(1)/q)), xc_erfcx, (lambda q: exp(q**Integer(2))*erfc(q)), xc_E1_scaled, (lambda q: exp(q)*expint(Integer(1), q)))
 
 
 @helper
