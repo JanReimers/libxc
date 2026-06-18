@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_x_mn12.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_mn12
 */
@@ -51,8 +51,6 @@ static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[1]*_t4;
   out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
   out[2] = df_drs;
 #endif
@@ -73,8 +71,6 @@ static inline void b97_u(const xc_func_type *p, double mgamma, double x, double 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dx = 0.2e1*_t5*mgamma*x;
   out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dmgamma = _t1*_t5;
   out[2] = df_dmgamma;
 #endif
@@ -97,8 +93,6 @@ static inline void mn12_vx(const xc_func_type *p, double rs, double z, double *o
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = 0.088888888888888878*_t1*_t2*_t3*_t4*_t7*rs;
   out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -_t5*_t7;
   out[2] = df_drs;
 #endif
@@ -123,11 +117,7 @@ static inline void mn12_wx(const xc_func_type *p, double t, double *out) {
   const double _t2 = (0.3e1 / 0.10e2)*_t1;
 #ifndef XC_DONT_COMPILE_VXC
   const double _t3 = 0.10e2*t;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t4 = 0.3e1*_t1;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t5 = (0.1e1 / ((_t3 + _t4)));
 #endif
 
@@ -140,7 +130,7 @@ static inline void mn12_wx(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol1(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -157,7 +147,7 @@ static inline void mn12_pol1(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol2(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -173,7 +163,7 @@ static inline void mn12_pol2(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol3(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -188,7 +178,7 @@ static inline void mn12_pol3(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol4(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -202,7 +192,7 @@ static inline void mn12_pol4(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol5(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -218,7 +208,7 @@ static inline void mn12_pol5(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol6(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -233,7 +223,7 @@ static inline void mn12_pol6(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol7(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -247,7 +237,7 @@ static inline void mn12_pol7(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol8(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -262,7 +252,7 @@ static inline void mn12_pol8(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol9(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -276,7 +266,7 @@ static inline void mn12_pol9(const xc_func_type *p, double t, double *out) {
 }
 
 static inline void mn12_pol10(const xc_func_type *p, double t, double *out) {
-  mgga_x_mn12_params *params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   double _hc0[2];
   mn12_wx(p, t, _hc0);
@@ -324,11 +314,7 @@ static inline void mn12_f(const xc_func_type *p, double rs, double z, double x, 
   const double _t7 = _hc8[0]*_t2;
 #ifndef XC_DONT_COMPILE_VXC
   const double _t8 = _hc0[0]*_hc3[0];
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t9 = 0.2e1*_t8;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t10 = _hc0[0]*_hc10[0] + 0.2e1*_hc3[0]*_hc4[0] + 0.3e1*_hc5[0]*_t4 + _hc7[0] + _hc9[0]*_t9 + _t7;
 #endif
 
@@ -337,22 +323,26 @@ static inline void mn12_f(const xc_func_type *p, double rs, double z, double x, 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = _hc0[0]*_hc6[1] + _hc0[0]*_hc9[1]*_t4 + _hc10[1]*_t8 + _hc11[1] + _hc1[1]*_t2 + _hc2[1]*_t3 + _hc3[0]*_hc7[1] + _hc3[0]*_hc8[1]*_t2 + _hc4[1]*_t4 + _hc5[1]*_t5;
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = 0;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = _hc0[1]*(0.2e1*_hc0[0]*_hc1[0] + 0.3e1*_hc2[0]*_t2 + _hc6[0] + _hc8[0]*_t9 + _t1 + _t6);
   out[3] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc3[1]*_t10;
   out[4] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc3[2]*_t10;
   out[5] = df_drs;
+#endif
+}
+
+static inline void lda_x_spin_z0(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = (0.3e1 / 0.16e2)*POW_1_3(0.6e1)*M_CBRT3/(M_CBRTPI*M_CBRTPI);
+
+  const double f = -_t1/rs;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = _t1/(rs * rs);
+  out[1] = df_drs;
 #endif
 }
 
@@ -362,50 +352,46 @@ static inline void mn12_f(const xc_func_type *p, double rs, double z, double x, 
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_mn12_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
   const double ta = tau[0];
 
-  double _hc0[2];
-  z_thr(p, 0, _hc0);
   const double _t1 = (POW_1_3(0.2e1) * POW_1_3(0.2e1))*ta/(na * POW_1_3(na) * POW_1_3(na));
   const double _t2 = M_CBRT2;
   const double _t3 = (0.1e1 / (POW_1_3(na)));
-  const double _t5 = 0.40000000000000002*_t2*_t3*POW_1_3((0.1e1 / ((_hc0[0] + 0.1e1)))) + 0.1e1;
+  const double _t5 = 0.40000000000000002*_t2*_t3 + 0.1e1;
   const double _t6 = (0.1e1 / (_t5));
   const double _t7 = (0.1e1 / (_t5 * _t5));
+  double _hc0[2];
+  mn12_pol5(p, _t1, _hc0);
   double _hc1[2];
-  mn12_pol5(p, _t1, _hc1);
+  mn12_pol10(p, _t1, _hc1);
   double _hc2[2];
-  mn12_pol10(p, _t1, _hc2);
+  mn12_pol8(p, _t1, _hc2);
   double _hc3[2];
-  mn12_pol8(p, _t1, _hc3);
+  mn12_ux(p, _t2*sqrt(gaa)/(na * POW_1_3(na)), _hc3);
   double _hc4[2];
-  mn12_ux(p, _t2*sqrt(gaa)/(na * POW_1_3(na)), _hc4);
+  mn12_pol3(p, _t1, _hc4);
   double _hc5[2];
-  mn12_pol3(p, _t1, _hc5);
+  mn12_pol4(p, _t1, _hc5);
   double _hc6[2];
-  mn12_pol4(p, _t1, _hc6);
+  mn12_pol2(p, _t1, _hc6);
   double _hc7[2];
-  mn12_pol2(p, _t1, _hc7);
+  mn12_pol7(p, _t1, _hc7);
   double _hc8[2];
-  mn12_pol7(p, _t1, _hc8);
+  mn12_pol6(p, _t1, _hc8);
   double _hc9[2];
-  mn12_pol6(p, _t1, _hc9);
+  mn12_pol9(p, _t1, _hc9);
   double _hc10[2];
-  mn12_pol9(p, _t1, _hc10);
+  mn12_pol1(p, _t1, _hc10);
   double _hc11[2];
-  mn12_pol1(p, _t1, _hc11);
-  double _hc12[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)*_t3/M_CBRTPI, _hc0[0], _hc12);
-  const double _t4 = ((_hc4[0]) * (_hc4[0]));
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)*_t3/M_CBRTPI, _hc11);
+  const double _t4 = ((_hc3[0]) * (_hc3[0]));
 
-  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc12[0]*(_hc10[0]*_hc4[0]*_t7 + _hc11[0] + _hc1[0]*_t6 + _hc2[0]/(_t5 * _t5 * _t5) + _hc3[0]*_t7 + ((_hc4[0]) * (_hc4[0]) * (_hc4[0]))*_hc6[0] + _hc4[0]*_hc7[0] + _hc4[0]*_hc9[0]*_t6 + _hc5[0]*_t4 + _hc8[0]*_t4*_t6));
+  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc11[0]*(_hc0[0]*_t6 + _hc10[0] + _hc1[0]/(_t5 * _t5 * _t5) + _hc2[0]*_t7 + ((_hc3[0]) * (_hc3[0]) * (_hc3[0]))*_hc5[0] + _hc3[0]*_hc6[0] + _hc3[0]*_hc8[0]*_t6 + _hc3[0]*_hc9[0]*_t7 + _hc4[0]*_t4 + _hc7[0]*_t4*_t6));
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -416,17 +402,13 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_mn12_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
   const double ta = tau[0];
 
-  double _hc0[2];
-  z_thr(p, 0, _hc0);
   const double _t1 = (POW_1_3(0.2e1) * POW_1_3(0.2e1))/(na * POW_1_3(na) * POW_1_3(na));
   const double _t2 = _t1*ta;
   const double _t3 = sqrt(gaa);
@@ -436,69 +418,66 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double _t7 = (0.1e1 / (POW_1_3(na)));
   const double _t8 = POW_1_3(0.6e1)/M_CBRTPI;
   const double _t9 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
-  const double _t12 = POW_1_3((0.1e1 / ((_hc0[0] + 0.1e1))));
-  const double _t13 = 0.40000000000000002*_t12;
-  const double _t14 = _t13*_t4*_t7 + 0.1e1;
-  const double _t15 = (0.1e1 / (_t14));
-  const double _t16 = (0.1e1 / (_t14 * _t14 * _t14));
-  const double _t17 = (0.1e1 / (_t14 * _t14));
-  const double _t23 = 0.5e1*_t6*ta;
-  const double _t32 = _t13*_t17;
-  const double _t33 = 0.80000000000000004*_t12*_t16;
-  const double _t42 = 0.2e1*na;
+  const double _t12 = 0.40000000000000002*_t4*_t7 + 0.1e1;
+  const double _t13 = (0.1e1 / (_t12));
+  const double _t14 = (0.1e1 / (_t12 * _t12 * _t12));
+  const double _t15 = (0.1e1 / (_t12 * _t12));
+  const double _t21 = 0.5e1*_t6*ta;
+  const double _t30 = 0.40000000000000002*_t15;
+  const double _t31 = 0.80000000000000004*_t14;
+  const double _t39 = 0.2e1*na;
+  double _hc0[2];
+  mn12_pol5(p, _t2, _hc0);
   double _hc1[2];
-  mn12_pol5(p, _t2, _hc1);
+  mn12_pol10(p, _t2, _hc1);
   double _hc2[2];
-  mn12_pol10(p, _t2, _hc2);
+  mn12_pol8(p, _t2, _hc2);
   double _hc3[2];
-  mn12_pol8(p, _t2, _hc3);
+  mn12_ux(p, _t3*_t6, _hc3);
   double _hc4[2];
-  mn12_ux(p, _t3*_t6, _hc4);
+  mn12_pol3(p, _t2, _hc4);
   double _hc5[2];
-  mn12_pol3(p, _t2, _hc5);
+  mn12_pol4(p, _t2, _hc5);
   double _hc6[2];
-  mn12_pol4(p, _t2, _hc6);
+  mn12_pol2(p, _t2, _hc6);
   double _hc7[2];
-  mn12_pol2(p, _t2, _hc7);
+  mn12_pol7(p, _t2, _hc7);
   double _hc8[2];
-  mn12_pol7(p, _t2, _hc8);
+  mn12_pol6(p, _t2, _hc8);
   double _hc9[2];
-  mn12_pol6(p, _t2, _hc9);
+  mn12_pol9(p, _t2, _hc9);
   double _hc10[2];
-  mn12_pol9(p, _t2, _hc10);
+  mn12_pol1(p, _t2, _hc10);
   double _hc11[2];
-  mn12_pol1(p, _t2, _hc11);
-  double _hc12[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*_t7*_t8, _hc0[0], _hc12);
-  const double _t10 = ((_hc4[0]) * (_hc4[0]));
-  const double _t11 = ((_hc4[0]) * (_hc4[0]) * (_hc4[0]));
-  const double _t18 = _hc10[0]*_t17;
-  const double _t19 = _hc9[0]*_t15;
-  const double _t20 = _hc8[0]*_t15;
-  const double _t21 = _hc11[0] + _hc1[0]*_t15 + _hc2[0]*_t16 + _hc3[0]*_t17 + _hc4[0]*_hc7[0] + _hc4[0]*_t18 + _hc4[0]*_t19 + _hc5[0]*_t10 + _hc6[0]*_t11 + _t10*_t20;
-  const double _t22 = my_piecewise3(_t9, 0, _hc12[0]*_t21);
-  const double _t24 = _hc4[1]*_t3/na;
-  const double _t25 = 0.4e1*_t24;
-  const double _t26 = _hc4[0]*_hc7[1];
-  const double _t27 = _hc4[0]*_hc5[0];
-  const double _t28 = 0.8e1*_t24;
-  const double _t29 = _hc5[1]*_t10;
-  const double _t30 = _hc6[1]*_t11;
-  const double _t31 = _hc6[0]*_t10;
-  const double _t34 = _hc1[1]*_t15;
-  const double _t35 = _hc2[1]*_t16;
-  const double _t36 = _hc3[1]*_t17;
-  const double _t37 = _hc4[0]*_t17;
-  const double _t38 = _hc10[1]*_t37;
-  const double _t39 = _hc4[0]*_hc9[1]*_t15;
-  const double _t40 = _hc4[0]*_t20;
-  const double _t41 = _hc8[1]*_t10*_t15;
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*_t7*_t8, _hc11);
+  const double _t10 = ((_hc3[0]) * (_hc3[0]));
+  const double _t11 = ((_hc3[0]) * (_hc3[0]) * (_hc3[0]));
+  const double _t16 = _hc8[0]*_t13;
+  const double _t17 = _hc9[0]*_t15;
+  const double _t18 = _hc7[0]*_t13;
+  const double _t19 = _hc0[0]*_t13 + _hc10[0] + _hc1[0]*_t14 + _hc2[0]*_t15 + _hc3[0]*_hc6[0] + _hc3[0]*_t16 + _hc3[0]*_t17 + _hc4[0]*_t10 + _hc5[0]*_t11 + _t10*_t18;
+  const double _t20 = my_piecewise3(_t9, 0, _hc11[0]*_t19);
+  const double _t22 = _hc3[1]*_t3/na;
+  const double _t23 = 0.4e1*_t22;
+  const double _t24 = _hc3[0]*_hc6[1];
+  const double _t25 = _hc3[0]*_hc4[0];
+  const double _t26 = 0.8e1*_t22;
+  const double _t27 = _hc4[1]*_t10;
+  const double _t28 = _hc5[1]*_t11;
+  const double _t29 = _hc5[0]*_t10;
+  const double _t32 = _hc0[1]*_t13;
+  const double _t33 = _hc1[1]*_t14;
+  const double _t34 = _hc2[1]*_t15;
+  const double _t35 = _hc3[0]*_hc8[1]*_t13;
+  const double _t36 = _hc3[0]*_hc9[1]*_t15;
+  const double _t37 = _hc3[0]*_t18;
+  const double _t38 = _hc7[1]*_t10*_t13;
 
-  const double zk = 0.2e1*_t22;
-  const double dF_dna = 0.2e1*_t22 + 0.2e1*na*my_piecewise3(_t9, 0, -0.1e1 / 0.6e1*_t5*(0.2e1*_hc12[0]*_t4*(-_hc10[0]*_hc4[0]*_t33 + _hc11[1]*_t23 - _hc1[0]*_t32 - 1.2000000000000002*_hc2[0]*_t12/(_t14 * _t14 * _t14 * _t14) - _hc3[0]*_t33 + _hc7[0]*_t25 - _hc8[0]*_t10*_t32 - _hc9[0]*_t13*_t37 + _t18*_t25 + _t19*_t25 + _t23*_t26 + _t23*_t29 + _t23*_t30 + _t23*_t34 + _t23*_t35 + _t23*_t36 + _t23*_t38 + _t23*_t39 + _t23*_t41 + 0.12e2*_t24*_t31 + _t27*_t28 + _t28*_t40) + _hc12[2]*_t21*_t8));
-  const double dF_dgaa = _t42*my_piecewise3(_t9, 0, _hc12[0]*_hc4[1]*_t6*((0.1e1 / 0.2e1)*_hc7[0] + (0.1e1 / 0.2e1)*_t18 + (0.1e1 / 0.2e1)*_t19 + _t27 + (0.3e1 / 0.2e1)*_t31 + _t40)/_t3);
+  const double zk = 0.2e1*_t20;
+  const double dF_dna = 0.2e1*_t20 + 0.2e1*na*my_piecewise3(_t9, 0, -0.1e1 / 0.6e1*_t5*(0.2e1*_hc11[0]*_t4*(-_hc0[0]*_t30 + _hc10[1]*_t21 - 1.2000000000000002*_hc1[0]/(_t12 * _t12 * _t12 * _t12) - _hc2[0]*_t31 - _hc3[0]*_hc8[0]*_t30 - _hc3[0]*_hc9[0]*_t31 + _hc6[0]*_t23 - _hc7[0]*_t10*_t30 + _t16*_t23 + _t17*_t23 + _t21*_t24 + _t21*_t27 + _t21*_t28 + _t21*_t32 + _t21*_t33 + _t21*_t34 + _t21*_t35 + _t21*_t36 + _t21*_t38 + 0.12e2*_t22*_t29 + _t25*_t26 + _t26*_t37) + _hc11[1]*_t19*_t8));
+  const double dF_dgaa = _t39*my_piecewise3(_t9, 0, _hc11[0]*_hc3[1]*_t6*((0.1e1 / 0.2e1)*_hc6[0] + (0.1e1 / 0.2e1)*_t16 + (0.1e1 / 0.2e1)*_t17 + _t25 + (0.3e1 / 0.2e1)*_t29 + _t37)/_t3);
   const double dF_dla = 0;
-  const double dF_dta = _t42*my_piecewise3(_t9, 0, _hc12[0]*_t1*(_hc11[1] + _t26 + _t29 + _t30 + _t34 + _t35 + _t36 + _t38 + _t39 + _t41));
+  const double dF_dta = _t39*my_piecewise3(_t9, 0, _hc11[0]*_t1*(_hc10[1] + _t24 + _t27 + _t28 + _t32 + _t33 + _t34 + _t35 + _t36 + _t38));
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -517,10 +496,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_mn12_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -609,10 +586,8 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_mn12_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_mn12_params *)(p->params);
+  const mgga_x_mn12_params *params = (const mgga_x_mn12_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];

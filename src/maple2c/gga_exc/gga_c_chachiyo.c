@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_c_chachiyo.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_c_chachiyo
 */
@@ -9,54 +9,6 @@
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC)
 
 /* ---- helpers ---- */
-
-static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
-#endif
-}
 
 static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, double *out) {
 
@@ -76,15 +28,13 @@ static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, doubl
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dn = my_piecewise3(_t1, _t2*log(p->zeta_threshold), _t6*_t8);
   out[1] = df_dn;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = my_piecewise3(_t1, 0, _t8*n*my_piecewise3(_t4, 0.1e1, 0)/(_t5 + 0.1e1));
   out[2] = df_dz;
 #endif
 }
 
 static inline void e0(const xc_func_type *p, double rs, double *out) {
-  gga_c_chachiyo_params *params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double _t1 = (0.1e1 / (rs));
   const double _t2 = _t1*params->cp;
@@ -101,7 +51,7 @@ static inline void e0(const xc_func_type *p, double rs, double *out) {
 }
 
 static inline void e1(const xc_func_type *p, double rs, double *out) {
-  gga_c_chachiyo_params *params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double _t1 = (0.1e1 / (rs));
   const double _t2 = _t1*params->cf;
@@ -167,8 +117,6 @@ static inline void f_chachiyo(const xc_func_type *p, double rs, double zeta, dou
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dzeta = -_hc2[1]*_t1;
   out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc0[1] - _hc2[0]*(_hc0[1] - _hc1[1]);
   out[2] = df_drs;
 #endif
@@ -184,15 +132,13 @@ static inline void cha_t(const xc_func_type *p, double rs, double xt, double *ou
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxt = _t2;
   out[1] = df_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -0.1e1 / 0.16e2*_t1*xt/rs;
   out[2] = df_drs;
 #endif
 }
 
 static inline void f_chachiyo_gga(const xc_func_type *p, double rs, double z, double xt, double xs0, double xs1, double *out) {
-  gga_c_chachiyo_params *params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   double _hc0[3];
   cha_t(p, rs, xt, _hc0);
@@ -203,9 +149,7 @@ static inline void f_chachiyo_gga(const xc_func_type *p, double rs, double z, do
   const double _t3 = _t2*params->h;
   const double _t4 = pow(_t1, _t3);
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t5 = 0.2e1*_hc0[0];
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+  const double _t5 = 0.2e1*_hc0[0]/_t1;
   const double _t6 = log(_t1);
 #endif
 
@@ -214,21 +158,13 @@ static inline void f_chachiyo_gga(const xc_func_type *p, double rs, double z, do
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs1 = 0;
   out[1] = df_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dxs0 = 0;
   out[2] = df_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxt = _hc0[1]*pow(_t1, _t2*params->h - 0.1e1)*_t5*params->h;
+  const double df_dxt = _hc0[1]*_t4*_t5*params->h;
   out[3] = df_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc1[1]*_t4*(-_t3*_t6 + 0.1e1);
   out[4] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _t4*(_hc1[2] + params->h*(_hc0[2]*_t5/_t1 - _hc1[2]*_t2*_t6));
+  const double df_drs = _t4*(_hc1[2] + params->h*(_hc0[2]*_t5 - _hc1[2]*_t2*_t6));
   out[5] = df_drs;
 #endif
 }
@@ -239,29 +175,22 @@ static inline void f_chachiyo_gga(const xc_func_type *p, double rs, double z, do
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_c_chachiyo_params *params;
-
   assert(p->params != NULL);
-  params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
 
   const double _t1 = (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na));
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = -_t2;
-  const double _t4 = _t3 <= 0;
-  const double _t5 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t6 = my_piecewise3(_t4, _t5, 0.1e1);
   double _hc0[3];
   cha_t(p, _t1, sqrt(gaa)/(na * POW_1_3(na)), _hc0);
   double _hc1[2];
   e0(p, _t1, _hc1);
   double _hc2[2];
   e1(p, _t1, _hc2);
-  const double _t7 = _hc1[0] + 0.2e1*(_hc1[0] - _hc2[0])*((_t6 * _t6) + _t6 + 0.1e1)*my_piecewise3(_t4, _t5 - 0.1e1, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t3 > 0, 0, _t2))));
+  const double _t2 = _hc1[0] + 0.6e1*(_hc1[0] - _hc2[0])*xc_expm1((0.2e1 / 0.3e1)*xc_log1p(0));
 
-  const double zk = _t7*pow(((_hc0[0]) * (_hc0[0])) + 0.1e1, params->h/_t7);
+  const double zk = _t2*pow(((_hc0[0]) * (_hc0[0])) + 0.1e1, params->h/_t2);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -272,10 +201,8 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_c_chachiyo_params *params;
-
   assert(p->params != NULL);
-  params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
@@ -285,29 +212,26 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double _t3 = _t1*_t2;
   const double _t4 = (0.1e1 / 0.2e1)*_t3;
   const double _t5 = sqrt(gaa);
-  const double _t6 = p->zeta_threshold - 0.1e1;
-  const double _t7 = -_t6;
-  const double _t8 = _t7 <= 0;
-  const double _t9 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t10 = my_piecewise3(_t8, _t9, 0.1e1);
-  const double _t11 = 0.2e1*((_t10 * _t10) + _t10 + 0.1e1)*my_piecewise3(_t8, _t9 - 0.1e1, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t7 > 0, 0, _t6))));
-  const double _t18 = _t1*params->h;
+  const double _t6 = 0.6e1*xc_expm1((0.2e1 / 0.3e1)*xc_log1p(0));
+  const double _t13 = _t1*params->h;
   double _hc0[3];
   cha_t(p, _t4, _t5/(na * POW_1_3(na)), _hc0);
   double _hc1[2];
   e0(p, _t4, _hc1);
   double _hc2[2];
   e1(p, _t4, _hc2);
-  const double _t12 = _hc1[0] + _t11*(_hc1[0] - _hc2[0]);
-  const double _t13 = ((_hc0[0]) * (_hc0[0])) + 0.1e1;
-  const double _t14 = (0.1e1 / (_t12));
-  const double _t15 = _t14*params->h;
-  const double _t16 = pow(_t13, _t15);
-  const double _t17 = _hc1[1] + _t11*(_hc1[1] - _hc2[1]);
+  double _hc3[3];
+  cha_t(p, _t4, 0, _hc3);
+  const double _t7 = _hc1[0] + _t6*(_hc1[0] - _hc2[0]);
+  const double _t8 = ((_hc0[0]) * (_hc0[0])) + 0.1e1;
+  const double _t9 = (0.1e1 / (_t7));
+  const double _t10 = pow(_t8, _t9*params->h);
+  const double _t11 = _hc0[0]/_t8;
+  const double _t12 = _hc1[1] + _t6*(_hc1[1] - _hc2[1]);
 
-  const double zk = _t12*_t16;
-  const double dF_dna = _t16*(_t12 - 0.1e1 / 0.6e1*_t17*_t3 - 0.1e1 / 0.6e1*_t18*(0.2e1*_hc0[0]*(0.8e1*_hc0[1]*_t5/na + _hc0[2]*_t2)/_t13 - _t14*_t17*_t2*log(_t13)));
-  const double dF_dgaa = _hc0[0]*_hc0[1]*pow(_t13, _t15 - 0.1e1)*_t18/_t5;
+  const double zk = _t10*_t7;
+  const double dF_dna = _t10*(-0.1e1 / 0.6e1*_t12*_t3 - 0.1e1 / 0.6e1*_t13*(0.2e1*_t11*(_hc0[2]*_t2 + 0.8e1*_hc3[1]*_t5/na) - _t12*_t2*_t9*log(_t8)) + _t7);
+  const double dF_dgaa = _hc3[1]*_t10*_t11*_t13/_t5;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -322,10 +246,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_c_chachiyo_params *params;
-
   assert(p->params != NULL);
-  params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -367,10 +289,8 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_c_chachiyo_params *params;
-
   assert(p->params != NULL);
-  params = (gga_c_chachiyo_params *)(p->params);
+  const gga_c_chachiyo_params *params = (const gga_c_chachiyo_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -430,11 +350,11 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double _t57 = 0.6e1*my_piecewise3(_t42, 0, _t55*my_piecewise3(_t43, -_t54*_t7, 0)) + 0.6e1*my_piecewise3(_t47, 0, _t56*my_piecewise3(_t48, _t54*_t7, 0));
   const double _t58 = _t3*_t5;
   const double _t62 = (0.1e1 / 0.24e2)*_t1;
-  const double _t66 = my_piecewise3(_t42, _t12, _t24);
-  const double _t67 = my_piecewise3(_t47, _t12, _t27);
-  const double _t68 = _t66 + _t67;
-  const double _t69 = 0.2e1*_t66 + 0.2e1*_t67 + (_t68 * _t68) + 0.4e1;
-  const double _t71 = my_piecewise3(_t42, 0, _t39) + my_piecewise3(_t47, 0, _t37);
+  const double _t67 = my_piecewise3(_t42, _t12, _t24);
+  const double _t68 = my_piecewise3(_t47, _t12, _t27);
+  const double _t69 = _t67 + _t68;
+  const double _t70 = 0.2e1*_t67 + 0.2e1*_t68 + (_t69 * _t69) + 0.4e1;
+  const double _t72 = my_piecewise3(_t42, 0, _t39) + my_piecewise3(_t47, 0, _t37);
   const double _t79 = -_t21*_t36;
   const double _t80 = _t38*(-_t26*_t7 + (0.1e1 / (POW_1_3(nb))));
   const double _t81 = my_piecewise3(_t11, 0, _t79) + my_piecewise3(_t18, 0, _t80);
@@ -447,6 +367,8 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   e0(p, _t4, _hc1);
   double _hc2[2];
   e1(p, _t4, _hc2);
+  double _hc3[3];
+  cha_t(p, _t4, 0, _hc3);
   const double _t20 = _hc1[0] - _hc2[0];
   const double _t31 = _t20*_t30;
   const double _t32 = _t31*(my_piecewise3(_t11, _t13, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t10 > 0, _t14, _t15)))) + my_piecewise3(_t18, _t13, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t17 > 0, _t19, _t15)))));
@@ -457,25 +379,25 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double _t59 = 0.4e1*_hc1[1]*_t58;
   const double _t60 = _t51*_t58*(_hc1[1] - _hc2[1]);
   const double _t61 = _t30*_t60 + _t59;
-  const double _t63 = 0.2e1*_hc0[0];
-  const double _t64 = _t5*_t63*(0.8e1*_hc0[1]*_t6*_t7 + _hc0[2]*_t3)/_t34;
-  const double _t65 = -_t20;
-  const double _t70 = _t65*_t69;
-  const double _t72 = _t52*_t65;
-  const double _t73 = _t59 + _t60*_t69;
-  const double _t74 = 0.4e1*_hc1[0];
-  const double _t75 = (0.1e1 / ((_t31*_t51 + _t74)));
-  const double _t76 = _t75*log(_t34);
-  const double _t77 = _t32 + _t74;
-  const double _t78 = (0.1e1 / 0.6e1)*_t1*_t75*_t77*params->h;
-  const double _t85 = _hc0[1]*_t2*pow(_t34, -0.1e1 + 0.4e1*params->h/_t77)*params->h/_t6;
-  const double _t86 = _hc0[0]*_t85;
+  const double _t63 = _hc0[0]/_t34;
+  const double _t64 = 0.2e1*_t63;
+  const double _t65 = _t5*_t64*(_hc0[2]*_t3 + 0.8e1*_hc3[1]*_t6*_t7);
+  const double _t66 = -_t20;
+  const double _t71 = _t66*_t70;
+  const double _t73 = _t52*_t66;
+  const double _t74 = _t59 + _t60*_t70;
+  const double _t75 = 0.4e1*_hc1[0];
+  const double _t76 = (0.1e1 / ((_t31*_t51 + _t75)));
+  const double _t77 = _t76*log(_t34);
+  const double _t78 = (0.1e1 / 0.6e1)*_t1*_t76*params->h*(_t32 + _t75);
+  const double _t85 = _hc3[1]*_t2*_t35*params->h/_t6;
+  const double _t86 = _t63*_t85;
 
   const double zk = _t33*_t35;
-  const double dF_dna = _t35*(_t33 - _t62*(-_t31*_t57 - _t53*(_t29*_t40 + _t40) + _t61) - _t78*(_t64 - _t76*(_t57*_t70 + _t72*(_t68*_t71 + _t71) + _t73)));
-  const double dF_dnb = _t35*(_t33 - _t62*(-_t31*_t83 - _t53*(_t29*_t81 + _t81) + _t61) - _t78*(_t64 - _t76*(_t70*_t83 + _t72*(_t68*_t84 + _t84) + _t73)));
+  const double dF_dna = _t35*(_t33 - _t62*(-_t31*_t57 - _t53*(_t29*_t40 + _t40) + _t61) - _t78*(_t65 - _t77*(_t57*_t71 + _t73*(_t69*_t72 + _t72) + _t74)));
+  const double dF_dnb = _t35*(_t33 - _t62*(-_t31*_t83 - _t53*(_t29*_t81 + _t81) + _t61) - _t78*(_t65 - _t77*(_t71*_t83 + _t73*(_t69*_t84 + _t84) + _t74)));
   const double dF_dgaa = _t86;
-  const double dF_dgab = _t63*_t85;
+  const double dF_dgab = _t64*_t85;
   const double dF_dgbb = _t86;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))

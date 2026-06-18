@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_x_kt.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_x_kt
 */
@@ -51,15 +51,13 @@ static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[1]*_t4;
   out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
   out[2] = df_drs;
 #endif
 }
 
 static inline void kt_fx(const xc_func_type *p, double rs, double z, double xs, double *out) {
-  gga_x_kt_params *params = (gga_x_kt_params *)(p->params);
+  const gga_x_kt_params *params = (const gga_x_kt_params *)(p->params);
 
   const double _t1 = (0.1e1 / (M_CBRT3));
   const double _t2 = M_CBRT3;
@@ -72,8 +70,6 @@ static inline void kt_fx(const xc_func_type *p, double rs, double z, double xs, 
   const double _t9 = _t8*(xs * xs);
 #ifndef XC_DONT_COMPILE_VXC
   const double _t10 = -_t3 + 0.3e1*(POW_1_3(0.6e1) * POW_1_3(0.6e1))*_t8;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t11 = M_CBRTPI*_t1*_t9*params->gamma;
 #endif
 
@@ -82,14 +78,22 @@ static inline void kt_fx(const xc_func_type *p, double rs, double z, double xs, 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = -0.1e1 / 0.4e1*_t4*_t6*xs/((0.3e1 / 0.16e2)*_t7 + params->delta);
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = (0.8e1 / 0.3e1)*_t10*_t11/_t5;
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -0.8e1*_t10*_t11/rs;
   out[3] = df_drs;
+#endif
+}
+
+static inline void lda_x_spin_z0(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = (0.3e1 / 0.16e2)*POW_1_3(0.6e1)*M_CBRT3/(M_CBRTPI*M_CBRTPI);
+
+  const double f = -_t1/rs;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = _t1/(rs * rs);
+  out[1] = df_drs;
 #endif
 }
 
@@ -99,22 +103,17 @@ static inline void kt_fx(const xc_func_type *p, double rs, double z, double xs, 
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_x_kt_params *params;
-
   assert(p->params != NULL);
-  params = (gga_x_kt_params *)(p->params);
+  const gga_x_kt_params *params = (const gga_x_kt_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
 
   double _hc0[2];
-  z_thr(p, 0, _hc0);
-  double _hc1[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na)), _hc0[0], _hc1);
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na)), _hc0);
   const double _t1 = (na * POW_1_3(na));
-  const double _t2 = ((_hc0[0] + 0.1e1) * POW_1_3(_hc0[0] + 0.1e1));
 
-  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc1[0]*(0.1e1 - 0.8e1 / 0.3e1*M_CBRTPI*_t2*gaa*params->gamma/(M_CBRT3*_t1*((POW_1_3(0.2e1) * POW_1_3(0.2e1))*_t1*_t2 + 0.4e1*params->delta))));
+  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc0[0]*(0.1e1 - 0.8e1 / 0.3e1*M_CBRTPI*gaa*params->gamma/(M_CBRT3*_t1*((POW_1_3(0.2e1) * POW_1_3(0.2e1))*_t1 + 0.4e1*params->delta))));
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -125,34 +124,29 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_x_kt_params *params;
-
   assert(p->params != NULL);
-  params = (gga_x_kt_params *)(p->params);
+  const gga_x_kt_params *params = (const gga_x_kt_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
 
-  double _hc0[2];
-  z_thr(p, 0, _hc0);
   const double _t1 = POW_1_3(0.6e1)/M_CBRTPI;
   const double _t2 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
-  const double _t3 = ((_hc0[0] + 0.1e1) * POW_1_3(_hc0[0] + 0.1e1));
-  const double _t4 = (na * POW_1_3(na));
-  const double _t5 = (0.1e1 / (_t4));
-  const double _t6 = (0.1e1 / (M_CBRT3));
-  const double _t7 = M_CBRTPI*_t3*_t5*_t6*params->gamma;
-  const double _t8 = (POW_1_3(0.2e1) * POW_1_3(0.2e1))*_t3;
-  const double _t9 = _t4*_t8;
-  const double _t10 = (0.1e1 / ((_t9 + 0.4e1*params->delta)));
-  const double _t11 = _t10*_t7*gaa;
-  double _hc1[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*_t1/POW_1_3(na), _hc0[0], _hc1);
-  const double _t12 = my_piecewise3(_t2, 0, _hc1[0]*(0.1e1 - 0.8e1 / 0.3e1*_t11));
+  const double _t3 = (na * POW_1_3(na));
+  const double _t4 = (0.1e1 / (_t3));
+  const double _t5 = (0.1e1 / (M_CBRT3));
+  const double _t6 = M_CBRTPI*_t4*_t5*params->gamma;
+  const double _t7 = (POW_1_3(0.2e1) * POW_1_3(0.2e1));
+  const double _t8 = _t3*_t7;
+  const double _t9 = (0.1e1 / ((_t8 + 0.4e1*params->delta)));
+  const double _t10 = _t6*_t9*gaa;
+  double _hc0[2];
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*_t1/POW_1_3(na), _hc0);
+  const double _t11 = my_piecewise3(_t2, 0, _hc0[0]*(0.1e1 - 0.8e1 / 0.3e1*_t10));
 
-  const double zk = 0.2e1*_t12;
-  const double dF_dna = 0.2e1*_t12 + 0.2e1*na*my_piecewise3(_t2, 0, (0.32e2 / 0.9e1)*M_CBRTPI*_hc1[0]*_t10*_t3*_t6*gaa*params->gamma*(_t10*_t8/na + (0.1e1 / (na * na * POW_1_3(na)))) - 0.1e1 / 0.18e2*_hc1[2]*_t1*_t5*(0.3e1 - 0.8e1*_t11));
-  const double dF_dgaa = 0.2e1*na*my_piecewise3(_t2, 0, -0.2e1 / 0.3e1*_hc1[0]*_t7/((0.1e1 / 0.4e1)*_t9 + params->delta));
+  const double zk = 0.2e1*_t11;
+  const double dF_dna = 0.2e1*_t11 + 0.2e1*na*my_piecewise3(_t2, 0, (0.32e2 / 0.9e1)*M_CBRTPI*_hc0[0]*_t5*_t9*gaa*params->gamma*(_t7*_t9/na + (0.1e1 / (na * na * POW_1_3(na)))) - 0.1e1 / 0.18e2*_hc0[1]*_t1*_t4*(0.3e1 - 0.8e1*_t10));
+  const double dF_dgaa = 0.2e1*na*my_piecewise3(_t2, 0, -0.2e1 / 0.3e1*_hc0[0]*_t6/((0.1e1 / 0.4e1)*_t8 + params->delta));
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -167,10 +161,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_x_kt_params *params;
-
   assert(p->params != NULL);
-  params = (gga_x_kt_params *)(p->params);
+  const gga_x_kt_params *params = (const gga_x_kt_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -207,10 +199,8 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
 {
-  gga_x_kt_params *params;
-
   assert(p->params != NULL);
-  params = (gga_x_kt_params *)(p->params);
+  const gga_x_kt_params *params = (const gga_x_kt_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];

@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_c_chachiyo_mod.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_c_chachiyo_mod
 */
@@ -9,54 +9,6 @@
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC)
 
 /* ---- helpers ---- */
-
-static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
-#endif
-}
 
 static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, double *out) {
 
@@ -76,15 +28,13 @@ static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, doubl
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dn = my_piecewise3(_t1, _t2*log(p->zeta_threshold), _t6*_t8);
   out[1] = df_dn;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = my_piecewise3(_t1, 0, _t8*n*my_piecewise3(_t4, 0.1e1, 0)/(_t5 + 0.1e1));
   out[2] = df_dz;
 #endif
 }
 
 static inline void e0(const xc_func_type *p, double rs, double *out) {
-  lda_c_chachiyo_mod_params *params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double _t1 = (0.1e1 / (rs));
   const double _t2 = _t1*params->cp;
@@ -101,7 +51,7 @@ static inline void e0(const xc_func_type *p, double rs, double *out) {
 }
 
 static inline void e1(const xc_func_type *p, double rs, double *out) {
-  lda_c_chachiyo_mod_params *params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double _t1 = (0.1e1 / (rs));
   const double _t2 = _t1*params->cf;
@@ -167,8 +117,6 @@ static inline void f_chachiyo(const xc_func_type *p, double rs, double zeta, dou
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dzeta = -_hc2[1]*_t1;
   out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc0[1] - _hc2[0]*(_hc0[1] - _hc1[1]);
   out[2] = df_drs;
 #endif
@@ -180,25 +128,18 @@ static inline void f_chachiyo(const xc_func_type *p, double rs, double zeta, dou
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
 {
-  lda_c_chachiyo_mod_params *params;
-
   assert(p->params != NULL);
-  params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double na = rho[0];
 
   const double _t1 = (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na));
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = -_t2;
-  const double _t4 = _t3 <= 0;
-  const double _t5 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t6 = my_piecewise3(_t4, _t5, 0.1e1);
   double _hc0[2];
   e0(p, _t1, _hc0);
   double _hc1[2];
   e1(p, _t1, _hc1);
 
-  const double zk = _hc0[0] + 0.2e1*(_hc0[0] - _hc1[0])*((_t6 * _t6) + _t6 + 0.1e1)*my_piecewise3(_t4, _t5 - 0.1e1, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t3 > 0, 0, _t2))));
+  const double zk = _hc0[0] + 0.6e1*(_hc0[0] - _hc1[0])*xc_expm1((0.2e1 / 0.3e1)*xc_log1p(0));
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -209,29 +150,22 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
 {
-  lda_c_chachiyo_mod_params *params;
-
   assert(p->params != NULL);
-  params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double na = rho[0];
 
   const double _t1 = POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na));
   const double _t2 = (0.1e1 / 0.2e1)*_t1;
-  const double _t3 = p->zeta_threshold - 0.1e1;
-  const double _t4 = -_t3;
-  const double _t5 = _t4 <= 0;
-  const double _t6 = (POW_1_3(p->zeta_threshold) * POW_1_3(p->zeta_threshold));
-  const double _t7 = my_piecewise3(_t5, _t6, 0.1e1);
-  const double _t8 = 0.2e1*((_t7 * _t7) + _t7 + 0.1e1)*my_piecewise3(_t5, _t6 - 0.1e1, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t4 > 0, 0, _t3))));
+  const double _t3 = 0.6e1*xc_expm1((0.2e1 / 0.3e1)*xc_log1p(0));
   double _hc0[2];
   e0(p, _t2, _hc0);
   double _hc1[2];
   e1(p, _t2, _hc1);
-  const double _t9 = _hc0[0] + _t8*(_hc0[0] - _hc1[0]);
+  const double _t4 = _hc0[0] + _t3*(_hc0[0] - _hc1[0]);
 
-  const double zk = _t9;
-  const double dF_dna = -0.1e1 / 0.6e1*_t1*(_hc0[1] + _t8*(_hc0[1] - _hc1[1])) + _t9;
+  const double zk = _t4;
+  const double dF_dna = -0.1e1 / 0.6e1*_t1*(_hc0[1] + _t3*(_hc0[1] - _hc1[1])) + _t4;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -244,10 +178,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
 {
-  lda_c_chachiyo_mod_params *params;
-
   assert(p->params != NULL);
-  params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -283,10 +215,8 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
 {
-  lda_c_chachiyo_mod_params *params;
-
   assert(p->params != NULL);
-  params = (lda_c_chachiyo_mod_params *)(p->params);
+  const lda_c_chachiyo_mod_params *params = (const lda_c_chachiyo_mod_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];

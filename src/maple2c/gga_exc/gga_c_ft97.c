@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_c_ft97.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_c_ft97
 */
@@ -9,54 +9,6 @@
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC)
 
 /* ---- helpers ---- */
-
-static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
-#endif
-}
 
 static inline void kssp0(const xc_func_type *p, double rs, double *out) {
 
@@ -85,8 +37,6 @@ static inline void fssp(const xc_func_type *p, double rs, double gr, double *out
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dgr = _t7*(-0.48011783247524359*_t3*gr - _t4*(0.16552325631218082*_t1 + 1.1184686853004333*gr + 0.68951097049999999)/_t5 + 0.48011783247524359*gr + 1.6221187669999999);
   out[1] = df_dgr;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = 0.68951097049999999*_t3*_t6*gr/(pow(_t5, 0.3e1 / 0.2e1)*(rs * rs));
   out[2] = df_drs;
 #endif
@@ -102,7 +52,7 @@ static inline void f_factor(const xc_func_type *p, double rs, double *out) {
   const double f = _t4;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _t3*_t4*rs*(-0.2e1 + rs*(3.4663400000000002 + 0.93901599999999996/_t1)/_t2);
+  const double df_drs = -_t3*_t4*rs*(0.2e1 - rs*(3.4663400000000002 + 0.93901599999999996/_t1)/_t2);
   out[1] = df_drs;
 #endif
 }
@@ -136,8 +86,6 @@ static inline void fss(const xc_func_type *p, double rs, double gr, double *out)
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dgr = _t7*(-48.931398446071015*_t3*gr - _t4*(44.045745827164289*_t1 + 1.8003060295)/_t5 + 48.931398446071015*gr);
   out[1] = df_dgr;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = 1.8003060295*_t3*_t6*gr/(pow(_t5, 0.3e1 / 0.2e1)*(rs * rs));
   out[2] = df_drs;
 #endif
@@ -197,8 +145,6 @@ static inline void mu_ba(const xc_func_type *p, double rsa, double ga2, double *
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dga2 = -_t7*rsa*my_piecewise3(_t3, _hc0[1]*_t1*_t8, 0)/(_t4 * _t4);
   out[1] = df_dga2;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drsa = _t5*_t7*(-_t6*my_piecewise3(_t3, _hc1[0]*_t8*(_hc0[0]*_hc1[1] + _hc0[2]*_hc1[0]), 0) + 0.1e1);
   out[2] = df_drsa;
 #endif
@@ -222,12 +168,8 @@ static inline void term1(const xc_func_type *p, double rsa, double z, double ga2
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dga2 = my_piecewise3(_t1, 0, -_hc0[1]*_t4);
   out[1] = df_dga2;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = my_piecewise3(_t1, 0, -_t3);
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drsa = my_piecewise3(_t1, 0, -_hc0[2]*_t4);
   out[3] = df_drsa;
 #endif
@@ -255,8 +197,6 @@ static inline void mu_aa(const xc_func_type *p, double rsa, double ga2, double *
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dga2 = -_t7*rsa*my_piecewise3(_t3, _hc0[1]*_t1*_t8, 0)/(_t4 * _t4);
   out[1] = df_dga2;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drsa = _t5*_t7*(-_t6*my_piecewise3(_t3, _hc1[0]*_t8*(_hc0[0]*_hc1[1] + _hc0[2]*_hc1[0]), 0) + 0.1e1);
   out[2] = df_drsa;
 #endif
@@ -280,12 +220,8 @@ static inline void term2(const xc_func_type *p, double rsa, double z, double ga2
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dga2 = my_piecewise3(_t1, 0, _hc0[1]*_hc1[1]*_t2*_t3);
   out[1] = df_dga2;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = my_piecewise3(_t1, 0, _t4);
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drsa = my_piecewise3(_t1, 0, (0.1e1 / 0.2e1)*_t2*(_hc0[2]*_hc1[1]*_hc2[0] + _hc1[0]*_hc2[1]));
   out[3] = df_drsa;
 #endif
@@ -311,12 +247,8 @@ static inline void f_ft97(const xc_func_type *p, double rs, double z, double xs,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = (0.1e1 / 0.18e2)*_t4*xs*(_hc0[1] + _hc1[1]);
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc0[2] - _hc0[3]*_t6 + _hc1[2] - _hc1[3]*_t6;
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _t2*(_hc0[3] + _hc1[3]);
   out[3] = df_drs;
 #endif

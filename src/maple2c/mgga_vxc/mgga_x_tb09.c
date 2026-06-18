@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_vxc/mgga_x_tb09.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_tb09
 */
@@ -10,65 +10,17 @@
 
 /* ---- helpers ---- */
 
-static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
-#endif
-}
-
 static inline void br89_aux_dfdx(const xc_func_type *p, double x, double *out) {
 
-  const double _t1 = -0.2e1 / 0.3e1*x;
-  const double _t2 = (x * x);
+  const double _t1 = (x * x);
+  const double _t2 = _t1 - 0.2e1*x + 0.3e1;
   const double _t3 = x - 0.2e1;
-  const double _t4 = exp(_t1)/(_t3 * _t3);
+  const double _t4 = exp(-0.2e1 / 0.3e1*x)/(_t3 * _t3);
 
-  const double f = -0.2e1*_t4*(_t1 + (0.1e1 / 0.3e1)*_t2 + 0.1e1);
+  const double f = -0.2e1 / 0.3e1*_t2*_t4;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = (0.4e1 / 0.9e1)*_t4*(_t2 - 0.5e1*x + 0.6e1 + 0.3e1*(_t2 - 0.2e1*x + 0.3e1)/_t3);
+  const double df_dx = (0.4e1 / 0.9e1)*_t4*(_t1 + 0.3e1*_t2/_t3 - 0.5e1*x + 0.6e1);
   out[1] = df_dx;
 #endif
 }
@@ -81,12 +33,8 @@ static inline void br89_Q(const xc_func_type *p, double x, double u, double t, d
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = -0.53333333333333333;
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = 0.1e1 / 0.6e1;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = 0.13333333333333333*x;
   out[3] = df_dx;
 #endif
@@ -95,12 +43,11 @@ static inline void br89_Q(const xc_func_type *p, double x, double u, double t, d
 static inline void br89_cQ(const xc_func_type *p, double Q, double *out) {
 
   const double _t1 = my_piecewise3(Q >= 0, Q, -Q) < 4.9999999999999999e-13;
-  const double _t2 = Q > 0;
 
-  const double f = my_piecewise3(_t1, my_piecewise3(_t2, 4.9999999999999999e-13, -4.9999999999999999e-13), Q);
+  const double f = my_piecewise3(_t1, my_piecewise3(Q > 0, 4.9999999999999999e-13, -4.9999999999999999e-13), Q);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dQ = my_piecewise3(_t1, my_piecewise3(_t2, 0, 0), 0.1e1);
+  const double df_dQ = my_piecewise3(_t1, 0, 0.1e1);
   out[1] = df_dQ;
 #endif
 }
@@ -123,7 +70,7 @@ static inline void br89_v(const xc_func_type *p, double x, double *out) {
 }
 
 static inline void tb09_f(const xc_func_type *p, double rs, double z, double x, double u, double t, double *out) {
-  mgga_x_tb09_params *params = (mgga_x_tb09_params *)(p->params);
+  const mgga_x_tb09_params *params = (const mgga_x_tb09_params *)(p->params);
 
   double _hc0[4];
   br89_Q(p, x, u, t, _hc0);
@@ -156,8 +103,6 @@ static inline void tb09_f(const xc_func_type *p, double rs, double z, double x, 
   const double _t16 = _t15*_t9;
 #ifndef XC_DONT_COMPILE_VXC
   const double _t17 = _hc1[1]*_hc2[1]/(((_hc1[0]) * (_hc1[0]))*_hc3[0]);
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t18 = 0.6e1*(M_CBRTPI * M_CBRTPI)*_t17*_t3;
 #endif
 
@@ -166,20 +111,12 @@ static inline void tb09_f(const xc_func_type *p, double rs, double z, double x, 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = -_t15*(_hc0[1]*_t18 - _t19*my_piecewise3(_t6, 0.1e1, 0));
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = -0.1e1 / 0.4e1*POW_1_3(0.6e1)*_hc0[2]*_t11*_t14*_t17*_t2;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = -_t15*(_hc0[3]*_t18 - _t19*my_piecewise3(_t6, -0.1e1 / 0.4e1*params->alpha*x, 0));
   out[3] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = (0.1e1 / 0.72e2)*_t10*_t12*_t14*_t9/_t13;
   out[4] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -_t16/rs;
   out[5] = df_drs;
 #endif
@@ -191,21 +128,28 @@ static inline void tb09_f(const xc_func_type *p, double rs, double z, double x, 
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_tb09_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_tb09_params *)(p->params);
+  const mgga_x_tb09_params *params = (const mgga_x_tb09_params *)(p->params);
 
   const double na = rho[0];
   const double gaa = sigma[0];
   const double la = lapl[0];
   const double ta = tau[0];
 
-  const double _t1 = (POW_1_3(0.2e1) * POW_1_3(0.2e1))/(na * POW_1_3(na) * POW_1_3(na));
-  double _hc0[6];
-  tb09_f(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(na)), 0, M_CBRT2*sqrt(gaa)/(na * POW_1_3(na)), _t1*la, _t1*ta, _hc0);
+  const double _t1 = M_CBRT2;
+  const double _t2 = (POW_1_3(0.2e1) * POW_1_3(0.2e1));
+  const double _t3 = _t2/(na * POW_1_3(na) * POW_1_3(na));
+  const double _t4 = (na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t5 = gaa*params->alpha;
+  const double _t6 = (POW_1_3(XC_EPSILON) * POW_1_3(XC_EPSILON));
+  double _hc0[4];
+  br89_Q(p, _t1*sqrt(gaa)/(na * POW_1_3(na)), _t3*la, _t3*ta, _hc0);
+  double _hc1[2];
+  br89_cQ(p, _hc0[0], _hc1);
+  double _hc2[2];
+  br89_v(p, xc_mgga_x_br89_get_x(_hc1[0]), _hc2);
 
-  const double vrho_0 = _hc0[0];
+  const double vrho_0 = (0.1e1 / 0.24e2)*_t2*POW_1_3(na)*(0.9e1*M_CBRT3*_hc2[0]*_t1*params->c/M_CBRTPI + 0.2e1*sqrt(0.30e2)*(0.3e1*params->c - 0.2e1)*sqrt(my_piecewise3(-0.1e1 / 0.8e1*(_t2*_t5 - 0.8e1*_t2*na*ta + 0.8e1*_t4*_t6)/_t4 > 0, _t3*(-0.1e1 / 0.8e1*_t5/na + ta), _t6))/M_PI);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += vrho_0;
@@ -216,10 +160,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_tb09_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_tb09_params *)(p->params);
+  const mgga_x_tb09_params *params = (const mgga_x_tb09_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -230,18 +172,31 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double ta = tau[0];
   const double tb = tau[1];
 
-  const double _t1 = na + nb;
-  const double _t2 = (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(_t1));
-  const double _t3 = (na - nb)/_t1;
-  const double _t4 = (0.1e1 / (na * POW_1_3(na) * POW_1_3(na)));
-  const double _t5 = (0.1e1 / (nb * POW_1_3(nb) * POW_1_3(nb)));
-  double _hc0[6];
-  tb09_f(p, _t2, _t3, sqrt(gaa)/(na * POW_1_3(na)), _t4*la, _t4*ta, _hc0);
-  double _hc1[6];
-  tb09_f(p, _t2, -_t3, sqrt(gbb)/(nb * POW_1_3(nb)), _t5*lb, _t5*tb, _hc1);
+  const double _t1 = (0.1e1 / (na * POW_1_3(na) * POW_1_3(na)));
+  const double _t2 = (0.1e1 / (nb * POW_1_3(nb) * POW_1_3(nb)));
+  const double _t3 = 0.9e1*M_CBRT2*M_CBRT3*params->c/M_CBRTPI;
+  const double _t4 = (na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t5 = gaa*params->alpha;
+  const double _t6 = (POW_1_3(XC_EPSILON) * POW_1_3(XC_EPSILON));
+  const double _t7 = 0.8e1*_t6;
+  const double _t8 = 0.2e1*sqrt(0.30e2)*(0.3e1*params->c - 0.2e1)/M_PI;
+  const double _t9 = (nb * nb * POW_1_3(nb) * POW_1_3(nb));
+  const double _t10 = gbb*params->alpha;
+  double _hc0[4];
+  br89_Q(p, sqrt(gaa)/(na * POW_1_3(na)), _t1*la, _t1*ta, _hc0);
+  double _hc1[2];
+  br89_cQ(p, _hc0[0], _hc1);
+  double _hc2[2];
+  br89_v(p, xc_mgga_x_br89_get_x(_hc1[0]), _hc2);
+  double _hc3[4];
+  br89_Q(p, sqrt(gbb)/(nb * POW_1_3(nb)), _t2*lb, _t2*tb, _hc3);
+  double _hc4[2];
+  br89_cQ(p, _hc3[0], _hc4);
+  double _hc5[2];
+  br89_v(p, xc_mgga_x_br89_get_x(_hc4[0]), _hc5);
 
-  const double vrho_0 = _hc0[0];
-  const double vrho_1 = _hc1[0];
+  const double vrho_0 = (0.1e1 / 0.12e2)*POW_1_3(na)*(_hc2[0]*_t3 + _t8*sqrt(my_piecewise3(-0.1e1 / 0.8e1*(_t4*_t7 + _t5 - 0.8e1*na*ta)/_t4 > 0, _t1*(-0.1e1 / 0.8e1*_t5/na + ta), _t6)));
+  const double vrho_1 = (0.1e1 / 0.12e2)*POW_1_3(nb)*(_hc5[0]*_t3 + _t8*sqrt(my_piecewise3(-0.1e1 / 0.8e1*(_t10 + _t7*_t9 - 0.8e1*nb*tb)/_t9 > 0, _t2*(-0.1e1 / 0.8e1*_t10/nb + tb), _t6)));
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += vrho_0;

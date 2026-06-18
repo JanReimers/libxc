@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_x_lta.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_lta
 */
@@ -51,15 +51,13 @@ static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[1]*_t4;
   out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
   out[2] = df_drs;
 #endif
 }
 
 static inline void lta_f(const xc_func_type *p, double x, double u, double t, double *out) {
-  mgga_x_lta_params *params = (mgga_x_lta_params *)(p->params);
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
 
   const double _t1 = (0.4e1 / 0.5e1)*params->ltafrac;
   const double _t2 = pow((0.5e1 / 0.9e1)*POW_1_3(0.6e1)*t/(M_PI * M_CBRTPI), _t1);
@@ -69,14 +67,42 @@ static inline void lta_f(const xc_func_type *p, double x, double u, double t, do
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = _t1*_t2/t;
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = 0;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = 0;
   out[3] = df_dx;
+#endif
+}
+
+static inline void xchan(const xc_func_type *p, double n_s, double sigma_ss, double lapl_s, double tau_s, double *out) {
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
+
+  const double _t1 = POW_1_3(0.6e1)/M_CBRTPI;
+  const double _t2 = (0.1e1 / (n_s * POW_1_3(n_s) * POW_1_3(n_s)));
+  const double _t3 = -p->dens_threshold + n_s <= 0;
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t6 = (0.1e1 / (n_s * POW_1_3(n_s)));
+#endif
+  double _hc0[3];
+  lda_x_spin(p, (0.1e1 / 0.2e1)*_t1/POW_1_3(n_s), 0.1e1 - p->zeta_threshold, _hc0);
+  double _hc1[4];
+  lta_f(p, 0, 0, _t2*tau_s, _hc1);
+  const double _t4 = my_piecewise3(_t3, 0, _hc0[0]*_hc1[0]);
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t5 = _hc0[0]*_hc1[1];
+#endif
+
+  const double f = my_piecewise3(_t3, 0, _t4*n_s);
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dtau_s = my_piecewise3(_t3, 0, n_s*my_piecewise3(_t3, 0, _t2*_t5));
+  out[1] = df_dtau_s;
+  const double df_dlapl_s = 0;
+  out[2] = df_dlapl_s;
+  const double df_dsigma_ss = 0;
+  out[3] = df_dsigma_ss;
+  const double df_dn_s = my_piecewise3(_t3, 0, _t4 + n_s*my_piecewise3(_t3, 0, -0.1e1 / 0.6e1*_t6*(_hc0[2]*_hc1[0]*_t1 + 0.10e2*_t5*_t6*tau_s)));
+  out[4] = df_dn_s;
 #endif
 }
 
@@ -86,24 +112,16 @@ static inline void lta_f(const xc_func_type *p, double x, double u, double t, do
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_lta_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_lta_params *)(p->params);
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
 
   const double na = rho[0];
-  const double gaa = (sigma != NULL) ? sigma[0] : 0.0;
-  const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
-  double _hc0[2];
-  z_thr(p, 0.1e1, _hc0);
-  double _hc1[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*POW_1_3(0.12e2)/(M_CBRTPI*POW_1_3(na)), _hc0[0], _hc1);
-  double _hc2[4];
-  lta_f(p, 0, 0, (POW_1_3(0.2e1) * POW_1_3(0.2e1))*ta/(na * POW_1_3(na) * POW_1_3(na)), _hc2);
+  double _hc0[5];
+  xchan(p, (0.1e1 / 0.2e1)*na, 0, 0, (0.1e1 / 0.2e1)*ta, _hc0);
 
-  const double zk = my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc1[0]*_hc2[0]);
+  const double zk = 0.2e1*_hc0[0]/na;
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -114,36 +132,20 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_lta_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_lta_params *)(p->params);
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
 
   const double na = rho[0];
-  const double gaa = (sigma != NULL) ? sigma[0] : 0.0;
-  const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
-  double _hc0[2];
-  z_thr(p, 0.1e1, _hc0);
-  const double _t1 = POW_1_3(0.12e2)/M_CBRTPI;
-  const double _t2 = (POW_1_3(0.2e1) * POW_1_3(0.2e1));
-  const double _t3 = _t2/(na * POW_1_3(na) * POW_1_3(na));
-  const double _t4 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
-  const double _t6 = (0.1e1 / (na * POW_1_3(na)));
-  const double _t8 = na*my_piecewise3(_t4, 0, 0);
-  double _hc1[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*_t1/POW_1_3(na), _hc0[0], _hc1);
-  double _hc2[4];
-  lta_f(p, 0, 0, _t3*ta, _hc2);
-  const double _t5 = my_piecewise3(_t4, 0, _hc1[0]*_hc2[0]);
-  const double _t7 = _hc1[0]*_hc2[1];
+  double _hc0[5];
+  xchan(p, (0.1e1 / 0.2e1)*na, 0, 0, (0.1e1 / 0.2e1)*ta, _hc0);
 
-  const double zk = _t5;
-  const double dF_dna = _t5 + na*my_piecewise3(_t4, 0, -0.1e1 / 0.6e1*_t6*(_hc1[2]*_hc2[0]*_t1 + 0.10e2*_t2*_t6*_t7*ta));
-  const double dF_dgaa = _t8;
-  const double dF_dla = _t8;
-  const double dF_dta = na*my_piecewise3(_t4, 0, _t3*_t7);
+  const double zk = 0.2e1*_hc0[0]/na;
+  const double dF_dna = _hc0[4];
+  const double dF_dgaa = 0;
+  const double dF_dla = 0;
+  const double dF_dta = _hc0[1];
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -162,33 +164,20 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_lta_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_lta_params *)(p->params);
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
-  const double gaa = (sigma != NULL) ? sigma[0] : 0.0;
-  const double gbb = (sigma != NULL) ? sigma[2] : 0.0;
-  const double la = (lapl != NULL) ? lapl[0] : 0.0;
-  const double lb = (lapl != NULL) ? lapl[1] : 0.0;
   const double ta = tau[0];
   const double tb = tau[1];
 
-  double _hc0[2];
-  z_thr(p, 0.1e1, _hc0);
-  const double _t1 = (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/M_CBRTPI;
-  double _hc1[3];
-  lda_x_spin(p, _t1/POW_1_3(na), _hc0[0], _hc1);
-  double _hc2[4];
-  lta_f(p, 0, 0, ta/(na * POW_1_3(na) * POW_1_3(na)), _hc2);
-  double _hc3[3];
-  lda_x_spin(p, _t1/POW_1_3(nb), _hc0[0], _hc3);
-  double _hc4[4];
-  lta_f(p, 0, 0, tb/(nb * POW_1_3(nb) * POW_1_3(nb)), _hc4);
+  double _hc0[5];
+  xchan(p, na, 0, 0, ta, _hc0);
+  double _hc1[5];
+  xchan(p, nb, 0, 0, tb, _hc1);
 
-  const double zk = (na*my_piecewise3(-p->dens_threshold + na <= 0, 0, _hc1[0]*_hc2[0]) + nb*my_piecewise3(-p->dens_threshold + nb <= 0, 0, _hc3[0]*_hc4[0]))/(na + nb);
+  const double zk = (_hc0[0] + _hc1[0])/(na + nb);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -199,55 +188,29 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_x_lta_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_x_lta_params *)(p->params);
+  const mgga_x_lta_params *params = (const mgga_x_lta_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
-  const double gaa = (sigma != NULL) ? sigma[0] : 0.0;
-  const double gbb = (sigma != NULL) ? sigma[2] : 0.0;
-  const double la = (lapl != NULL) ? lapl[0] : 0.0;
-  const double lb = (lapl != NULL) ? lapl[1] : 0.0;
   const double ta = tau[0];
   const double tb = tau[1];
 
-  double _hc0[2];
-  z_thr(p, 0.1e1, _hc0);
-  const double _t1 = POW_1_3(0.6e1)/M_CBRTPI;
-  const double _t2 = (0.1e1 / 0.2e1)*_t1;
-  const double _t3 = (0.1e1 / (na * POW_1_3(na) * POW_1_3(na)));
-  const double _t4 = (0.1e1 / (nb * POW_1_3(nb) * POW_1_3(nb)));
-  const double _t5 = -p->dens_threshold + na <= 0;
-  const double _t7 = -p->dens_threshold + nb <= 0;
-  const double _t9 = (0.1e1 / (na * POW_1_3(na)));
-  const double _t11 = (0.1e1 / (nb * POW_1_3(nb)));
-  const double _t13 = na*my_piecewise3(_t5, 0, 0);
-  const double _t14 = nb*my_piecewise3(_t7, 0, 0);
-  double _hc1[3];
-  lda_x_spin(p, _t2/POW_1_3(na), _hc0[0], _hc1);
-  double _hc2[4];
-  lta_f(p, 0, 0, _t3*ta, _hc2);
-  double _hc3[3];
-  lda_x_spin(p, _t2/POW_1_3(nb), _hc0[0], _hc3);
-  double _hc4[4];
-  lta_f(p, 0, 0, _t4*tb, _hc4);
-  const double _t6 = my_piecewise3(_t5, 0, _hc1[0]*_hc2[0]);
-  const double _t8 = my_piecewise3(_t7, 0, _hc3[0]*_hc4[0]);
-  const double _t10 = _hc1[0]*_hc2[1];
-  const double _t12 = _hc3[0]*_hc4[1];
+  double _hc0[5];
+  xchan(p, na, 0, 0, ta, _hc0);
+  double _hc1[5];
+  xchan(p, nb, 0, 0, tb, _hc1);
 
-  const double zk = (_t6*na + _t8*nb)/(na + nb);
-  const double dF_dna = _t6 + na*my_piecewise3(_t5, 0, -0.1e1 / 0.6e1*_t9*(_hc1[2]*_hc2[0]*_t1 + 0.10e2*_t10*_t9*ta));
-  const double dF_dnb = _t8 + nb*my_piecewise3(_t7, 0, -0.1e1 / 0.6e1*_t11*(_hc3[2]*_hc4[0]*_t1 + 0.10e2*_t11*_t12*tb));
-  const double dF_dgaa = _t13;
+  const double zk = (_hc0[0] + _hc1[0])/(na + nb);
+  const double dF_dna = _hc0[4];
+  const double dF_dnb = _hc1[4];
+  const double dF_dgaa = 0;
   const double dF_dgab = 0;
-  const double dF_dgbb = _t14;
-  const double dF_dla = _t13;
-  const double dF_dlb = _t14;
-  const double dF_dta = na*my_piecewise3(_t5, 0, _t10*_t3);
-  const double dF_dtb = nb*my_piecewise3(_t7, 0, _t12*_t4);
+  const double dF_dgbb = 0;
+  const double dF_dla = 0;
+  const double dF_dlb = 0;
+  const double dF_dta = _hc0[1];
+  const double dF_dtb = _hc1[1];
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;

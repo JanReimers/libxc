@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_vxc/mgga_x_2d_prp10.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_2d_prp10
 */
@@ -10,54 +10,6 @@
 
 /* ---- helpers ---- */
 
-static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
-#endif
-}
-
 static inline void prhg07_C(const xc_func_type *p, double x, double u, double t, double *out) {
 
 
@@ -66,12 +18,8 @@ static inline void prhg07_C(const xc_func_type *p, double x, double u, double t,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = -0.1e1;
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = 0.1e1 / 0.4e1;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = (0.1e1 / 0.4e1)*x;
   out[3] = df_dx;
 #endif
@@ -128,14 +76,8 @@ static inline void prp10_f(const xc_func_type *p, double rs, double z, double x,
   const double _t11 = (0.2e1 / 0.3e1)*_t10;
 #ifndef XC_DONT_COMPILE_VXC
   const double _t12 = _hc1[1]*_hc2[1];
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t13 = 0.4e1*_t1*_t12;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t14 = _t2/_t6;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t15 = (0.1e1 / 0.3e1)*_t9;
 #endif
 
@@ -144,20 +86,12 @@ static inline void prp10_f(const xc_func_type *p, double rs, double z, double x,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = -_t15*(_hc0[1]*_t13 - _t14*my_piecewise3(_t5, 0.1e1, 0));
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_du = -0.4e1 / 0.3e1*_hc0[2]*_t12*_t2*_t8;
   out[2] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dx = -_t15*(_hc0[3]*_t13 - _t14*my_piecewise3(_t5, -0.1e1 / 0.4e1*x, 0));
   out[3] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -0.1e1 / 0.3e1*_t10/_t7;
   out[4] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _t11/rs;
   out[5] = df_drs;
 #endif
@@ -174,11 +108,18 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double la = lapl[0];
   const double ta = tau[0];
 
-  const double _t1 = 0.2e1/(na * na);
-  double _hc0[6];
-  prp10_f(p, 0.1e1/(sqrt(M_PI)*sqrt(na)), 0, M_SQRT2*sqrt(gaa)/pow(na, 0.3e1 / 0.2e1), _t1*la, _t1*ta, _hc0);
+  const double _t1 = M_SQRT2;
+  const double _t2 = (0.1e1 / (na * na));
+  const double _t3 = (na * na * na);
+  const double _t4 = (POW_1_3(XC_EPSILON) * POW_1_3(XC_EPSILON));
+  double _hc0[4];
+  prhg07_C(p, _t1*sqrt(gaa)/pow(na, 0.3e1 / 0.2e1), 0.2e1*_t2*la, 0.2e1*_t2*ta, _hc0);
+  double _hc1[2];
+  prhg07_y(p, _hc0[0], _hc1);
+  double _hc2[2];
+  prhg07_v(p, _hc1[0], _hc2);
 
-  const double vrho_0 = _hc0[0];
+  const double vrho_0 = -0.2e1 / 0.3e1*_t1*sqrt(na)*(0.2e1*_hc2[0]/sqrt(M_PI) - sqrt(my_piecewise3(-0.1e1 / 0.4e1*(0.4e1*_t3*_t4 + gaa - 0.8e1*na*ta)/_t3 > 0, _t2*(-0.1e1 / 0.4e1*gaa/na + 0.2e1*ta), _t4))/M_PI);
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += vrho_0;
@@ -198,18 +139,29 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
   const double ta = tau[0];
   const double tb = tau[1];
 
-  const double _t1 = na + nb;
-  const double _t2 = 0.1e1/(sqrt(M_PI)*sqrt(_t1));
-  const double _t3 = (na - nb)/_t1;
-  const double _t4 = (0.1e1 / (na * na));
-  const double _t5 = (0.1e1 / (nb * nb));
-  double _hc0[6];
-  prp10_f(p, _t2, _t3, sqrt(gaa)/pow(na, 0.3e1 / 0.2e1), _t4*la, _t4*ta, _hc0);
-  double _hc1[6];
-  prp10_f(p, _t2, -_t3, sqrt(gbb)/pow(nb, 0.3e1 / 0.2e1), _t5*lb, _t5*tb, _hc1);
+  const double _t1 = (0.1e1 / (na * na));
+  const double _t2 = (0.1e1 / (nb * nb));
+  const double _t3 = M_2_SQRTPI;
+  const double _t4 = (0.1e1 / (M_PI));
+  const double _t5 = (na * na * na);
+  const double _t6 = (POW_1_3(XC_EPSILON) * POW_1_3(XC_EPSILON));
+  const double _t7 = 0.8e1*_t6;
+  const double _t8 = (nb * nb * nb);
+  double _hc0[4];
+  prhg07_C(p, sqrt(gaa)/pow(na, 0.3e1 / 0.2e1), _t1*la, _t1*ta, _hc0);
+  double _hc1[2];
+  prhg07_y(p, _hc0[0], _hc1);
+  double _hc2[2];
+  prhg07_v(p, _hc1[0], _hc2);
+  double _hc3[4];
+  prhg07_C(p, sqrt(gbb)/pow(nb, 0.3e1 / 0.2e1), _t2*lb, _t2*tb, _hc3);
+  double _hc4[2];
+  prhg07_y(p, _hc3[0], _hc4);
+  double _hc5[2];
+  prhg07_v(p, _hc4[0], _hc5);
 
-  const double vrho_0 = _hc0[0];
-  const double vrho_1 = _hc1[0];
+  const double vrho_0 = -0.4e1 / 0.3e1*sqrt(na)*(_hc2[0]*_t3 - _t4*sqrt(my_piecewise3(-0.1e1 / 0.8e1*(_t5*_t7 + gaa - 0.8e1*na*ta)/_t5 > 0, _t1*(-0.1e1 / 0.8e1*gaa/na + ta), _t6)));
+  const double vrho_1 = -0.4e1 / 0.3e1*sqrt(nb)*(_hc5[0]*_t3 - _t4*sqrt(my_piecewise3(-0.1e1 / 0.8e1*(_t7*_t8 + gbb - 0.8e1*nb*tb)/_t8 > 0, _t2*(-0.1e1 / 0.8e1*gbb/nb + tb), _t6)));
 
   if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
     out->vrho[ip*p->dim.vrho + 0] += vrho_0;

@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_x_sfat.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_x_sfat
 */
@@ -51,8 +51,6 @@ static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[1]*_t4;
   out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
   out[2] = df_drs;
 #endif
@@ -205,12 +203,8 @@ static inline void ityh_k_GGA(const xc_func_type *p, double rs, double z, double
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = -0.1e1 / 0.4e1*_hc0[1]*_t1*_t3;
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = (0.1e1 / 0.6e1)*_t3/_t2;
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -_t4/rs;
   out[3] = df_drs;
 #endif
@@ -230,12 +224,8 @@ static inline void ityh_aa(const xc_func_type *p, double rs, double z, double xs
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = -_hc0[1]*_t2;
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[2]*_t2;
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -_hc0[3]*_t2;
   out[3] = df_drs;
 #endif
@@ -253,12 +243,8 @@ static inline void ityh_f_aa(const xc_func_type *p, double rs, double z, double 
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = _hc0[1]*_hc1[1];
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc0[2]*_hc1[1];
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc0[3]*_hc1[1];
   out[3] = df_drs;
 #endif
@@ -276,14 +262,22 @@ static inline void ityh_f(const xc_func_type *p, double rs, double z, double xs,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dxs = _hc0[0]*_hc1[1] + _hc0[1]*_hc1[0];
   out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc0[0]*_hc1[2];
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc0[0]*_hc1[3];
   out[3] = df_drs;
+#endif
+}
+
+static inline void lda_x_spin_z0(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = (0.3e1 / 0.16e2)*POW_1_3(0.6e1)*M_CBRT3/(M_CBRTPI*M_CBRTPI);
+
+  const double f = -_t1/rs;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = _t1/(rs * rs);
+  out[1] = df_drs;
 #endif
 }
 
@@ -298,15 +292,13 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 
   double _hc0[2];
   ityh_enhancement(p, M_CBRT2*sqrt(gaa)/(na * POW_1_3(na)), _hc0);
-  double _hc1[2];
-  z_thr(p, 0, _hc1);
   const double _t1 = (0.1e1 / (POW_1_3(na)));
+  double _hc1[2];
+  ityh_attenuation(p, (0.1e1 / 0.6e1)*sqrt(0.3e1)*sqrt(M_CBRT3)*_t1*p->cam_omega/(sqrt(M_PI)*sqrt(M_CBRTPI)*sqrt((0.1e1 / ((_hc0[0]))))), _hc1);
   double _hc2[2];
-  ityh_attenuation(p, (0.1e1 / 0.6e1)*sqrt(0.3e1)*sqrt(M_CBRT3)*_t1*p->cam_omega/(sqrt(M_PI)*sqrt(M_CBRTPI)*POW_1_3(_hc1[0] + 0.1e1)*sqrt((0.1e1 / ((_hc0[0]))))), _hc2);
-  double _hc3[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)*_t1/M_CBRTPI, _hc1[0], _hc3);
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)*_t1/M_CBRTPI, _hc2);
 
-  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc0[0]*_hc2[0]*_hc3[0]);
+  const double zk = 0.2e1*my_piecewise3(-p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0, 0, _hc0[0]*_hc1[0]*_hc2[0]);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -330,22 +322,20 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double _t11 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
   double _hc0[2];
   ityh_enhancement(p, _t5, _hc0);
-  double _hc1[2];
-  z_thr(p, 0, _hc1);
   const double _t7 = (0.1e1 / ((_hc0[0])));
-  const double _t8 = sqrt(0.3e1)*sqrt(M_CBRT3)*p->cam_omega/(sqrt(M_PI)*sqrt(M_CBRTPI)*sqrt(_t7)*POW_1_3(_hc1[0] + 0.1e1));
+  const double _t8 = sqrt(0.3e1)*sqrt(M_CBRT3)*p->cam_omega/(sqrt(M_PI)*sqrt(M_CBRTPI)*sqrt(_t7));
   const double _t9 = _t6*_t8;
+  double _hc1[2];
+  ityh_attenuation(p, (0.1e1 / 0.6e1)*_t9, _hc1);
   double _hc2[2];
-  ityh_attenuation(p, (0.1e1 / 0.6e1)*_t9, _hc2);
-  double _hc3[3];
-  lda_x_spin(p, (0.1e1 / 0.2e1)*_t10*_t6, _hc1[0], _hc3);
-  const double _t12 = _hc0[0]*_hc2[0];
-  const double _t13 = my_piecewise3(_t11, 0, _hc3[0]*_t12);
-  const double _t14 = _hc0[1]*_hc3[0];
+  lda_x_spin_z0(p, (0.1e1 / 0.2e1)*_t10*_t6, _hc2);
+  const double _t12 = _hc0[0]*_hc1[0];
+  const double _t13 = my_piecewise3(_t11, 0, _hc2[0]*_t12);
+  const double _t14 = _hc0[1]*_hc2[0];
 
   const double zk = 0.2e1*_t13;
-  const double dF_dna = 0.2e1*_t13 + 0.2e1*na*my_piecewise3(_t11, 0, -0.1e1 / 0.18e2*_t1*(_hc0[0]*_hc2[1]*_hc3[0]*_t8*(0.2e1*_hc0[1]*_t5*_t7 + 0.1e1) + 0.24e2*_hc2[0]*_t14*_t4/na + 0.3e1*_hc3[2]*_t10*_t12));
-  const double dF_dgaa = 0.2e1*na*my_piecewise3(_t11, 0, (0.1e1 / 0.24e2)*_t1*_t14*_t2*(0.12e2*_hc2[0] + _hc2[1]*_t9)/_t3);
+  const double dF_dna = 0.2e1*_t13 + 0.2e1*na*my_piecewise3(_t11, 0, -0.1e1 / 0.18e2*_t1*(_hc0[0]*_hc1[1]*_hc2[0]*_t8*(0.2e1*_hc0[1]*_t5*_t7 + 0.1e1) + 0.24e2*_hc1[0]*_t14*_t4/na + 0.3e1*_hc2[1]*_t10*_t12));
+  const double dF_dgaa = 0.2e1*na*my_piecewise3(_t11, 0, (0.1e1 / 0.24e2)*_t1*_t14*_t2*(0.12e2*_hc1[0] + _hc1[1]*_t9)/_t3);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;

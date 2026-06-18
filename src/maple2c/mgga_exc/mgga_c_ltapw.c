@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_c_ltapw.py via
-  python/libxc_codegen.py with SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.5, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_c_ltapw
 */
@@ -20,41 +20,6 @@ static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
   out[1] = df_dz;
-#endif
-}
-
-static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-}
-
-static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[2];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = POW_1_3(0.6e1);
-  const double _t2 = (0.1e1 / (M_CBRTPI));
-  const double _t3 = (0.1e1 / (M_CBRTPI));
-  const double _t4 = (0.3e1 / 0.16e2)*M_CBRT3*_t1*_t2*_t3/rs;
-
-  const double f = -_hc0[0]*_t4;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = -_hc0[1]*_t4;
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = (0.3e1 / 0.16e2)*M_CBRT3*_hc0[0]*_t1*_t2*_t3/(rs * rs);
-  out[2] = df_drs;
 #endif
 }
 
@@ -89,17 +54,9 @@ static inline void f_pw(const xc_func_type *p, double rs, double zeta, double *o
   const double _t23 = _t21*_t22;
 #ifndef XC_DONT_COMPILE_VXC
   const double _t24 = _hc0[1] - _hc1[1];
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t25 = sqrt(rs);
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t26 = (0.1e1 / (_t3));
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t27 = _t11*(0.04459485186*_t25 + 0.17489865899999998*_t26 + 0.033551767079999996*rs + 0.12236657939999999)/((_t8 * _t8)*(_t9 + 0.1e1));
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double _t28 = _t1*(0.15279982860000002*_t25 + 0.2361579087*_t26 + 0.061303990160000002*rs + 0.2230841432)/((_t5 * _t5)*(_t6 + 0.1e1)) - 0.0132882934*_t7;
 #endif
 
@@ -108,15 +65,13 @@ static inline void f_pw(const xc_func_type *p, double rs, double zeta, double *o
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dzeta = -_t14*(_t13*_t24 + 0.2e1*_t15*_t21*(zeta * zeta * zeta) + _t23*_t24);
   out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -0.0010986933022051897*_t10*_t16 + _t16*_t22*(0.0021973866044103793*_t10 - _t17*(0.15698273699999998*_t25 + 0.2194783005*_t26 + 0.038873070599999997*rs + 0.19268649300000001)/((_t18 * _t18)*(_t19 + 0.1e1)) + 0.0063883732000000002*_t20 - 0.58482233974552045*_t27 + _t28) + 0.29241116987276022*_t16*_t27 + _t28;
   out[2] = df_drs;
 #endif
 }
 
 static inline void nt_tau(const xc_func_type *p, double t, double *out) {
-  mgga_c_ltapw_params *params = (mgga_c_ltapw_params *)(p->params);
+  const mgga_c_ltapw_params *params = (const mgga_c_ltapw_params *)(p->params);
 
   const double _t1 = (0.3e1 / 0.5e1)*params->ltafrac;
   const double _t2 = pow((0.5e1 / 0.9e1)*POW_1_3(0.6e1)*t/(M_PI * M_CBRTPI), _t1);
@@ -144,12 +99,8 @@ static inline void n_eff_s(const xc_func_type *p, double rs, double z, double t,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dt = _hc0[1]*_t1*_t2*_t4;
   out[1] = df_dt;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _t5;
   out[2] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -0.9e1 / 0.8e1*_t1*_t3/(rs * rs * rs * rs);
   out[3] = df_drs;
 #endif
@@ -167,16 +118,10 @@ static inline void n_eff(const xc_func_type *p, double rs, double z, double ts0,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dts1 = _hc1[1];
   out[1] = df_dts1;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dts0 = _hc0[1];
   out[2] = df_dts0;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _hc0[2] - _hc1[2];
   out[3] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _hc0[3] + _hc1[3];
   out[4] = df_drs;
 #endif
@@ -196,16 +141,10 @@ static inline void eff_rs(const xc_func_type *p, double rs, double z, double ts0
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dts1 = -_hc0[1]*_t2;
   out[1] = df_dts1;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dts0 = -_hc0[2]*_t2;
   out[2] = df_dts0;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = -_hc0[3]*_t2;
   out[3] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = -_hc0[4]*_t2;
   out[4] = df_drs;
 #endif
@@ -228,18 +167,28 @@ static inline void eff_z(const xc_func_type *p, double rs, double z, double ts0,
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dts1 = _t1*(_hc0[1]*_t1*_t2 - _hc1[1]);
   out[1] = df_dts1;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dts0 = _t1*(_hc0[2]*_t3 + _hc2[1]);
   out[2] = df_dts0;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _t1*(_hc0[3]*_t3 + _hc1[2] + _hc2[2]);
   out[3] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
   const double df_drs = _t1*(_hc0[4]*_t3 - _hc1[3] + _hc2[3]);
   out[4] = df_drs;
+#endif
+}
+
+static inline void f_pw_zeta0(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = 0.0132882934*rs + 0.062182000000000001;
+  const double _t2 = sqrt(rs);
+  const double _t3 = 0.4723158174*_t2 + 0.030651995080000001*(rs * rs) + 0.2230841432*rs + 0.1018665524*pow(rs, 1.5);
+  const double _t4 = (0.1e1 / (_t3));
+  const double _t5 = xc_log1p(_t4);
+
+  const double f = -_t1*_t5;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = _t1*(0.15279982860000002*sqrt(rs) + 0.061303990160000002*rs + 0.2230841432 + 0.2361579087/_t2)/((_t3 * _t3)*(_t4 + 0.1e1)) - 0.0132882934*_t5;
+  out[1] = df_drs;
 #endif
 }
 
@@ -249,18 +198,16 @@ static inline void eff_z(const xc_func_type *p, double rs, double z, double ts0,
 GPU_DEVICE_FUNCTION static inline void
 func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_c_ltapw_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_c_ltapw_params *)(p->params);
+  const mgga_c_ltapw_params *params = (const mgga_c_ltapw_params *)(p->params);
 
   const double na = rho[0];
   const double ta = tau[0];
 
   double _hc0[2];
   nt_tau(p, (POW_1_3(0.2e1) * POW_1_3(0.2e1))*ta/(na * POW_1_3(na) * POW_1_3(na)), _hc0);
-  double _hc1[3];
-  f_pw(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(_hc0[0])*POW_1_3(na)), 0, _hc1);
+  double _hc1[2];
+  f_pw_zeta0(p, (0.1e1 / 0.2e1)*POW_1_3(0.6e1)/(M_CBRTPI*POW_1_3(_hc0[0])*POW_1_3(na)), _hc1);
 
   const double zk = _hc1[0];
 
@@ -273,10 +220,8 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_c_ltapw_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_c_ltapw_params *)(p->params);
+  const mgga_c_ltapw_params *params = (const mgga_c_ltapw_params *)(p->params);
 
   const double na = rho[0];
   const double ta = tau[0];
@@ -287,14 +232,14 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
   const double _t2 = (0.1e1 / (M_CBRTPI));
   const double _t3 = _t2/POW_1_3(_hc0[0]);
   const double _t4 = M_CBRT3*_hc0[1];
-  double _hc1[3];
-  f_pw(p, (0.1e1 / 0.2e1)*_t1*_t3/POW_1_3(na), 0, _hc1);
+  double _hc1[2];
+  f_pw_zeta0(p, (0.1e1 / 0.2e1)*_t1*_t3/POW_1_3(na), _hc1);
 
   const double zk = _hc1[0];
-  const double dF_dna = _hc1[0] - 0.1e1 / 0.18e2*_hc1[2]*_t3*na*(0.3e1*_t1/(na * POW_1_3(na)) - 0.10e2*_t4*ta/(_hc0[0]*(na * na * na)));
+  const double dF_dna = _hc1[0] - 0.1e1 / 0.18e2*_hc1[1]*_t3*na*(0.3e1*_t1/(na * POW_1_3(na)) - 0.10e2*_t4*ta/(_hc0[0]*(na * na * na)));
   const double dF_dgaa = 0;
   const double dF_dla = 0;
-  const double dF_dta = -0.1e1 / 0.3e1*_hc1[2]*_t2*_t4/(((_hc0[0]) * POW_1_3(_hc0[0]))*na);
+  const double dF_dta = -0.1e1 / 0.3e1*_hc1[1]*_t2*_t4/(((_hc0[0]) * POW_1_3(_hc0[0]))*na);
 
   if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
     out->zk[ip*p->dim.zk + 0] += zk;
@@ -313,10 +258,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, const double
 GPU_DEVICE_FUNCTION static inline void
 func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_c_ltapw_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_c_ltapw_params *)(p->params);
+  const mgga_c_ltapw_params *params = (const mgga_c_ltapw_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
@@ -344,10 +287,8 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *
 GPU_DEVICE_FUNCTION static inline void
 func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, const double *lapl, const double *tau, xc_mgga_out_params *out)
 {
-  mgga_c_ltapw_params *params;
-
   assert(p->params != NULL);
-  params = (mgga_c_ltapw_params *)(p->params);
+  const mgga_c_ltapw_params *params = (const mgga_c_ltapw_params *)(p->params);
 
   const double na = rho[0];
   const double nb = rho[1];
