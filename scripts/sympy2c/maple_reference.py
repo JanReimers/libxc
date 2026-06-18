@@ -162,8 +162,7 @@ m_abs := x -> abs(x):
 
 
 def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
-                  params, points):
-    nargs = {"lda": 2, "gga": 5, "mgga": 9}[family]
+                  params, points, dim):
     groups = _groups(spin)
     L = ["Digits := %d:" % digits, "interface(warnlevel=0):",
          _PRIMITIVE_LAYER.strip(),
@@ -175,25 +174,41 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     L.append('$include <util.mpl>')
     L.append(f'$include <{name}.mpl>')
 
-    # raw-variable kernel reconstruction (3D), mirroring work_*.c
+    # Re-assert the functional's true dimension AFTER its includes: some
+    # functionals (e.g. gga_c_q2d) $include a 2D piece and toggle
+    # xc_dimensions_2d, which can leave RS_FACTOR/DIMENSIONS/LDA_X_FACTOR
+    # at the wrong dimension. util.mpl helpers read these globals at call
+    # time, so re-asserting here fixes the reconstruction. (X_FACTOR_C /
+    # X_FACTOR_2D_C are util.mpl constants.)
+    if dim == 2:
+        L += ["DIMENSIONS := 2:", "RS_FACTOR := 1/sqrt(Pi):",
+              "LDA_X_FACTOR := -X_FACTOR_2D_C:"]
+        inv, eg, ek = "1/2", "3/2", "2"
+    else:
+        L += ["DIMENSIONS := 3:", "RS_FACTOR := (3/(4*Pi))^(1/3):",
+              "LDA_X_FACTOR := -X_FACTOR_C:"]
+        inv, eg, ek = "1/3", "4/3", "5/3"
+
+    # raw-variable kernel reconstruction, mirroring work_*.c
     if spin == 1:
         L += ["ntot := na:", "zz := 0:",
-              "rs := RS_FACTOR/ntot^(1/3):"]
+              f"rs := RS_FACTOR/ntot^({inv}):"]
         if family != "lda":
-            L += ["xt := sqrt(gaa)/na^(4/3):",
-                  "xs0 := sqrt(gaa/4)/(na/2)^(4/3):", "xs1 := xs0:"]
+            L += [f"xt := sqrt(gaa)/na^({eg}):",
+                  f"xs0 := sqrt(gaa/4)/(na/2)^({eg}):", "xs1 := xs0:"]
         if family == "mgga":
-            L += ["u0 := (la/2)/(na/2)^(5/3):", "u1 := u0:",
-                  "t0 := (ta/2)/(na/2)^(5/3):", "t1 := t0:"]
+            L += [f"u0 := (la/2)/(na/2)^({ek}):", "u1 := u0:",
+                  f"t0 := (ta/2)/(na/2)^({ek}):", "t1 := t0:"]
     else:
         L += ["ntot := na+nb:", "zz := (na-nb)/ntot:",
-              "rs := RS_FACTOR/ntot^(1/3):"]
+              f"rs := RS_FACTOR/ntot^({inv}):"]
         if family != "lda":
-            L += ["xt := sqrt(gaa+2*gab+gbb)/ntot^(4/3):",
-                  "xs0 := sqrt(gaa)/na^(4/3):", "xs1 := sqrt(gbb)/nb^(4/3):"]
+            L += [f"xt := sqrt(gaa+2*gab+gbb)/ntot^({eg}):",
+                  f"xs0 := sqrt(gaa)/na^({eg}):",
+                  f"xs1 := sqrt(gbb)/nb^({eg}):"]
         if family == "mgga":
-            L += ["u0 := la/na^(5/3):", "u1 := lb/nb^(5/3):",
-                  "t0 := ta/na^(5/3):", "t1 := tb/nb^(5/3):"]
+            L += [f"u0 := la/na^({ek}):", f"u1 := lb/nb^({ek}):",
+                  f"t0 := ta/na^({ek}):", f"t1 := tb/nb^({ek}):"]
     call = {"lda": "f(rs,zz)",
             "gga": "f(rs,zz,xt,xs0,xs1)",
             "mgga": "f(rs,zz,xt,xs0,xs1,u0,u1,t0,t1)"}[family]
@@ -267,9 +282,10 @@ def generate(name, spin, system, max_order, digits):
     dens_thr = _er._read_dens_threshold(name)
     zeta_thr = 1e-15
     params = _params(name)
+    dim = 2 if "_2d_" in name else 3
     driver, comp_exprs = _build_driver(
         name, family, spin, max_order, digits, dens_thr, zeta_thr,
-        params, points)
+        params, points, dim)
     import tempfile
     fd, path = tempfile.mkstemp(suffix=".mpl")
     os.write(fd, driver.encode())
