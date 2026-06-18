@@ -258,6 +258,9 @@ def _read_dens_threshold(name):
 # same tree the C kernel would have walked.
 # --------------------------------------------------------------------------
 
+_ORIG_ENSURE_ORDER = None   # uncapped Helper.ensure_order, set by evaluate()
+
+
 def _inline_helpers(expr, _cache=None):
     if _cache is None:
         _cache = {}
@@ -273,7 +276,13 @@ def _inline_helpers(expr, _cache=None):
     cls = expr.func
     if isinstance(expr, sp.Function) and hasattr(cls, "helper"):
         helper = cls.helper
-        helper.ensure_order(sum(cls.multiindex))
+        # ensure_order may be monkeypatched to cap the eager __init__ build at
+        # the OUTPUT order; this on-demand call must still reach the order the
+        # value itself needs (r2scan's alpha-interpolation references a helper
+        # (1,0) derivative even for the order-0 output) -- use the uncapped
+        # ensure if one was published.
+        (_ORIG_ENSURE_ORDER or type(helper).ensure_order)(
+            helper, sum(cls.multiindex))
         body = helper._derivs[cls.multiindex]
         sub = dict(zip(helper.args, expr.args))
         body = body.xreplace(sub)
@@ -505,7 +514,9 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     # symbolic-diff work that test-reference generation does not need.
     # Cap it at the requested order for the duration of this call.
     import helper as _helper_mod
+    global _ORIG_ENSURE_ORDER
     _orig_ensure_order = _helper_mod.Helper.ensure_order
+    _ORIG_ENSURE_ORDER = _orig_ensure_order   # for _inline_helpers' on-demand
 
     def _capped_ensure_order(self, order):
         return _orig_ensure_order(self, min(order, max_order))
