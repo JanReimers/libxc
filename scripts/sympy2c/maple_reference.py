@@ -183,7 +183,10 @@ def _local_macros(text):
 
 def _eval_param(s, env):
     """Evaluate a C parameter initializer against the given macro env."""
-    s = re.sub(r"(?<=[0-9.])L\b", "", s.strip())
+    # collapse multi-line initializers (a trailing-operator line break is
+    # legal C but a syntax error for Python's eval)
+    s = re.sub(r"\s+", " ", s.strip())
+    s = re.sub(r"(?<=[0-9.])L\b", "", s)
     if not s:
         return None
     try:
@@ -221,6 +224,62 @@ def _init_params(name, text):
         if v is not None:
             out["params_a_" + am.group(1)] = repr(float(v))
     return out
+
+
+def _computed_params(reg, text):
+    """Params produced by a CUSTOM set_ext_params function that computes the
+    struct fields from the ext-param inputs rather than copying them (e.g.
+    gga_k_tflw's N_set_ext_params: gamma = 1 - 1.412/CBRT(N) from the
+    electron-count input N). Replicates the pre-switch defaults plus this
+    functional's `case XC_<REG>:` assignments, using the ext-param array's
+    default values. Returns {} for the standard set_ext_params_cpy setter."""
+    import math
+    anchor = re.search(r"xc_func_info_" + re.escape(reg) + r"\b", text)
+    if not anchor:
+        return {}
+    blk = re.search(r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*(\w+)\s*\}",
+                    text[anchor.start():])
+    if not blk:
+        return {}
+    values_arr, setter = blk.group(2), blk.group(3)
+    if setter.endswith("set_ext_params_cpy"):
+        return {}
+    fm = re.search(r"\b" + re.escape(setter) + r"\s*\([^)]*\)\s*\{", text)
+    if not fm:
+        return {}
+    body = _brace_block(text, fm.end() - 1)
+    env = dict(_local_macros(text))
+    env.update({"CBRT": lambda x: math.copysign(abs(x) ** (1.0 / 3.0), x),
+                "cbrt": lambda x: math.copysign(abs(x) ** (1.0 / 3.0), x),
+                "pow": pow, "sqrt": math.sqrt, "log": math.log,
+                "exp": math.exp, "M_PI": math.pi, "M_E": math.e})
+    # ext-param inputs: NAME = get_ext_param(p, ext_params, idx)
+    dv = _er._read_c_array(text, values_arr)
+    dvals = [_eval_param(s, env) for s in dv.split(",")] if dv else []
+    for vm in re.finditer(
+            r"(\w+)\s*=\s*get_ext_param\s*\([^;]*?,\s*(\d+)\s*\)", body):
+        idx = int(vm.group(2))
+        if idx < len(dvals) and dvals[idx] is not None:
+            env[vm.group(1)] = dvals[idx]
+    # file-local scalar consts declared inside the function (C0, C1, ...)
+    for lm in re.finditer(r"\bdouble\s+(\w+)\s*=\s*([^;]+);", body):
+        v = _eval_param(lm.group(2), env)
+        if v is not None:
+            env[lm.group(1)] = v
+    # pre-switch defaults, then this functional's case (which overrides them)
+    sw = body.find("switch")
+    pre = body[:sw] if sw >= 0 else body
+    cm = re.search(r"case\s+XC_" + reg.upper() + r"\s*:(.*?)"
+                   r"(?:\bbreak\b|\bcase\s+XC_|\}\s*$)", body, re.S)
+    scope = pre + (cm.group(1) if cm else "")
+    pvals = {}
+    for am in re.finditer(r"params->(\w+)\s*=\s*([^;]+);", scope):
+        expr = re.sub(r"params->(\w+)",
+                      lambda g: repr(pvals.get(g.group(1), 0.0)), am.group(2))
+        v = _eval_param(expr, env)
+        if v is not None:
+            pvals[am.group(1)] = v
+    return {"params_a_" + k: repr(v) for k, v in pvals.items()}
 
 
 def _struct_fields(name, text):
@@ -293,6 +352,10 @@ def _params(name, c_path=None, base=None):
                             repr(float(c)) for c in chunk) + "]")
     # Fill in any params hard-coded in the *_init (don't override ext_params).
     for k, v in _init_params(name, text).items():
+        out.setdefault(k, v)
+    # Params produced by a custom set_ext_params that computes (not copies)
+    # the struct fields from the ext-param inputs (gga_k_tflw's absp/gr/...).
+    for k, v in _computed_params(name, text).items():
         out.setdefault(k, v)
     # Some functionals split an array parameter into flat ext_params scalars
     # (e.g. TPSS's C0_c -> C0_c0,C0_c1,C0_c2,C0_c3) but the .mpl uses it as a
