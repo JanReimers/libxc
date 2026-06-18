@@ -767,14 +767,15 @@ def _generate_mix(mix, spin, system, max_order, digits, fd):
 
 
 def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
+    # C 'mix' hybrids (B3LYP etc.) have no math .mpl of their own: their energy
+    # is a linear combination of constituent functionals assembled in C. Check
+    # this FIRST -- _resolve can otherwise land on an unrelated multi-functional
+    # .c whose basename has an (irrelevant) .mpl (apbe0's registry entry lives
+    # in gga_c_zvpbeloc.c).
+    mix = _mix_constituents(name, spin)
+    if mix:
+        return _generate_mix(mix, spin, system, max_order, digits, fd)
     base, c_path, reg = _resolve(name)
-    # C 'mix' hybrids (B3LYP etc.) have no .mpl of their own: their energy is a
-    # linear combination of constituent functionals assembled in C. Evaluate
-    # the constituents and combine.
-    if not _has_mpl(base):
-        mix = _mix_constituents(reg, spin)
-        if mix:
-            return _generate_mix(mix, spin, system, max_order, digits, fd)
     family, _ = _find_mpl(base)
     from pylibxc.example_densities import test_data
     inp = test_data[system]
