@@ -35,6 +35,7 @@ call); pass an explicit ``dens_threshold=`` to override.
 
 import argparse
 import importlib
+import math
 import os
 import re
 import sys
@@ -80,6 +81,53 @@ _THRESHOLD_CACHE = {}
 _PARAMS_CACHE = {}
 
 
+_MACRO_ENV = None
+
+
+def _macro_env():
+    """Return a namespace of the numeric ``#define`` macros declared in
+    ``src/util.h`` (plus the standard math constants) so that parameter
+    default values written as C macros or arithmetic expressions -- e.g.
+    ``MU_PBE`` or ``0.066725*M_PI*M_PI/3`` -- can be evaluated rather
+    than silently dropped."""
+    global _MACRO_ENV
+    if _MACRO_ENV is not None:
+        return _MACRO_ENV
+    env = {"M_PI": math.pi, "M_E": math.e}
+    util = os.path.join(_SRC, "util.h")
+    if os.path.exists(util):
+        with open(util) as f:
+            text = f.read()
+        # value token: starts with a digit or sign, runs until whitespace
+        # or the start of a comment; long-double "L" suffixes are stripped
+        for m in re.finditer(
+                r"#define\s+(\w+)\s+([-+0-9][0-9.eE+\-]*)L?\b", text):
+            try:
+                env[m.group(1)] = float(m.group(2))
+            except ValueError:
+                pass
+    _MACRO_ENV = env
+    return env
+
+
+def _eval_param_value(s):
+    """Evaluate a single C parameter default initializer to a float,
+    resolving util.h macros and simple arithmetic. Returns ``None`` when
+    the value cannot be resolved (the caller keeps the positional slot so
+    the names/values zip stays aligned)."""
+    s = re.sub(r"(?<=[0-9.])L\b", "", s.strip())
+    if not s:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        pass
+    try:
+        return float(eval(s, {"__builtins__": {}}, _macro_env()))
+    except Exception:
+        return None
+
+
 def _read_parameters(name, mod):
     """Return ``{params_a_<paramname>_symbol: default_value}`` for the
     parameters declared in ``src/<name>.c``. Parses the conventional
@@ -110,16 +158,10 @@ def _read_parameters(name, mod):
                 text)
             if not vm:
                 continue
-            values = []
-            for s in vm.group(1).split(","):
-                s = s.strip()
-                if not s:
-                    continue
-                try:
-                    values.append(float(s))
-                except ValueError:
-                    pass
+            values = [_eval_param_value(s) for s in vm.group(1).split(",")]
             for n, v in zip(names, values):
+                if v is None:
+                    continue
                 sym = getattr(mod, "params_a_" + n, None)
                 if isinstance(sym, sp.Symbol):
                     out[sym] = sp.Float(v, 80)
