@@ -117,13 +117,14 @@ def _resolve(name):
 
 
 def _mpl_param_overrides(base):
-    """Literal `params_a_<x> := <number>` assignments made UNCONDITIONALLY
+    """Single-line `params_a_<x> := <value>` assignments made UNCONDITIONALLY
     (outside any $ifdef) at the top of the base .mpl. They express the
     functional's own intent and must be re-asserted AFTER its $includes:
     we $define every included functional's <inc>_params guard, so an
     included $ifdef block would otherwise clobber them -- e.g.
     hyb_mgga_x_dldf sets kappa/mu before $include gga_x_pbe, whose block
-    then resets them to PBE's defaults."""
+    then resets them to PBE's defaults. The value may be a util.mpl macro
+    (mgga_x_m08: params_a_rpbe_mu := MU_GE), re-emitted verbatim."""
     try:
         _, path = _find_mpl(base)
     except FileNotFoundError:
@@ -139,8 +140,10 @@ def _mpl_param_overrides(base):
             continue
         if depth:
             continue
-        m = re.match(r"params_a_(\w+)\s*:=\s*([-+0-9.eE]+)\s*:", s)
-        if m:
+        # value may be a number or a util.mpl macro (MU_GE/KAPPA_PBE); take
+        # the single-line RHS verbatim, but not a function definition (->).
+        m = re.match(r"params_a_(\w+)\s*:=\s*([^:]+?)\s*:\s*$", s)
+        if m and "->" not in m.group(2):
             out["params_a_" + m.group(1)] = m.group(2)
     return out
 
