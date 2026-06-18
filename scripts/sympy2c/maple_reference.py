@@ -260,6 +260,21 @@ def _init_params(name, text):
         v = _eval_param(am.group(2).strip(), env)
         if v is not None:
             out["params_a_" + am.group(1)] = repr(float(v))
+    # Array params copied element-wise from a static table in a loop
+    # (th3: `for(ii..) params->omega[ii] = omega_TH3[ii];`). Read the table
+    # into a Maple list -- the .mpl indexes params_a_<field>[i].
+    for am in re.finditer(
+            r"params->(\w+)\s*\[\s*\w+\s*\]\s*=\s*(\w+)\s*\[\s*\w+\s*\]",
+            scope):
+        field, arr = am.group(1), am.group(2)
+        ab = _er._read_c_array(text, arr)
+        if ab is None:
+            continue
+        ab = re.sub(r"/\*.*?\*/", "", ab, flags=re.S)
+        vals = [_eval_param(s, env) for s in ab.split(",") if s.strip()]
+        if vals and None not in vals:
+            out.setdefault("params_a_" + field, "[" + ", ".join(
+                repr(float(v)) for v in vals) + "]")
     return out
 
 

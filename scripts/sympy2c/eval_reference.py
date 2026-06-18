@@ -136,7 +136,7 @@ def _read_c_array(text, arrname):
     ``arrname`` in ``text`` (``static`` optional, ``const char *`` or
     ``const double``), or ``None`` if not declared."""
     m = re.search(
-        r"(?:static\s+)?const\s+(?:char\s*\*\s*|double\s+)"
+        r"(?:static\s+)?(?:const\s+)?(?:char\s*\*\s*|double\s+)"
         + re.escape(arrname) + r"\s*\[[^]]*\]\s*=\s*\{([^}]*)\}",
         text)
     return m.group(1) if m else None
