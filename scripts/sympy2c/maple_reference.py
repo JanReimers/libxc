@@ -363,8 +363,14 @@ def _struct_fields(name, text):
     for fm in re.finditer(r"(?:double|float|int|FLOAT)\s+([\w,\s\[\]]+?)\s*;",
                           m.group(1)):
         for decl in fm.group(1).split(","):
-            dm = re.match(r"(\w+)\s*(?:\[(\d+)\])?$", decl.strip())
-            if dm:
+            dm = re.match(r"(\w+)\s*(?:\[(\d+)\])?\s*(?:\[(\d+)\])?$",
+                          decl.strip())
+            if not dm:
+                continue
+            if dm.group(3):                       # 2D: name[rows][cols]
+                fields.append((dm.group(1),
+                               (int(dm.group(2)), int(dm.group(3)))))
+            else:
                 fields.append((dm.group(1),
                                int(dm.group(2)) if dm.group(2) else 1))
     return fields
@@ -400,6 +406,11 @@ def _params(name, c_path=None, base=None, spin=2):
         nb = _er._read_c_array(text, block.group(1))
         vb = _er._read_c_array(text, block.group(2))
         if nb is not None and vb is not None:
+            # strip C comments embedded in the array bodies (par_n12_sx has a
+            # /* ... */ note before its first value that would otherwise make
+            # that value unparseable)
+            nb = re.sub(r"/\*.*?\*/", "", nb, flags=re.S)
+            vb = re.sub(r"/\*.*?\*/", "", vb, flags=re.S)
             names = [s.strip().strip('"').lstrip("_")
                      for s in nb.split(",") if s.strip()]
             vals = [_eval_param(s, env) for s in vb.split(",")]
@@ -413,6 +424,19 @@ def _params(name, c_path=None, base=None, spin=2):
             if fields:
                 i = 0
                 for fld, sz in fields:
+                    if isinstance(sz, tuple):     # 2D: CC[4][4] -> per-row list
+                        rows, cols = sz
+                        chunk = vals[i:i + rows * cols]
+                        i += rows * cols
+                        if len(chunk) == rows * cols and None not in chunk:
+                            # the .mpl indexes 2D params row-by-row as
+                            # params_a_<fld>_<r>_[col] (1-based Maple list)
+                            for r in range(rows):
+                                row = chunk[r * cols:(r + 1) * cols]
+                                out.setdefault(
+                                    f"params_a_{fld}_{r}_", "[" + ", ".join(
+                                        repr(float(c)) for c in row) + "]")
+                        continue
                     chunk = vals[i:i + sz]
                     i += sz
                     if sz == 1 and chunk and chunk[0] is not None:
