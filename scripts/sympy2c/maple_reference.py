@@ -123,13 +123,57 @@ def _brace_block(text, open_idx):
     return text[open_idx + 1:]
 
 
+def _local_macros(text):
+    """Macro env for resolving a functional's parameter defaults: util.h's
+    numeric macros plus the file-LOCAL #defines (e.g. gga_k_dk's KINX/KINS,
+    which are defined in terms of util.h's X2S). Iterates so locals defined
+    via one another resolve."""
+    env = dict(_er._macro_env())
+    defs = [(n, re.split(r"/\*|//", v)[0].strip())
+            for n, v in re.findall(r"#define\s+(\w+)\s+(.+)", text)]
+    for _ in range(len(defs) + 1):
+        progress = False
+        for n, v in defs:
+            if n in env or not v:
+                continue
+            try:
+                env[n] = float(eval(v, {"__builtins__": {}}, env))
+                progress = True
+            except Exception:
+                pass
+        if not progress:
+            break
+    return env
+
+
+def _eval_param(s, env):
+    """Evaluate a C parameter initializer against the given macro env."""
+    s = re.sub(r"(?<=[0-9.])L\b", "", s.strip())
+    if not s:
+        return None
+    try:
+        return float(eval(s, {"__builtins__": {}}, env))
+    except Exception:
+        return None
+
+
 def _init_params(name, text):
     """Parameters hard-coded in the C *_init function as `params->X = <val>;`
     (the common libxc pattern for non-ext_params functionals, e.g. mpbe).
     If the init switches on p->info->number, narrow to this functional's
     XC_<NAME> case."""
     out = {}
-    m = re.search(r"\b" + re.escape(name) + r"_init\s*\([^)]*\)\s*\{", text)
+    env = _local_macros(text)
+    # The init may not be named <name>_init -- functionals that share an init
+    # reference it in the registry (e.g. gga_k_apbeint uses gga_k_apbe_init).
+    init_name = name + "_init"
+    if not re.search(r"\b" + re.escape(init_name) + r"\s*\(", text):
+        anchor = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
+        tail = text[anchor.start():] if anchor else text
+        rm = re.search(r"\b(\w+_init)\s*,", tail)
+        if rm:
+            init_name = rm.group(1)
+    m = re.search(r"\b" + re.escape(init_name) + r"\s*\([^)]*\)\s*\{", text)
     if not m:
         return out
     body = _brace_block(text, m.end() - 1)
@@ -138,7 +182,7 @@ def _init_params(name, text):
                    r"(?:\bbreak\b|\bcase\s+XC_|\bdefault\s*:)", body, re.S)
     scope = cm.group(1) if cm else body
     for am in re.finditer(r"params->(\w+)\s*=\s*([^;]+);", scope):
-        v = _er._eval_param_value(am.group(2).strip())
+        v = _eval_param(am.group(2).strip(), env)
         if v is not None:
             out["params_a_" + am.group(1)] = repr(float(v))
     return out
@@ -175,6 +219,7 @@ def _params(name):
     if not os.path.exists(fname):
         return out
     text = open(fname).read()
+    env = _local_macros(text)
     anchor = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
     tail = text[anchor.start():] if anchor else text
     block = re.search(
@@ -186,7 +231,7 @@ def _params(name):
         if nb is not None and vb is not None:
             names = [s.strip().strip('"').lstrip("_")
                      for s in nb.split(",") if s.strip()]
-            vals = [_er._eval_param_value(s) for s in vb.split(",")]
+            vals = [_eval_param(s, env) for s in vb.split(",")]
             for n, v in zip(names, vals):
                 if v is not None:
                     out["params_a_" + n] = repr(float(v))
@@ -255,6 +300,7 @@ xc_log1p := x -> ln(1 + x):
 xc_asinh := x -> arcsinh(x):
 xc_atanh := x -> arctanh(x):
 xc_erfcx := x -> exp(x^2)*erfc(x):
+xc_x_minus_log1p := x -> x - ln(1 + x):
 my_dilog := x -> dilog(1 - x):
 my_piecewise3 := (c,a,b) -> piecewise(c, a, b):
 my_piecewise5 := (c1,a1,c2,a2,b) -> piecewise(c1, a1, c2, a2, b):
