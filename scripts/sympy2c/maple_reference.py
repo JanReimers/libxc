@@ -975,11 +975,15 @@ def _compare(name, system, spin, max_order, digits, fd=True):
             flags = func.get_flags()
             # Kinetic functionals expose the energy via zk too but may not set
             # HAVE_EXC; request exc whenever the maple gives zk.
+            fl = pylibxc.flags
+            has = lambda bit: bool(flags & bit)
             out = func.compute(
                 test_data[system],
-                do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC)
-                or "zk" in results,
-                do_vxc=True)
+                do_exc=has(fl.XC_FLAGS_HAVE_EXC) or "zk" in results,
+                do_vxc=max_order >= 1 and has(fl.XC_FLAGS_HAVE_VXC),
+                do_fxc=max_order >= 2 and has(fl.XC_FLAGS_HAVE_FXC),
+                do_kxc=max_order >= 3 and has(fl.XC_FLAGS_HAVE_KXC),
+                do_lxc=max_order >= 4 and has(fl.XC_FLAGS_HAVE_LXC))
             break
         except KeyError:
             continue
