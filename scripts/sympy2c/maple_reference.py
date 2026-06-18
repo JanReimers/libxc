@@ -488,16 +488,26 @@ def _params(name, c_path=None, base=None, spin=2):
     # Maple list `params_a_C0_c` (indexed cc[i]). When the functional has no
     # $ifdef block to assemble it, build the list here from a base whose
     # suffixes are contiguous from 0.
+    # Only assemble params_a_<X> when <X> is an actual struct field (TPSS's
+    # C0_c). Otherwise the suffixed ext-param NAMES (sogga11's a0..a5, whose
+    # real struct field is the prefixed sogga11_a already built above) would
+    # synthesize a bare params_a_a that COLLIDES with a param an included
+    # functional legitimately uses (lda_c_pw's params_a_a PW92 coefficient),
+    # silently corrupting it.
+    sfields = _struct_fields(base, text)
+    field_names = {f for f, _ in sfields} if sfields else None
     import collections
     grp = collections.defaultdict(dict)
     for k, v in list(out.items()):
         m = re.match(r"(params_a_.+?)(\d+)$", k)
         if m:
             grp[m.group(1)][int(m.group(2))] = v
-    for base, idxv in grp.items():
+    for asm, idxv in grp.items():
+        if field_names is not None and asm[len("params_a_"):] not in field_names:
+            continue
         idxs = sorted(idxv)
         if len(idxs) >= 2 and idxs == list(range(len(idxs))):
-            out[base] = "[" + ", ".join(idxv[i] for i in idxs) + "]"
+            out[asm] = "[" + ", ".join(idxv[i] for i in idxs) + "]"
     return out
 
 
