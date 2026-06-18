@@ -59,6 +59,9 @@ import sympy as sp                                            # noqa: E402
 import libxc_codegen as L                                     # noqa: E402
 from sympy2c import dens_threshold as _dens_thr_sym           # noqa: E402
 from sympy2c import zeta_threshold as _zeta_thr_sym           # noqa: E402
+from sympy2c import (cam_omega as _cam_omega_sym,             # noqa: E402
+                     cam_alpha as _cam_alpha_sym,
+                     cam_beta as _cam_beta_sym)
 
 
 # C-side macro constants that flow through the kernel expression as
@@ -497,7 +500,7 @@ def _partials(counts, groups):
 def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
              precision=50, max_order=2,
              dens_threshold=None, zeta_threshold=1e-15,
-             module=None, param_overrides=None):
+             module=None, param_overrides=None, cam=None):
     """Evaluate the functional ``name`` at the given grid points and
     return a ``{field: [[val_per_channel] per point]}`` dict with the
     values rounded from mpmath precision to Python float (double).
@@ -553,6 +556,13 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     }
     threshold_subs.update(_C_CONSTANTS)
     threshold_subs.update(_read_parameters(name, mod))
+    # Range-separation coefficients (p_a_cam_omega/alpha/beta) for the
+    # attenuated functionals, matching what the Maple oracle injects.
+    if cam is not None:
+        o, a, b = cam
+        threshold_subs[_cam_omega_sym] = sp.Float(o, precision)
+        threshold_subs[_cam_alpha_sym] = sp.Float(a, precision)
+        threshold_subs[_cam_beta_sym] = sp.Float(b, precision)
     # Externally-resolved parameter values (the cross-check passes
     # maple_reference's fully-resolved params, covering init-hardcoded,
     # computed and variant params this module's ext_params block can't). A

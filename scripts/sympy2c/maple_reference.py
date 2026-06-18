@@ -1070,8 +1070,13 @@ def _cross(name, system, spin, max_order, digits, fd=True):
     from pylibxc.example_densities import test_data
     cap = _ORDER_CAPS.get(name)
     order = min(max_order, cap) if cap is not None else max_order
+    # Range-separated functionals need a cam_omega; a base-only one (gga_x_ityh)
+    # has none registered, so default to a test omega -- both oracles use the
+    # SAME value, which certifies the attenuation math regardless of the value.
+    cam = _cam_coef(name, spin) or (0.3, 0.0, 0.0)
     try:
-        mres, npts, merrs = generate(name, spin, system, order, digits, fd)
+        mres, npts, merrs = generate(name, spin, system, order, digits, fd,
+                                     cam_override=cam)
     except FileNotFoundError:
         print(f"{name}: no maple source; skipped")
         return
@@ -1095,7 +1100,7 @@ def _cross(name, system, spin, max_order, digits, fd=True):
     try:
         eres = _er.evaluate(name, spin, max_order=order, precision=digits,
                             module=base, param_overrides=mparams,
-                            dens_threshold=dens_thr, **kw)
+                            dens_threshold=dens_thr, cam=cam, **kw)
     except Exception as e:
         print(f"{name}: mpmath oracle failed: {e}")
         return
