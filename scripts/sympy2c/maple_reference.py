@@ -293,6 +293,70 @@ def generate(name, spin, system, max_order, digits):
     return results, npts, errs
 
 
+def _stored_refs(name, system, spin):
+    """{field: flat list of values} from the regression test file, or {}."""
+    import glob
+    cands = glob.glob(os.path.join(
+        _REPO, "testsuite", "regression", "*",
+        f"test_{name}_{system}.py"))
+    out = {}
+    if not cands:
+        return out
+    txt = open(cands[0]).read()
+    pat = (r"def test_%s_%s_%d_(\w+)\(\):.*?asarray\(\[(.*?)\]\)"
+           % (re.escape(name), re.escape(system), spin))
+    for m in re.finditer(pat, txt, re.S):
+        field, body = m.group(1), m.group(2)
+        try:
+            out[field] = [float("nan") if "nan" in v else float(v)
+                          for v in body.split(",") if v.strip()]
+        except ValueError:
+            pass
+    return out
+
+
+def _compare(name, system, spin, max_order, digits):
+    import numpy as np
+    import pylibxc
+    from pylibxc.example_densities import test_data
+    results, npts, errs = generate(name, spin, system, max_order, digits)
+    if errs:
+        sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
+    refs = _stored_refs(name, system, spin)
+    func = pylibxc.LibXCFunctional(name, spin)
+    flags = func.get_flags()
+    out = func.compute(test_data[system],
+                       do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC),
+                       do_vxc=True)
+    thr = 5e-8
+    print(f"{name}  {system}  spin={spin}  (Maple {digits}-digit truth "
+          f"vs build vs stored ref)")
+    verdicts = {}
+    for field in sorted(results, key=lambda f: (len(f), f)):
+        truth = [float(x) for ip in range(npts)
+                 for x in results[field].get(ip, [])]
+        build = (np.asarray(out[field]).flatten().tolist()
+                 if out.get(field) is not None else [None] * len(truth))
+        ref = refs.get(field, [None] * len(truth))
+        for i, t in enumerate(truth):
+            b = build[i] if i < len(build) else None
+            r = ref[i] if i < len(ref) else None
+            db = abs(b - t) if b is not None else None
+            dr = abs(r - t) if r is not None else None
+            tag = "?"
+            if db is not None and dr is not None:
+                bok, rok = db <= thr * (1 + abs(t)), dr <= thr * (1 + abs(t))
+                tag = ("ok" if bok and rok else
+                       "BUILD-WRONG" if rok and not bok else
+                       "REF-STALE" if bok and not rok else
+                       "BOTH-OFF")
+            verdicts[tag] = verdicts.get(tag, 0) + 1
+            if tag not in ("ok",):
+                print(f"  {field}[{i}] truth={t:.10e} build="
+                      f"{b:.6e} ref={r:.6e}  -> {tag}")
+    print("verdict tally:", dict(sorted(verdicts.items())))
+
+
 def _main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
@@ -300,7 +364,14 @@ def _main():
     ap.add_argument("--spin", type=int, default=2, choices=(1, 2))
     ap.add_argument("--max-order", type=int, default=1)
     ap.add_argument("--digits", type=int, default=50)
+    ap.add_argument("--compare", action="store_true",
+                    help="adjudicate Maple truth vs the build and the "
+                         "stored regression reference")
     args = ap.parse_args()
+    if args.compare:
+        _compare(args.name, args.system, args.spin, args.max_order,
+                 args.digits)
+        return
     results, npts, errs = generate(args.name, args.spin, args.system,
                                    args.max_order, args.digits)
     if errs:
