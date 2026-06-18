@@ -436,11 +436,14 @@ def _params(name, c_path=None, base=None, spin=2):
         nb = _er._read_c_array(text, block.group(1))
         vb = _er._read_c_array(text, block.group(2))
         if nb is not None and vb is not None:
-            # strip C comments embedded in the array bodies (par_n12_sx has a
-            # /* ... */ note before its first value that would otherwise make
-            # that value unparseable)
+            # strip C comments embedded in the array bodies: /* ... */ blocks
+            # (par_n12_sx's leading note) and // line comments (par_cf22d's
+            # per-group `// a000-a005` labels) that would otherwise glue onto
+            # an adjacent value and make it unparseable
             nb = re.sub(r"/\*.*?\*/", "", nb, flags=re.S)
             vb = re.sub(r"/\*.*?\*/", "", vb, flags=re.S)
+            nb = re.sub(r"//[^\n]*", "", nb)
+            vb = re.sub(r"//[^\n]*", "", vb)
             names = [s.strip().strip('"').lstrip("_")
                      for s in nb.split(",") if s.strip()]
             vals = [_eval_param(s, env) for s in vb.split(",")]
