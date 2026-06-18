@@ -172,6 +172,13 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     for k, v in params.items():
         L.append(f"{k} := {v}:")
     L.append('$include <util.mpl>')
+    # Activate the functional's own default-parameter block. 16 functionals
+    # (lda_c_pw, gga_c_pbe, ...) define their defaults -- often as 1-indexed
+    # Maple lists -- inside a `$ifdef <name>_params` guard; $define-ing it lets
+    # the .mpl set them correctly (overriding the scalar params emitted above,
+    # which can't express the array-valued ones). No-op for functionals
+    # without such a block (e.g. mscan), which rely on the scalar params.
+    L.append(f'$define {name}_params')
     L.append(f'$include <{name}.mpl>')
 
     # Re-assert the functional's true dimension AFTER its includes: some
