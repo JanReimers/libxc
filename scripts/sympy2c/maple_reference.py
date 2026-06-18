@@ -255,13 +255,39 @@ def _init_params(name, text):
     return out
 
 
-def _computed_params(reg, text):
+def _cam_env(reg, spin):
+    """{cam_omega, cam_alpha, cam_beta} the build resolves for reg, for use
+    when a custom set_ext_params computes a struct field from them (s12h:
+    bx = 1 - cam_alpha). Global hybrids report the exact-exchange fraction
+    via get_hyb_exx_coef rather than _have_cam."""
+    try:
+        import pylibxc
+        f = pylibxc.LibXCFunctional(reg, spin)
+    except Exception:
+        return {}
+    if getattr(f, "_have_cam", False):
+        try:
+            o, a, b = f.get_cam_coef()
+        except Exception:
+            o, a, b = (getattr(f, "_cam_omega", 0.0),
+                       getattr(f, "_cam_alpha", 0.0),
+                       getattr(f, "_cam_beta", 0.0))
+        return {"cam_omega": o, "cam_alpha": a, "cam_beta": b}
+    try:
+        return {"cam_omega": 0.0, "cam_alpha": float(f.get_hyb_exx_coef()),
+                "cam_beta": 0.0}
+    except Exception:
+        return {}
+
+
+def _computed_params(reg, text, cam=None):
     """Params produced by a CUSTOM set_ext_params function that computes the
     struct fields from the ext-param inputs rather than copying them (e.g.
     gga_k_tflw's N_set_ext_params: gamma = 1 - 1.412/CBRT(N) from the
-    electron-count input N). Replicates the pre-switch defaults plus this
-    functional's `case XC_<REG>:` assignments, using the ext-param array's
-    default values. Returns {} for the standard set_ext_params_cpy setter."""
+    electron-count input N; s12h's bx = 1 - cam_alpha). Replicates the
+    pre-switch defaults plus this functional's `case XC_<REG>:` assignments,
+    using the ext-param array's default values and (for cam-derived fields)
+    the resolved cam coefficients. Returns {} for set_ext_params_cpy."""
     import math
     anchor = re.search(r"xc_func_info_" + re.escape(reg) + r"\b", text)
     if not anchor:
@@ -301,10 +327,15 @@ def _computed_params(reg, text):
     cm = re.search(r"case\s+XC_" + reg.upper() + r"\s*:(.*?)"
                    r"(?:\bbreak\b|\bcase\s+XC_|\}\s*$)", body, re.S)
     scope = pre + (cm.group(1) if cm else "")
+    cam = cam or {}
     pvals = {}
     for am in re.finditer(r"params->(\w+)\s*=\s*([^;]+);", scope):
+        expr = am.group(2)
+        # resolve p->cam_omega/alpha/beta from the build's resolved values
+        expr = re.sub(r"\bp->(cam_\w+)",
+                      lambda g: repr(cam.get(g.group(1), 0.0)), expr)
         expr = re.sub(r"params->(\w+)",
-                      lambda g: repr(pvals.get(g.group(1), 0.0)), am.group(2))
+                      lambda g: repr(pvals.get(g.group(1), 0.0)), expr)
         v = _eval_param(expr, env)
         if v is not None:
             pvals[am.group(1)] = v
@@ -339,7 +370,7 @@ def _struct_fields(name, text):
     return fields
 
 
-def _params(name, c_path=None, base=None):
+def _params(name, c_path=None, base=None, spin=2):
     """{maple_name: value_string} for functional `name`. Sources, in order:
     the set_ext_params defaults (reusing eval_reference's <prefix>_values /
     par_<name> parsing), then the C *_init hard-coded `params->X = <val>`
@@ -393,9 +424,12 @@ def _params(name, c_path=None, base=None):
     for k, v in _init_params(name, text).items():
         out.setdefault(k, v)
     # Params produced by a custom set_ext_params that computes (not copies)
-    # the struct fields from the ext-param inputs (gga_k_tflw's absp/gr/...).
-    for k, v in _computed_params(name, text).items():
-        out.setdefault(k, v)
+    # the struct fields from the ext-param inputs (gga_k_tflw's absp/gr/...,
+    # s12h's bx = 1 - cam_alpha). These OVERRIDE the contiguous struct mapping
+    # above, which would otherwise mis-assign a computed field (s12h: the 6th
+    # ext-param 'alpha' wrongly lands on the struct's bx slot).
+    for k, v in _computed_params(name, text, _cam_env(name, spin)).items():
+        out[k] = v
     # Some functionals split an array parameter into flat ext_params scalars
     # (e.g. TPSS's C0_c -> C0_c0,C0_c1,C0_c2,C0_c3) but the .mpl uses it as a
     # Maple list `params_a_C0_c` (indexed cc[i]). When the functional has no
@@ -785,7 +819,7 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
     points = [_point_vars(family, spin, inp, ip, dens_thr)
               for ip in range(npts)]
     zeta_thr = 1e-15
-    params = _params(reg, c_path, base)
+    params = _params(reg, c_path, base, spin)
     # Range-separation / hybrid coefficients (p_a_cam_omega/alpha/beta in the
     # .mpl) are set by per-functional C setters (xc_hyb_init_*, the cam_sr/lc
     # ext-params setters) -- too many shapes to replay, so read the exact
