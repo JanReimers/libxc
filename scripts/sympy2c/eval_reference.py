@@ -258,6 +258,20 @@ def _read_dens_threshold(name):
 # same tree the C kernel would have walked.
 # --------------------------------------------------------------------------
 
+def _br89_x_mpmath(Q):
+    """Becke-Roussel inverse: root of x*exp(-2x/3) = rhs*(x-2),
+    rhs = (2/3)*pi^(2/3)/Q, on the same bracket libxc's get_x uses."""
+    import mpmath
+    Q = mpmath.mpf(Q)
+    if abs(Q) < 2 * mpmath.mpf("2.220446049250313e-16"):
+        return mpmath.mpf(2)
+    rhs = (mpmath.mpf(2) / 3) * mpmath.pi ** (mpmath.mpf(2) / 3) / Q
+    f = lambda x: x * mpmath.e ** (-2 * x / 3) - rhs * (x - 2)
+    a, b = (mpmath.mpf(2), 1 / rhs + 2) if rhs > 0 else (mpmath.mpf(0),
+                                                         mpmath.mpf(2))
+    return mpmath.findroot(f, (a, b), solver="anderson")
+
+
 _ORIG_ENSURE_ORDER = None   # uncapped Helper.ensure_order, set by evaluate()
 
 
@@ -587,6 +601,10 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         # my_dilog(q) = Li_2(q); some functionals (gg99) declare their own
         # my_dilog Function head that to_elementary's shared-object map misses.
         "my_dilog": (lambda z: mpmath.polylog(2, z)),
+        # Becke-Roussel inverse: the C numerical root xc_mgga_x_br89_get_x,
+        # solved here with mpmath on libxc's exact bracket (matches
+        # maple_reference's fsolve proc).
+        "br89_x": _br89_x_mpmath,
     }
     compiled = {}
     for field, exprs in fields.items():
