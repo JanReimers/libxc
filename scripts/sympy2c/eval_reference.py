@@ -573,6 +573,9 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         "Ei": (lambda *a: mpmath.expint(*a) if len(a) == 2 else mpmath.ei(*a)),
         "BesselI": mpmath.besseli,
         "BesselK": mpmath.besselk,
+        # my_dilog(q) = Li_2(q); some functionals (gg99) declare their own
+        # my_dilog Function head that to_elementary's shared-object map misses.
+        "my_dilog": (lambda z: mpmath.polylog(2, z)),
     }
     compiled = {}
     for field, exprs in fields.items():

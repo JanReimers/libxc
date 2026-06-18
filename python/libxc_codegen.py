@@ -30,7 +30,7 @@ from sympy import (  # noqa: F401
     exp, log, sqrt, sin, cos, tan, atan, atan2, sinh, cosh, tanh,
     asinh, acosh, atanh, acsch, asech, acoth,
     erf, erfc, legendre, sech, csch, coth,
-    chebyshevt, chebyshevu, LambertW, expint,
+    chebyshevt, chebyshevu, LambertW, expint, polylog,
     Eq, Ne, And, Or, Not, Integer, Float, Rational,
 )
 
