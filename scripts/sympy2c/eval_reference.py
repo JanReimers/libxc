@@ -170,6 +170,13 @@ def _inline_helpers(expr, _cache=None):
         _cache = {}
     if not isinstance(expr, sp.Basic) or expr.is_Atom:
         return expr
+    # Memoize on the sub-expression: deep helper chains (op_f -> op_f_s ->
+    # op_beta -> b88_zab, ...) reuse the same sub-trees in many places, and
+    # without hash-consing each is re-inlined independently -> exponential
+    # blowup (op_pw91 order-0 was > 150s). With the cache it is seconds.
+    cached = _cache.get(expr)
+    if cached is not None:
+        return cached
     cls = expr.func
     if isinstance(expr, sp.Function) and hasattr(cls, "helper"):
         helper = cls.helper
@@ -177,17 +184,29 @@ def _inline_helpers(expr, _cache=None):
         body = helper._derivs[cls.multiindex]
         sub = dict(zip(helper.args, expr.args))
         body = body.xreplace(sub)
-        return _inline_helpers(body, _cache)
-    new_args = tuple(_inline_helpers(a, _cache) for a in expr.args)
-    if any(na is not oa for na, oa in zip(new_args, expr.args)):
-        return expr.func(*new_args)
-    return expr
+        result = _inline_helpers(body, _cache)
+    else:
+        new_args = tuple(_inline_helpers(a, _cache) for a in expr.args)
+        if any(na is not oa for na, oa in zip(new_args, expr.args)):
+            result = expr.func(*new_args)
+        else:
+            result = expr
+    _cache[expr] = result
+    return result
 
 
-def _lower_piecewise(expr):
+def _lower_piecewise(expr, _cache=None):
+    # Memoized like _inline_helpers: the inlined op-class trees share sub-trees
+    # heavily, so without hash-consing the same nodes are re-lowered through
+    # every parent path (exponential on op_pw91). With the cache it is seconds.
+    if _cache is None:
+        _cache = {}
     if not isinstance(expr, sp.Basic) or expr.is_Atom:
         return expr
-    new_args = tuple(_lower_piecewise(a) for a in expr.args)
+    cached = _cache.get(expr)
+    if cached is not None:
+        return cached
+    new_args = tuple(_lower_piecewise(a, _cache) for a in expr.args)
     f = expr.func
     if f is L.my_piecewise3:
         c, t, e = new_args
@@ -197,14 +216,17 @@ def _lower_piecewise(expr):
         # blows the construction time up by orders of magnitude. We
         # only need the structure (lambdify will discharge the
         # numerical branch at evaluation time).
-        return sp.Piecewise((t, c), (e, True), evaluate=False)
-    if f is L.my_piecewise5:
+        result = sp.Piecewise((t, c), (e, True), evaluate=False)
+    elif f is L.my_piecewise5:
         c1, t1, c2, t2, e = new_args
-        return sp.Piecewise((t1, c1), (t2, c2), (e, True),
-                            evaluate=False)
-    if any(na is not oa for na, oa in zip(new_args, expr.args)):
-        return f(*new_args)
-    return expr
+        result = sp.Piecewise((t1, c1), (t2, c2), (e, True),
+                              evaluate=False)
+    elif any(na is not oa for na, oa in zip(new_args, expr.args)):
+        result = f(*new_args)
+    else:
+        result = expr
+    _cache[expr] = result
+    return result
 
 
 # --------------------------------------------------------------------------
