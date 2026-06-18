@@ -81,6 +81,23 @@ def _find_mpl(name):
     raise FileNotFoundError(f"no maple source for {name}")
 
 
+def _included(name, seen=None):
+    """Recursively collect the functionals a .mpl $includes (quoted or
+    angle-bracket form), so their `$ifdef <X>_params` default blocks can be
+    activated. Excludes util."""
+    if seen is None:
+        seen = set()
+    try:
+        _, path = _find_mpl(name)
+    except FileNotFoundError:
+        return seen
+    for inc in re.findall(r'\$include\s+[<"](\w+)\.mpl[>"]', open(path).read()):
+        if inc != "util" and inc not in seen:
+            seen.add(inc)
+            _included(inc, seen)
+    return seen
+
+
 def _maple_exe():
     exe = shutil.which("maple")
     if exe:
@@ -119,6 +136,21 @@ def _params(name):
     for n, v in zip(names, vals):
         if v is not None:
             out["params_a_" + n] = repr(float(v))
+    # Some functionals split an array parameter into flat ext_params scalars
+    # (e.g. TPSS's C0_c -> C0_c0,C0_c1,C0_c2,C0_c3) but the .mpl uses it as a
+    # Maple list `params_a_C0_c` (indexed cc[i]). When the functional has no
+    # $ifdef block to assemble it, build the list here from a base whose
+    # suffixes are contiguous from 0.
+    import collections
+    grp = collections.defaultdict(dict)
+    for k, v in list(out.items()):
+        m = re.match(r"(params_a_.+?)(\d+)$", k)
+        if m:
+            grp[m.group(1)][int(m.group(2))] = v
+    for base, idxv in grp.items():
+        idxs = sorted(idxv)
+        if len(idxs) >= 2 and idxs == list(range(len(idxs))):
+            out[base] = "[" + ", ".join(idxv[i] for i in idxs) + "]"
     return out
 
 
@@ -172,13 +204,16 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     for k, v in params.items():
         L.append(f"{k} := {v}:")
     L.append('$include <util.mpl>')
-    # Activate the functional's own default-parameter block. 16 functionals
-    # (lda_c_pw, gga_c_pbe, ...) define their defaults -- often as 1-indexed
-    # Maple lists -- inside a `$ifdef <name>_params` guard; $define-ing it lets
-    # the .mpl set them correctly (overriding the scalar params emitted above,
-    # which can't express the array-valued ones). No-op for functionals
-    # without such a block (e.g. mscan), which rely on the scalar params.
-    L.append(f'$define {name}_params')
+    # Activate the default-parameter blocks. 16 functionals (lda_c_pw,
+    # gga_c_pbe, ...) define their defaults -- often as 1-indexed Maple lists --
+    # inside a `$ifdef <name>_params` guard; $define-ing it lets the .mpl set
+    # them correctly (the scalar ext_params emitted above can't express the
+    # array-valued ones). This must cover not just the top functional but
+    # everything it $includes -- e.g. mgga_c_tpss includes gga_c_pbe but does
+    # not $define gga_c_pbe_params itself, so PBE's beta would stay symbolic and
+    # f non-numeric. No-op for functionals without such a block (e.g. mscan).
+    for nm in [name] + sorted(_included(name)):
+        L.append(f'$define {nm}_params')
     L.append(f'$include <{name}.mpl>')
 
     # Re-assert the functional's true dimension AFTER its includes: some
@@ -438,19 +473,23 @@ def _compare(name, system, spin, max_order, digits, fd=True):
             db = abs(b - t) if b is not None else None
             dr = abs(r - t) if r is not None else None
             tag = "?"
-            if db is not None and dr is not None:
-                bok, rok = db <= thr * (1 + abs(t)), dr <= thr * (1 + abs(t))
-                tag = ("ok" if bok and rok else
-                       "BUILD-WRONG" if rok and not bok else
-                       "REF-STALE" if bok and not rok else
-                       "BOTH-OFF")
+            if b is not None:
+                bok = db <= thr * (1 + abs(t))
+                if dr is None:                  # no stored ref: build vs truth
+                    tag = "ok" if bok else "BUILD-WRONG"
+                else:
+                    rok = dr <= thr * (1 + abs(t))
+                    tag = ("ok" if bok and rok else
+                           "BUILD-WRONG" if rok and not bok else
+                           "REF-STALE" if bok and not rok else
+                           "BOTH-OFF")
                 # A finite-difference stencil that straddles a screen/clamp
                 # junction (empty channel floored exactly to dens_threshold)
                 # returns the secant across the jump -- a huge value while the
-                # build/ref take the one-sided screened derivative (~0). Flag
+                # build takes the one-sided screened derivative (~0). Flag
                 # these so they don't masquerade as real build disagreements.
                 if (fd and tag != "ok"
-                        and abs(t) > 1e3 * (abs(b) + abs(r) + 1e-30)):
+                        and abs(t) > 1e3 * (abs(b) + abs(r or 0) + 1e-30)):
                     tag = "FD-ARTIFACT"
             verdicts[tag] = verdicts.get(tag, 0) + 1
             if tag not in ("ok",):
