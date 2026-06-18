@@ -148,25 +148,58 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
             label = f"deorbitalize_{item}"
             cmd = [sys.executable, os.path.abspath(__file__),
                    "--deorbitalize", str(item)]
+            t0 = time.perf_counter()
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True,
+                                   timeout=timeout)
+            except subprocess.TimeoutExpired:
+                return (label, False, f"timeout (>{timeout}s)",
+                        time.perf_counter() - t0)
+            dt = time.perf_counter() - t0
+            if r.returncode == 0:
+                return label, True, "", dt
+            last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
+            return label, False, last, dt
         else:
             label = item
-            cmd = [sys.executable, os.path.abspath(__file__), item,
-                   "--maxorder", str(maxorder)]
-            if not spin_density:
-                cmd.append("--no-spin-density")
-            if use_ad:
-                cmd.append("--ad")
-        t0 = time.perf_counter()
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True,
-                               timeout=timeout)
-        except subprocess.TimeoutExpired:
-            return label, False, f"timeout (>{timeout}s)", time.perf_counter() - t0
-        dt = time.perf_counter() - t0
-        if r.returncode == 0:
-            return label, True, "", dt
-        last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
-        return label, False, last, dt
+
+            def _cmd(ad):
+                c = [sys.executable, os.path.abspath(__file__), item,
+                     "--maxorder", str(maxorder)]
+                if not spin_density:
+                    c.append("--no-spin-density")
+                if ad:
+                    c.append("--ad")
+                return c
+            t0 = time.perf_counter()
+            try:
+                r = subprocess.run(_cmd(use_ad), capture_output=True,
+                                   text=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                # sp.diff explodes on deeply-nested helper chains (the op_
+                # family) at high order -- fall back to the Taylor-mode AD
+                # engine, which stays polynomial. The default sp.diff path
+                # is kept for the feasible bulk (5-7x smaller code).
+                if use_ad:
+                    return (label, False, f"timeout (>{timeout}s)",
+                            time.perf_counter() - t0)
+                try:
+                    r = subprocess.run(_cmd(True), capture_output=True,
+                                       text=True, timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    return (label, False, f"timeout even with AD (>{timeout}s)",
+                            time.perf_counter() - t0)
+                dt = time.perf_counter() - t0
+                if r.returncode == 0:
+                    return label, True, "[AD fallback]", dt
+                last = (r.stderr.strip().splitlines()
+                        or ["(no error output)"])[-1]
+                return label, False, f"[AD] {last}", dt
+            dt = time.perf_counter() - t0
+            if r.returncode == 0:
+                return label, True, "", dt
+            last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
+            return label, False, last, dt
 
     ok, failed, t_all = 0, [], time.perf_counter()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
