@@ -539,6 +539,17 @@ my_piecewise5 := (c1,a1,c2,a2,b) -> piecewise(c1, a1, c2, a2, b):
 m_min := (a,b) -> min(a,b):
 m_max := (a,b) -> max(a,b):
 m_abs := x -> abs(x):
+# Becke-Roussel inverse: solve x*exp(-2x/3) = rhs*(x-2),
+# rhs = (2/3)*Pi^(2/3)/Q, on the same bracket libxc's get_x uses.
+# (mgga_x_br89 et al. call br89_x, which codegen maps to the C solver.)
+br89_x := proc(QQ) local rhs, x1, x2, q;
+  q := evalf(QQ);
+  if not type(q, numeric) then return 'br89_x'(QQ) end if;
+  if abs(q) < 2*XC_EPSILON then return 2.0 end if;
+  rhs := evalf((2/3)*Pi^(2/3)/q);
+  if rhs > 0 then x1 := 2.0; x2 := 1.0/rhs + 2.0 else x1 := 0.0; x2 := 2.0 end if;
+  fsolve(x*exp(-2*x/3) - rhs*(x - 2.0), x = x1 .. x2)
+end proc:
 """
 
 
@@ -702,13 +713,17 @@ def _emit_fd(L, field_layout, points, allvars):
 
         def at(over):                            # over: {var: maple_expr_str}
             parts = [f"{k}={over.get(k, repr(base[k]))}" for k in base]
-            return "subs(" + ", ".join(parts) + ", nf)"
+            # eval (not bare subs) so any numerically-resolvable procedure
+            # frozen during the symbolic nf build -- e.g. br89_x, which holds
+            # itself unevaluated for symbolic args -- re-fires once subs makes
+            # its argument numeric.
+            return "eval(subs(" + ", ".join(parts) + ", nf))"
 
         for field, comps in field_layout:
             for comp in comps:
                 if not comp:                                  # zk
                     sub = ", ".join(f"{k}={v!r}" for k, v in base.items())
-                    expr = f"evalf(subs({sub}, zk))"
+                    expr = f"evalf(eval(subs({sub}, zk)))"
                 elif len(comp) == 1:                          # first derivative
                     w, h = comp[0], hstr(comp[0])
                     expr = (f"evalf(({at({w: pert(w, '+')})} - "
