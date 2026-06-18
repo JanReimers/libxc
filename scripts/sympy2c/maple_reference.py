@@ -316,11 +316,25 @@ def _computed_params(reg, text, cam=None):
         idx = int(vm.group(2))
         if idx < len(dvals) and dvals[idx] is not None:
             env[vm.group(1)] = dvals[idx]
-    # file-local scalar consts declared inside the function (C0, C1, ...)
+    # file-local scalar consts declared-and-initialised (double C0 = ...)
     for lm in re.finditer(r"\bdouble\s+(\w+)\s*=\s*([^;]+);", body):
         v = _eval_param(lm.group(2), env)
         if v is not None:
             env[lm.group(1)] = v
+    # bare assignments to a local declared without an initialiser
+    # (mpw91: `double bt, beta;` then `beta = 5.0*pow(...)`); needed before
+    # the params->d expression that uses beta. Processed in body order.
+    locals_decl = set()
+    for dm in re.finditer(r"\bdouble\s+([\w,\s]+);", body):
+        for nm in dm.group(1).split(","):
+            nm = nm.strip()
+            if nm and "[" not in nm:
+                locals_decl.add(nm)
+    for am in re.finditer(r"(?<![>\w])(\w+)\s*=\s*([^;]+);", body):
+        if am.group(1) in locals_decl and "get_ext_param" not in am.group(2):
+            v = _eval_param(am.group(2), env)
+            if v is not None:
+                env[am.group(1)] = v
     # pre-switch defaults, then this functional's case (which overrides them)
     sw = body.find("switch")
     pre = body[:sw] if sw >= 0 else body
@@ -334,8 +348,12 @@ def _computed_params(reg, text, cam=None):
         # resolve p->cam_omega/alpha/beta from the build's resolved values
         expr = re.sub(r"\bp->(cam_\w+)",
                       lambda g: repr(cam.get(g.group(1), 0.0)), expr)
+        # a params->field may itself be a direct get_ext_param copy that the
+        # pvals loop can't evaluate (params->expo); fall back to the env, where
+        # the ext-param inputs pass captured it under the bare field name.
         expr = re.sub(r"params->(\w+)",
-                      lambda g: repr(pvals.get(g.group(1), 0.0)), expr)
+                      lambda g: repr(pvals.get(g.group(1),
+                                               env.get(g.group(1), 0.0))), expr)
         v = _eval_param(expr, env)
         if v is not None:
             pvals[am.group(1)] = v
