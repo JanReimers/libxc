@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Arbitrary-precision reference generator -- the Maple-native counterpart
+of eval_reference.py.
+
+The committed regression references in testsuite/regression are only
+double-precision (they come from the compiled C build), so they cannot
+serve as an arbitrary-precision authority. This tool evaluates the
+canonical Maple sources (maple/<family>_exc/<name>.mpl) directly in
+Maple's own arbitrary-precision arithmetic, mirroring the work_*.c
+kernel reconstruction (rs, z, xt, xs, u, t from rho/sigma/lapl/tau) and
+the libxc out-field layout, so its values are directly comparable to the
+build and to eval_reference's mpmath truth.
+
+It is an *independent* cross-check: eval_reference evaluates the SymPy
+(python/) source, this evaluates the Maple (.mpl) source; agreement
+between the two pins the value regardless of which codegen path produced
+the build.
+
+Requires Maple on PATH (or at /opt/maple<year>/bin/maple). Usage:
+
+    python3 maple_reference.py mgga_x_mscan --system Li --spin 2 \
+        --max-order 1 --digits 50
+
+Derivative fields (vrho/vsigma/...) are Maple diff() of n_total*f w.r.t.
+the libxc variables -- the same chain rule eval_reference applies.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from itertools import combinations_with_replacement
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
+_MAPLE_DIR = os.path.join(_REPO, "maple")
+_SRC = os.path.join(_REPO, "src")
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+# Reuse eval_reference's robust C-source parsing (params + thresholds).
+import eval_reference as _er                                    # noqa: E402
+
+_FAMILY_SUBDIRS = ("lda_exc", "gga_exc", "mgga_exc",
+                   "lda_vxc", "gga_vxc", "mgga_vxc")
+
+# libxc out-field layout per family/order: (field, per-group deriv counts).
+# rho / sigma / lapl / tau groups; sizes depend on spin.
+_FIELDS = {
+    "lda": {
+        0: [("zk", (0,))],
+        1: [("vrho", (1,))],
+        2: [("v2rho2", (2,))],
+    },
+    "gga": {
+        0: [("zk", (0, 0))],
+        1: [("vrho", (1, 0)), ("vsigma", (0, 1))],
+        2: [("v2rho2", (2, 0)), ("v2rhosigma", (1, 1)),
+            ("v2sigma2", (0, 2))],
+    },
+    "mgga": {
+        0: [("zk", (0, 0, 0, 0))],
+        1: [("vrho", (1, 0, 0, 0)), ("vsigma", (0, 1, 0, 0)),
+            ("vlapl", (0, 0, 1, 0)), ("vtau", (0, 0, 0, 1))],
+        2: [("v2rho2", (2, 0, 0, 0)), ("v2rhosigma", (1, 1, 0, 0)),
+            ("v2rholapl", (1, 0, 1, 0)), ("v2rhotau", (1, 0, 0, 1)),
+            ("v2sigma2", (0, 2, 0, 0)), ("v2sigmalapl", (0, 1, 1, 0)),
+            ("v2sigmatau", (0, 1, 0, 1)), ("v2lapl2", (0, 0, 2, 0)),
+            ("v2lapltau", (0, 0, 1, 1)), ("v2tau2", (0, 0, 0, 2))],
+    },
+}
+
+
+def _find_mpl(name):
+    for sub in _FAMILY_SUBDIRS:
+        p = os.path.join(_MAPLE_DIR, sub, name + ".mpl")
+        if os.path.exists(p):
+            return sub.split("_")[0], p
+    raise FileNotFoundError(f"no maple source for {name}")
+
+
+def _maple_exe():
+    exe = shutil.which("maple")
+    if exe:
+        return exe
+    import glob
+    cands = sorted(glob.glob("/opt/maple*/bin/maple"), reverse=True)
+    if cands:
+        return cands[0]
+    raise FileNotFoundError("maple not found on PATH or /opt/maple*/bin")
+
+
+def _params(name):
+    """{maple_name: value_string} from src/<name>.c, reusing
+    eval_reference's ext_params parsing (which handles both the
+    <prefix>_values and par_<name> conventions plus macro/arith
+    defaults)."""
+    fname = os.path.join(_SRC, name + ".c")
+    out = {}
+    if not os.path.exists(fname):
+        return out
+    text = open(fname).read()
+    anchor = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
+    tail = text[anchor.start():] if anchor else text
+    block = re.search(
+        r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*set_ext_params",
+        tail)
+    if not block:
+        return out
+    nb = _er._read_c_array(text, block.group(1))
+    vb = _er._read_c_array(text, block.group(2))
+    if nb is None or vb is None:
+        return out
+    names = [s.strip().strip('"').lstrip("_")
+             for s in nb.split(",") if s.strip()]
+    vals = [_er._eval_param_value(s) for s in vb.split(",")]
+    for n, v in zip(names, vals):
+        if v is not None:
+            out["params_a_" + n] = repr(float(v))
+    return out
+
+
+def _groups(spin):
+    if spin == 1:
+        return [["na"], ["gaa"], ["la"], ["ta"]]
+    return [["na", "nb"], ["gaa", "gab", "gbb"], ["la", "lb"], ["ta", "tb"]]
+
+
+def _components(counts, groups):
+    """Every mixed-partial component (list of maple var names to diff by)
+    for a field with the given per-group derivative counts -- the libxc
+    component order (combinations_with_replacement per group)."""
+    per = [list(combinations_with_replacement(range(len(g)), c))
+           for g, c in zip(groups, counts)]
+    combos = [()]
+    for col in per:
+        combos = [prev + (c,) for prev in combos for c in col]
+    out = []
+    for combo in combos:
+        vars_ = []
+        for grp, idxs in zip(groups, combo):
+            vars_ += [grp[i] for i in idxs]
+        out.append(vars_)
+    return out
+
+
+_PRIMITIVE_LAYER = r"""
+xc_expm1 := x -> exp(x) - 1:
+xc_log1p := x -> ln(1 + x):
+xc_asinh := x -> arcsinh(x):
+xc_atanh := x -> arctanh(x):
+xc_erfcx := x -> exp(x^2)*erfc(x):
+my_dilog := x -> dilog(1 - x):
+my_piecewise3 := (c,a,b) -> piecewise(c, a, b):
+my_piecewise5 := (c1,a1,c2,a2,b) -> piecewise(c1, a1, c2, a2, b):
+m_min := (a,b) -> min(a,b):
+m_max := (a,b) -> max(a,b):
+m_abs := x -> abs(x):
+"""
+
+
+def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
+                  params, points):
+    nargs = {"lda": 2, "gga": 5, "mgga": 9}[family]
+    groups = _groups(spin)
+    L = ["Digits := %d:" % digits, "interface(warnlevel=0):",
+         _PRIMITIVE_LAYER.strip(),
+         "p_a_zeta_threshold := %r:" % zeta_thr,
+         "p_a_dens_threshold := %r:" % dens_thr,
+         "XC_EPSILON := 0.22204460492503131e-15:"]
+    for k, v in params.items():
+        L.append(f"{k} := {v}:")
+    L.append('$include <util.mpl>')
+    L.append(f'$include <{name}.mpl>')
+
+    # raw-variable kernel reconstruction (3D), mirroring work_*.c
+    if spin == 1:
+        L += ["ntot := na:", "zz := 0:",
+              "rs := RS_FACTOR/ntot^(1/3):"]
+        if family != "lda":
+            L += ["xt := sqrt(gaa)/na^(4/3):",
+                  "xs0 := sqrt(gaa/4)/(na/2)^(4/3):", "xs1 := xs0:"]
+        if family == "mgga":
+            L += ["u0 := (la/2)/(na/2)^(5/3):", "u1 := u0:",
+                  "t0 := (ta/2)/(na/2)^(5/3):", "t1 := t0:"]
+    else:
+        L += ["ntot := na+nb:", "zz := (na-nb)/ntot:",
+              "rs := RS_FACTOR/ntot^(1/3):"]
+        if family != "lda":
+            L += ["xt := sqrt(gaa+2*gab+gbb)/ntot^(4/3):",
+                  "xs0 := sqrt(gaa)/na^(4/3):", "xs1 := sqrt(gbb)/nb^(4/3):"]
+        if family == "mgga":
+            L += ["u0 := la/na^(5/3):", "u1 := lb/nb^(5/3):",
+                  "t0 := ta/na^(5/3):", "t1 := tb/nb^(5/3):"]
+    call = {"lda": "f(rs,zz)",
+            "gga": "f(rs,zz,xt,xs0,xs1)",
+            "mgga": "f(rs,zz,xt,xs0,xs1,u0,u1,t0,t1)"}[family]
+    L.append(f"zk := {call}:")
+    L.append(f"nf := ntot*({call}):")
+
+    # symbolic field-component expressions, in libxc order
+    comp_exprs = []          # (field, [maple expr var names], expr_id)
+    eid = 0
+    for o in range(max_order + 1):
+        for field, counts in _FIELDS[family][o]:
+            for comp in _components(counts, groups):
+                eid += 1
+                base = "zk" if o == 0 else "nf"
+                if comp:
+                    L.append(f"e{eid} := diff({base}, {', '.join(comp)}):")
+                else:
+                    L.append(f"e{eid} := {base}:")
+                comp_exprs.append((field, eid))
+
+    # evaluate every component at every point
+    allvars = sum(groups, [])
+    for ip, vals in enumerate(points):
+        sub = ", ".join(f"{v}={vals[v]!r}" for v in allvars if v in vals)
+        for field, eid in comp_exprs:
+            L.append(
+                f'printf("R %d %s %d %%.18e\\n", '
+                f'evalf(subs({sub}, e{eid}))):' % (ip, field, eid))
+    return "\n".join(L) + "\n", comp_exprs
+
+
+def _point_vars(family, spin, inp, ip):
+    """Map a test-data point to the maple raw-variable values, applying
+    the same per-channel density/sigma floors work_*.c uses."""
+    import numpy as np
+    dthr = 1e-32
+    rho = np.atleast_2d(inp["rho"])
+    r = rho[ip] if rho.shape[0] > ip else rho[0]
+    v = {}
+    if spin == 1:
+        v["na"] = max(dthr, float(r if r.ndim == 0 else r[0]))
+    else:
+        v["na"] = max(dthr, float(r[0]))
+        v["nb"] = max(dthr, float(r[1]))
+    if family != "lda":
+        sg = np.atleast_2d(inp["sigma"])[ip]
+        if spin == 1:
+            v["gaa"] = float(sg if sg.ndim == 0 else sg[0])
+        else:
+            v["gaa"], v["gab"], v["gbb"] = (float(sg[0]), float(sg[1]),
+                                            float(sg[2]))
+    if family == "mgga":
+        la = np.atleast_2d(inp["lapl"])[ip]
+        ta = np.atleast_2d(inp["tau"])[ip]
+        if spin == 1:
+            v["la"] = float(la if la.ndim == 0 else la[0])
+            v["ta"] = max(dthr, float(ta if ta.ndim == 0 else ta[0]))
+        else:
+            v["la"], v["lb"] = float(la[0]), float(la[1])
+            v["ta"], v["tb"] = max(dthr, float(ta[0])), max(dthr, float(ta[1]))
+    return v
+
+
+def generate(name, spin, system, max_order, digits):
+    family, _ = _find_mpl(name)
+    from pylibxc.example_densities import test_data
+    inp = test_data[system]
+    import numpy as np
+    npts = np.atleast_2d(inp["rho"]).shape[0]
+    points = [_point_vars(family, spin, inp, ip) for ip in range(npts)]
+    dens_thr = _er._read_dens_threshold(name)
+    zeta_thr = 1e-15
+    params = _params(name)
+    driver, comp_exprs = _build_driver(
+        name, family, spin, max_order, digits, dens_thr, zeta_thr,
+        params, points)
+    import tempfile
+    fd, path = tempfile.mkstemp(suffix=".mpl")
+    os.write(fd, driver.encode())
+    os.close(fd)
+    incs = []
+    for sub in _FAMILY_SUBDIRS:
+        incs += ["-I", os.path.join(_MAPLE_DIR, sub)]
+    incs += ["-I", _MAPLE_DIR]
+    try:
+        r = subprocess.run([_maple_exe()] + incs + ["-q", "-u", path],
+                           capture_output=True, text=True, timeout=600)
+    finally:
+        os.remove(path)
+    # collect: results[field][ip] = [components...]
+    results = {}
+    for m in re.finditer(r"^R (\d+) (\w+) (\d+) (\S+)", r.stdout, re.M):
+        ip, field, _eid, val = int(m.group(1)), m.group(2), 0, m.group(4)
+        results.setdefault(field, {}).setdefault(ip, []).append(val)
+    errs = [ln for ln in (r.stdout + r.stderr).splitlines()
+            if ln.lstrip().startswith("Error")]
+    return results, npts, errs
+
+
+def _main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("name")
+    ap.add_argument("--system", default="H")
+    ap.add_argument("--spin", type=int, default=2, choices=(1, 2))
+    ap.add_argument("--max-order", type=int, default=1)
+    ap.add_argument("--digits", type=int, default=50)
+    args = ap.parse_args()
+    results, npts, errs = generate(args.name, args.spin, args.system,
+                                   args.max_order, args.digits)
+    if errs:
+        sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
+    for field in sorted(results, key=lambda f: (len(f), f)):
+        print(f"{field}:")
+        for ip in range(npts):
+            comps = results[field].get(ip, [])
+            print("  [%d] %s" % (ip, "  ".join(comps)))
+
+
+if __name__ == "__main__":
+    _main()
