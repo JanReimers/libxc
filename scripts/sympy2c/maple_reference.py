@@ -268,7 +268,11 @@ def _build_driver(name, family, spin, max_order, digits, dens_thr, zeta_thr,
     # at the wrong dimension. util.mpl helpers read these globals at call
     # time, so re-asserting here fixes the reconstruction. (X_FACTOR_C /
     # X_FACTOR_2D_C are util.mpl constants.)
-    if dim == 2:
+    if dim == 1:
+        # util.mpl's 1D block sets only DIMENSIONS/RS_FACTOR (no LDA_X_FACTOR).
+        L += ["DIMENSIONS := 1:", "RS_FACTOR := 1/2:"]
+        inv, eg, ek = "1", "2", "3"
+    elif dim == 2:
         L += ["DIMENSIONS := 2:", "RS_FACTOR := 1/sqrt(Pi):",
               "LDA_X_FACTOR := -X_FACTOR_2D_C:"]
         inv, eg, ek = "1/2", "3/2", "2"
@@ -441,7 +445,9 @@ def generate(name, spin, system, max_order, digits, fd=True):
               for ip in range(npts)]
     zeta_thr = 1e-15
     params = _params(name)
-    dim = 2 if "_2d_" in name else 3
+    # dimension marker may be mid-name (lda_c_1d_loos) or a suffix (lda_x_2d)
+    dim = (1 if re.search(r"_1d(_|$)", name)
+           else 2 if re.search(r"_2d(_|$)", name) else 3)
     driver, comp_exprs = _build_driver(
         name, family, spin, max_order, digits, dens_thr, zeta_thr,
         params, points, dim, fd)
