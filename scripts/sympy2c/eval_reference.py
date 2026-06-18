@@ -139,15 +139,21 @@ def _read_c_array(text, arrname):
     return m.group(1) if m else None
 
 
-def _import_functional(name):
-    """Import the functional's python module with its OWN parameter-default
-    block activated. The generated .py guards default params behind
-    `if defined('<name>_params')` -- the analog of Maple's $ifdef block --
-    which a plain import leaves inactive, so params declared only there
-    (lda_c_pw's params_a_a PW92 coefficient lists) stay unbound symbols.
-    Pre-injecting the macro before exec mirrors maple_reference's
-    `$define <name>_params`."""
+def _import_functional(name, macro_name=None):
+    """Import the functional's python module with the requested functional's
+    OWN parameter-default block activated. The generated .py guards default
+    params behind `if defined('<name>_params')` -- the analog of Maple's
+    $ifdef block -- which a plain import leaves inactive, so params declared
+    only there (lda_c_pw's params_a_a PW92 coefficient lists) stay unbound
+    symbols. Pre-injecting the macro before exec mirrors maple_reference's
+    `$define <name>_params`.
+
+    `macro_name` (default `name`) is the functional whose block to activate;
+    it differs from `name` when a variant evaluates its base module -- there
+    we must NOT activate the base's own block (which would bake the base's
+    defaults), leaving the params symbolic for the caller to override."""
     import importlib.util
+    macro_name = macro_name or name
     path = None
     for sub in ("lda_exc", "gga_exc", "mgga_exc",
                 "lda_vxc", "gga_vxc", "mgga_vxc"):
@@ -159,7 +165,7 @@ def _import_functional(name):
         return importlib.import_module(name)
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
-    mod.__dict__["_macro_" + name + "_params"] = True
+    mod.__dict__["_macro_" + macro_name + "_params"] = True
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
@@ -467,7 +473,8 @@ def _partials(counts, groups):
 
 def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
              precision=50, max_order=2,
-             dens_threshold=None, zeta_threshold=1e-15):
+             dens_threshold=None, zeta_threshold=1e-15,
+             module=None, param_overrides=None):
     """Evaluate the functional ``name`` at the given grid points and
     return a ``{field: [[val_per_channel] per point]}`` dict with the
     values rounded from mpmath precision to Python float (double).
@@ -504,7 +511,9 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         return _orig_ensure_order(self, min(order, max_order))
     _helper_mod.Helper.ensure_order = _capped_ensure_order
     try:
-        mod = _import_functional(name)
+        # `module` lets a variant evaluate its base .py (gga_x_mpw91 has no
+        # module of its own -- it is gga_x_pw91 with mpw91's parameters).
+        mod = _import_functional(module or name, macro_name=name)
         for obj in list(vars(mod).values()):
             if getattr(obj, "_is_helper_proxy", False):
                 obj._resolve()
@@ -519,6 +528,32 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     }
     threshold_subs.update(_C_CONSTANTS)
     threshold_subs.update(_read_parameters(name, mod))
+    # Externally-resolved parameter values (the cross-check passes
+    # maple_reference's fully-resolved params, covering init-hardcoded,
+    # computed and variant params this module's ext_params block can't). A
+    # scalar overrides the module's _Param symbol; a "[a, b, ...]" list
+    # overrides the indexed array symbols params_a_<name>[i] (0-based, as
+    # _Param.__getitem__ renders them).
+    if param_overrides:
+        for pname, pval in param_overrides.items():
+            sval = pval.strip()
+            if sval.startswith("["):
+                for i, item in enumerate(sval[1:-1].split(",")):
+                    try:
+                        v = float(item)
+                    except ValueError:
+                        continue
+                    key = sp.Symbol(f"{pname}[{i}]", real=True)
+                    threshold_subs[key] = sp.Float(v, precision)
+            else:
+                try:
+                    v = float(sval)
+                except ValueError:
+                    continue
+                sym = getattr(mod, pname, None)
+                key = (sym if isinstance(sym, sp.Symbol)
+                       else sp.Symbol(pname, real=True))
+                threshold_subs[key] = sp.Float(v, precision)
 
     arg_syms = (list(rho_syms) + list(sigma_syms)
                 + list(lapl_syms) + list(tau_syms))

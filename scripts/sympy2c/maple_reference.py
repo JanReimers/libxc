@@ -1061,8 +1061,16 @@ def _cross(name, system, spin, max_order, digits, fd=True):
     for k in ("sigma", "lapl", "tau"):
         if k in inp:
             kw[k] = inp[k].reshape(-1, ncol[k]).tolist()
+    # Give the mpmath oracle the SAME robust params and base module the Maple
+    # oracle used: maple_reference._params resolves ext/init/computed/variant
+    # params and _resolve maps a variant to its base .py.
+    base, c_path, reg = _resolve(name)
+    mparams = _params(reg, c_path, base, spin)
+    dens_thr = _er._read_dens_threshold(base)
     try:
-        eres = _er.evaluate(name, spin, max_order=order, precision=digits, **kw)
+        eres = _er.evaluate(name, spin, max_order=order, precision=digits,
+                            module=base, param_overrides=mparams,
+                            dens_threshold=dens_thr, **kw)
     except Exception as e:
         print(f"{name}: mpmath oracle failed: {e}")
         return
