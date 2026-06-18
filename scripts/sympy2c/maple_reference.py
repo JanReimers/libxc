@@ -574,6 +574,16 @@ br89_x := proc(QQ) local rhs, x1, x2, q;
   if rhs > 0 then x1 := 2.0; x2 := 1.0/rhs + 2.0 else x1 := 0.0; x2 := 2.0 end if;
   fsolve(x*exp(-2*x/3) - rhs*(x - 2.0), x = x1 .. x2)
 end proc:
+# Modified Becke-Roussel inverse (mgga_x_mbrxc_bg): (1+x)^(5/3)*exp(-2x/3)
+# = rhs*(x-3), rhs = (32*Pi)^(2/3)/(6*Q).
+mbrxc_x := proc(QQ) local rhs, x1, x2, q;
+  q := evalf(QQ);
+  if not type(q, numeric) then return 'mbrxc_x'(QQ) end if;
+  if abs(q) < 2*XC_EPSILON then return 3.0 end if;
+  rhs := evalf((32*Pi)^(2/3)/(6*q));
+  if rhs > 0 then x1 := 3.0; x2 := 2.0/rhs + 3.0 else x1 := 0.0; x2 := 3.0 end if;
+  fsolve((1+x)^(5/3)*exp(-2*x/3) - rhs*(x - 3.0), x = x1 .. x2)
+end proc:
 """
 
 

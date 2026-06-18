@@ -275,6 +275,21 @@ def _br89_x_mpmath(Q):
     return mpmath.findroot(f, (a, b), solver="anderson")
 
 
+def _mbrxc_x_mpmath(Q):
+    """Modified Becke-Roussel inverse (mgga_x_mbrxc_bg): root of
+    (1+x)^(5/3)*exp(-2x/3) = rhs*(x-3), rhs = (32*pi)^(2/3)/(6*Q)."""
+    import mpmath
+    Q = mpmath.mpf(Q)
+    if abs(Q) < 2 * mpmath.mpf("2.220446049250313e-16"):
+        return mpmath.mpf(3)
+    rhs = (32 * mpmath.pi) ** (mpmath.mpf(2) / 3) / (6 * Q)
+    f = lambda x: (1 + x) ** (mpmath.mpf(5) / 3) * mpmath.e ** (-2 * x / 3) \
+        - rhs * (x - 3)
+    a, b = (mpmath.mpf(3), 2 / rhs + 3) if rhs > 0 else (mpmath.mpf(0),
+                                                         mpmath.mpf(3))
+    return mpmath.findroot(f, (a, b), solver="anderson")
+
+
 _ORIG_ENSURE_ORDER = None   # uncapped Helper.ensure_order, set by evaluate()
 
 
@@ -615,6 +630,7 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         # solved here with mpmath on libxc's exact bracket (matches
         # maple_reference's fsolve proc).
         "br89_x": _br89_x_mpmath,
+        "mbrxc_x": _mbrxc_x_mpmath,
     }
     compiled = {}
     for field, exprs in fields.items():
