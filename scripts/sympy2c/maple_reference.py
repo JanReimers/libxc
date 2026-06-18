@@ -498,11 +498,16 @@ def _compare(name, system, spin, max_order, digits, fd=True):
     if errs:
         sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
     refs = _stored_refs(name, system, spin)
-    func = pylibxc.LibXCFunctional(name, spin)
-    flags = func.get_flags()
-    out = func.compute(test_data[system],
-                       do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC),
-                       do_vxc=True)
+    try:
+        func = pylibxc.LibXCFunctional(name, spin)
+        flags = func.get_flags()
+        out = func.compute(test_data[system],
+                           do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC),
+                           do_vxc=True)
+    except KeyError:
+        # Not a registered functional (e.g. a base used only by hybrids):
+        # no build to compare, fall back to truth-vs-stored-ref.
+        out = {}
     thr = 5e-8
     print(f"{name}  {system}  spin={spin}  (Maple {digits}-digit truth "
           f"vs build vs stored ref)")
