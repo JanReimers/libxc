@@ -730,6 +730,217 @@ def evalf(x):
     return sp.sympify(x).evalf()
 
 
+class _TSUnsupported(Exception):
+    """Raised inside the fast formal-power-series evaluator when a node
+    is not supported, so maple_taylor falls back to sp.series."""
+
+
+# Fast truncated power/Laurent-series arithmetic. A series is a pair
+# (val, c): val is an integer valuation and c a fixed-length list of
+# coefficients, representing  var**val * sum_k c[k]*var**k. Division is
+# always defined (Laurent field), so a removable 0/0 -- e.g. wpbeh's
+# EG(s), whose float params leave a spurious ~1e-9 principal part -- just
+# yields tiny negative-power terms that the downstream non-negative
+# `coeff(.., k)` extraction discards, exactly as sp.series would. The
+# point is speed: sp.series on these nested rational/erfc expressions is
+# exponential (the gga_x_wpbeh / tpss "series perf wall"); this is the
+# O(order**2) formal recurrence.
+
+def _ts_norm(val, c, L):
+    i = 0
+    while i < len(c) and getattr(c[i], "is_zero", c[i] == 0):
+        i += 1
+    if i == 0:
+        return (val, (c + [sp.S.Zero] * L)[:L])
+    return (val + i, (c[i:] + [sp.S.Zero] * (i + L))[:L])
+
+
+def _ts_const(x, L):
+    return _ts_norm(0, [sp.sympify(x)] + [sp.S.Zero] * (L - 1), L)
+
+
+def _ts_scale(A, k, L):
+    return _ts_norm(A[0], [k * ci for ci in A[1]], L)
+
+
+def _ts_add(A, B, L):
+    v = min(A[0], B[0])
+    c = [sp.S.Zero] * L
+    for off, S in ((A[0] - v, A), (B[0] - v, B)):
+        for k, ck in enumerate(S[1]):
+            if k + off < L and ck != 0:
+                c[k + off] += ck
+    return _ts_norm(v, c, L)
+
+
+def _ts_mul(A, B, L):
+    c = [sp.S.Zero] * L
+    for i, a in enumerate(A[1]):
+        if a == 0:
+            continue
+        for j, b in enumerate(B[1]):
+            if i + j >= L:
+                break
+            if b != 0:
+                c[i + j] += a * b
+    return _ts_norm(A[0] + B[0], c, L)
+
+
+def _ts_inv_unit(c, L):
+    if c[0] == 0:
+        raise _TSUnsupported
+    b = [sp.S.Zero] * L
+    b[0] = sp.S.One / c[0]
+    for k in range(1, L):
+        s = sum(c[j] * b[k - j] for j in range(1, k + 1) if c[j] != 0)
+        b[k] = -s / c[0]
+    return b
+
+
+def _ts_pow_unit(c, p, L):
+    if c[0] == 0:
+        raise _TSUnsupported
+    b = [sp.S.Zero] * L
+    b[0] = c[0] ** p
+    for k in range(1, L):
+        s = sum((p * i - (k - i)) * c[i] * b[k - i]
+                for i in range(1, k + 1) if c[i] != 0)
+        b[k] = s / (k * c[0])
+    return b
+
+
+def _ts_powc(A, p, L):
+    p = sp.sympify(p)
+    if p.is_Integer and p >= 0:
+        out = _ts_const(1, L)
+        base = A
+        e = int(p)
+        while e:
+            if e & 1:
+                out = _ts_mul(out, base, L)
+            e >>= 1
+            if e:
+                base = _ts_mul(base, base, L)
+        return out
+    vp = A[0] * p
+    if not vp.is_Integer:
+        raise _TSUnsupported
+    return _ts_norm(int(vp), _ts_pow_unit(A[1], p, L), L)
+
+
+def _ts_regular(A, L):
+    """Convert (val, c) with val >= 0 to an ordinary coefficient list
+    L0..L_{L-1} (L0 is the value at var=0). val < 0 is a pole -> the
+    composing transcendental is singular: unsupported."""
+    if A[0] < 0:
+        raise _TSUnsupported
+    out = [sp.S.Zero] * L
+    for k, ck in enumerate(A[1]):
+        if A[0] + k < L:
+            out[A[0] + k] = ck
+    return out
+
+
+def _ts_deriv_list(c):
+    return [(m + 1) * c[m + 1] for m in range(len(c) - 1)] + [sp.S.Zero]
+
+
+def _ts_exp(A, L):
+    c = _ts_regular(A, L)
+    b = [sp.S.Zero] * L
+    b[0] = sp.exp(c[0])
+    for k in range(1, L):
+        s = sum(j * c[j] * b[k - j] for j in range(1, k + 1) if c[j] != 0)
+        b[k] = s / k
+    return _ts_norm(0, b, L)
+
+
+def _ts_log(A, L):
+    c = _ts_regular(A, L)
+    if c[0] == 0:
+        raise _TSUnsupported
+    b = [sp.S.Zero] * L
+    b[0] = sp.log(c[0])
+    for k in range(1, L):
+        s = k * c[k] - sum(j * b[j] * c[k - j] for j in range(1, k) if b[j] != 0)
+        b[k] = s / (k * c[0])
+    return _ts_norm(0, b, L)
+
+
+def _ts_erf(A, L):
+    # E(s) = erf(u(s)); E' = (2/sqrt(pi)) exp(-u^2) u'. Integrate.
+    c = _ts_regular(A, L)
+    u = (0, c)
+    expn = _ts_exp(_ts_scale(_ts_mul(u, u, L), -1, L), L)
+    dprime = _ts_scale(_ts_mul(expn, (0, _ts_deriv_list(c)), L),
+                       2 / sp.sqrt(sp.pi), L)
+    pr = _ts_regular(dprime, L)
+    b = [sp.S.Zero] * L
+    b[0] = sp.erf(c[0])
+    for k in range(1, L):
+        b[k] = pr[k - 1] / k
+    return _ts_norm(0, b, L)
+
+
+def _ts_build(expr, var, L):
+    expr = sp.sympify(expr)
+    if expr == var:
+        return (1, [sp.S.One] + [sp.S.Zero] * (L - 1))
+    if var not in expr.free_symbols:
+        return _ts_const(expr, L)
+    if isinstance(expr, sp.Abs):
+        # the reduced gradient s >= 0, so sqrt(s**2) = |s| = s; resolve
+        # Abs by the sign of the leading coefficient (the csgn=1 / s>=0
+        # convention the Maple pipeline applies after series()).
+        inner = _ts_build(expr.args[0], var, L)
+        lead = inner[1][0]
+        if lead.is_positive or (lead.is_number and complex(lead).real > 0):
+            return inner
+        if lead.is_negative or (lead.is_number and complex(lead).real < 0):
+            return _ts_scale(inner, -1, L)
+        raise _TSUnsupported
+    if expr.is_Add:
+        acc = _ts_const(0, L)
+        for a in expr.args:
+            acc = _ts_add(acc, _ts_build(a, var, L), L)
+        return acc
+    if isinstance(expr, sp.exp):
+        return _ts_exp(_ts_build(expr.args[0], var, L), L)
+    if isinstance(expr, sp.log):
+        return _ts_log(_ts_build(expr.args[0], var, L), L)
+    if isinstance(expr, sp.erf):
+        return _ts_erf(_ts_build(expr.args[0], var, L), L)
+    if isinstance(expr, sp.erfc):
+        return _ts_add(_ts_const(1, L),
+                       _ts_scale(_ts_erf(_ts_build(expr.args[0], var, L), L),
+                                 -1, L), L)
+    if expr.is_Pow:
+        base, e = expr.as_base_exp()
+        if var in e.free_symbols:
+            raise _TSUnsupported
+        return _ts_powc(_ts_build(base, var, L), e, L)
+    if expr.is_Mul:
+        num = _ts_const(1, L)
+        den = None
+        for a in expr.args:
+            b, e = a.as_base_exp()
+            if e.is_Number and e < 0:
+                d = _ts_powc(_ts_build(b, var, L), -e, L)
+                den = d if den is None else _ts_mul(den, d, L)
+            else:
+                num = _ts_mul(num, _ts_build(a, var, L), L)
+        if den is not None:
+            num = _ts_mul(num, (-den[0], _ts_inv_unit(den[1], L)), L)
+        return num
+    # An unrecognised head may be a non-elementary primitive (xc_erfcx,
+    # xc_expm1, my_dilog, ...) that to_elementary rewrites in terms of
+    # exp/erf/log; lower just this node and retry.
+    low = to_elementary(expr)
+    if low != expr:
+        return _ts_build(low, var, L)
+    raise _TSUnsupported
+
+
 @lru_cache(maxsize=None)
 def maple_taylor(expr, var, point, order):
     """Maple taylor()/series(): the series of `expr` about var=point,
@@ -741,8 +952,23 @@ def maple_taylor(expr, var, point, order):
     an infinite point ("Asymptotic expansion of <helper> ... is not
     implemented"); and even at a finite point Maple's taylor() expands
     the actual formula, not the formal series of an undefined function.
-    Inlining makes both cases see the concrete expression."""
-    return sp.series(_deep_inline(expr), var, point, n=order)
+    Inlining makes both cases see the concrete expression.
+
+    About var=0 a fast formal-series evaluator (_ts_build) is tried
+    first; it is O(order**2) where sp.series is exponential on the nested
+    rational/erfc expressions of wpbeh/tpss/... Any unsupported node
+    falls back to sp.series, preserving the exact result."""
+    inlined = _deep_inline(expr)
+    if point == 0 or point == sp.S.Zero:
+        try:
+            val, c = _ts_build(inlined, var, order + 8)
+            terms = [ck * var ** (val + k)
+                     for k, ck in enumerate(c)
+                     if ck != 0 and val + k < order]
+            return sp.Add(*terms) + sp.O(var ** order)
+        except _TSUnsupported:
+            pass
+    return sp.series(inlined, var, point, n=order)
 
 
 maple_series = maple_taylor
