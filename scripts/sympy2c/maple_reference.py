@@ -319,7 +319,15 @@ def _struct_fields(name, text):
     m = re.search(r"typedef\s+struct\s*\{(.*?)\}\s*" + re.escape(name)
                   + r"_params\s*;", text, re.S)
     if not m:
-        return None
+        # The struct typedef name need not match the base .mpl name (wb97's
+        # .mpl is hyb_gga_xc_wb97 but its struct is gga_xc_wb97_params;
+        # wb97mv -> hyb_mgga_xc_wb97_mv_params). Fall back to the sole
+        # *_params typedef in the file.
+        structs = re.findall(r"typedef\s+struct\s*\{(.*?)\}\s*\w+_params\s*;",
+                             text, re.S)
+        if len(structs) != 1:
+            return None
+        m = re.match(r"(.*)", structs[0], re.S)
     fields = []
     for fm in re.finditer(r"(?:double|float|int|FLOAT)\s+([\w,\s\[\]]+?)\s*;",
                           m.group(1)):
@@ -457,8 +465,15 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
         L += ["p_a_cam_omega := %r:" % float(omega),
               "p_a_cam_alpha := %r:" % float(alpha),
               "p_a_cam_beta := %r:" % float(beta)]
+    # Scalar params before the include (so an $ifdef block can override them
+    # and we re-assert afterwards). LIST params are assigned only AFTER the
+    # include: a list assigned up front makes an included file's higher-index
+    # access (e.g. gas22's c_os[5] vs the included wb97mv referencing c_os[6],
+    # which it then overrides) an out-of-range error -- at codegen time those
+    # indices stay symbolic, so we defer to mimic that.
     for k, v in params.items():
-        L.append(f"{k} := {v}:")
+        if "[" not in k and not v.lstrip().startswith("["):
+            L.append(f"{k} := {v}:")
     L.append('$include <util.mpl>')
     # Activate the default-parameter blocks. 16 functionals (lda_c_pw,
     # gga_c_pbe, ...) define their defaults -- often as 1-indexed Maple lists --
@@ -485,6 +500,14 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
     # included $ifdef block would otherwise clobber.
     for k, v in _mpl_param_overrides(base).items():
         L.append(f"{k} := {v}:")
+    # LIST params (Maple lists) assigned after the include -- see the
+    # scalar-vs-list note above. These are the ext_params arrays the .mpl
+    # indexes as params_a_<x>[i]; assigning them now (when the included
+    # files' symbolic higher-index uses have already been overridden) is
+    # both correct and avoids out-of-range during the include.
+    for k, v in params.items():
+        if v.lstrip().startswith("["):
+            L.append(f"{k} := {v}:")
 
     # Re-assert the functional's true dimension AFTER its includes: some
     # functionals (e.g. gga_c_q2d) $include a 2D piece and toggle
