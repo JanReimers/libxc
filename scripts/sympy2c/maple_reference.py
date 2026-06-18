@@ -144,6 +144,26 @@ def _init_params(name, text):
     return out
 
 
+def _struct_fields(name, text):
+    """Field names (and array sizes) of the C `<name>_params` struct, in
+    declaration order. These are what the .mpl refers to (params_a_<field>),
+    which can differ from the user-facing ext_params *names* array -- e.g.
+    gga_k_pg's struct field is pg_mu but its ext_params name is just 'mu'."""
+    m = re.search(r"typedef\s+struct\s*\{(.*?)\}\s*" + re.escape(name)
+                  + r"_params\s*;", text, re.S)
+    if not m:
+        return None
+    fields = []
+    for fm in re.finditer(r"(?:double|float|int|FLOAT)\s+([\w,\s\[\]]+?)\s*;",
+                          m.group(1)):
+        for decl in fm.group(1).split(","):
+            dm = re.match(r"(\w+)\s*(?:\[(\d+)\])?$", decl.strip())
+            if dm:
+                fields.append((dm.group(1),
+                               int(dm.group(2)) if dm.group(2) else 1))
+    return fields
+
+
 def _params(name):
     """{maple_name: value_string} from src/<name>.c. Sources, in order:
     the set_ext_params defaults (reusing eval_reference's <prefix>_values /
@@ -170,6 +190,20 @@ def _params(name):
             for n, v in zip(names, vals):
                 if v is not None:
                     out["params_a_" + n] = repr(float(v))
+            # Also map the values onto the struct FIELD names (what the .mpl
+            # uses), array-aware -- handles ext_params names that differ from
+            # the struct fields (gga_k_pg: 'mu' vs pg_mu) and array fields.
+            fields = _struct_fields(name, text)
+            if fields:
+                i = 0
+                for fld, sz in fields:
+                    chunk = vals[i:i + sz]
+                    i += sz
+                    if sz == 1 and chunk and chunk[0] is not None:
+                        out.setdefault("params_a_" + fld, repr(float(chunk[0])))
+                    elif sz > 1 and len(chunk) == sz and None not in chunk:
+                        out.setdefault("params_a_" + fld, "[" + ", ".join(
+                            repr(float(c)) for c in chunk) + "]")
     # Fill in any params hard-coded in the *_init (don't override ext_params).
     for k, v in _init_params(name, text).items():
         out.setdefault(k, v)
@@ -503,17 +537,26 @@ def _compare(name, system, spin, max_order, digits, fd=True):
     results, npts, errs = generate(name, spin, system, max_order, digits, fd)
     if errs:
         sys.stderr.write("maple errors:\n  " + "\n  ".join(errs[:6]) + "\n")
-    refs = _stored_refs(name, system, spin)
-    try:
-        func = pylibxc.LibXCFunctional(name, spin)
-        flags = func.get_flags()
-        out = func.compute(test_data[system],
-                           do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC),
-                           do_vxc=True)
-    except KeyError:
-        # Not a registered functional (e.g. a base used only by hybrids):
-        # no build to compare, fall back to truth-vs-stored-ref.
-        out = {}
+    # The base .mpl name may not be the registered functional name -- many
+    # are registered as <base>1 (e.g. gga_k_pg -> gga_k_pg1). Try the base,
+    # then the <base>1 variant (which uses the base .mpl + the default params
+    # this tool reads), for both the build and the stored ref.
+    out = {}
+    for bn in (name, name + "1"):
+        refs = _stored_refs(bn, system, spin)
+        try:
+            func = pylibxc.LibXCFunctional(bn, spin)
+            flags = func.get_flags()
+            # Kinetic functionals expose the energy via zk too but may not set
+            # HAVE_EXC; request exc whenever the maple gives zk.
+            out = func.compute(
+                test_data[system],
+                do_exc=bool(flags & pylibxc.flags.XC_FLAGS_HAVE_EXC)
+                or "zk" in results,
+                do_vxc=True)
+            break
+        except KeyError:
+            continue
     thr = 5e-8
     print(f"{name}  {system}  spin={spin}  (Maple {digits}-digit truth "
           f"vs build vs stored ref)")
