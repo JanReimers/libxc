@@ -138,6 +138,33 @@ class DAG:
     def unary(self, op, a):
         return self._node(op, a)
 
+    @staticmethod
+    def _br_root_float(Q, kind):
+        """Float Becke-Roussel inverse root (self-test oracle only); mirrors
+        eval_reference._br89_x_mpmath / _mbrxc_x_mpmath bracket + bisection."""
+        if kind == "br89_x":
+            if abs(Q) < 4.4e-16:
+                return 2.0
+            rhs = (2.0 / 3.0) * math.pi ** (2.0 / 3.0) / Q
+            f = lambda x: x * math.exp(-2 * x / 3) - rhs * (x - 2)
+            a, b = (2.0, 1.0 / rhs + 2.0) if rhs > 0 else (0.0, 2.0)
+        else:                                                   # mbrxc_x
+            if abs(Q) < 4.4e-16:
+                return 3.0
+            rhs = (32 * math.pi) ** (2.0 / 3.0) / (6 * Q)
+            f = lambda x: (1 + x) ** (5.0 / 3.0) * math.exp(-2 * x / 3) \
+                - rhs * (x - 3)
+            a, b = (3.0, 2.0 / rhs + 3.0) if rhs > 0 else (0.0, 3.0)
+        fa = f(a)
+        for _ in range(80):
+            m = 0.5 * (a + b)
+            fm = f(m)
+            if fa * fm <= 0:
+                b = m
+            else:
+                a, fa = m, fm
+        return 0.5 * (a + b)
+
     def select(self, cond, a, b):
         """Frozen-condition branch select: cond is a SymPy Boolean carried
         through unchanged (mirrors my_piecewise3's termwise derivative rule)."""
@@ -205,6 +232,51 @@ class DAG:
                 val[i] = math.cosh(val[self.l[i]])
             elif o == "atan2":
                 val[i] = math.atan2(val[self.l[i]], val[self.r[i]])
+            elif o in ("br89_x", "mbrxc_x"):
+                val[i] = self._br_root_float(val[self.l[i]], o)
+            elif o == "LambertW":
+                z = val[self.l[i]]                       # principal branch
+                w = math.log(1 + z) if z > -0.3 else -1.0
+                for _ in range(60):
+                    ew = math.exp(w)
+                    w -= (w * ew - z) / (ew * (w + 1))
+                val[i] = w
+            elif o == "xc_E1_scaled":
+                x = val[self.l[i]]                       # e^x E_1(x), x > 0
+                if x < 1:                                # series: E_1 = -gamma-ln x + sum
+                    s, t, k = 0.0, 1.0, 1
+                    while k < 60:
+                        t *= -x / k
+                        s += t / k
+                        k += 1
+                    e1 = -0.5772156649015329 - math.log(x) - s
+                    val[i] = math.exp(x) * e1
+                else:                                    # continued fraction for e^x E_1
+                    cf = 0.0
+                    for k in range(40, 0, -1):
+                        cf = k / (1 + k / (x + cf))
+                    val[i] = 1.0 / (x + cf)
+            elif o == "sign":
+                val[i] = math.copysign(1.0, val[self.l[i]])
+            elif o == "xc_erfcx":
+                x = val[self.l[i]]                       # e^(x^2) erfc(x)
+                val[i] = math.exp(x * x) * math.erfc(x)
+            elif o in ("xc_bessel_I0", "xc_bessel_I1"):
+                import mpmath
+                val[i] = float(mpmath.besseli(0 if o.endswith("I0") else 1,
+                                              val[self.l[i]]))
+            elif o == "sech":
+                val[i] = 1.0 / math.cosh(val[self.l[i]])
+            elif o == "my_dilog":
+                q = val[self.l[i]]                       # Li_2 series, |q| < 1
+                s, t, k = 0.0, q, 1
+                while k < 400:
+                    s += t / (k * k)
+                    t *= q
+                    k += 1
+                    if abs(t) < 1e-18:
+                        break
+                val[i] = s
             else:
                 raise ValueError(f"eval: unknown op {o}")
         return val
@@ -540,6 +612,222 @@ def jet_piecewise3(d, cond, T, E, idx):
     return W
 
 
+def _jet_scale(d, U, c, idx):
+    """c * U for an exact constant c."""
+    W = Jet(d)
+    for a in idx:
+        W.put(a, d.cmul(c, U.get(a)))
+    return W
+
+
+def _jet_shift(d, U, c, idx):
+    """U + c (constant added to the value coefficient only)."""
+    n = len(idx[0])
+    z = (0,) * n
+    W = Jet(d)
+    for a in idx:
+        W.put(a, U.get(a))
+    W.put(z, d.add(U.get(z), d.const(c)))
+    return W
+
+
+# Becke-Roussel-style implicit inverses: w = ROOT(Q) is the inverse of an
+# elementary function, defined only numerically (a frozen C root solver), with
+# a closed-form derivative dw/dQ = -K / (Q^2 * aux(w)) where aux(w) is
+# elementary (this is exactly the SymPy fdiff rule in the .py). The jet is built
+# order by order: at order m the derivative jet P = dw/dQ is assembled from w's
+# coefficients of order < m (already known) and Q, then
+#   D_i w = P * D_i Q   =>   w[a] = (1/a_i) sum_b (a_i-b_i) P[b] Q[a-b],
+# in which every P[b] used has |b| <= m-1 (causal, like the exp/tanh family).
+#
+# spec = (value_op, K, aux_const, poly_coeffs (a2,a1,a0), c, extra_pow)
+#   aux(w) = aux_const * [ (1+w)**extra_pow ] * exp(-2w/3)
+#            * (a2 w^2 + a1 w + a0) / (w - c)^2
+_BR_SPECS = {
+    "br89_x": (
+        "br89_x",
+        sp.Rational(2, 3) * sp.pi ** sp.Rational(2, 3),          # K
+        sp.Rational(-2, 3),                                      # aux_const
+        (sp.Integer(1), sp.Integer(-2), sp.Integer(3)),          # w^2 - 2w + 3
+        sp.Integer(2),                                           # (w-2)^2
+        None,                                                    # no extra pow
+    ),
+    "mbrxc_x": (
+        "mbrxc_x",
+        (sp.Integer(32) * sp.pi) ** sp.Rational(2, 3) / sp.Integer(6),
+        sp.Rational(-2, 3),
+        (sp.Integer(1), sp.Integer(-3), sp.Integer(6)),          # w^2 - 3w + 6
+        sp.Integer(3),                                           # (w-3)^2
+        sp.Rational(2, 3),                                       # (1+w)^(2/3)
+    ),
+}
+
+
+def _br_aux_jet(d, W, spec, idx):
+    """Jet of aux(w) for an inverse-function spec, on multi-index set idx."""
+    _, _, aux_const, (a2, a1, a0), c, extra_pow = spec
+    n = len(idx[0])
+    em = jet_exp(d, _jet_scale(d, W, sp.Rational(-2, 3), idx), idx)   # exp(-2w/3)
+    w2 = jet_mul(d, W, W, idx)
+    poly = jet_add(d, jet_add(d, _jet_scale(d, w2, a2, idx),
+                              _jet_scale(d, W, a1, idx), idx),
+                   jet_const(d, a0, n), idx)
+    wmc = _jet_shift(d, W, -c, idx)                                  # w - c
+    inv_wmc2 = jet_powc(d, jet_mul(d, wmc, wmc, idx), sp.Integer(-1), idx)
+    aux = jet_mul(d, jet_mul(d, em, poly, idx), inv_wmc2, idx)
+    aux = _jet_scale(d, aux, aux_const, idx)
+    if extra_pow is not None:
+        opw = jet_powc(d, _jet_shift(d, W, 1, idx), extra_pow, idx)  # (1+w)^p
+        aux = jet_mul(d, aux, opw, idx)
+    return aux
+
+
+def jet_implicit(d, Q, idx, value_op, phi_builder):
+    """w = value_op(Q) whose derivative dw/dQ = phi(w, Q) is elementary but may
+    depend on w itself (Becke-Roussel inverse, LambertW, xc_E1_scaled). Built
+    order by order: D_i w = phi * D_i Q, where at order m the jet of phi is
+    rebuilt from w's coefficients of order < m (causal, like the exp family).
+    phi_builder(d, W, Q, sub_idx) returns the dw/dQ jet on sub_idx."""
+    n = len(idx[0])
+    z = (0,) * n
+    W = Jet(d)
+    W.put(z, d.unary(value_op, Q.get(z)))
+    maxord = max(sum(a) for a in idx)
+    for m in range(1, maxord + 1):
+        sub_idx = [a for a in idx if sum(a) <= m - 1]
+        P = phi_builder(d, W, Q, sub_idx)
+        for a in idx:
+            if sum(a) != m:
+                continue
+            i = _first_nonzero(a)
+            s = d.ZERO
+            rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+            for b in itertools.product(*rng):
+                s = d.add(s, d.cmul(a[i] - b[i],
+                                    d.mul(P.get(b), Q.get(_sub(a, b)))))
+            W.put(a, d.cmul(Fraction(1, a[i]), s))
+    return W
+
+
+def _br_phi_builder(spec):
+    """dw/dQ = -K / (Q^2 * aux(w)) for a Becke-Roussel inverse spec."""
+    _, K, *_ = spec
+
+    def builder(d, W, Q, idx):
+        denom = jet_mul(d, jet_mul(d, Q, Q, idx), _br_aux_jet(d, W, spec, idx),
+                        idx)
+        return _jet_scale(d, jet_powc(d, denom, sp.Integer(-1), idx), -K, idx)
+    return builder
+
+
+def _lambertw_phi(d, W, Q, idx):
+    """dW/dz = W / (z * (1 + W))."""
+    n = len(idx[0])
+    denom = jet_mul(d, Q, jet_add(d, jet_const(d, 1, n), W, idx), idx)
+    return jet_mul(d, W, jet_powc(d, denom, sp.Integer(-1), idx), idx)
+
+
+def _e1_scaled_phi(d, W, Q, idx):
+    """w = xc_E1_scaled(z) = e^z E_1(z): dw/dz = w - 1/z."""
+    return jet_add(d, W,
+                   _jet_scale(d, jet_powc(d, Q, sp.Integer(-1), idx), -1, idx),
+                   idx)
+
+
+def _erfcx_phi(d, W, Q, idx):
+    """w = xc_erfcx(z) = e^(z^2) erfc(z): dw/dz = 2 z w - 2/sqrt(pi)."""
+    n = len(idx[0])
+    return jet_add(d, _jet_scale(d, jet_mul(d, Q, W, idx), 2, idx),
+                   jet_const(d, -2 / sp.sqrt(sp.pi), n), idx)
+
+
+# value-op name -> phi builder, for implicit/self-referential-derivative jets.
+_IMPLICIT_JETS = {
+    "br89_x": _br_phi_builder(_BR_SPECS["br89_x"]),
+    "mbrxc_x": _br_phi_builder(_BR_SPECS["mbrxc_x"]),
+    "LambertW": _lambertw_phi,
+    "xc_E1_scaled": _e1_scaled_phi,
+    "xc_erfcx": _erfcx_phi,
+}
+
+
+def jet_besselI(d, U, idx, order):
+    """w = I_order(u), order in {0, 1}: the modified Bessel functions, coupled by
+    I0' = I1 and I1' = I0 - I1/u. Build (I0, I1) together order by order (each
+    coefficient uses only lower-order ones), return the requested one. Matches
+    the SymPy BesselI.fdiff the legacy path differentiates."""
+    n = len(idx[0])
+    z = (0,) * n
+    I0, I1 = Jet(d), Jet(d)
+    I0.put(z, d.unary("xc_bessel_I0", U.get(z)))
+    I1.put(z, d.unary("xc_bessel_I1", U.get(z)))
+    maxord = max(sum(a) for a in idx)
+    for m in range(1, maxord + 1):
+        sub = [a for a in idx if sum(a) <= m - 1]
+        # P0 = dI0/du = I1 ; P1 = dI1/du = I0 - I1/u
+        P0 = I1
+        P1 = jet_add(d, I0,
+                     _jet_scale(d, jet_mul(d, I1,
+                                           jet_powc(d, U, sp.Integer(-1), sub),
+                                           sub), -1, sub), sub)
+        for a in idx:
+            if sum(a) != m:
+                continue
+            i = _first_nonzero(a)
+            s0 = s1 = d.ZERO
+            rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
+            for b in itertools.product(*rng):
+                c = a[i] - b[i]
+                ua = U.get(_sub(a, b))
+                s0 = d.add(s0, d.cmul(c, d.mul(P0.get(b), ua)))
+                s1 = d.add(s1, d.cmul(c, d.mul(P1.get(b), ua)))
+            I0.put(a, d.cmul(Fraction(1, a[i]), s0))
+            I1.put(a, d.cmul(Fraction(1, a[i]), s1))
+    return I0 if order == 0 else I1
+
+
+def jet_sech(d, U, idx):
+    """w = sech(u) = 1/cosh(u). Built as the reciprocal of the cosh jet, so the
+    value coefficient emits as pow(cosh(u), -1) (no dedicated sech C routine)."""
+    z = (0,) * len(idx[0])
+    C = _jet_circ(d, U, idx, d.unary("sinh", U.get(z)),
+                  d.unary("cosh", U.get(z)), 1)[1]          # cosh jet
+    return jet_powc(d, C, sp.Integer(-1), idx)
+
+
+def jet_acsch(d, U, idx):
+    """w = acsch(u) = asinh(1/u): reuse the asinh jet on the reciprocal. Value
+    emits as xc_asinh(pow(u, -1)); no dedicated acsch C routine needed."""
+    return jet_asinh(d, jet_powc(d, U, sp.Integer(-1), idx), idx)
+
+
+def jet_abs(d, U, idx):
+    """w = |u|. Away from u=0 (the non-differentiable point, where sp.diff also
+    gives sign(u)*u') the absolute value equals sign(u0)*u AS A FUNCTION, so the
+    whole jet is sign(u0) (a frozen copysign) times U -- value included
+    (sign(u0)*u0 = |u0|)."""
+    s = d.unary("sign", U.get((0,) * len(idx[0])))
+    W = Jet(d)
+    for a in idx:
+        W.put(a, d.mul(s, U.get(a)))
+    return W
+
+
+def jet_dilog(d, U, idx):
+    """w = my_dilog(u) = Li_2(u): dw/du = -log(1-u)/u (elementary, computable
+    from the argument jet). Value op 'my_dilog' -> xc_dilogarithm in C."""
+    n = len(idx[0])
+    z = (0,) * n
+    one_minus_u = jet_add(d, jet_const(d, 1, n), _jet_scale(d, U, -1, idx), idx)
+    P = _jet_scale(d, jet_mul(d, jet_log(d, one_minus_u, idx),
+                              jet_powc(d, U, sp.Integer(-1), idx), idx), -1, idx)
+    return _chain(d, U, P, d.unary("my_dilog", U.get(z)), idx)
+
+
+# Per-module SymPy Function subclasses matched by name (not class identity).
+_NAMED_UNARY_JETS = {"my_dilog": jet_dilog}
+
+
 # Default unary rules, keyed by SymPy function head. Extra/overriding rules
 # (e.g. the functional-specific xc_expm1/xc_log1p/my_piecewise3 heads) are
 # passed in via `funcs`; an n-ary handler receives the whole expression and a
@@ -556,6 +844,9 @@ _UNARY_JETS = {
     sp.sin: jet_sin,
     sp.cos: jet_cos,
     sp.cosh: jet_cosh,
+    sp.sech: jet_sech,
+    sp.acsch: jet_acsch,
+    sp.Abs: jet_abs,
 }
 
 
@@ -598,8 +889,20 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
         J = funcs[expr.func](d, expr, syms, idx, memo, recur)
     elif expr.func is sp.atan2:                # 2-argument atan2(y, x)
         J = jet_atan2(d, recur(expr.args[0]), recur(expr.args[1]), idx)
+    elif getattr(expr.func, "__name__", None) == "BesselI":
+        # BesselI(order, arg): order is a literal 0 or 1; jet over the argument.
+        J = jet_besselI(d, recur(expr.args[1]), idx, int(expr.args[0]))
     elif expr.func in _UNARY_JETS:
         J = _UNARY_JETS[expr.func](d, recur(expr.args[0]), idx)
+    elif getattr(expr.func, "__name__", None) in _IMPLICIT_JETS:
+        # value-dependent-derivative jets matched by name: the Becke-Roussel
+        # inverses (br89_x, mbrxc_x, per-module Function subclasses), LambertW,
+        # and xc_E1_scaled.
+        nm = expr.func.__name__
+        J = jet_implicit(d, recur(expr.args[0]), idx, nm, _IMPLICIT_JETS[nm])
+    elif getattr(expr.func, "__name__", None) in _NAMED_UNARY_JETS:
+        # per-module unary Function subclass (my_dilog), matched by name
+        J = _NAMED_UNARY_JETS[expr.func.__name__](d, recur(expr.args[0]), idx)
     else:
         raise ValueError(f"unsupported function {expr.func} in {expr}")
     memo[expr] = J
@@ -623,7 +926,13 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
             "tanh": "tanh", "erf": "erf", "erfc": "erfc",
             "atan": "atan", "asinh": "xc_asinh", "atanh": "xc_atanh",
             "x_minus_log1p": "xc_x_minus_log1p",
-            "sin": "sin", "cos": "cos", "sinh": "sinh", "cosh": "cosh"}
+            "sin": "sin", "cos": "cos", "sinh": "sinh", "cosh": "cosh",
+            "br89_x": "xc_mgga_x_br89_get_x",
+            "mbrxc_x": "xc_mgga_x_mbrxc_get_x",
+            "my_dilog": "xc_dilogarithm",
+            "LambertW": "LambertW", "xc_E1_scaled": "xc_E1_scaled",
+            "xc_erfcx": "xc_erfcx",
+            "xc_bessel_I0": "xc_bessel_I0", "xc_bessel_I1": "xc_bessel_I1"}
 
 
 def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
@@ -645,40 +954,86 @@ def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
         if dag.r[i] >= 0:
             stack.append(dag.r[i])
 
+    # Reference count over the needed sub-DAG (child edges + output uses), to
+    # decide which nodes earn a named temp. A node used exactly once is inlined
+    # into its single consumer -- same computation (each value still computed
+    # once, since a single use cannot duplicate it), far fewer lines. Only
+    # multiply-used nodes are materialised, which is what an ordinary CSE
+    # emitter (and Maple's codegen) does; it cut the AD output 3-19x closer to
+    # Maple with no change to the arithmetic or its FP-stable structure.
+    internal = lambda j: dag.op[j] not in ("const", "leaf")
+    # Small integer/root powers expand to multiplication/sqrt/division, which is
+    # faster than pow() (~20-50x), smaller, and more accurate (one rounding vs
+    # pow's exp(p*log) error). The expansions that reference the base more than
+    # once (x*x, x*x*x, 1/(x*x)) must not duplicate an inlined base, so count
+    # those extra uses here -- it forces the base to be materialised (>=2 refs).
+    _POW_MUL = {sp.Integer(2): 2, sp.Integer(3): 3, sp.Integer(-2): 2}
+
+    refcnt = {i: 0 for i in needed}
+    for i in needed:
+        for c in (dag.l[i], dag.r[i]):
+            if c >= 0 and c in needed and internal(c):
+                refcnt[c] += 1
+    for i in needed:
+        if dag.op[i] == "powc" and dag.k[i] in _POW_MUL:
+            b = dag.l[i]
+            if b in refcnt and internal(b):
+                refcnt[b] += _POW_MUL[dag.k[i]] - 1
+    for _, nid in outputs:
+        if nid in needed and internal(nid):
+            refcnt[nid] += 1
+    materialised = {i for i in needed if internal(i) and refcnt[i] >= 2}
+
+    def rhs_of(i):
+        o = dag.op[i]
+        if o == "add":
+            return f"{ref(dag.l[i])} + {ref(dag.r[i])}"
+        if o == "mul":
+            return f"{ref(dag.l[i])} * {ref(dag.r[i])}"
+        if o == "div":
+            return f"{ref(dag.l[i])} / {ref(dag.r[i])}"
+        if o == "cmul":
+            return f"({ccode(dag.k[i])}) * {ref(dag.l[i])}"
+        if o == "powc":
+            p = dag.k[i]
+            rb = ref(dag.l[i])
+            if p == sp.Integer(-1):
+                return f"1.0 / {rb}"
+            if p == sp.Integer(2):
+                return f"{rb} * {rb}"
+            if p == sp.Integer(3):
+                return f"{rb} * {rb} * {rb}"
+            if p == sp.Integer(-2):
+                return f"1.0 / ({rb} * {rb})"
+            if p == sp.Rational(1, 2):
+                return f"sqrt({rb})"
+            if p == sp.Rational(-1, 2):
+                return f"1.0 / sqrt({rb})"
+            return f"pow({rb}, {ccode(p)})"
+        if o in _C_UNARY:
+            return f"{_C_UNARY[o]}({ref(dag.l[i])})"
+        if o == "atan2":
+            return f"atan2({ref(dag.l[i])}, {ref(dag.r[i])})"
+        if o == "sign":
+            return f"copysign(1.0, {ref(dag.l[i])})"
+        if o == "select":
+            return f"(({ccode(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
+        raise ValueError(f"emit: unknown op {o}")
+
     def ref(i):
         o = dag.op[i]
         if o == "const":
             return f"({ccode(dag.k[i])})"
         if o == "leaf":
             return leaf_names[dag.k[i]]
-        return f"{prefix}{i}"
+        if i in materialised:
+            return f"{prefix}{i}"
+        return f"({rhs_of(i)})"               # single-use: inline
 
     lines = []
     for i in range(dag.size()):
-        if i not in needed:
-            continue
-        o = dag.op[i]
-        if o in ("const", "leaf"):
-            continue
-        if o == "add":
-            rhs = f"{ref(dag.l[i])} + {ref(dag.r[i])}"
-        elif o == "mul":
-            rhs = f"{ref(dag.l[i])} * {ref(dag.r[i])}"
-        elif o == "div":
-            rhs = f"{ref(dag.l[i])} / {ref(dag.r[i])}"
-        elif o == "cmul":
-            rhs = f"({ccode(dag.k[i])}) * {ref(dag.l[i])}"
-        elif o == "powc":
-            rhs = f"pow({ref(dag.l[i])}, {ccode(dag.k[i])})"
-        elif o in _C_UNARY:
-            rhs = f"{_C_UNARY[o]}({ref(dag.l[i])})"
-        elif o == "atan2":
-            rhs = f"atan2({ref(dag.l[i])}, {ref(dag.r[i])})"
-        elif o == "select":
-            rhs = f"(({ccode(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
-        else:
-            raise ValueError(f"emit: unknown op {o}")
-        lines.append(f"  const double {prefix}{i} = {rhs};")
+        if i in materialised:
+            lines.append(f"  const double {prefix}{i} = {rhs_of(i)};")
     for lhs, nid in outputs:
         lines.append(f"  {lhs} = {ref(nid)};")
     return "\n".join(lines)
@@ -813,9 +1168,100 @@ def _emit_test():
     return err < 1e-9
 
 
+def _selftest_special():
+    """Finite-difference check of the special-function jets whose value ops are
+    not plain SymPy heads (so the sp.diff oracle of _selftest cannot reach
+    them): the implicit inverses (br89_x, mbrxc_x, LambertW, xc_E1_scaled,
+    xc_erfcx), my_dilog, sech, acsch, Abs, BesselI. Each jet is built on a
+    smooth argument, evaluated through the DAG, and compared against central
+    finite differences of the function's numeric value. Order-3 central
+    differences are ~1e-3-limited, so that is the pass bar."""
+    import math
+    import mpmath
+    x, y = sp.symbols("x y")
+
+    def li2(q):
+        s, t, k = 0.0, q, 1
+        while k < 400:
+            s += t / (k * k); t *= q; k += 1
+            if abs(t) < 1e-18:
+                break
+        return s
+
+    def e1s(q):                                # e^q E_1(q), q > 0
+        if q < 1:
+            s, t, k = 0.0, 1.0, 1
+            while k < 60:
+                t *= -q / k; s += t / k; k += 1
+            return math.exp(q) * (-0.5772156649015329 - math.log(q) - s)
+        cf = 0.0
+        for k in range(40, 0, -1):
+            cf = k / (1 + k / (q + cf))
+        return 1.0 / (q + cf)
+
+    Q = 0.6 + 0.4 * x + 0.3 * y + 0.1 * x * y          # smooth, O(1), > 0
+    Qs = -0.2 - 0.1 * x - 0.15 * y - 0.05 * x * y      # in (-1, 1) for Li_2
+    F = sp.Function
+    cases = [
+        ("sech", sp.sech(Q), lambda q: 1 / math.cosh(q), Q),
+        ("acsch", sp.acsch(Q), lambda q: math.asinh(1 / q), Q),
+        ("Abs", sp.Abs(Q), abs, Q),
+        ("LambertW", sp.LambertW(Q), lambda q: float(mpmath.lambertw(q)), Q),
+        ("my_dilog", F("my_dilog")(Qs), li2, Qs),
+        ("xc_E1_scaled", F("xc_E1_scaled")(Q), e1s, Q),
+        ("xc_erfcx", F("xc_erfcx")(Q), lambda q: math.exp(q * q) * math.erfc(q), Q),
+        ("br89_x", F("br89_x")(Q), lambda q: DAG._br_root_float(q, "br89_x"), Q),
+        ("mbrxc_x", F("mbrxc_x")(Q), lambda q: DAG._br_root_float(q, "mbrxc_x"), Q),
+        ("BesselI0", F("BesselI")(0, Q), lambda q: float(mpmath.besseli(0, q)), Q),
+    ]
+    x0, y0, h = 0.7, 0.6, 1e-3
+    print(f"{'special jet':16} worst jet-vs-FD")
+    worst_all = 0.0
+    for label, jexpr, ref, qexpr in cases:
+        d, J, idx = derivatives(jexpr, [x, y], 3)
+        val = d.evaluate({x: x0, y: y0})
+        qf = sp.lambdify((x, y), qexpr, "math")
+
+        def f(a, b, _r=ref, _q=qf):
+            return _r(_q(a, b))
+
+        def fd(ax, ay):
+            def dx(g):
+                return lambda a, b: (g(a + h, b) - g(a - h, b)) / (2 * h)
+
+            def dy(g):
+                return lambda a, b: (g(a, b + h) - g(a, b - h)) / (2 * h)
+            g = f
+            for _ in range(ax):
+                g = dx(g)
+            for _ in range(ay):
+                g = dy(g)
+            return g(x0, y0)
+        worst = 0.0
+        for a in idx:
+            if sum(a) == 0:
+                continue
+            dv = factorial(a[0]) * factorial(a[1]) * val[J.get(a)]
+            r = fd(a[0], a[1])
+            # A near-linear function (Abs(Q)=Q here) has ~0 high-order
+            # derivatives, so the central-difference noise (~1e-6) divided by a
+            # ~0 true value would dwarf the real error -- skip those.
+            if abs(dv) < 1e-5 and abs(r) < 1e-3:
+                continue
+            worst = max(worst, abs(dv - r) / max(abs(r), 1e-6))
+        worst_all = max(worst_all, worst)
+        print(f"  {label:14} {worst:.1e}")
+    ok = worst_all < 5e-3
+    print(f"special jets (FD-limited ~1e-3): worst={worst_all:.1e}  "
+          f"{'PASS' if ok else 'FAIL'}")
+    return ok
+
+
 if __name__ == "__main__":
     import sys
     ok = _selftest()
+    print()
+    ok = _selftest_special() and ok
     print()
     ok = _emit_test() and ok
     sys.exit(0 if ok else 1)

@@ -13,6 +13,7 @@ for now the assembly is mirrored here for the families already supported.
 """
 import importlib.util
 import os
+import re
 import sys
 
 import sympy as sp
@@ -28,6 +29,17 @@ for _p in [_PY, os.path.join(_REPO, "scripts"), _HERE] + \
 
 import libxc_codegen as L          # noqa: E402
 import ad_engine as AE             # noqa: E402
+
+
+def _apply_replace(mod, text):
+    """Apply the module's REPLACE regex post-process rules to the emitted C,
+    mirroring libxc_codegen (the legacy emitter). These rename special-function
+    heads that survive into frozen my_piecewise3 conditions -- e.g. mbrxc_x( ->
+    xc_mgga_x_mbrxc_get_x( -- which _C_UNARY maps for DAG nodes but not for the
+    SymPy-ccode'd condition text."""
+    for pattern, replacement in getattr(mod, "REPLACE", []):
+        text = re.sub(pattern, replacement, text)
+    return text
 
 
 def _load(name):
@@ -436,7 +448,7 @@ def generate_lda(name, max_order):
                 "const double *rho, xc_lda_out_params *out)\n{\n"
                 f"{preamble}"
                 f"{body}\n\n{assigns}\n}}\n#endif")
-    return "\n\n".join(out) + "\n"
+    return _apply_replace(mod, "\n\n".join(out) + "\n")
 
 
 def _assemble_gga_spin(mod, spin):
@@ -531,7 +543,7 @@ def generate_gga(name, max_order):
                 "const double *rho, const double *sigma, xc_gga_out_params *out)\n{\n"
                 f"{preamble}"
                 f"{body}\n\n{assigns}\n}}\n#endif")
-    return "\n\n".join(out) + "\n"
+    return _apply_replace(mod, "\n\n".join(out) + "\n")
 
 
 def _assemble_mgga_spin(mod, spin):
@@ -643,7 +655,7 @@ def generate_mgga(name, max_order):
                 "const double *tau, xc_mgga_out_params *out)\n{\n"
                 f"{preamble}"
                 f"{body}\n\n{assigns}\n}}\n#endif")
-    return "\n\n".join(out) + "\n"
+    return _apply_replace(mod, "\n\n".join(out) + "\n")
 
 
 # libxc input-array names for the engine's variable symbols.
