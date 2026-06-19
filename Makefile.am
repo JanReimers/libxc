@@ -30,7 +30,7 @@ references:
 SYMPY2C_MAXORDER = 4
 sympy2c:
 	$(top_srcdir)/scripts/sympy2c/compile.py --all \
-	  --maxorder $(SYMPY2C_MAXORDER) --timeout 0
+	  --maxorder $(SYMPY2C_MAXORDER)
 
 rpm: dist
 	@topdir=`rpmbuild --showrc | @GREP@ ': *_topdir' | cut -f 2`; \

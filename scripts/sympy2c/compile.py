@@ -115,14 +115,21 @@ def write_deorbitalize(order):
 
 
 def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
-                use_ad=False):
+                use_ad=False, ad_timeout=None):
     """Regenerate every functional in parallel.
 
     Each functional is compiled in its own subprocess, up to `jobs` at a
     time; per-functional code generation is heavy and independent, so it
-    parallelises cleanly. Each subprocess is capped at `timeout` seconds
-    (SIGKILL) -- some functionals are pathologically slow to generate
-    and must not stall the whole run. timeout=None disables the cap.
+    parallelises cleanly. The sp.diff attempt is capped at `timeout` seconds
+    -- a PROBE: sp.diff explodes on a handful of functionals (op_ family,
+    mgga_c_tpss, wpbeh) and must not stall the run, so on timeout it falls
+    back to the (polynomial-time) AD engine. The AD attempt has its own,
+    deliberately more generous, `ad_timeout` because legitimate AD generation
+    of the heaviest functionals is slow but finite (wpbeh ~230s). A None
+    timeout disables that cap. Keeping the two separate is what lets a single
+    `--all` run BOTH bound runaway sp.diff AND let slow AD finish -- with one
+    shared cap, a value large enough for AD would never catch an sp.diff hang,
+    and a value small enough to catch it would kill legitimate AD.
 
     The shared deorbitalize_*.c chain-rule kernels are expensive at high
     order, so they join the same pool rather than running sequentially up
@@ -185,9 +192,10 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
                             time.perf_counter() - t0)
                 try:
                     r = subprocess.run(_cmd(True), capture_output=True,
-                                       text=True, timeout=timeout)
+                                       text=True, timeout=ad_timeout)
                 except subprocess.TimeoutExpired:
-                    return (label, False, f"timeout even with AD (>{timeout}s)",
+                    return (label, False,
+                            f"timeout even with AD (>{ad_timeout}s)",
                             time.perf_counter() - t0)
                 dt = time.perf_counter() - t0
                 if r.returncode == 0:
@@ -247,10 +255,18 @@ def main():
                          "(0=exc, 1=+vxc, 2=+fxc, 3=+kxc, 4=+lxc)")
     ap.add_argument("-j", "--jobs", type=int, default=None,
                     help="parallel jobs for --all (default: CPU count)")
-    ap.add_argument("--timeout", type=float, default=0,
-                    help="per-functional timeout in seconds for --all "
-                         "(0 = no timeout, the default; order-4 generation of "
-                         "the series-heavy functionals can exceed 10 min each)")
+    ap.add_argument("--timeout", type=float, default=300,
+                    help="sp.diff PROBE timeout in seconds for --all: on "
+                         "expiry the functional falls back to the AD engine "
+                         "(default 300; the feasible bulk generates in well "
+                         "under this, while sp.diff explodes -- effectively "
+                         "forever -- on op_/tpss/wpbeh). 0 = no probe cap, "
+                         "which DISABLES the AD fallback (use only with --ad)")
+    ap.add_argument("--ad-timeout", type=float, default=0,
+                    help="timeout in seconds for the AD fallback attempt "
+                         "(0 = none, the default; legitimate AD generation of "
+                         "the heaviest functionals, e.g. wpbeh, is slow but "
+                         "finite, so it is given an unbounded budget)")
     ap.add_argument("--deorbitalize", type=int, default=None,
                     help="regenerate one src/maple2c/deorbitalize_N.c "
                          "(used internally by --all's parallel pool)")
@@ -268,7 +284,7 @@ def main():
     if args.all:
         compile_all(spin_density=args.spin_density, maxorder=args.maxorder,
                     jobs=args.jobs, timeout=(args.timeout or None),
-                    use_ad=args.ad)
+                    use_ad=args.ad, ad_timeout=(args.ad_timeout or None))
     elif args.name:
         compile_one(args.name, args.output, spin_density=args.spin_density,
                     maxorder=args.maxorder, use_ad=args.ad)
