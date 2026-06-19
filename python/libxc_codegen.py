@@ -2033,7 +2033,7 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     # family defines helpers literally named `t1` through `t10`).
     repl, reduced = sp.cse(flat_args + list(exprs2),
                            symbols=sp.numbered_symbols("_t", start=1),
-                           optimizations="basic")
+                           optimizations=[])
     n = len(flat_args)
     red_args, red_body = reduced[:n], reduced[n:]
 
