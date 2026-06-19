@@ -991,6 +991,19 @@ def maple_eval(expr, *subs):
     plain symbol target is substituted directly; a function target
     (e.g. csgn) has every application replaced by the value."""
     out = expr
+    # Conditional-strip markers (my_piecewise3/5, m_min/m_max, m_abs) are used
+    # to collapse a branch before a Taylor series (series() cannot expand a
+    # relational). When the expression is still a sum of @helper proxies (e.g.
+    # term2345 = term2 + term3 + ... in wpbeh), the piecewise lives inside the
+    # un-inlined helper bodies and .replace() cannot reach it -- it then
+    # surfaces only when maple_taylor deep-inlines, after the strip, and breaks
+    # series on the leftover '>' condition. Deep-inline first so every hidden
+    # conditional is reachable by the strip. (to_elementary's special-function
+    # lowering targets xc_* heads, not these markers, so it is unaffected.)
+    _STRIP = {"my_piecewise3", "my_piecewise5", "m_min", "m_max", "m_abs"}
+    if any(isinstance(t, type) and getattr(t, "__name__", "") in _STRIP
+           for t in subs[0::2]):
+        out = _deep_inline(out)
     for tgt, val in zip(subs[0::2], subs[1::2]):
         if isinstance(tgt, sp.Basic):
             out = out.subs(tgt, val)

@@ -491,6 +491,22 @@ def _build_outputs(mod, family, spin, max_order,
                 for grp, idxs in zip(groups, partial):
                     for i in idxs:
                         expr = sp.diff(expr, grp[i])
+                # A custom-fdiff Function reintroduces, into the derivative,
+                # heads the order-0 lowering at f_expr could not have reached:
+                # @helper bodies (br89_x -> br89_aux_dfdx) and xc_* special
+                # functions (my_dilog's fdiff -> xc_log1p). Re-run the lowering
+                # pipeline when any such head is present. The expensive part is
+                # _inline_helpers (deep op_* chains), so gate it on an actual
+                # un-inlined helper; to_elementary + _lower_piecewise are cheap
+                # tree-walks and always safe to re-apply.
+                if o > 0:
+                    heads = expr.atoms(sp.Function)
+                    if any(hasattr(type(a), "helper") for a in heads):
+                        expr = _inline_helpers(expr)
+                    if any(hasattr(type(a), "helper")
+                           or type(a).__name__.startswith("xc_")
+                           or type(a).__name__ == "my_dilog" for a in heads):
+                        expr = _lower_piecewise(L.to_elementary(expr))
                 exprs.append(expr)
             fields[field_name] = exprs
     return rho_syms, sigma_syms, lapl_syms, tau_syms, fields
@@ -653,6 +669,16 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     out = {field: [] for field in fields}
     try:
         for ip in range(len(rho)):
+            # Total-density screen (work_*_inc.c: `if(dens < dens_threshold)
+            # return;`): the kernel leaves every output at its zero-initialised
+            # value, so reproduce that here rather than evaluating the (clipped)
+            # analytic value -- otherwise a build that screened the point shows
+            # a spurious diff against the oracle. Matters for functionals whose
+            # dens_threshold is large (e.g. gg99 5e-7) at very low density.
+            if sum(rho[ip][j] for j in range(len(rho_syms))) < dens_threshold:
+                for field in fields:
+                    out[field].append([0.0] * len(compiled[field]))
+                continue
             # Per-channel clipping mirrors work_*_inc.c.
             vals_rho = [max(dens_threshold, rho[ip][j])
                         for j in range(len(rho_syms))]
@@ -680,7 +706,20 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
                     try:
                         v = fn(*args)
                         point_vals.append(float(v))
-                    except (TypeError, ValueError, ZeroDivisionError):
+                    except TypeError:
+                        # polylog/Ei/erfcx return an mpc even for real arguments
+                        # whose result is real (mpc rejects float() even with a
+                        # zero imag part); take the real part when the imaginary
+                        # part is negligible rather than failing to nan.
+                        try:
+                            re = mpmath.mpf(v.real)
+                            im = abs(mpmath.mpf(v.imag))
+                            point_vals.append(float(re)
+                                              if im <= 1e-18 + 1e-12 * abs(re)
+                                              else float("nan"))
+                        except (TypeError, ValueError, AttributeError):
+                            point_vals.append(float("nan"))
+                    except (ValueError, ZeroDivisionError):
                         point_vals.append(float("nan"))
                 out[field].append(point_vals)
     finally:
