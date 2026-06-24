@@ -62,9 +62,37 @@ def _import_math(path, name):
 # *_order_<N> lists; as maple is retired this table is their home. A name absent
 # here is generated to the requested order (default ceiling 4).
 _ORDER_CAPS = {
+    # Differentiability caps (junction continuity; see the analysis).
     "gga_x_wpbeh": 2,
     "lda_c_pk09": 3,
     "mgga_c_b94": 3,
+    # Performance caps: order-4 (lxc) generation of these is infeasible or
+    # multi-hour via sp.diff (the cost is cse_main on the huge order-4
+    # expression, not the differentiation). lxc is the rarest, most fragile and
+    # most expensive derivative, so cap at 3 (kxc) until the CSE-speed work
+    # lands. The tpss-correlation family does not finish order-4 at all.
+    "mgga_c_tpss": 3,
+    "mgga_c_revtpss": 3,
+    "mgga_c_tpssloc": 3,
+    "mgga_x_rscan": 3,
+    "gga_c_gapc": 3,
+    "hyb_mgga_xc_coach": 3,
+    "mgga_c_pkzb": 3,
+    "gga_c_pbe_vwn": 3,
+    "mgga_c_revscan": 3,
+    "mgga_c_rppscan": 3,
+    "mgga_c_rscan": 3,
+    "mgga_c_scan": 3,
+    "gga_c_q2d": 3,
+    "mgga_c_mscan": 3,
+    "gga_c_zvpbeloc": 3,
+    "gga_c_sg4": 3,
+    "gga_c_acggap": 3,
+    "mgga_c_rregtm": 3,
+    "gga_c_zvpbeint": 3,
+    "gga_c_acgga": 3,
+    "gga_c_zpbeint": 3,
+    "mgga_x_mscan": 3,
 }
 
 
