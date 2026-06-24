@@ -2356,11 +2356,20 @@ def _emit_outputs(outputs, printer, kmap):
     for (name, _, _, _, _), s in zip(outputs, strs):
         lines.append(f"  const double {name} = {s};")
     lines.append("")
+    # Group all components of a field under a single guard, rather than
+    # repeating the identical `if(out->field != NULL && flag)` check for
+    # every component. On high-order functionals a field can have dozens
+    # of components, so this roughly halves the output-writing section.
+    groups = {}
     for name, field, k, o, _ in outputs:
+        groups.setdefault(field, (o, []))[1].append((k, name))
+    for field, (o, items) in groups.items():
         lines.append(
-            f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]}))")
-        lines.append(
-            f"    out->{field}[ip*p->dim.{field} + {k}] += {name};")
+            f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]})) {{")
+        for k, name in items:
+            lines.append(
+                f"    out->{field}[ip*p->dim.{field} + {k}] += {name};")
+        lines.append("  }")
     return lines
 
 
