@@ -1083,12 +1083,15 @@ def _compare(name, system, spin, max_order, digits, fd=True):
 # Per-functional derivative-order caps (mirror of compile.py's _ORDER_CAPS).
 # Everything else certifies to order 4.
 _ORDER_CAPS = {
+    # differentiability caps (genuine Cn limits -- see compile.py for per-functional rationale)
     "gga_x_wpbeh": 2, "lda_c_pk09": 3, "mgga_c_b94": 3,
-    # performance caps (lxc infeasible/multi-hour via sp.diff -> cap at kxc)
+    "mgga_x_rscan": 3, "mgga_c_rscan": 3,            # rscan_f_alpha: C3 at alpha=2.5
+    "mgga_x_r2scan": 2, "mgga_c_r2scan": 2, "mgga_x_r4scan": 2,  # r2scan_f_alpha: C2 at alpha=0
+    # performance caps (C-inf but order-4 sp.diff multi-hour/infeasible -> cap at kxc)
     "mgga_c_tpss": 3, "mgga_c_revtpss": 3, "mgga_c_tpssloc": 3,
-    "mgga_x_rscan": 3, "gga_c_gapc": 3, "hyb_mgga_xc_coach": 3,
+    "gga_c_gapc": 3, "hyb_mgga_xc_coach": 3,
     "mgga_c_pkzb": 3, "gga_c_pbe_vwn": 3, "mgga_c_revscan": 3,
-    "mgga_c_rppscan": 3, "mgga_c_rscan": 3, "mgga_c_scan": 3,
+    "mgga_c_rppscan": 3, "mgga_c_scan": 3,
     "gga_c_q2d": 3, "mgga_c_mscan": 3, "gga_c_zvpbeloc": 3,
     "gga_c_sg4": 3, "gga_c_acggap": 3, "mgga_c_rregtm": 3,
     "gga_c_zvpbeint": 3, "gga_c_acgga": 3, "gga_c_zpbeint": 3,

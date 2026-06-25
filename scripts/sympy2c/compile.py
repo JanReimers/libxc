@@ -55,44 +55,54 @@ def _import_math(path, name):
     return mod
 
 
-# Per-functional derivative-order caps. A functional that is differentiable only
-# to a limited order (junction continuity -- see the differentiability analysis)
-# must not be generated past it: the higher derivatives are meaningless and (e.g.
-# lda_c_pk09) blow up the generation time. These were maple's Makefile.am
-# *_order_<N> lists; as maple is retired this table is their home. A name absent
-# here is generated to the requested order (default ceiling 4).
+# Per-functional derivative-order caps. A name absent here is generated to the
+# requested order (default ceiling 4). Two kinds of cap, each justified per
+# functional below:
+#
+#   DIFFERENTIABILITY caps -- the functional has a genuine continuity limit: a
+#   piecewise junction whose branches match to only finite order, so derivatives
+#   beyond that are discontinuous (meaningless). These are PERMANENT.
+#
+#   PERFORMANCE caps -- the functional is C-infinity (differentiable to order 4)
+#   but order-4 (lxc) sp.diff generation is multi-hour or infeasible (the cost is
+#   cse_main on the huge order-4 expression, not the differentiation). lxc is the
+#   rarest/most-fragile/most-expensive derivative, so cap at kxc until the
+#   CSE-speed work lands. These are REMOVABLE once CSE is fast. (Recorded
+#   generation time is the order-4 sp.diff wall time from a full run.)
 _ORDER_CAPS = {
-    # Differentiability caps (junction continuity; see the analysis).
-    "gga_x_wpbeh": 2,
-    "lda_c_pk09": 3,
-    "mgga_c_b94": 3,
-    # Performance caps: order-4 (lxc) generation of these is infeasible or
-    # multi-hour via sp.diff (the cost is cse_main on the huge order-4
-    # expression, not the differentiation). lxc is the rarest, most fragile and
-    # most expensive derivative, so cap at 3 (kxc) until the CSE-speed work
-    # lands. The tpss-correlation family does not finish order-4 at all.
-    "mgga_c_tpss": 3,
-    "mgga_c_revtpss": 3,
-    "mgga_c_tpssloc": 3,
-    "mgga_x_rscan": 3,
-    "gga_c_gapc": 3,
-    "hyb_mgga_xc_coach": 3,
-    "mgga_c_pkzb": 3,
-    "gga_c_pbe_vwn": 3,
-    "mgga_c_revscan": 3,
-    "mgga_c_rppscan": 3,
-    "mgga_c_rscan": 3,
-    "mgga_c_scan": 3,
-    "gga_c_q2d": 3,
-    "mgga_c_mscan": 3,
-    "gga_c_zvpbeloc": 3,
-    "gga_c_sg4": 3,
-    "gga_c_acggap": 3,
-    "mgga_c_rregtm": 3,
-    "gga_c_zvpbeint": 3,
-    "gga_c_acgga": 3,
-    "gga_c_zpbeint": 3,
-    "mgga_x_mscan": 3,
+    # --- Differentiability caps (permanent) ---
+    "gga_x_wpbeh": 2,    # erf-attenuation junction; 3rd+ deriv discontinuous (analysis #37)
+    "lda_c_pk09": 3,     # junction continuity limit (analysis #37)
+    "mgga_c_b94": 3,     # junction continuity limit (analysis #37)
+    # rSCAN regularized-interpolation family: the degree-7 alpha-interpolation
+    # polynomial is matched to the SCAN switch to only finite order at its
+    # piecewise junction(s), so higher derivatives jump there.
+    "mgga_x_rscan": 3,   # rscan_f_alpha: C3 at alpha=2.5 (poly|exp); 4th deriv jumps (-8.19 vs +0.62)
+    "mgga_c_rscan": 3,   # same rscan_f_alpha switch; C3
+    "mgga_x_r2scan": 2,  # r2scan_f_alpha: C2 at alpha=0 (neg-exp|poly); kxc jumps (verified: kxc(0-)=-1.7e-5 vs kxc(0+)=+4.7e-3)
+    "mgga_c_r2scan": 2,  # same r2scan_f_alpha switch; C2 at alpha=0
+    "mgga_x_r4scan": 2,  # r2scan_f_alpha + smooth r4 correction; C2 at alpha=0
+    # --- Performance caps (removable once CSE is fast) ---
+    "mgga_c_tpss": 3,        # TPSS correlation; order-4 did not finish (deep f_pbe-at-spin-scaled-points composition)
+    "mgga_c_revtpss": 3,     # revTPSS correlation; order-4 did not finish
+    "mgga_c_tpssloc": 3,     # TPSSloc correlation; order-4 did not finish
+    "gga_c_gapc": 3,         # order-4 sp.diff ~197 min
+    "hyb_mgga_xc_coach": 3,  # order-4 sp.diff ~177 min
+    "mgga_c_pkzb": 3,        # order-4 sp.diff ~164 min
+    "gga_c_pbe_vwn": 3,      # order-4 sp.diff ~121 min
+    "mgga_c_revscan": 3,     # order-4 sp.diff ~101 min (SCAN exp switch -> C-inf)
+    "mgga_c_rppscan": 3,     # order-4 sp.diff ~96 min
+    "mgga_c_scan": 3,        # order-4 sp.diff ~91 min (SCAN exp switch -> C-inf)
+    "gga_c_q2d": 3,          # order-4 sp.diff ~89 min
+    "mgga_c_mscan": 3,       # order-4 sp.diff ~77 min (SCAN exp switch -> C-inf)
+    "gga_c_zvpbeloc": 3,     # order-4 sp.diff ~76 min
+    "gga_c_sg4": 3,          # order-4 sp.diff ~76 min
+    "gga_c_acggap": 3,       # order-4 sp.diff ~64 min
+    "mgga_c_rregtm": 3,      # order-4 sp.diff ~63 min (SCAN exp switch -> C-inf)
+    "gga_c_zvpbeint": 3,     # order-4 sp.diff ~62 min
+    "gga_c_acgga": 3,        # order-4 sp.diff ~62 min
+    "gga_c_zpbeint": 3,      # order-4 sp.diff ~61 min
+    "mgga_x_mscan": 3,       # order-4 sp.diff ~60 min (SCAN exp switch -> C-inf)
 }
 
 
