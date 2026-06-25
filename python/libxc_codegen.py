@@ -2315,7 +2315,12 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
         + [f"double {a}" for a in argnames]
         + ["double *out"])
     out = [f"static inline void {h.name}({arg_list}) {{"]
-    if getattr(h, "params_struct", None):
+    # Emit the params extraction only when the body actually reads a
+    # parameter; otherwise it is a dead local (-Wunused-variable).
+    body_uses_params = any(
+        "params->" in ln for chunk, _d, _u in records for ln in chunk
+    ) or any("params->" in s for s in strs)
+    if getattr(h, "params_struct", None) and body_uses_params:
         out.append(f"  const {h.params_struct} *params = "
                    f"(const {h.params_struct} *)(p->params);")
     out.append("")
@@ -2342,35 +2347,57 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
 
 def _emit_outputs(outputs, printer, kmap):
     """Common kernel tail: emit the CSE temporaries and helper calls, the
-    named derivative locals, and the guarded writes into the out struct.
+    named derivative locals, and the unconditional writes into the out struct.
     `outputs` is a list of (name, field, k, order, expr).
 
     Each output is run through the post-differentiation stability pass
     (powdenest, force=True). The source-level rewrites have already
     been applied to f_expr / helper bodies upstream, so they're not
-    repeated here."""
-    exprs = [_numeric_clean_postdiff(e) for _, _, _, _, e in outputs]
+    repeated here.
+
+    Outputs that are identically zero are dropped: with unconditional writes
+    they would dereference arrays the caller legitimately leaves NULL -- a
+    tau-only meta-GGA gets NULL lapl-derivative output arrays, and all of its
+    lapl derivatives are structurally zero -- and `+= 0.0` is a no-op for the
+    arrays that *are* allocated. This realises "all arrays the functional
+    needs" rather than every array the family's out struct defines."""
+    cleaned = [(n, f, k, o, _numeric_clean_postdiff(e))
+               for n, f, k, o, e in outputs]
+    outputs = [t for t in cleaned if t[4].is_zero is not True]
+    exprs = [t[4] for t in outputs]
     decl, strs = _emit_with_helpers(exprs, printer, kmap)
     lines = list(decl)
     lines.append("")
     for (name, _, _, _, _), s in zip(outputs, strs):
         lines.append(f"  const double {name} = {s};")
     lines.append("")
-    # Group all components of a field under a single guard, rather than
-    # repeating the identical `if(out->field != NULL && flag)` check for
-    # every component. On high-order functionals a field can have dozens
-    # of components, so this roughly halves the output-writing section.
+    # All-or-nothing per order: the routine is emitted per derivative order and
+    # only the requested order's routine is ever called, with every array of
+    # that order guaranteed allocated (verified once at the evaluator entry).
+    # The writes are therefore unconditional -- no per-point NULL, flag, or
+    # order guard in the inner loop.
     groups = {}
     for name, field, k, o, _ in outputs:
-        groups.setdefault(field, (o, []))[1].append((k, name))
-    for field, (o, items) in groups.items():
-        lines.append(
-            f"  if(out->{field} != NULL && (p->info->flags & {ORDER_FLAG[o]})) {{")
+        groups.setdefault(field, []).append((k, name))
+    for field, items in groups.items():
         for k, name in items:
             lines.append(
-                f"    out->{field}[ip*p->dim.{field} + {k}] += {name};")
-        lines.append("  }")
+                f"  out->{field}[ip*p->dim.{field} + {k}] += {name};")
     return lines
+
+
+def _params_prologue(params_struct, body_lines):
+    """The params-struct extraction prologue, emitted only when the body
+    actually reads a parameter; otherwise it would be a dead local
+    (-Wunused-variable). `body_lines` is the already-emitted function body."""
+    if not params_struct or not any("params->" in ln for ln in body_lines):
+        return []
+    return [
+        "  assert(p->params != NULL);",
+        f"  const {params_struct} *params ="
+        f" (const {params_struct} *)(p->params);",
+        "",
+    ]
 
 
 def _comb_with_repl(nvars, order):
@@ -2599,24 +2626,19 @@ def _emit_lda(f_func, max_order, params_struct, printer, kmap, split=False,
                     dv = [rho_syms[i].name for i in idx]
                     outputs.append((_deriv_name(dv), field, k, o, expr))
 
-            lines = [
+            header = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
                 "GPU_DEVICE_FUNCTION static inline void",
                 f"func_{order_lower}_{spinmode}(const xc_func_type *p, size_t ip, "
                 "const double *rho, xc_lda_out_params *out)",
                 "{",
             ]
-            if params_struct:
-                lines += [
-                    "  assert(p->params != NULL);",
-                    f"  const {params_struct} *params ="
-                    f" (const {params_struct} *)(p->params);",
-                    "",
-                ]
+            body = []
             for i, s in enumerate(rho_syms):
-                lines.append(f"  const double {s.name} = rho[{i}];")
-            lines.append("")
-            lines += _emit_outputs(outputs, printer, kmap)
+                body.append(f"  const double {s.name} = rho[{i}];")
+            body.append("")
+            body += _emit_outputs(outputs, printer, kmap)
+            lines = header + _params_prologue(params_struct, body) + body
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -2721,30 +2743,25 @@ def _emit_gga(f_func, max_order, params_struct, printer, kmap, split=False,
                               + [sigma_syms[i].name for i in sidx])
                         outputs.append((_deriv_name(dv), field, k, o, expr))
 
-            lines = [
+            header = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
                 "GPU_DEVICE_FUNCTION static inline void",
                 f"func_{order_lower}_{spinmode}(const xc_func_type *p, size_t ip, "
                 "const double *rho, const double *sigma, xc_gga_out_params *out)",
                 "{",
             ]
-            if params_struct:
-                lines += [
-                    "  assert(p->params != NULL);",
-                    f"  const {params_struct} *params ="
-                    f" (const {params_struct} *)(p->params);",
-                    "",
-                ]
             outputs = [(n, f, k, o, _zero_out_dead_helper_calls(e))
                        for n, f, k, o, e in outputs]
             used = _live_input_symbols(e for _, _, _, _, e in outputs)
+            body = []
             for i, s in enumerate(rho_syms):
-                lines.append(f"  const double {s.name} = rho[{i}];")
+                body.append(f"  const double {s.name} = rho[{i}];")
             for i, s in enumerate(sigma_syms):
                 if s in used:
-                    lines.append(f"  const double {s.name} = sigma[{i}];")
-            lines.append("")
-            lines += _emit_outputs(outputs, printer, kmap)
+                    body.append(f"  const double {s.name} = sigma[{i}];")
+            body.append("")
+            body += _emit_outputs(outputs, printer, kmap)
+            lines = header + _params_prologue(params_struct, body) + body
             lines.append("}")
             lines.append("#endif")
             lines.append("")
@@ -2908,7 +2925,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
                                 dv.append(grp[i].name)
                         outputs.append((_deriv_name(dv), field, k, o, expr))
 
-            lines = [
+            header = [
                 f"#ifndef XC_DONT_COMPILE_{order_name}",
                 "GPU_DEVICE_FUNCTION static inline void",
                 f"func_{order_lower}_{spinmode}(const xc_func_type *p, "
@@ -2917,13 +2934,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
                 "xc_mgga_out_params *out)",
                 "{",
             ]
-            if params_struct:
-                lines += [
-                    "  assert(p->params != NULL);",
-                    f"  const {params_struct} *params ="
-                    f" (const {params_struct} *)(p->params);",
-                    "",
-                ]
+            body = []
             # Determine which inputs are alive in the value-producing
             # part of any output (peeking through helper calls to
             # ignore dead arg positions, e.g. mbr's br89_f -> br89_Q
@@ -2939,7 +2950,7 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
             for _, _, _, _, e in outputs:
                 all_syms.update(e.free_symbols)
             for i, s in enumerate(rho_syms):
-                lines.append(f"  const double {s.name} = rho[{i}];")
+                body.append(f"  const double {s.name} = rho[{i}];")
             for arr, syms in (("sigma", sigma_syms),
                               ("lapl", lapl_syms),
                               ("tau", tau_syms)):
@@ -2955,14 +2966,15 @@ def _emit_mgga(f_func, max_order, params_struct, printer, kmap, split=False,
                     # dead lapl arg live in the pol derivative chain, so guarding
                     # unconditionally is the robust choice.)
                     if arr != "lapl" and s in used_live:
-                        lines.append(
+                        body.append(
                             f"  const double {s.name} = {arr}[{i}];")
                     else:
-                        lines.append(
+                        body.append(
                             f"  const double {s.name} = "
                             f"({arr} != NULL) ? {arr}[{i}] : 0.0;")
-            lines.append("")
-            lines += _emit_outputs(outputs, printer, kmap)
+            body.append("")
+            body += _emit_outputs(outputs, printer, kmap)
+            lines = header + _params_prologue(params_struct, body) + body
             lines.append("}")
             lines.append("#endif")
             lines.append("")
