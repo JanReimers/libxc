@@ -3715,7 +3715,10 @@ def mgga_alpha_reg(x, t, eta):
 
 @helper
 def mgga_alpha_safe(x, t):
-    return (t/K_FACTOR_C)*m_max(Integer(1) - x**Integer(2)/(Integer(8)*t), xc_reduced_floor)
+    # (8t - x^2)/(8t) is the cancellation-free form of 1 - x^2/(8t): at the
+    # iso-orbital limit (x^2 -> 8t) the subtraction 8t - x^2 is Sterbenz-exact,
+    # whereas 1 - x^2/(8t) rounds x^2/(8t) to ~1 and loses the small residual.
+    return (t/K_FACTOR_C)*m_max((Integer(8)*t - x**Integer(2))/(Integer(8)*t), xc_reduced_floor)
 
 
 @helper

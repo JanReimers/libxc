@@ -365,7 +365,7 @@ mgga_alpha_reg := (x, t, eta) -> (t - x^2/8)/(K_FACTOR_C + eta*x^2/8):
    that 1 - x^2/(8t) >= 0; used e.g. by mgga_x_sa_tpss).  Compare the two
    approaches and pick one consistently -- ideally route all alpha >= 0
    needs through the FHC enforcement rather than per-functional floors. *)
-mgga_alpha_safe := (x, t) -> (t/K_FACTOR_C)*m_max(1 - x^2/(8*t), xc_reduced_floor):
+mgga_alpha_safe := (x, t) -> (t/K_FACTOR_C)*m_max((8*t - x^2)/(8*t), xc_reduced_floor):
 
 (* Spin-resolved (total) form used by the meta-GGA correlations: tau and
    tau_unif are summed over spin via t_total, with the reduced total
