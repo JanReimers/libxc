@@ -2314,32 +2314,37 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
         ["const xc_func_type *p"]
         + [f"double {a}" for a in argnames]
         + ["double *out"])
-    out = [f"static inline void {h.name}({arg_list}) {{"]
-    # Emit the params extraction only when the body actually reads a
-    # parameter; otherwise it is a dead local (-Wunused-variable).
-    body_uses_params = any(
-        "params->" in ln for chunk, _d, _u in records for ln in chunk
-    ) or any("params->" in s for s in strs)
-    if getattr(h, "params_struct", None) and body_uses_params:
-        out.append(f"  const {h.params_struct} *params = "
-                   f"(const {h.params_struct} *)(p->params);")
-    out.append("")
+    # Build the body first, then gate the params extraction on whether the
+    # fully-rendered body actually reads a parameter -- this catches every
+    # reference form, including param-pointer constructs the intermediate
+    # records/strs don't expose (e.g. xc_integrate(..., &(params->x), ...)).
+    body = []
     for k, (chunk, _defs, _uses) in enumerate(records):
         g = guard(rec_order[k])
         if g:
-            out.append(f"#ifndef {g}")
-        out += chunk
+            body.append(f"#ifndef {g}")
+        body += chunk
         if g:
-            out.append("#endif")
-    out.append("")
+            body.append("#endif")
+    body.append("")
     for i, mi in enumerate(slots):
         g = guard(slot_order[mi])
         if g:
-            out.append(f"#ifndef {g}")
-        out.append(f"  const double {names[i]} = {strs[i]};")
-        out.append(f"  out[{slot_index[mi]}] = {names[i]};")
+            body.append(f"#ifndef {g}")
+        body.append(f"  const double {names[i]} = {strs[i]};")
+        body.append(f"  out[{slot_index[mi]}] = {names[i]};")
         if g:
-            out.append("#endif")
+            body.append("#endif")
+    out = [f"static inline void {h.name}({arg_list}) {{"]
+    # Emit the params extraction whenever the helper has a params struct: param
+    # references reach the rendered C through routes the body text doesn't
+    # expose (the `params,` arg form, post-emission REPLACE rules), so gating on
+    # the body risks a missing declaration.
+    if getattr(h, "params_struct", None):
+        out.append(f"  const {h.params_struct} *params = "
+                   f"(const {h.params_struct} *)(p->params);")
+    out.append("")
+    out += body
     out.append("}")
     out.append("")
     return "\n".join(_coalesce_guards(out))
@@ -2387,10 +2392,12 @@ def _emit_outputs(outputs, printer, kmap):
 
 
 def _params_prologue(params_struct, body_lines):
-    """The params-struct extraction prologue, emitted only when the body
-    actually reads a parameter; otherwise it would be a dead local
-    (-Wunused-variable). `body_lines` is the already-emitted function body."""
-    if not params_struct or not any("params->" in ln for ln in body_lines):
+    """The params-struct extraction prologue. Emitted whenever the functional
+    has a params struct: param references reach the rendered C through several
+    routes (direct params->, the `params,` arg form, and post-emission REPLACE
+    rules), so gating on the body text alone is unreliable and risks a missing
+    declaration. `body_lines` is unused (kept for call-site symmetry)."""
+    if not params_struct:
         return []
     return [
         "  assert(p->params != NULL);",
@@ -3285,6 +3292,10 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
                         or _expr_uses_params(h.expr))
         if needs_params and params_struct:
             h.params_struct = params_struct
+        # A params-injecting REPLACE rule rewrites the rendered body after
+        # emission, so the body alone can't reveal the use; flag it so the
+        # helper prologue is emitted conservatively.
+        h._replace_params = replace_uses_params
         # Apply source-level numerical-stability rewrites to the helper
         # body once, before _helper_order_map below triggers
         # ensure_order -> sp.diff. The factored form (e.g. (1+z)(1-z))
