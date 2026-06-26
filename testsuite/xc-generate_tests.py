@@ -8,7 +8,8 @@ import os
 import sys
 import math
 import pylibxc
-from pylibxc.example_densities import test_data
+from pylibxc import flags
+from pylibxc.example_densities import test_data, test_data_dim
 from subprocess import run, DEVNULL
 from multiprocessing import Pool
 from dataclasses import dataclass, field
@@ -80,6 +81,16 @@ def main(ctx: Context, nproc=os.cpu_count()):
         return 0
 
 
+def func_dim(func: str) -> int:
+    "Spatial dimension (1, 2 or 3) the functional is defined for."
+    f = pylibxc.LibXCFunctional(func, 1).get_flags()
+    if f & flags.XC_FLAGS_1D:
+        return 1
+    if f & flags.XC_FLAGS_2D:
+        return 2
+    return 3
+
+
 def enum_refs(ctx: Context):
     "Generate the test set from the list of functionals."
     for func in ctx.funcs:
@@ -90,7 +101,11 @@ def enum_refs(ctx: Context):
             fn_kind, component, *rest = func.split("_")
             dir = f"{fn_kind}_{component}"
 
+        # Only test each functional on systems of its own dimensionality.
+        dim = func_dim(func)
         for system in test_data:
+            if test_data_dim[system] != dim:
+                continue
             refname = f"test_{func}_{system}.py"
             yield (
                 ctx,
