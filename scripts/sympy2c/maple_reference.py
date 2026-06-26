@@ -170,6 +170,30 @@ def _included(name, seen=None):
     return seen
 
 
+def _integral_funcs(base):
+    """Numerical-integration helpers (int1/int2/fd_int0/...) and their lower
+    bounds, gathered from <base>.mpl and its includes. Each such helper has a
+    ``diff/<name>`` derivative rule -- which IS the integrand, since
+    diff(t,t)=1 -- and a ``replace: "<name>\\(" -> "xc_integrate(func, p, <LB>,``
+    rule giving the lower bound. The .mpl gives the Maple oracle no *value* for
+    these (only the diff rule), so without this they stay symbolic and evalf
+    fails. Returns {name: lower_bound_str}."""
+    out = {}
+    for nm in dict.fromkeys([base] + sorted(_included(base))):
+        try:
+            _, path = _find_mpl(nm)
+        except FileNotFoundError:
+            continue
+        txt = open(path).read()
+        diffs = set(re.findall(r"`diff/(\w+)`\s*:=", txt))
+        for m in re.finditer(
+                r'replace:\s*"(\w+)\\?\(".*?xc_integrate\(\s*\w+\s*,'
+                r'[^,]+,\s*([0-9.eE+-]+)', txt):
+            if m.group(1) in diffs:
+                out.setdefault(m.group(1), m.group(2))  # base's bound wins
+    return out
+
+
 def _maple_exe():
     exe = shutil.which("maple")
     if exe:
@@ -557,6 +581,7 @@ xc_asinh := x -> arcsinh(x):
 xc_atanh := x -> arctanh(x):
 xc_erfcx := x -> exp(x^2)*erfc(x):
 xc_x_minus_log1p := x -> x - ln(1 + x):
+xc_E1_scaled := z -> exp(z)*Ei(1, z):
 my_dilog := x -> dilog(1 - x):
 my_piecewise3 := (c,a,b) -> piecewise(c, a, b):
 my_piecewise5 := (c1,a1,c2,a2,b) -> piecewise(c1, a1, c2, a2, b):
@@ -643,6 +668,16 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
     for k, v in params.items():
         if v.lstrip().startswith("["):
             L.append(f"{k} := {v}:")
+
+    # Numerical-integration helpers (xc_integrate): the .mpl gives these only a
+    # `diff/<name>` derivative rule (consumed by codegen), with no value -- so
+    # evalf(int1(b)) stays symbolic and fprintf fails. Define them here, after
+    # the include (so the diff rule and its integrand, e.g. x1d_inter, are
+    # bound), as the numerical integral of the integrand `diff/<name>`(t,t)
+    # (= integrand(t), since diff(t,t)=1) from the replace-rule lower bound.
+    for nm, lb in _integral_funcs(base).items():
+        L.append(f"{nm} := proc(bb) local tt; "
+                 f"evalf(Int(`diff/{nm}`(tt, tt), tt = {lb} .. bb)) end proc:")
 
     # Re-assert the functional's true dimension AFTER its includes: some
     # functionals (e.g. gga_c_q2d) $include a 2D piece and toggle
