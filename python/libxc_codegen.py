@@ -49,6 +49,7 @@ from sympy2c import (  # noqa: E402
     zeta_threshold,
 )
 from helper import Helper, HelperCPrinter  # noqa: E402
+import _cse_fast  # vendored cse: memoised node-count -> identical output, faster
 
 
 # ============================================================================
@@ -2031,7 +2032,7 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     # CSE temps use a `_t` prefix to keep clear of helper names/args
     # (e.g. mGGA τ helpers take parameters `t0`/`t1`; the gga_x_wpbeh
     # family defines helpers literally named `t1` through `t10`).
-    repl, reduced = sp.cse(flat_args + list(exprs2),
+    repl, reduced = _cse_fast.cse(flat_args + list(exprs2),
                            symbols=sp.numbered_symbols("_t", start=1),
                            optimizations=[])
     n = len(flat_args)

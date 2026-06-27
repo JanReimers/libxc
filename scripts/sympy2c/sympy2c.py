@@ -22,6 +22,7 @@ from itertools import product
 
 import sympy as sp
 from sympy.printing.c import C99CodePrinter
+import _cse_fast  # vendored cse: memoised node-count -> identical output, faster
 
 
 # ---------------------------------------------------------------------------
