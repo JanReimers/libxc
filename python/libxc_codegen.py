@@ -1698,7 +1698,11 @@ def _rewrite_libm_stable_forms(expr):
             return node
         rest = sp.Add(*[a for a in arg.args if a != sp.S.One])
         return _cf_log1p(rest)
-    expr = expr.replace(lambda e: isinstance(e, sp.log), repl_log1p)
+    # Guard each rewrite with a cheap internal .has() so the per-node Python
+    # predicate walk is skipped entirely when its target head is absent
+    # (output-identical: the rewrite cannot fire without it).
+    if expr.has(sp.log):
+        expr = expr.replace(lambda e: isinstance(e, sp.log), repl_log1p)
 
     # exp(X) - 1  ->  expm1(X), and 1 - exp(X)  ->  -expm1(X).
     # Match a two-term Add whose terms are exp() and (+/-1), or
@@ -1729,7 +1733,8 @@ def _rewrite_libm_stable_forms(expr):
         if sign == sp.S.NegativeOne and unit == sp.S.One:
             return -_cf_expm1(x)
         return node
-    expr = expr.replace(lambda e: e.is_Add, repl_expm1)
+    if expr.has(sp.exp):
+        expr = expr.replace(lambda e: e.is_Add, repl_expm1)
 
     # 1 - cos(X)  ->  2*sin(X/2)**2 (haversine identity). At X -> 0
     # the original loses all bits to (1 - 1); the identity evaluates
@@ -1746,7 +1751,8 @@ def _rewrite_libm_stable_forms(expr):
             X = neg_cos[0].args[1].args[0]
             return 2 * sp.sin(X / 2) ** 2
         return node
-    expr = expr.replace(lambda e: e.is_Add, repl_haversine)
+    if expr.has(sp.cos):
+        expr = expr.replace(lambda e: e.is_Add, repl_haversine)
 
     # sqrt(X^2 + Y^2)  ->  hypot(X, Y). Only the two-term case --
     # libm has no n-ary hypot, and 3+ argument hypot has its own
@@ -2026,6 +2032,7 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     # DiracDelta function.
     exprs = [e.replace(lambda x: isinstance(x, sp.DiracDelta),
                        lambda x: sp.S.Zero)
+             if e.has(sp.DiracDelta) else e
              for e in exprs]
     calls, exprs2 = _consolidate_helpers(exprs, kmap)
     flat_args = [a for (_, _, args) in calls for a in args]
