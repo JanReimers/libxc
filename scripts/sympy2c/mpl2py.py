@@ -285,7 +285,7 @@ def _split_maple_statements(buf):
       i += 2
       in_comment = True
       continue
-    if buf[i] == ":" and buf[i:i + 2] != ":=":
+    if buf[i] == ";" or (buf[i] == ":" and buf[i:i + 2] != ":="):
       parts.append(cur)
       cur = ""
       i += 1

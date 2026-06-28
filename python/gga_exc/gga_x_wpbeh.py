@@ -201,7 +201,8 @@ def wpbeh_EG_orig(s):
 
 @helper
 def wpbeh_EG_poly(s):
-    return maple_eval(sum((coeff(convert(maple_eval(maple_series(to_elementary(wpbeh_EG_orig(st)), st, Integer(0), Integer(24)), csgn, Integer(1)), polynom), st, k)*st**k) for k in range(Integer(0), (Integer(22)) + Integer(1))), st, s)
+    P = convert(maple_eval(maple_series(to_elementary(wpbeh_EG_orig(st)), st, Integer(0), Integer(24)), csgn, Integer(1)), polynom)
+    return maple_eval(sum((coeff(P, st, k)*st**k) for k in range(Integer(0), (Integer(22)) + Integer(1))), st, s)
 
 # Clamp each branch's argument so the exact form is never evaluated
 
