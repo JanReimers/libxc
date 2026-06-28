@@ -268,7 +268,12 @@ class DAG:
                 val[i] = math.copysign(1.0, val[self.l[i]])
             elif o == "xc_erfcx":
                 x = val[self.l[i]]                       # e^(x^2) erfc(x)
-                val[i] = math.exp(x * x) * math.erfc(x)
+                if x > 26.0:        # exp(x^2) overflows; use asymptotic series
+                    ix2 = 1.0 / (x * x)
+                    val[i] = (1.0 / (x * math.sqrt(math.pi))) * (
+                        1 - 0.5 * ix2 + 0.75 * ix2 ** 2 - 1.875 * ix2 ** 3)
+                else:
+                    val[i] = math.exp(x * x) * math.erfc(x)
             elif o in ("xc_bessel_I0", "xc_bessel_I1"):
                 import mpmath
                 val[i] = float(mpmath.besseli(0 if o.endswith("I0") else 1,
