@@ -459,6 +459,19 @@ def jet_powc(d, U, p, idx):
     p = sp.sympify(p)
     n = len(idx[0])
     z = (0,) * n
+    # Non-negative integer powers are smooth everywhere (in particular at u=0,
+    # e.g. w=0 when omega=0 in screened functionals); build them by repeated
+    # multiplication so the jet never divides by u0 (the recurrence below is
+    # u*D_i w = p*(D_i u)*w, which is 0/0 at u0=0). This keeps u**k well-defined
+    # at u=0 instead of leaking NaN into derivatives.
+    if p.is_integer and p >= 0:
+        k = int(p)
+        if k == 0:
+            return jet_const(d, 1, n)
+        W = U
+        for _ in range(k - 1):
+            W = jet_mul(d, W, U, idx)
+        return W
     u0 = U.get(z)
     W = Jet(d)
     W.put(z, d.powc(u0, p))
