@@ -171,14 +171,18 @@ def _funcs_for(expr):
     if "my_piecewise3" in heads:
         funcs[heads["my_piecewise3"]] = (
             lambda d, e, s, idx, m, rec:
-            AE.jet_piecewise3(d, e.args[0], rec(e.args[1]), rec(e.args[2]), idx))
+            AE.jet_piecewise3(
+                d, AE.lower_condition(d, e.args[0], s, funcs),
+                rec(e.args[1]), rec(e.args[2]), idx))
     if "my_piecewise5" in heads:
         # t1 if c1 else (t2 if c2 else e) -- nested selects.
         funcs[heads["my_piecewise5"]] = (
             lambda d, e, s, idx, m, rec:
             AE.jet_piecewise3(
-                d, e.args[0], rec(e.args[1]),
-                AE.jet_piecewise3(d, e.args[2], rec(e.args[3]), rec(e.args[4]), idx),
+                d, AE.lower_condition(d, e.args[0], s, funcs), rec(e.args[1]),
+                AE.jet_piecewise3(
+                    d, AE.lower_condition(d, e.args[2], s, funcs),
+                    rec(e.args[3]), rec(e.args[4]), idx),
                 idx))
     for nm, rule in (("xc_expm1", AE.jet_expm1), ("xc_log1p", AE.jet_log1p),
                      ("xc_asinh", AE.jet_asinh), ("xc_atanh", AE.jet_atanh),

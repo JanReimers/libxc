@@ -43,6 +43,10 @@ class DAG:
         self.op, self.l, self.r, self.k = [], [], [], []
         self._hc = {}
         self._leaves = {}
+        # Frozen piecewise conditions are not differentiated, but their value
+        # expressions should still share the arithmetic DAG used by branches.
+        self._condition_cache = {}
+        self._condition_value_memo = {}
         self.ZERO = self.const(sp.Integer(0))
         self.ONE = self.const(sp.Integer(1))
 
@@ -166,8 +170,12 @@ class DAG:
         return 0.5 * (a + b)
 
     def select(self, cond, a, b):
-        """Frozen-condition branch select: cond is a SymPy Boolean carried
-        through unchanged (mirrors my_piecewise3's termwise derivative rule)."""
+        """Frozen-condition branch select.
+
+        ``cond`` is normally a compact lowered condition tree, but a raw SymPy
+        Boolean remains accepted for generic callers and backwards-compatible
+        self-tests.  Conditions are never differentiated.
+        """
         if a == b:
             return a
         return self._node("select", a, b, k=cond)
@@ -179,7 +187,7 @@ class DAG:
         val = [0.0] * len(self.op)
         for i, o in enumerate(self.op):
             if o == "select":
-                val[i] = (val[self.l[i]] if bool(self.k[i].subs(cond_env))
+                val[i] = (val[self.l[i]] if _eval_condition(self.k[i], val, cond_env)
                           else val[self.r[i]])
             elif o == "const":
                 e = self.k[i]
@@ -909,6 +917,100 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
     return J
 
 
+
+
+_REL_OPS = {
+    sp.StrictLessThan: "<",
+    sp.LessThan: "<=",
+    sp.StrictGreaterThan: ">",
+    sp.GreaterThan: ">=",
+    sp.Equality: "==",
+    sp.Unequality: "!=",
+}
+
+
+def lower_condition(dag, cond, syms, funcs=None):
+    """Lower a frozen Boolean condition to a compact tree over DAG nodes.
+
+    Piecewise predicates are intentionally not differentiated.  However, if
+    their arithmetic is retained as an opaque SymPy expression, it bypasses
+    DAG CSE and can be emitted repeatedly as enormous C conditions.  This
+    lowers only zero-order values, with a separate memo, and preserves the
+    original Boolean / short-circuit structure.
+    """
+    cached = dag._condition_cache.get(cond)
+    if cached is not None:
+        return cached
+
+    zero = (0,) * len(syms)
+
+    def value_node(expr):
+        return to_jet(dag, expr, syms, [zero], dag._condition_value_memo,
+                      funcs).get(zero)
+
+    if cond is sp.true or cond is True:
+        out = ("const", True)
+    elif cond is sp.false or cond is False:
+        out = ("const", False)
+    elif type(cond) in _REL_OPS:
+        out = ("rel", _REL_OPS[type(cond)],
+               value_node(cond.lhs), value_node(cond.rhs))
+    elif cond.func is sp.And:
+        out = ("and", tuple(lower_condition(dag, a, syms, funcs)
+                             for a in cond.args))
+    elif cond.func is sp.Or:
+        out = ("or", tuple(lower_condition(dag, a, syms, funcs)
+                            for a in cond.args))
+    elif cond.func is sp.Not:
+        out = ("not", lower_condition(dag, cond.args[0], syms, funcs))
+    else:
+        # Preserve uncommon Boolean constructs verbatim rather than guessing at
+        # their evaluation semantics.  They simply do not benefit from DAG CSE.
+        out = ("raw", cond)
+
+    dag._condition_cache[cond] = out
+    return out
+
+
+def _condition_nodes(cond):
+    """Return arithmetic DAG nodes referenced by a lowered condition tree."""
+    if not isinstance(cond, tuple):
+        return ()
+    tag = cond[0]
+    if tag == "rel":
+        return (cond[2], cond[3])
+    if tag in ("and", "or"):
+        return tuple(n for child in cond[1] for n in _condition_nodes(child))
+    if tag == "not":
+        return _condition_nodes(cond[1])
+    return ()
+
+
+def _eval_condition(cond, values, env):
+    """Evaluate either a lowered condition tree or a legacy SymPy Boolean."""
+    if not isinstance(cond, tuple):
+        return bool(cond.subs(env))
+
+    tag = cond[0]
+    if tag == "const":
+        return cond[1]
+    if tag == "rel":
+        a, b = values[cond[2]], values[cond[3]]
+        return {
+            "<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b,
+            "==": a == b, "!=": a != b,
+        }[cond[1]]
+    if tag == "and":
+        return all(_eval_condition(child, values, env) for child in cond[1])
+    if tag == "or":
+        return any(_eval_condition(child, values, env) for child in cond[1])
+    if tag == "not":
+        return not _eval_condition(cond[1], values, env)
+    if tag == "raw":
+        return bool(cond[1].subs(env))
+    raise ValueError(f"unknown condition tag {tag}")
+
+
 def derivatives(expr, syms, order):
     """Return (dag, jet, idx): the DAG and the jet of every mixed partial of
     `expr` in `syms` up to total `order`. The partial D^alpha = alpha! * a[alpha]."""
@@ -936,11 +1038,14 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
 
 
 def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
-    """Emit straight-line C for `outputs` (list of (lhs_string, node_id)).
+    """Emit straight-line C for ``outputs`` (list of ``(lhs, node_id)``).
 
-    leaf_names maps a leaf's SymPy symbol to its C expression; ccode prints a
-    constant SymPy value to C (defaults to sympy.ccode, e.g. params -> their
-    symbol name). Returns the C body (declarations + assignments)."""
+    The arithmetic DAG already performs CSE.  A node is normally materialised
+    when it has multiple uses; additionally, sufficiently large single-use
+    subexpressions are materialised to keep compiler-facing C expressions
+    bounded.  Lowered Piecewise conditions contribute their arithmetic nodes
+    to the same reachability and sharing analysis.
+    """
     ccode = ccode or sp.ccode
     needed = set()
     stack = [nid for _, nid in outputs]
@@ -953,82 +1058,172 @@ def emit_c(dag, leaf_names, outputs, ccode=None, prefix="t"):
             stack.append(dag.l[i])
         if dag.r[i] >= 0:
             stack.append(dag.r[i])
+        if dag.op[i] == "select":
+            stack.extend(_condition_nodes(dag.k[i]))
 
-    # Reference count over the needed sub-DAG (child edges + output uses), to
-    # decide which nodes earn a named temp. A node used exactly once is inlined
-    # into its single consumer -- same computation (each value still computed
-    # once, since a single use cannot duplicate it), far fewer lines. Only
-    # multiply-used nodes are materialised, which is what an ordinary CSE
-    # emitter (and Maple's codegen) does; it cut the AD output 3-19x closer to
-    # Maple with no change to the arithmetic or its FP-stable structure.
+    # Reference count over the needed sub-DAG (child edges + output uses).
     internal = lambda j: dag.op[j] not in ("const", "leaf")
-    # Small integer/root powers expand to multiplication/sqrt/division, which is
-    # faster than pow() (~20-50x), smaller, and more accurate (one rounding vs
-    # pow's exp(p*log) error). The expansions that reference the base more than
-    # once (x*x, x*x*x, 1/(x*x)) must not duplicate an inlined base, so count
-    # those extra uses here -- it forces the base to be materialised (>=2 refs).
+    # Small integer/root powers expand to multiplication/sqrt/division, which
+    # references the base more than once.  Count those extra uses so an inlined
+    # base cannot accidentally be duplicated in emitted C.
     _POW_MUL = {sp.Integer(2): 2, sp.Integer(3): 3, sp.Integer(-2): 2}
 
     refcnt = {i: 0 for i in needed}
     for i in needed:
-        for c in (dag.l[i], dag.r[i]):
-            if c >= 0 and c in needed and internal(c):
-                refcnt[c] += 1
+        children = [dag.l[i], dag.r[i]]
+        if dag.op[i] == "select":
+            children.extend(_condition_nodes(dag.k[i]))
+        for child in children:
+            if child >= 0 and child in needed and internal(child):
+                refcnt[child] += 1
     for i in needed:
         if dag.op[i] == "powc" and dag.k[i] in _POW_MUL:
-            b = dag.l[i]
-            if b in refcnt and internal(b):
-                refcnt[b] += _POW_MUL[dag.k[i]] - 1
+            base = dag.l[i]
+            if base in refcnt and internal(base):
+                refcnt[base] += _POW_MUL[dag.k[i]] - 1
     for _, nid in outputs:
         if nid in needed and internal(nid):
             refcnt[nid] += 1
-    materialised = {i for i in needed if internal(i) and refcnt[i] >= 2}
+
+    # Estimate the fully inlined C size in one topological pass.  Exact values
+    # above the cap are not needed, so saturation keeps the pass linear.
+    _MAX_INLINE_C_EXPR_CHARS = 8192
+    _SIZE_CAP = _MAX_INLINE_C_EXPR_CHARS + 1
+
+    def cap(n):
+        return min(n, _SIZE_CAP)
+
+    def condition_size(cond):
+        if not isinstance(cond, tuple):
+            return cap(len(ccode(cond)))
+        tag = cond[0]
+        if tag == "const":
+            return 1
+        if tag == "rel":
+            return cap(inline_size[cond[2]] + len(cond[1]) +
+                       inline_size[cond[3]] + 2)
+        if tag in ("and", "or"):
+            return cap(sum(condition_size(child) for child in cond[1]) +
+                       4 * max(len(cond[1]) - 1, 0) + 2)
+        if tag == "not":
+            return cap(3 + condition_size(cond[1]))
+        if tag == "raw":
+            return cap(len(ccode(cond[1])))
+        raise ValueError(f"unknown condition tag {tag}")
+
+    inline_size = {}
+    for i in range(dag.size()):
+        if i not in needed:
+            continue
+        op = dag.op[i]
+        if op == "const":
+            inline_size[i] = cap(len(ccode(dag.k[i])) + 2)
+        elif op == "leaf":
+            inline_size[i] = cap(len(leaf_names[dag.k[i]]))
+        elif op in ("add", "mul", "div"):
+            inline_size[i] = cap(inline_size[dag.l[i]] + 3 +
+                                 inline_size[dag.r[i]])
+        elif op == "cmul":
+            inline_size[i] = cap(len(ccode(dag.k[i])) + 7 +
+                                 inline_size[dag.l[i]])
+        elif op == "powc":
+            p = dag.k[i]
+            base = inline_size[dag.l[i]]
+            if p == sp.Integer(-1):
+                inline_size[i] = cap(6 + base)
+            elif p == sp.Integer(2):
+                inline_size[i] = cap(3 + 2 * base)
+            elif p == sp.Integer(3):
+                inline_size[i] = cap(6 + 3 * base)
+            elif p == sp.Integer(-2):
+                inline_size[i] = cap(10 + 2 * base)
+            elif p in (sp.Rational(1, 2), sp.Rational(-1, 2)):
+                inline_size[i] = cap(10 + base)
+            else:
+                inline_size[i] = cap(6 + base + len(ccode(p)))
+        elif op in _C_UNARY:
+            inline_size[i] = cap(len(_C_UNARY[op]) + 2 +
+                                 inline_size[dag.l[i]])
+        elif op == "atan2":
+            inline_size[i] = cap(9 + inline_size[dag.l[i]] +
+                                 inline_size[dag.r[i]])
+        elif op == "sign":
+            inline_size[i] = cap(16 + inline_size[dag.l[i]])
+        elif op == "select":
+            inline_size[i] = cap(condition_size(dag.k[i]) + 10 +
+                                 inline_size[dag.l[i]] + inline_size[dag.r[i]])
+        else:
+            raise ValueError(f"emit: unknown op {op}")
+
+    materialised = {
+        i for i in needed
+        if internal(i) and
+        (refcnt[i] >= 2 or inline_size[i] > _MAX_INLINE_C_EXPR_CHARS)
+    }
+
+    def condition_ref(cond):
+        if not isinstance(cond, tuple):
+            return ccode(cond)
+        tag = cond[0]
+        if tag == "const":
+            return "1" if cond[1] else "0"
+        if tag == "rel":
+            return f"{ref(cond[2])} {cond[1]} {ref(cond[3])}"
+        if tag == "and":
+            return "(" + " && ".join(condition_ref(child) for child in cond[1]) + ")"
+        if tag == "or":
+            return "(" + " || ".join(condition_ref(child) for child in cond[1]) + ")"
+        if tag == "not":
+            return f"!({condition_ref(cond[1])})"
+        if tag == "raw":
+            return ccode(cond[1])
+        raise ValueError(f"unknown condition tag {tag}")
 
     def rhs_of(i):
-        o = dag.op[i]
-        if o == "add":
+        op = dag.op[i]
+        if op == "add":
             return f"{ref(dag.l[i])} + {ref(dag.r[i])}"
-        if o == "mul":
+        if op == "mul":
             return f"{ref(dag.l[i])} * {ref(dag.r[i])}"
-        if o == "div":
+        if op == "div":
             return f"{ref(dag.l[i])} / {ref(dag.r[i])}"
-        if o == "cmul":
+        if op == "cmul":
             return f"({ccode(dag.k[i])}) * {ref(dag.l[i])}"
-        if o == "powc":
+        if op == "powc":
             p = dag.k[i]
-            rb = ref(dag.l[i])
+            base = ref(dag.l[i])
             if p == sp.Integer(-1):
-                return f"1.0 / {rb}"
+                return f"1.0 / {base}"
             if p == sp.Integer(2):
-                return f"{rb} * {rb}"
+                return f"{base} * {base}"
             if p == sp.Integer(3):
-                return f"{rb} * {rb} * {rb}"
+                return f"{base} * {base} * {base}"
             if p == sp.Integer(-2):
-                return f"1.0 / ({rb} * {rb})"
+                return f"1.0 / ({base} * {base})"
             if p == sp.Rational(1, 2):
-                return f"sqrt({rb})"
+                return f"sqrt({base})"
             if p == sp.Rational(-1, 2):
-                return f"1.0 / sqrt({rb})"
-            return f"pow({rb}, {ccode(p)})"
-        if o in _C_UNARY:
-            return f"{_C_UNARY[o]}({ref(dag.l[i])})"
-        if o == "atan2":
+                return f"1.0 / sqrt({base})"
+            return f"pow({base}, {ccode(p)})"
+        if op in _C_UNARY:
+            return f"{_C_UNARY[op]}({ref(dag.l[i])})"
+        if op == "atan2":
             return f"atan2({ref(dag.l[i])}, {ref(dag.r[i])})"
-        if o == "sign":
+        if op == "sign":
             return f"copysign(1.0, {ref(dag.l[i])})"
-        if o == "select":
-            return f"(({ccode(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
-        raise ValueError(f"emit: unknown op {o}")
+        if op == "select":
+            return f"(({condition_ref(dag.k[i])}) ? {ref(dag.l[i])} : {ref(dag.r[i])})"
+        raise ValueError(f"emit: unknown op {op}")
 
     def ref(i):
-        o = dag.op[i]
-        if o == "const":
+        op = dag.op[i]
+        if op == "const":
             return f"({ccode(dag.k[i])})"
-        if o == "leaf":
+        if op == "leaf":
             return leaf_names[dag.k[i]]
         if i in materialised:
             return f"{prefix}{i}"
-        return f"({rhs_of(i)})"               # single-use: inline
+        return f"({rhs_of(i)})"
 
     lines = []
     for i in range(dag.size()):
