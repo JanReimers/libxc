@@ -53,15 +53,29 @@ def tpss_C0(cc, z, xt, xs0, xs1):
 def tpss_aux(z, xt, ts0, ts1):
     return m_min(xt**Integer(2)/(Integer(8)*t_total(z, ts0, ts1)), Integer(1))
 
+# Max of two GGA-correlation values, taking the two RESULTS as scalar params.
+
+# Keeping the f_gga > f_gga comparison on va/vb inside this helper (rather than
+
+# as a kernel piecewise condition over two large inlined f_gga bodies) avoids
+
+# inlining f_gga into a condition -- which otherwise explodes simplify_conditions'
+
+# cancel (987 -> 1.17M ops) and bloats the generated C.
+
+@helper
+def tpss_fmax(va, vb):
+    return m_max(va, vb)
+
 # n_sigma/n \epsilon^sigma in Equation 25
 
 @helper
 def tpss_par_s0(f_gga, rs, z, xt, xs0, xs1):
-    return m_max(f_gga(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1), xs0, xs0, Integer(0)), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) + z)/Integer(2)
+    return tpss_fmax(f_gga(rs*(Integer(2)/(Integer(1) + z))**(Integer(1)/Integer(3)),  Integer(1), xs0, xs0, Integer(0)), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) + z)/Integer(2)
 
 @helper
 def tpss_par_s1(f_gga, rs, z, xt, xs0, xs1):
-    return m_max(f_gga(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)), -Integer(1), xs1, Integer(0), xs1), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) - z)/Integer(2)
+    return tpss_fmax(f_gga(rs*(Integer(2)/(Integer(1) - z))**(Integer(1)/Integer(3)), -Integer(1), xs1, Integer(0), xs1), f_gga(rs, z, xt, xs0, xs1))*(Integer(1) - z)/Integer(2)
 
 # Second line of Equation 25
 
