@@ -309,6 +309,18 @@ GPU_FUNCTION static inline double expint_Ei(const double x)         { return -xc
 GPU_FUNCTION static inline double expint_Ei_scaled(const double x)  { return -xc_expint_e1_impl(-x, 1); }
 
 GPU_FUNCTION double xc_erfcx(double x);
+/* erfcx(z) and derivatives 0..n (cancellation-free); xc_erfcx_dk = the k-th */
+GPU_FUNCTION void xc_erfcx_jet(double z, int n, double *out);
+GPU_FUNCTION double xc_erfcx_d1(double z);
+GPU_FUNCTION double xc_erfcx_d2(double z);
+GPU_FUNCTION double xc_erfcx_d3(double z);
+GPU_FUNCTION double xc_erfcx_d4(double z);
+/* e^z E_1(z) and derivatives 0..n (cancellation-free); xc_E1_scaled_dk = k-th */
+GPU_FUNCTION void xc_E1_scaled_jet(double z, int n, double *out);
+GPU_FUNCTION double xc_E1_scaled_d1(double z);
+GPU_FUNCTION double xc_E1_scaled_d2(double z);
+GPU_FUNCTION double xc_E1_scaled_d3(double z);
+GPU_FUNCTION double xc_E1_scaled_d4(double z);
 
 /* integration */
 typedef void integr_fn(double *x, int n, void *ex);

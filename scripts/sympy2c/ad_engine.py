@@ -264,6 +264,10 @@ class DAG:
                     for k in range(40, 0, -1):
                         cf = k / (1 + k / (x + cf))
                     val[i] = 1.0 / (x + cf)
+            elif o in ("xc_E1_scaled_d1", "xc_E1_scaled_d2",
+                       "xc_E1_scaled_d3", "xc_E1_scaled_d4"):
+                k = int(o[-1])
+                val[i] = _e1_scaled_jet(val[self.l[i]], k)[k]
             elif o == "sign":
                 val[i] = math.copysign(1.0, val[self.l[i]])
             elif o == "xc_erfcx":
@@ -274,6 +278,10 @@ class DAG:
                         1 - 0.5 * ix2 + 0.75 * ix2 ** 2 - 1.875 * ix2 ** 3)
                 else:
                     val[i] = math.exp(x * x) * math.erfc(x)
+            elif o in ("xc_erfcx_d1", "xc_erfcx_d2", "xc_erfcx_d3",
+                       "xc_erfcx_d4"):
+                k = int(o[-1])
+                val[i] = _erfcx_jet(val[self.l[i]], k)[k]
             elif o in ("xc_bessel_I0", "xc_bessel_I1"):
                 import mpmath
                 val[i] = float(mpmath.besseli(0 if o.endswith("I0") else 1,
@@ -767,14 +775,117 @@ def _erfcx_phi(d, W, Q, idx):
                    jet_const(d, -2 / sp.sqrt(sp.pi), n), idx)
 
 
+def jet_compose(d, derivs, U, idx):
+    """w = f(u), given the derivative VALUES f^(k)(u0) as DAG nodes derivs[0..N]
+    (produced by a numerically stable C jet-helper) rather than an inline,
+    cancellation-prone recurrence. Substitutes u's centred jet into f's Taylor
+    series: w = sum_k derivs[k]/k! * (u - u0)^k. Each (u-u0)^k has order >= k so
+    the sum is finite. This is the Faa-di-Bruno composition used by the Q3
+    special-function helpers (erfcx, E1_scaled, dilog, Becke-Roussel, LambertW)."""
+    import math
+    n = len(idx[0])
+    z = (0,) * n
+    maxord = max(sum(a) for a in idx)
+    Uc = Jet(d)                       # centred inner jet: u - u0
+    for a in idx:
+        Uc.put(a, d.ZERO if sum(a) == 0 else U.get(a))
+    W = Jet(d)
+    for a in idx:
+        W.put(a, d.ZERO)
+    W.put(z, derivs[0])
+    Upow = None                       # (u - u0)^k
+    for k in range(1, maxord + 1):
+        Upow = Uc if k == 1 else jet_mul(d, Upow, Uc, idx)
+        coef = d.cmul(Fraction(1, math.factorial(k)), derivs[k])
+        for a in idx:
+            if sum(a) < k:
+                continue
+            W.put(a, d.add(W.get(a), d.mul(coef, Upow.get(a))))
+    return W
+
+
 # value-op name -> phi builder, for implicit/self-referential-derivative jets.
 _IMPLICIT_JETS = {
     "br89_x": _br_phi_builder(_BR_SPECS["br89_x"]),
     "mbrxc_x": _br_phi_builder(_BR_SPECS["mbrxc_x"]),
     "LambertW": _lambertw_phi,
-    "xc_E1_scaled": _e1_scaled_phi,
-    "xc_erfcx": _erfcx_phi,
 }
+
+# Special functions emitted as stable C jet-helpers (Q3): the value op plus
+# xc_<name>_d1..dN cancellation-free derivative ops, composed with the inner
+# jet via jet_compose -- replaces the inline, cancellation-prone recurrence.
+_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled"}
+
+
+def _erfcx_jet(z, n):
+    """erfcx(z) and derivatives 0..n, numerically stable: asymptotic series for
+    z > 8 (where the recurrence 2z*erfcx - 2/sqrt(pi) cancels), the recurrence
+    from an accurate erfcx(z) below. Mirrors the emitted C xc_erfcx_jet."""
+    out = [0.0] * (n + 1)
+    if z > 8.0:
+        s = math.sqrt(math.pi)
+        for k in range(n + 1):
+            ssum, am = 0.0, 1.0
+            for m in range(12):
+                coef = am
+                for j in range(1, k + 1):
+                    coef *= (2 * m + j)
+                if k & 1:
+                    coef = -coef
+                ssum += coef / z ** (2 * m + 1 + k)
+                am *= -(2 * m + 1) / 2.0
+            out[k] = ssum / s
+    else:
+        out[0] = math.exp(z * z) * math.erfc(z)
+        if n >= 1:
+            out[1] = 2.0 * z * out[0] - 2.0 / math.sqrt(math.pi)
+        for k in range(1, n):
+            out[k + 1] = 2.0 * z * out[k] + 2.0 * k * out[k - 1]
+    return out
+
+
+def _e1_scaled_val(z):
+    """e^z E_1(z): series for z < 1, continued fraction otherwise (mirrors the
+    DAG eval and the C xc_expint_e1_impl)."""
+    if z < 1.0:
+        s, t, k = 0.0, 1.0, 1
+        while k < 60:
+            t *= -z / k
+            s += t / k
+            k += 1
+        return math.exp(z) * (-0.5772156649015329 - math.log(z) - s)
+    cf = 0.0
+    for k in range(40, 0, -1):
+        cf = k / (1 + k / (z + cf))
+    return 1.0 / (z + cf)
+
+
+def _e1_scaled_jet(z, n):
+    """e^z E_1(z) and derivatives 0..n, stable: optimal-truncation asymptotic
+    for z > 18 (where the E1_scaled - 1/z recurrence cancels), the recurrence
+    E1s^(k) = E1s^(k-1) + (-1)^k (k-1)!/z^k from an accurate value below.
+    Mirrors the emitted C xc_E1_scaled_jet."""
+    out = [0.0] * (n + 1)
+    if z > 18.0:
+        for k in range(n + 1):
+            ssum, prev, num = 0.0, float("inf"), float(math.factorial(k))
+            for m in range(60):
+                term = num / z ** (m + 1 + k)
+                if m & 1:
+                    term = -term
+                if abs(term) > prev:
+                    break
+                ssum += term
+                prev = abs(term)
+                num *= (m + k + 1)
+            out[k] = -ssum if (k & 1) else ssum
+    else:
+        out[0] = _e1_scaled_val(z)
+        fk = 1.0
+        for k in range(1, n + 1):
+            out[k] = out[k - 1] + (-1.0 if (k & 1) else 1.0) * fk / z ** k
+            fk *= k
+    return out
 
 
 def jet_besselI(d, U, idx, order):
@@ -920,6 +1031,17 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
         J = jet_besselI(d, recur(expr.args[1]), idx, int(expr.args[0]))
     elif expr.func in _UNARY_JETS:
         J = _UNARY_JETS[expr.func](d, recur(expr.args[0]), idx)
+    elif getattr(expr.func, "__name__", None) in _COMPOSE_JETS:
+        # Q3: stable C jet-helper composition -- f(g)'s jet from f's
+        # cancellation-free derivative values (value op + xc_<name>_dk) and g's
+        # jet, instead of the inline cancelling recurrence (jet_implicit).
+        nm = expr.func.__name__
+        Q = recur(expr.args[0])
+        Q0 = Q.get((0,) * len(idx[0]))
+        maxord = max(sum(a) for a in idx)
+        derivs = [d.unary(nm, Q0)] + [
+            d.unary("%s_d%d" % (nm, k), Q0) for k in range(1, maxord + 1)]
+        J = jet_compose(d, derivs, Q, idx)
     elif getattr(expr.func, "__name__", None) in _IMPLICIT_JETS:
         # value-dependent-derivative jets matched by name: the Becke-Roussel
         # inverses (br89_x, mbrxc_x, per-module Function subclasses), LambertW,
@@ -1051,7 +1173,13 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
             "mbrxc_x": "xc_mgga_x_mbrxc_get_x",
             "my_dilog": "xc_dilogarithm",
             "LambertW": "LambertW", "xc_E1_scaled": "xc_E1_scaled",
+            "xc_E1_scaled_d1": "xc_E1_scaled_d1",
+            "xc_E1_scaled_d2": "xc_E1_scaled_d2",
+            "xc_E1_scaled_d3": "xc_E1_scaled_d3",
+            "xc_E1_scaled_d4": "xc_E1_scaled_d4",
             "xc_erfcx": "xc_erfcx",
+            "xc_erfcx_d1": "xc_erfcx_d1", "xc_erfcx_d2": "xc_erfcx_d2",
+            "xc_erfcx_d3": "xc_erfcx_d3", "xc_erfcx_d4": "xc_erfcx_d4",
             "xc_bessel_I0": "xc_bessel_I0", "xc_bessel_I1": "xc_bessel_I1"}
 
 
