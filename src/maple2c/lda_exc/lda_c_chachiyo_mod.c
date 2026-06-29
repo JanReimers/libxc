@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_c_chachiyo_mod.py via
-  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_c_chachiyo_mod
 */
@@ -405,8 +405,7 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
 
   const double zk = _hc0[0] - 0.6e1*(-_hc0[0] + _hc1[0])*xc_expm1((0.2e1 / 0.3e1)*xc_log1p(0));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
+  out->zk[ip*p->dim.zk + 0] += zk;
 }
 #endif
 
@@ -433,10 +432,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double zk = _t4;
   const double dF_dna = _t4 + na*(-_t3*(-_hc1[1]*_t5 + _t6) - _t6);
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
 }
 #endif
 
@@ -475,12 +472,9 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double dF_dna = _t7 + na*(-_t11 - _t12*_t6);
   const double d2F_dna2 = -0.1e1 / 0.3e1*_t10*_t8 - 0.12e2*_t12*_t5 + na*(_t17 - _t6*((0.2e1 / 0.9e1)*_hc1[1]*_t1*_t13*_t2 + (0.1e1 / 0.36e2)*_hc1[2]*_t14*_t15*_t16 - _t17));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
 }
 #endif
 
@@ -528,14 +522,10 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double d2F_dna2 = -0.1e1 / 0.3e1*_t10*_t8 - 0.12e2*_t13*_t5 + na*(_t20 - _t21*_t6);
   const double d3F_dna3 = (0.2e1 / 0.3e1)*_t10*_t14 + (0.1e1 / 0.12e2)*_t17*_t19 - 0.18e2*_t21*_t5 + na*(-_t25 - _t6*(-_hc1[2]*_t18*_t24 - _hc1[3]*_t22 - _t12*_t23 + _t25));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 }
 #endif
 
@@ -596,16 +586,11 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double d3F_dna3 = (0.2e1 / 0.3e1)*_t10*_t14 + (0.1e1 / 0.12e2)*_t17*_t19 - 0.18e2*_t21*_t5 + na*(-_t30 - _t31*_t6);
   const double d4F_dna4 = -0.56e2 / 0.27e2*_t10*_t25 - 0.4e1 / 0.9e1*_t19*_t27 - 0.1e1 / 0.9e1*_t23*_t29 - 0.24e2*_t31*_t5 + na*(_t37 - _t6*((0.140e3 / 0.81e2)*_hc1[1]*_t1*_t2*_t33 + (0.40e2 / 0.81e2)*_hc1[2]*_t15*_t16*_t34 + (0.2e1 / 0.9e1)*_hc1[3]*_t22*_t32 + (0.1e1 / 0.216e3)*_hc1[4]*_t1*_t35*_t36 - _t37));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
 }
 #endif
 
@@ -640,8 +625,7 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
 
   const double zk = _hc0[0] + (-_hc0[0] + _hc1[0])*(-my_piecewise3(_t12, _t8, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t11 > 0, -_t9, _t10)))) - my_piecewise3(_t6, _t8, xc_expm1((0.2e1 / 0.3e1)*xc_log1p(my_piecewise3(_t5 > 0, _t9, _t10)))))*((_t14 * _t14) + _t14 + 0.1e1);
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
+  out->zk[ip*p->dim.zk + 0] += zk;
 }
 #endif
 
@@ -711,12 +695,9 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double dF_dna = _t1*(_t30*(-my_piecewise3(_t17, 0, _t35*my_piecewise3(_t18, _t33, 0)) - my_piecewise3(_t7, 0, _t34*my_piecewise3(_t10, -_t33, 0))) + _t41*(_t28*(_t38 + _t40) + (0.1e1 / 0.2e1)*_t38 + (0.1e1 / 0.2e1)*_t40) + _t44) + _t31;
   const double dF_dnb = _t1*(_t30*(-my_piecewise3(_t17, 0, _t35*my_piecewise3(_t18, _t45, 0)) - my_piecewise3(_t7, 0, _t34*my_piecewise3(_t10, -_t45, 0))) + _t41*(_t28*(_t46 + _t47) + (0.1e1 / 0.2e1)*_t46 + (0.1e1 / 0.2e1)*_t47) + _t44) + _t31;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
 }
 #endif
 
@@ -861,18 +842,12 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d2F_dna_dnb = _t1*(_t101 + _t103 + _t108 + _t110*_t66 + _t115 + _t116 + _t32*(-my_piecewise3(_t19, 0, -_t52*_t71*_t90 + _t72*my_piecewise3(_t20, -_t88, 0)) - my_piecewise3(_t9, 0, -_t47*_t73*_t85 + _t74*my_piecewise3(_t12, _t88, 0))) + _t67*((0.1e1 / 0.2e1)*_t112 + (0.1e1 / 0.2e1)*_t114 + _t30*(_t112 + _t114) + _t64*_t81) + _t82*_t99) + _t109 + _t69 + _t84;
   const double d2F_dnb2 = _t1*(_t108 + 0.2e1*_t110*_t82 + 0.2e1*_t115 + 0.2e1*_t116 + _t32*(-my_piecewise3(_t19, 0, -(_t71 * _t71)*_t91 + _t72*my_piecewise3(_t20, -_t117, 0)) - my_piecewise3(_t9, 0, -(_t73 * _t73)*_t86 + _t74*my_piecewise3(_t12, _t117, 0))) + _t67*((0.1e1 / 0.2e1)*_t118 + (0.1e1 / 0.2e1)*_t119 + _t30*(_t118 + _t119) + _t80*_t81)) + _t109 + 0.2e1*_t76 + 0.2e1*_t83;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
 }
 #endif
 
@@ -1138,26 +1113,16 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d3F_dna_dnb2 = _t1*(_t128*_t168 + _t132*_t219 + _t134*_t218 + _t161*_t194 + _t196 + _t200 + 0.2e1*_t216 + 0.2e1*_t217 + _t220*_t83 + _t221 + _t231 + _t232 + _t32*(-my_piecewise3(_t19, 0, -_t139*_t160 + _t158*_t179*_t53 - _t213*_t225 + _t73*my_piecewise3(_t20, _t223, 0)) - my_piecewise3(_t9, 0, -_t137*_t155 + _t156*_t172*_t48 - _t212*_t224 + _t75*my_piecewise3(_t12, -_t223, 0))) + _t68*(_t147*_t230 + _t167*_t65 + (0.1e1 / 0.2e1)*_t226 + (0.1e1 / 0.2e1)*_t229 + _t30*(_t226 + _t229))) + _t100 + 0.4e1*_t151 + 0.4e1*_t152 + _t171 + _t222;
   const double d3F_dnb3 = _t1*(0.3e1*_t132*_t161 + 0.3e1*_t134*_t168 + _t209 + 0.3e1*_t216 + 0.3e1*_t217 + 0.3e1*_t231 + 0.3e1*_t232 + _t236*_t39*_t83 + _t32*(-my_piecewise3(_t19, 0, -0.2e1 / 0.3e1*_t160*_t225 + _t180*(_t72 * _t72 * _t72) + _t73*my_piecewise3(_t20, _t233, 0)) - my_piecewise3(_t9, 0, -0.2e1 / 0.3e1*_t155*_t224 + _t173*(_t74 * _t74 * _t74) + _t75*my_piecewise3(_t12, -_t233, 0))) + _t68*(_t166*_t230 + _t167*_t81 + (0.1e1 / 0.2e1)*_t234 + (0.1e1 / 0.2e1)*_t235 + _t30*(_t234 + _t235))) + _t132*_t236 + 0.6e1*_t151 + 0.6e1*_t152 + 0.3e1*_t162 + 0.3e1*_t169 + _t210;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
 }
 #endif
 
@@ -1589,35 +1554,20 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d4F_dna_dnb3 = _t1*(_t130*_t298 + 0.3e1*_t142*_t259 + _t151*_t281*_t39 + _t161*_t357*_t39 + _t230*_t291 + _t261*_t351 + _t268*_t301 + 0.3e1*_t268*_t96 + _t277*_t300 + 0.3e1*_t277*_t98 + _t281*_t379 + _t282*_t365 + _t32*(-my_piecewise3(_t19, 0, -_t115*_t289*_t52 + (0.8e1 / 0.9e1)*_t140*_t159*_t206*_t55 - _t140*_t290 + (0.8e1 / 0.9e1)*_t160*_t206*_t52*_t55*_t74 - _t208*_t266*_t74 - _t288*_t309*_t52 + (0.2e1 / 0.3e1)*_t54*_t55*my_piecewise3(_t20, -_t384, 0)) - my_piecewise3(_t9, 0, -_t104*_t285*_t46 + (0.8e1 / 0.9e1)*_t138*_t158*_t196*_t49 - _t138*_t287 + (0.8e1 / 0.9e1)*_t157*_t196*_t46*_t49*_t75 - _t202*_t264*_t75 - _t286*_t303*_t46 + (0.2e1 / 0.3e1)*_t48*_t49*my_piecewise3(_t12, _t384, 0))) + _t325 + _t329 + 0.3e1*_t348 + 0.3e1*_t349 + _t364 + 0.3e1*_t372 + 0.3e1*_t373 + 0.3e1*_t378 + _t391 + _t392 + 0.3e1*_t393 + 0.3e1*_t394 + _t70*(_t149*_t389 + _t274*_t390 + _t297*_t67 + _t30*(_t386 + _t388) + (0.1e1 / 0.2e1)*_t386 + (0.1e1 / 0.2e1)*_t388)) + _t134*_t365 + _t136*_t358 + _t180 + 0.9e1*_t251 + 0.9e1*_t252 + 0.3e1*_t260 + 0.3e1*_t262 + 0.3e1*_t269 + 0.3e1*_t278 + 0.6e1*_t279 + 0.6e1*_t280 + _t302 + _t367 + 0.12e2*_t383;
   const double d4F_dnb4 = _t1*(0.4e1*_t134*_t291 + 0.4e1*_t136*_t298 + 0.6e1*_t161*_t259 + _t32*(-my_piecewise3(_t19, 0, (0.16e2 / 0.9e1)*_t159*_t160*_t206*_t55 - (_t160 * _t160)*_t208 - _t289*_t310*_t74 - _t309*(_t74 * _t74 * _t74 * _t74) + (0.2e1 / 0.3e1)*_t54*_t55*my_piecewise3(_t20, -_t395, 0)) - my_piecewise3(_t9, 0, -(_t157 * _t157)*_t202 + (0.16e2 / 0.9e1)*_t157*_t158*_t196*_t49 - _t285*_t308*_t75 - _t303*(_t75 * _t75 * _t75 * _t75) + (0.2e1 / 0.3e1)*_t48*_t49*my_piecewise3(_t12, _t395, 0))) + _t341 + 0.4e1*_t348 + 0.4e1*_t349 + 0.12e2*_t362*_t83 + 0.6e1*_t372 + 0.6e1*_t373 + 0.4e1*_t391 + 0.4e1*_t392 + 0.12e2*_t393 + 0.12e2*_t394 + _t70*(_t166*_t389 + _t296*_t390 + _t297*_t81 + _t30*(_t396 + _t397) + (0.1e1 / 0.2e1)*_t396 + (0.1e1 / 0.2e1)*_t397)) + 0.12e2*_t134*_t161 + 0.12e2*_t136*_t168 + 0.12e2*_t251 + 0.12e2*_t252 + 0.12e2*_t279 + 0.12e2*_t280 + 0.4e1*_t292 + 0.4e1*_t299 + _t342 + 0.24e2*_t383;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 2] += d4F_dna2_dnb2;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 3] += d4F_dna_dnb3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 4] += d4F_dnb4;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
+  out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;
+  out->v4rho4[ip*p->dim.v4rho4 + 2] += d4F_dna2_dnb2;
+  out->v4rho4[ip*p->dim.v4rho4 + 3] += d4F_dna_dnb3;
+  out->v4rho4[ip*p->dim.v4rho4 + 4] += d4F_dnb4;
 }
 #endif

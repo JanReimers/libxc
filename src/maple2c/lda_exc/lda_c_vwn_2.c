@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_c_vwn_2.py via
-  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_c_vwn_2
 */
@@ -3770,8 +3770,7 @@ func_exc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
 
   const double zk = _hc0[0];
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
+  out->zk[ip*p->dim.zk + 0] += zk;
 }
 #endif
 
@@ -3788,10 +3787,8 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double zk = _hc0[0];
   const double dF_dna = _hc0[0] - 0.1e1 / 0.6e1*_hc0[1]*_t1;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
 }
 #endif
 
@@ -3810,12 +3807,9 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double dF_dna = _hc0[0] - 0.1e1 / 0.6e1*_hc0[1]*_t2;
   const double d2F_dna2 = -0.1e1 / 0.9e1*_hc0[1]*_t1/(na * POW_1_3(na)) + (0.1e1 / 0.36e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))*_hc0[2]/((M_CBRTPI * M_CBRTPI)*(na * POW_1_3(na) * POW_1_3(na)));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
 }
 #endif
 
@@ -3839,14 +3833,10 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double d2F_dna2 = -0.1e1 / 0.9e1*_hc0[1]*_t3/(na * POW_1_3(na)) + (0.1e1 / 0.36e2)*_hc0[2]*_t5*_t6/(na * POW_1_3(na) * POW_1_3(na));
   const double d3F_dna3 = (0.4e1 / 0.27e2)*_hc0[1]*_t1*_t2/(na * na * POW_1_3(na)) - 0.1e1 / 0.36e2*_hc0[2]*_t5*_t6/(na * na * POW_1_3(na) * POW_1_3(na)) - 0.1e1 / 0.36e2*_hc0[3]/(M_PI*(na * na * na));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 }
 #endif
 
@@ -3874,16 +3864,11 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double d3F_dna3 = (0.4e1 / 0.27e2)*_hc0[1]*_t1*_t2/(na * na * POW_1_3(na)) - 0.1e1 / 0.36e2*_t8/(na * na * na) - 0.1e1 / 0.36e2*_t9/(na * na * POW_1_3(na) * POW_1_3(na));
   const double d4F_dna4 = (0.1e1 / 0.216e3)*_hc0[4]*_t1/((M_PI * M_CBRTPI)*(na * na * na * na * POW_1_3(na))) - 0.28e2 / 0.81e2*_t5/(na * na * na * POW_1_3(na)) + (0.1e1 / 0.9e1)*_t8/(na * na * na * na) + (0.4e1 / 0.81e2)*_t9/(na * na * na * POW_1_3(na) * POW_1_3(na));
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
 }
 #endif
 
@@ -3917,8 +3902,7 @@ func_exc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
 
   const double zk = _hc2[0]*_t6 - _hc3[0]*_t8 + _hc4[0]*_t8*((0.9e1 / 0.4e1)*_t5 - 0.9e1 / 0.4e1) + _hc5[0];
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
+  out->zk[ip*p->dim.zk + 0] += zk;
 }
 #endif
 
@@ -3984,12 +3968,9 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double dF_dna = _t2*(_hc2[0]*_t11*_t26 + 0.4e1*_hc4[0]*_t11*_t12*_t14*_t20*_t26*na*nb + 0.4e1*_hc4[0]*_t11*_t12*_t14*_t20*_t9*nb + 0.4e1*_hc4[0]*_t11*_t12*_t20*_t32*_t9*na*nb - _t18 - _t26*_t28 - _t32*_t33 - _t36) + _t22;
   const double dF_dnb = _t2*(_hc2[0]*_t11*_t37 + 0.4e1*_hc4[0]*_t11*_t12*_t14*_t20*_t37*na*nb + 0.4e1*_hc4[0]*_t11*_t12*_t14*_t20*_t9*na + 0.4e1*_hc4[0]*_t11*_t12*_t20*_t38*_t9*na*nb - _t15*_t27 - _t28*_t37 - _t33*_t38 - _t36) + _t22;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
 }
 #endif
 
@@ -4173,18 +4154,12 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d2F_dna_dnb = _t102*_t68 + _t102*_t73 + _t122 + _t123*_t13 + _t123*_t34 + _t124 + _t136*nb + _t137*nb + _t146 + _t2*(_t102*_t131 + _t102*_t132 + _t103*_t126 + _t104*_t135 + (0.2e1 / 0.3e1)*_t109 - 0.2e1 / 0.3e1*_t110 + _t12*_t126 + _t121 + 0.4e1*_t123 - _t126*_t89 - _t127*_t68 - _t127*_t73 + _t128*_t55 + _t128*_t78 - 0.1e1 / 0.6e1*_t129 - _t130*_t55 - _t130*_t78 - _t131*_t69 - _t132*_t69 - _t135*_t95 + _t136 + _t137 + _t138*_t68 + _t138*_t73 + _t139*_t37 + _t139*_t46 + _t139*_t68 + _t139*_t73 - _t140*_t37 - _t140*_t46 - _t140*_t68 - _t140*_t73 + _t141*_t142 - 0.2e1 / 0.3e1*_t143 + _t144*_t37 + _t144*_t46 + _t144*_t68 + _t144*_t73 - _t145*_t37 - _t145*_t46 - _t145*_t68 - _t145*_t73 - 0.4e1*_t20 - _t39 - _t47 - 0.1e1 / 0.6e1*_t83) - _t21 - _t35 - _t40 - _t48 - _t70 - _t74;
   const double d2F_dnb2 = _t123*_t55 + _t124 + 0.2e1*_t146 - _t148*nb - _t149*nb + _t152*nb + _t153*nb + _t2*(-_t100*_t68 - _t100*_t73 + _t103*_t147 + _t104*_t151 + _t106*_t150 + _t111*_t142 + _t113*_t68 + _t113*_t73 - _t115*_t68 - _t115*_t73 + _t12*_t147 + _t121 - 0.1e1 / 0.3e1*_t129 - 0.4e1 / 0.3e1*_t143 - _t147*_t89 - _t148 - _t149 - _t150*_t86 - _t151*_t95 + _t152 + _t153 + _t18*_t97 - _t18*_t99 + _t68*_t98 + _t73*_t98) - _t20*_t55;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
 }
 #endif
 
@@ -4567,26 +4542,16 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d3F_dna_dnb2 = _t167 - 0.2e1 / 0.3e1*_t180 - _t192*_t325 - _t193*_t321 - _t194*_t321 + _t196*_t320 + _t197*_t320 + _t2*(_hc2[0]*_t12*_t332 + 0.8e1*_hc3[0]*_t10*_t12*_t225*_t42*na*nb + 0.16e2*_hc3[0]*_t10*_t12*_t42*_t75*na + 0.8e1*_hc3[0]*_t12*_t18*_t218*_t42*na*nb + 0.16e2*_hc3[0]*_t12*_t18*_t42*_t70*na + 0.16e2*_hc3[0]*_t12*_t42*_t70*_t75*na*nb + (0.2e1 / 0.3e1)*_hc3[5]*_t10*_t12*_t225*_t5*_t6*_t60*na*nb + (0.4e1 / 0.3e1)*_hc3[5]*_t10*_t12*_t5*_t6*_t60*_t75*na + (0.2e1 / 0.3e1)*_hc3[5]*_t12*_t18*_t218*_t5*_t6*_t60*na*nb + (0.4e1 / 0.3e1)*_hc3[5]*_t12*_t18*_t5*_t6*_t60*_t70*na + (0.4e1 / 0.3e1)*_hc3[5]*_t12*_t5*_t6*_t60*_t70*_t75*na*nb + 0.8e1*_hc4[0]*_t10*_t12*_t15*_t190*_t24*na + 0.4e1*_hc4[0]*_t10*_t12*_t15*_t225*_t24*nb + 0.4e1*_hc4[0]*_t10*_t12*_t15*_t24*_t334*na*nb + 0.8e1*_hc4[0]*_t10*_t12*_t15*_t24*_t75 + 0.48e2*_hc4[0]*_t10*_t12*_t18*_t24*_t88*na + 0.24e2*_hc4[0]*_t10*_t12*_t18*_t24*_t88*nb + 0.24e2*_hc4[0]*_t10*_t12*_t24*_t47*_t88*na*nb + 0.48e2*_hc4[0]*_t10*_t12*_t24*_t75*_t88*na*nb + 0.8e1*_hc4[0]*_t12*_t15*_t176*_t18*_t24*na + 0.8e1*_hc4[0]*_t12*_t15*_t176*_t24*_t75*na*nb + 0.4e1*_hc4[0]*_t12*_t15*_t18*_t218*_t24*nb + 0.4e1*_hc4[0]*_t12*_t15*_t18*_t24*_t332*na*nb + 0.8e1*_hc4[0]*_t12*_t15*_t18*_t24*_t70 + 0.8e1*_hc4[0]*_t12*_t15*_t190*_t24*_t70*na*nb + 0.4e1*_hc4[0]*_t12*_t15*_t218*_t24*_t47*na*nb + 0.4e1*_hc4[0]*_t12*_t15*_t225*_t24*_t35*na*nb + 0.8e1*_hc4[0]*_t12*_t15*_t24*_t35*_t75*na + 0.8e1*_hc4[0]*_t12*_t15*_t24*_t47*_t70*na + 0.8e1*_hc4[0]*_t12*_t15*_t24*_t70*_t75*nb + 0.24e2*_hc4[0]*_t12*_t18*_t24*_t35*_t88*na*nb + 0.48e2*_hc4[0]*_t12*_t18*_t24*_t70*_t88*na*nb + (0.64e2 / 0.9e1)*_hc4[1]*_t10*_t12*_t18*_t24*_t5*_t6*_t97*na + (0.32e2 / 0.9e1)*_hc4[1]*_t10*_t12*_t18*_t24*_t5*_t6*_t97*nb + (0.32e2 / 0.9e1)*_hc4[1]*_t10*_t12*_t24*_t47*_t5*_t6*_t97*na*nb + (0.64e2 / 0.9e1)*_hc4[1]*_t10*_t12*_t24*_t5*_t6*_t75*_t97*na*nb + (0.32e2 / 0.9e1)*_hc4[1]*_t12*_t18*_t24*_t35*_t5*_t6*_t97*na*nb + (0.64e2 / 0.9e1)*_hc4[1]*_t12*_t18*_t24*_t5*_t6*_t70*_t97*na*nb + (0.2e1 / 0.9e1)*_hc4[2]*_t10*_t103*_t12*_t18*_t24*_t80*_t81*na + (0.1e1 / 0.9e1)*_hc4[2]*_t10*_t103*_t12*_t18*_t24*_t80*_t81*nb + (0.1e1 / 0.9e1)*_hc4[2]*_t10*_t103*_t12*_t24*_t47*_t80*_t81*na*nb + (0.2e1 / 0.9e1)*_hc4[2]*_t10*_t103*_t12*_t24*_t75*_t80*_t81*na*nb + (0.1e1 / 0.9e1)*_hc4[2]*_t103*_t12*_t18*_t24*_t35*_t80*_t81*na*nb + (0.2e1 / 0.9e1)*_hc4[2]*_t103*_t12*_t18*_t24*_t70*_t80*_t81*na*nb - _t100*nb - _t118*_t222 - _t119*_t92 + _t12*_t35*_t85 + 0.2e1*_t12*_t70*_t85 - _t120*_t228 - _t140*_t300 - _t161*_t308 - _t164*_t308 - _t179*_t224 - _t179*_t226 - _t179*_t92 - _t184*_t301 - _t192*_t314 - _t193*_t312 - _t194*_t312 - _t198*_t227 - _t198*_t335 - _t202*_t259 - _t202*_t333 - _t208*_t309 - _t209*_t309 - _t210*_t337 - _t210*_t338 - _t211*_t314 - _t223*_t295 - _t229*_t259 - _t229*_t303 - _t245*_t332 - _t251*_t334 - _t258*_t28 - _t292*_t72 - _t293*_t75 - _t304*_t72 - _t304*_t76 - _t305*_t336 - _t306*na - _t315*_t316 - _t317 - _t326 - _t327 - _t328 - _t329 - _t39*_t95 - _t49*_t95 - _t87*_t89 - 0.48e2*_t90) - _t206*_t323 + _t208*_t324 + _t209*_t324 - _t211*_t325 + _t230 + _t318*na - _t319*na + _t322*na + _t330;
   const double d3F_dnb3 = _t14*_t204 + _t144*_t345 - _t180 - _t192*_t275 - _t193*_t266 + _t193*_t342 - _t194*_t266 + _t194*_t342 + _t196*_t348 + _t197*_t348 + _t2*(_hc2[0]*_t12*_t339 + 0.24e2*_hc3[0]*_t10*_t12*_t225*_t42*na*nb + 0.48e2*_hc3[0]*_t10*_t12*_t42*_t75*na + 0.24e2*_hc3[0]*_t12*_t18*_t218*_t42*na*nb + 0.48e2*_hc3[0]*_t12*_t18*_t42*_t70*na + 0.48e2*_hc3[0]*_t12*_t42*_t70*_t75*na*nb + 0.2e1*_hc3[5]*_t10*_t12*_t225*_t5*_t6*_t60*na*nb + 0.4e1*_hc3[5]*_t10*_t12*_t5*_t6*_t60*_t75*na + 0.2e1*_hc3[5]*_t12*_t18*_t218*_t5*_t6*_t60*na*nb + 0.4e1*_hc3[5]*_t12*_t18*_t5*_t6*_t60*_t70*na + 0.4e1*_hc3[5]*_t12*_t5*_t6*_t60*_t70*_t75*na*nb + 0.12e2*_hc4[0]*_t10*_t12*_t15*_t225*_t24*na + 0.4e1*_hc4[0]*_t10*_t12*_t15*_t24*_t343*na*nb + 0.72e2*_hc4[0]*_t10*_t12*_t18*_t24*_t88*na + 0.72e2*_hc4[0]*_t10*_t12*_t24*_t75*_t88*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t18*_t218*_t24*na + 0.4e1*_hc4[0]*_t12*_t15*_t18*_t24*_t339*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t218*_t24*_t75*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t225*_t24*_t70*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t24*_t70*_t75*na + 0.72e2*_hc4[0]*_t12*_t18*_t24*_t70*_t88*na*nb + (0.32e2 / 0.3e1)*_hc4[1]*_t10*_t12*_t18*_t24*_t5*_t6*_t97*na + (0.32e2 / 0.3e1)*_hc4[1]*_t10*_t12*_t24*_t5*_t6*_t75*_t97*na*nb + (0.32e2 / 0.3e1)*_hc4[1]*_t12*_t18*_t24*_t5*_t6*_t70*_t97*na*nb + (0.1e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t18*_t24*_t80*_t81*na + (0.1e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t24*_t75*_t80*_t81*na*nb + (0.1e1 / 0.3e1)*_hc4[2]*_t103*_t12*_t18*_t24*_t70*_t80*_t81*na*nb + 0.3e1*_t12*_t70*_t85 - _t184*_t225*_t254 - _t192*_t347 - _t193*_t346 - _t194*_t346 - _t208*_t269 - _t209*_t269 - _t211*_t347 - _t222*_t342 - _t223*_t239 - _t227*_t265 - _t245*_t339 - _t251*_t343 - _t254*_t300 - _t259*_t344 - _t264*_t72 - _t264*_t76 - _t265*_t335 - _t266*_t336 - _t270*_t337 - _t270*_t338 - _t274*_t316*_t75 - _t284 - _t285 - _t333*_t344 - _t340 - _t341 - _t57*_t99 - 0.72e2*_t90) + _t208*_t273*nb + _t209*_t273*nb - _t211*_t275 + 0.3e1*_t219 - _t222*_t241*na + _t227*_t254 + _t241*_t336*na + _t254*_t335 - _t273*_t62 + _t286 - _t340*nb - _t341*nb - _t342*_t72 - _t342*_t76 - _t345*_t58;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
 }
 #endif
 
@@ -5490,35 +5455,20 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double d4F_dna_dnb3 = 0.3e1*_hc2[0]*_t12*_t432 + 0.48e2*_hc3[0]*_t10*_t12*_t229*_t42*na*nb + 0.96e2*_hc3[0]*_t10*_t12*_t42*_t76*na + 0.48e2*_hc3[0]*_t12*_t18*_t222*_t42*na*nb + 0.96e2*_hc3[0]*_t12*_t18*_t42*_t71*na + 0.96e2*_hc3[0]*_t12*_t42*_t71*_t76*na*nb + 0.4e1*_hc3[5]*_t10*_t12*_t229*_t5*_t6*_t61*na*nb + 0.8e1*_hc3[5]*_t10*_t12*_t5*_t6*_t61*_t76*na + 0.4e1*_hc3[5]*_t12*_t18*_t222*_t5*_t6*_t61*na*nb + 0.8e1*_hc3[5]*_t12*_t18*_t5*_t6*_t61*_t71*na + 0.8e1*_hc3[5]*_t12*_t5*_t6*_t61*_t71*_t76*na*nb + 0.24e2*_hc4[0]*_t10*_t12*_t15*_t192*_t23*na + 0.12e2*_hc4[0]*_t10*_t12*_t15*_t229*_t23*nb + 0.12e2*_hc4[0]*_t10*_t12*_t15*_t23*_t441*na*nb + 0.24e2*_hc4[0]*_t10*_t12*_t15*_t23*_t76 + 0.216e3*_hc4[0]*_t10*_t12*_t18*_t23*_t90*na + 0.216e3*_hc4[0]*_t10*_t12*_t23*_t76*_t90*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t178*_t18*_t23*na + 0.24e2*_hc4[0]*_t12*_t15*_t178*_t23*_t76*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t18*_t222*_t23*nb + 0.12e2*_hc4[0]*_t12*_t15*_t18*_t23*_t432*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t18*_t23*_t71 + 0.24e2*_hc4[0]*_t12*_t15*_t192*_t23*_t71*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t222*_t23*_t48*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t229*_t23*_t35*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t23*_t35*_t76*na + 0.24e2*_hc4[0]*_t12*_t15*_t23*_t48*_t71*na + 0.24e2*_hc4[0]*_t12*_t15*_t23*_t71*_t76*nb + 0.216e3*_hc4[0]*_t12*_t18*_t23*_t71*_t90*na*nb + 0.32e2*_hc4[1]*_t10*_t12*_t18*_t23*_t5*_t6*_t98*na + 0.32e2*_hc4[1]*_t10*_t12*_t23*_t5*_t6*_t76*_t98*na*nb + 0.32e2*_hc4[1]*_t12*_t18*_t23*_t5*_t6*_t71*_t98*na*nb + _hc4[2]*_t10*_t103*_t12*_t18*_t23*_t82*_t83*na + _hc4[2]*_t10*_t103*_t12*_t23*_t76*_t82*_t83*na*nb + _hc4[2]*_t103*_t12*_t18*_t23*_t71*_t82*_t83*na*nb - _t101*_t369 + 0.9e1*_t12*_t71*_t87 - _t162*_t469*_t585 - _t185*_t479 - _t186*_t479 - _t187*_t479 - _t194*_t847 - _t197*_t847 + _t2*(_hc2[0]*_t12*_t825 + 0.288e3*_hc3[0]*_t10*_t12*_t18*_t272*na + 0.96e2*_hc3[0]*_t10*_t12*_t18*_t272*nb + 0.48e2*_hc3[0]*_t10*_t12*_t192*_t42*na + 0.24e2*_hc3[0]*_t10*_t12*_t229*_t42*na + 0.24e2*_hc3[0]*_t10*_t12*_t229*_t42*nb + 0.96e2*_hc3[0]*_t10*_t12*_t272*_t48*na*nb + 0.288e3*_hc3[0]*_t10*_t12*_t272*_t76*na*nb + 0.24e2*_hc3[0]*_t10*_t12*_t42*_t441*na*nb + 0.8e1*_hc3[0]*_t10*_t12*_t42*_t482*na*nb + 0.48e2*_hc3[0]*_t10*_t12*_t42*_t76 + 0.48e2*_hc3[0]*_t12*_t178*_t18*_t42*na + 0.48e2*_hc3[0]*_t12*_t178*_t42*_t76*na*nb + 0.24e2*_hc3[0]*_t12*_t18*_t222*_t42*na + 0.24e2*_hc3[0]*_t12*_t18*_t222*_t42*nb + 0.96e2*_hc3[0]*_t12*_t18*_t272*_t35*na*nb + 0.288e3*_hc3[0]*_t12*_t18*_t272*_t71*na*nb + 0.24e2*_hc3[0]*_t12*_t18*_t42*_t432*na*nb + 0.8e1*_hc3[0]*_t12*_t18*_t42*_t476*na*nb + 0.48e2*_hc3[0]*_t12*_t18*_t42*_t71 + 0.48e2*_hc3[0]*_t12*_t192*_t42*_t71*na*nb + 0.24e2*_hc3[0]*_t12*_t222*_t42*_t48*na*nb + 0.24e2*_hc3[0]*_t12*_t222*_t42*_t76*na*nb + 0.24e2*_hc3[0]*_t12*_t229*_t35*_t42*na*nb + 0.24e2*_hc3[0]*_t12*_t229*_t42*_t71*na*nb + 0.48e2*_hc3[0]*_t12*_t35*_t42*_t76*na + 0.48e2*_hc3[0]*_t12*_t42*_t48*_t71*na + 0.48e2*_hc3[0]*_t12*_t42*_t71*_t76*na + 0.48e2*_hc3[0]*_t12*_t42*_t71*_t76*nb + 0.36e2*_hc3[5]*_t10*_t12*_t18*_t279*_t5*_t6*na + 0.12e2*_hc3[5]*_t10*_t12*_t18*_t279*_t5*_t6*nb + 0.4e1*_hc3[5]*_t10*_t12*_t192*_t5*_t6*_t61*na + 0.2e1*_hc3[5]*_t10*_t12*_t229*_t5*_t6*_t61*na + 0.2e1*_hc3[5]*_t10*_t12*_t229*_t5*_t6*_t61*nb + 0.12e2*_hc3[5]*_t10*_t12*_t279*_t48*_t5*_t6*na*nb + 0.36e2*_hc3[5]*_t10*_t12*_t279*_t5*_t6*_t76*na*nb + 0.2e1*_hc3[5]*_t10*_t12*_t441*_t5*_t6*_t61*na*nb + (0.2e1 / 0.3e1)*_hc3[5]*_t10*_t12*_t482*_t5*_t6*_t61*na*nb + 0.4e1*_hc3[5]*_t10*_t12*_t5*_t6*_t61*_t76 + 0.4e1*_hc3[5]*_t12*_t178*_t18*_t5*_t6*_t61*na + 0.4e1*_hc3[5]*_t12*_t178*_t5*_t6*_t61*_t76*na*nb + 0.2e1*_hc3[5]*_t12*_t18*_t222*_t5*_t6*_t61*na + 0.2e1*_hc3[5]*_t12*_t18*_t222*_t5*_t6*_t61*nb + 0.12e2*_hc3[5]*_t12*_t18*_t279*_t35*_t5*_t6*na*nb + 0.36e2*_hc3[5]*_t12*_t18*_t279*_t5*_t6*_t71*na*nb + 0.2e1*_hc3[5]*_t12*_t18*_t432*_t5*_t6*_t61*na*nb + (0.2e1 / 0.3e1)*_hc3[5]*_t12*_t18*_t476*_t5*_t6*_t61*na*nb + 0.4e1*_hc3[5]*_t12*_t18*_t5*_t6*_t61*_t71 + 0.4e1*_hc3[5]*_t12*_t192*_t5*_t6*_t61*_t71*na*nb + 0.2e1*_hc3[5]*_t12*_t222*_t48*_t5*_t6*_t61*na*nb + 0.2e1*_hc3[5]*_t12*_t222*_t5*_t6*_t61*_t76*na*nb + 0.2e1*_hc3[5]*_t12*_t229*_t35*_t5*_t6*_t61*na*nb + 0.2e1*_hc3[5]*_t12*_t229*_t5*_t6*_t61*_t71*na*nb + 0.4e1*_hc3[5]*_t12*_t35*_t5*_t6*_t61*_t76*na + 0.4e1*_hc3[5]*_t12*_t48*_t5*_t6*_t61*_t71*na + 0.4e1*_hc3[5]*_t12*_t5*_t6*_t61*_t71*_t76*na + 0.4e1*_hc3[5]*_t12*_t5*_t6*_t61*_t71*_t76*nb + 0.12e2*_hc4[0]*_t10*_t12*_t15*_t229*_t23 + 0.12e2*_hc4[0]*_t10*_t12*_t15*_t23*_t441*na + 0.4e1*_hc4[0]*_t10*_t12*_t15*_t23*_t482*nb + 0.4e1*_hc4[0]*_t10*_t12*_t15*_t23*_t834*na*nb + 0.72e2*_hc4[0]*_t10*_t12*_t229*_t23*_t90*na*nb + 0.144e3*_hc4[0]*_t10*_t12*_t23*_t76*_t90*na + 0.12e2*_hc4[0]*_t12*_t15*_t178*_t229*_t23*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t178*_t23*_t76*na + 0.12e2*_hc4[0]*_t12*_t15*_t18*_t222*_t23 + 0.12e2*_hc4[0]*_t12*_t15*_t18*_t23*_t432*na + 0.4e1*_hc4[0]*_t12*_t15*_t18*_t23*_t476*nb + 0.4e1*_hc4[0]*_t12*_t15*_t18*_t23*_t825*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t192*_t222*_t23*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t192*_t23*_t71*na + 0.12e2*_hc4[0]*_t12*_t15*_t222*_t23*_t48*na + 0.12e2*_hc4[0]*_t12*_t15*_t222*_t23*_t76*nb + 0.12e2*_hc4[0]*_t12*_t15*_t229*_t23*_t35*na + 0.12e2*_hc4[0]*_t12*_t15*_t229*_t23*_t71*nb + 0.4e1*_hc4[0]*_t12*_t15*_t23*_t35*_t482*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t23*_t432*_t76*na*nb + 0.12e2*_hc4[0]*_t12*_t15*_t23*_t441*_t71*na*nb + 0.4e1*_hc4[0]*_t12*_t15*_t23*_t476*_t48*na*nb + 0.24e2*_hc4[0]*_t12*_t15*_t23*_t71*_t76 + 0.72e2*_hc4[0]*_t12*_t18*_t222*_t23*_t90*na*nb + 0.144e3*_hc4[0]*_t12*_t18*_t23*_t71*_t90*na + 0.144e3*_hc4[0]*_t12*_t23*_t71*_t76*_t90*na*nb + (0.32e2 / 0.3e1)*_hc4[1]*_t10*_t12*_t229*_t23*_t5*_t6*_t98*na*nb + (0.64e2 / 0.3e1)*_hc4[1]*_t10*_t12*_t23*_t5*_t6*_t76*_t98*na + (0.32e2 / 0.3e1)*_hc4[1]*_t12*_t18*_t222*_t23*_t5*_t6*_t98*na*nb + (0.64e2 / 0.3e1)*_hc4[1]*_t12*_t18*_t23*_t5*_t6*_t71*_t98*na + (0.64e2 / 0.3e1)*_hc4[1]*_t12*_t23*_t5*_t6*_t71*_t76*_t98*na*nb + (0.1e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t229*_t23*_t82*_t83*na*nb + (0.2e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t23*_t76*_t82*_t83*na + (0.1e1 / 0.3e1)*_hc4[2]*_t103*_t12*_t18*_t222*_t23*_t82*_t83*na*nb + (0.2e1 / 0.3e1)*_hc4[2]*_t103*_t12*_t18*_t23*_t71*_t82*_t83*na + (0.2e1 / 0.3e1)*_hc4[2]*_t103*_t12*_t23*_t71*_t76*_t82*_t83*na*nb + 0.72e2*_t10*_t12*_t18*_t42*_t93*na + 0.24e2*_t10*_t12*_t18*_t42*_t93*nb + 0.24e2*_t10*_t12*_t42*_t48*_t93*na*nb + 0.72e2*_t10*_t12*_t42*_t76*_t93*na*nb + _t10*_t12*_t623 + 0.24e2*_t12*_t18*_t35*_t42*_t93*na*nb + 0.72e2*_t12*_t18*_t42*_t71*_t93*na*nb + 0.3e1*_t12*_t222*_t87 + _t12*_t267*_t35 + 0.3e1*_t12*_t267*_t71 - _t133*_t682 - _t137*_t544 - _t151*_t682 - _t162*_t227*_t703 - _t164*_t713 - _t166*_t713 - _t181*_t274 - _t181*_t481 - _t192*_t259*_t468 - _t193*_t830 - _t194*_t657 - _t194*_t683 - _t195*_t483 - _t197*_t657 - _t197*_t683 - _t198*_t461 - _t199*_t461 - _t200*_t461 - _t201*_t464*_t72 - _t209*_t674 - _t210*_t712 - _t211*_t674 - _t212*_t712 - _t226*_t534 - _t226*_t651 - _t227*_t347*_t94 - _t227*_t665 - _t228*_t353 - _t228*_t649 - _t230*_t650 - _t230*_t652 - _t230*_t664 - _t232*_t244 - _t232*_t667 - _t233*_t676 - _t239*_t435 - _t241*_t449 - _t244*_t463 - _t251*_t451 - _t251*_t453 - _t258*_t407 - _t274*_t323 - _t277*_t522 - _t277*_t837 - _t28*_t480*_t49 - _t305*_t485 - _t347*_t435*_t77 - _t348*_t662 - _t348*_t775 - _t353*_t780 - _t397*_t817 - _t399*_t817 - _t403*_t461 - _t442*_t835 - _t444*_t479 - _t448*_t839 - _t449*_t461 - _t451*_t687 - _t453*_t687 - _t462*_t783 - _t462*_t784 - _t462*_t785 - _t462*_t840 - _t462*_t841 - _t463*_t667 - _t464*_t786 - _t467*_t804 - _t467*_t805 - _t467*_t845 - _t479*_t831 - _t48*_t842 - _t480*_t708 - _t482*_t709 - _t483*_t833 - _t490*_t836 - _t520*_t833 - _t520*_t835 - _t547*_t825 - _t554*_t834 - _t582*_t802 - 0.524e3 / 0.27e2*_t591 - 0.10e2 / 0.9e1*_t592 - _t593*_t694 - _t593*_t711 - _t595*_t694 - _t595*_t711 - _t60*_t838 - _t627 - _t629 - _t632 - _t635 - 0.1e1 / 0.9e1*_t684 - _t690*_t76 - _t691*_t794 - _t691*_t795 - _t693*_t710 - _t693*_t843 - _t695*_t710 - _t695*_t843 - 0.10e2 / 0.3e1*_t696 - 0.524e3 / 0.9e1*_t697 - _t699*_t844 - _t701*_t844 - _t707*_t76 - _t716 - _t717 - _t718 - _t719 - _t720 - _t723 - _t724 - _t725 - _t726 - _t727 - _t737 - _t742 - _t743 - _t76*_t842 - 0.1e1 / 0.3e1*_t788 - _t815 - _t816 - _t826 - _t827 - _t828 - _t829 - _t830*_t94 - 0.1e1 / 0.6e1*_t832) - _t210*_t585 - _t212*_t585 - _t228*_t305 - _t230*_t306 - _t232*_t464 - _t307*_t72*_t779 - _t312*_t738 - _t344 - _t351*_t451 - _t382*_t846 - _t397*_t97 - _t399*_t97 - _t434 - _t444*_t490 - _t449*_t560 - _t452*_t705 - _t463*_t464 - _t479*_t731 - _t486 - _t489 - _t651*_t73 - _t651*_t78 - _t73*_t848 - _t739*na - _t744 - _t78*_t848 - _t826*nb - _t827*nb - _t828*nb - _t829*nb - _t831*_t846;
   const double d4F_dnb4 = 0.4e1*_hc2[0]*_t12*_t476 + 0.96e2*_hc3[0]*_t10*_t12*_t229*_t42*na*nb + 0.192e3*_hc3[0]*_t10*_t12*_t42*_t76*na + 0.96e2*_hc3[0]*_t12*_t18*_t222*_t42*na*nb + 0.192e3*_hc3[0]*_t12*_t18*_t42*_t71*na + 0.192e3*_hc3[0]*_t12*_t42*_t71*_t76*na*nb + 0.8e1*_hc3[5]*_t10*_t12*_t229*_t5*_t6*_t61*na*nb + 0.16e2*_hc3[5]*_t10*_t12*_t5*_t6*_t61*_t76*na + 0.8e1*_hc3[5]*_t12*_t18*_t222*_t5*_t6*_t61*na*nb + 0.16e2*_hc3[5]*_t12*_t18*_t5*_t6*_t61*_t71*na + 0.16e2*_hc3[5]*_t12*_t5*_t6*_t61*_t71*_t76*na*nb + 0.48e2*_hc4[0]*_t10*_t12*_t15*_t229*_t23*na + 0.16e2*_hc4[0]*_t10*_t12*_t15*_t23*_t482*na*nb + 0.288e3*_hc4[0]*_t10*_t12*_t18*_t23*_t90*na + 0.288e3*_hc4[0]*_t10*_t12*_t23*_t76*_t90*na*nb + 0.48e2*_hc4[0]*_t12*_t15*_t18*_t222*_t23*na + 0.16e2*_hc4[0]*_t12*_t15*_t18*_t23*_t476*na*nb + 0.48e2*_hc4[0]*_t12*_t15*_t222*_t23*_t76*na*nb + 0.48e2*_hc4[0]*_t12*_t15*_t229*_t23*_t71*na*nb + 0.96e2*_hc4[0]*_t12*_t15*_t23*_t71*_t76*na + 0.288e3*_hc4[0]*_t12*_t18*_t23*_t71*_t90*na*nb + (0.128e3 / 0.3e1)*_hc4[1]*_t10*_t12*_t18*_t23*_t5*_t6*_t98*na + (0.128e3 / 0.3e1)*_hc4[1]*_t10*_t12*_t23*_t5*_t6*_t76*_t98*na*nb + (0.128e3 / 0.3e1)*_hc4[1]*_t12*_t18*_t23*_t5*_t6*_t71*_t98*na*nb + (0.4e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t18*_t23*_t82*_t83*na + (0.4e1 / 0.3e1)*_hc4[2]*_t10*_t103*_t12*_t23*_t76*_t82*_t83*na*nb + (0.4e1 / 0.3e1)*_hc4[2]*_t103*_t12*_t18*_t23*_t71*_t82*_t83*na*nb - _t101*_t858 + 0.12e2*_t12*_t71*_t87 - _t15*_t226*_t276 - _t194*_t853 - _t197*_t853 + _t2*(_hc3[5]*_t229*_t861 + (0.4e1 / 0.3e1)*_t105*_t695*na + _t13*_t850 + _t156*_t480*_t597 + _t159*_t482*_t597 - _t194*_t563 + _t194*_t851 + _t196*_t480*_t811 - _t197*_t563 + _t197*_t851 + _t206*_t862 + _t207*_t862 - _t210*_t601 - _t212*_t601 + _t212*_t863*na + 0.6e1*_t222*_t503 - _t226*_t531 + _t226*_t853 - _t227*_t307*_t537 + _t227*_t586*_t801 + _t227*_t609 - _t228*_t534 + _t228*_t847 + _t23*_t452*_t610 + (0.4e1 / 0.3e1)*_t23*_t611*_t72*_t76 - _t230*_t855 + _t232*_t534 - _t232*_t847 + _t233*_t855 + _t252*_t450*_t863 + _t382*_t560 - _t382*_t852 - _t397*_t858 - _t399*_t858 + _t433*_t575 + _t449*_t531 - _t449*_t853 + (0.4e1 / 0.3e1)*_t450*_t608 - _t451*_t585 + _t451*_t612 - _t453*_t585 + _t453*_t612 - _t454*_t860 + _t463*_t534 - _t463*_t847 - _t480*_t605 - _t480*_t765*na + _t481*_t556 - _t481*_t762 - _t482*_t607 + _t483*_t557 - _t483*_t767 - _t483*_t856 + _t484*_t560 - _t484*_t852 + _t485*_t560 - _t485*_t852 + 0.4e1*_t502*_t71 - _t520*_t767 - _t520*_t856 + _t527*na - _t530*na - _t534*_t780 - _t540*_t775 - _t545*_t662 - _t547*_t850 - _t554*_t857 - _t556*_t838 - _t557*_t839 + _t560*_t831 - _t560*_t840 - _t560*_t841 + _t563*_t73 + _t563*_t78 + _t566*_t850 + _t567*_t857 - _t576*_t686 - 0.32e2*_t580*_t802 - _t582*_t794 - _t582*_t795 + _t585*_t794 + _t585*_t795 - _t586*_t845 - _t594*_t693 - _t594*_t695 - _t603*_t693 - _t603*_t695 + _t613*_t864 + _t628*_t847 + _t639 - 0.40e2 / 0.9e1*_t696 - 0.2096e4 / 0.27e2*_t697 - _t73*_t851 + _t762*_t838 + _t767*_t839 - _t78*_t851 + _t780*_t847 + _t801*_t860 - _t831*_t852 - 0.2e1 / 0.3e1*_t832 - _t836*_t854 + _t839*_t856 + _t840*_t852 + _t841*_t852 - _t844*_t861) - _t212*_t65*_t817 - _t228*_t852 - _t232*_t560 - _t252*_t860 - _t383*_t512*na - _t397*_t641 - _t399*_t641 - _t433*_t738 - 0.2e1*_t434 - _t449*_t640 - _t450*_t510 - _t451*_t586 - _t453*_t586 - _t463*_t560 - _t481*_t811 - _t483*_t545 - _t484*_t854 - _t485*_t854 - _t531*_t73 - _t531*_t78 - _t64*_t859*_t864 - _t643 - _t780*_t852 - _t837*_t91;
 
-  if(out->zk != NULL && (p->info->flags & XC_FLAGS_HAVE_EXC))
-    out->zk[ip*p->dim.zk + 0] += zk;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += dF_dna;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 2] += d4F_dna2_dnb2;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 3] += d4F_dna_dnb3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 4] += d4F_dnb4;
+  out->zk[ip*p->dim.zk + 0] += zk;
+  out->vrho[ip*p->dim.vrho + 0] += dF_dna;
+  out->vrho[ip*p->dim.vrho + 1] += dF_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
+  out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;
+  out->v4rho4[ip*p->dim.v4rho4 + 2] += d4F_dna2_dnb2;
+  out->v4rho4[ip*p->dim.v4rho4 + 3] += d4F_dna_dnb3;
+  out->v4rho4[ip*p->dim.v4rho4 + 4] += d4F_dnb4;
 }
 #endif

@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_vxc/lda_xc_tih.py via
-  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_xc_tih
 */
@@ -99,8 +99,7 @@ func_vxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
 
   const double vrho_0 = _hc0[0];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
 }
 #endif
 
@@ -116,10 +115,8 @@ func_fxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double vrho_0 = _hc0[0];
   const double v2rho2_0 = _hc0[1];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
 }
 #endif
 
@@ -136,12 +133,9 @@ func_kxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double v2rho2_0 = _hc0[1];
   const double v3rho3_0 = _hc0[2];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
 }
 #endif
 
@@ -159,14 +153,10 @@ func_lxc_unpol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_p
   const double v3rho3_0 = _hc0[2];
   const double v4rho4_0 = _hc0[3];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += v4rho4_0;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += v4rho4_0;
 }
 #endif
 
@@ -183,10 +173,8 @@ func_vxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double vrho_0 = _hc0[0];
   const double vrho_1 = _hc0[0];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += vrho_1;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->vrho[ip*p->dim.vrho + 1] += vrho_1;
 }
 #endif
 
@@ -206,16 +194,11 @@ func_fxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double v2rho2_1 = _hc0[1];
   const double v2rho2_2 = _hc0[1];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += vrho_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->vrho[ip*p->dim.vrho + 1] += vrho_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
 }
 #endif
 
@@ -239,24 +222,15 @@ func_kxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double v3rho3_2 = _hc0[2];
   const double v3rho3_3 = _hc0[2];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += vrho_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += v3rho3_1;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += v3rho3_2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += v3rho3_3;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->vrho[ip*p->dim.vrho + 1] += vrho_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += v3rho3_1;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += v3rho3_2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += v3rho3_3;
 }
 #endif
 
@@ -285,33 +259,19 @@ func_lxc_pol(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_par
   const double v4rho4_3 = _hc0[3];
   const double v4rho4_4 = _hc0[3];
 
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 0] += vrho_0;
-  if(out->vrho != NULL && (p->info->flags & XC_FLAGS_HAVE_VXC))
-    out->vrho[ip*p->dim.vrho + 1] += vrho_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
-  if(out->v2rho2 != NULL && (p->info->flags & XC_FLAGS_HAVE_FXC))
-    out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 1] += v3rho3_1;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 2] += v3rho3_2;
-  if(out->v3rho3 != NULL && (p->info->flags & XC_FLAGS_HAVE_KXC))
-    out->v3rho3[ip*p->dim.v3rho3 + 3] += v3rho3_3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 0] += v4rho4_0;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 1] += v4rho4_1;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 2] += v4rho4_2;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 3] += v4rho4_3;
-  if(out->v4rho4 != NULL && (p->info->flags & XC_FLAGS_HAVE_LXC))
-    out->v4rho4[ip*p->dim.v4rho4 + 4] += v4rho4_4;
+  out->vrho[ip*p->dim.vrho + 0] += vrho_0;
+  out->vrho[ip*p->dim.vrho + 1] += vrho_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 0] += v2rho2_0;
+  out->v2rho2[ip*p->dim.v2rho2 + 1] += v2rho2_1;
+  out->v2rho2[ip*p->dim.v2rho2 + 2] += v2rho2_2;
+  out->v3rho3[ip*p->dim.v3rho3 + 0] += v3rho3_0;
+  out->v3rho3[ip*p->dim.v3rho3 + 1] += v3rho3_1;
+  out->v3rho3[ip*p->dim.v3rho3 + 2] += v3rho3_2;
+  out->v3rho3[ip*p->dim.v3rho3 + 3] += v3rho3_3;
+  out->v4rho4[ip*p->dim.v4rho4 + 0] += v4rho4_0;
+  out->v4rho4[ip*p->dim.v4rho4 + 1] += v4rho4_1;
+  out->v4rho4[ip*p->dim.v4rho4 + 2] += v4rho4_2;
+  out->v4rho4[ip*p->dim.v4rho4 + 3] += v4rho4_3;
+  out->v4rho4[ip*p->dim.v4rho4 + 4] += v4rho4_4;
 }
 #endif
