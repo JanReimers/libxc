@@ -321,6 +321,12 @@ GPU_FUNCTION double xc_E1_scaled_d1(double z);
 GPU_FUNCTION double xc_E1_scaled_d2(double z);
 GPU_FUNCTION double xc_E1_scaled_d3(double z);
 GPU_FUNCTION double xc_E1_scaled_d4(double z);
+/* dilog (Li_2) and derivatives 0..n (series-based, cancellation-free) */
+GPU_FUNCTION void xc_dilogarithm_jet(double q, int n, double *out);
+GPU_FUNCTION double xc_dilogarithm_d1(double q);
+GPU_FUNCTION double xc_dilogarithm_d2(double q);
+GPU_FUNCTION double xc_dilogarithm_d3(double q);
+GPU_FUNCTION double xc_dilogarithm_d4(double q);
 
 /* integration */
 typedef void integr_fn(double *x, int n, void *ex);

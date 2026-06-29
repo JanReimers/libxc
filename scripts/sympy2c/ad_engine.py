@@ -298,6 +298,10 @@ class DAG:
                     if abs(t) < 1e-18:
                         break
                 val[i] = s
+            elif o in ("my_dilog_d1", "my_dilog_d2", "my_dilog_d3",
+                       "my_dilog_d4"):
+                k = int(o[-1])
+                val[i] = _dilog_jet(val[self.l[i]], k)[k]
             else:
                 raise ValueError(f"eval: unknown op {o}")
         return val
@@ -814,7 +818,7 @@ _IMPLICIT_JETS = {
 # Special functions emitted as stable C jet-helpers (Q3): the value op plus
 # xc_<name>_d1..dN cancellation-free derivative ops, composed with the inner
 # jet via jet_compose -- replaces the inline, cancellation-prone recurrence.
-_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled"}
+_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled", "my_dilog"}
 
 
 def _erfcx_jet(z, n):
@@ -885,6 +889,29 @@ def _e1_scaled_jet(z, n):
         for k in range(1, n + 1):
             out[k] = out[k - 1] + (-1.0 if (k & 1) else 1.0) * fk / z ** k
             fk *= k
+    return out
+
+
+def _dilog_jet(q, n):
+    """Li_2(q) and derivatives 0..n via the power series
+    Li_2^(k) = sum_{m>=max(1,k)} [m!/(m-k)!]/m^2 * q^(m-k), cancellation-free for
+    q in (0,1) (the elementary derivative forms cancel near q=0). Mirrors the
+    emitted C xc_dilogarithm_jet (value out[0] there uses xc_dilogarithm)."""
+    out = [0.0] * (n + 1)
+    for k in range(n + 1):
+        m0 = max(1, k)
+        s, qp, m = 0.0, q ** (m0 - k), m0
+        while m < 100000:
+            coef = 1.0
+            for j in range(k):
+                coef *= (m - j)
+            term = coef / (m * m) * qp
+            s += term
+            if abs(term) < 1e-17 * abs(s) and m > k + 2:
+                break
+            qp *= q
+            m += 1
+        out[k] = s
     return out
 
 
@@ -962,7 +989,9 @@ def jet_dilog(d, U, idx):
 
 
 # Per-module SymPy Function subclasses matched by name (not class identity).
-_NAMED_UNARY_JETS = {"my_dilog": jet_dilog}
+# my_dilog now goes through _COMPOSE_JETS (stable C jet-helper); jet_dilog kept
+# for reference but no longer dispatched.
+_NAMED_UNARY_JETS = {}
 
 
 # Default unary rules, keyed by SymPy function head. Extra/overriding rules
@@ -1172,6 +1201,10 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
             "br89_x": "xc_mgga_x_br89_get_x",
             "mbrxc_x": "xc_mgga_x_mbrxc_get_x",
             "my_dilog": "xc_dilogarithm",
+            "my_dilog_d1": "xc_dilogarithm_d1",
+            "my_dilog_d2": "xc_dilogarithm_d2",
+            "my_dilog_d3": "xc_dilogarithm_d3",
+            "my_dilog_d4": "xc_dilogarithm_d4",
             "LambertW": "LambertW", "xc_E1_scaled": "xc_E1_scaled",
             "xc_E1_scaled_d1": "xc_E1_scaled_d1",
             "xc_E1_scaled_d2": "xc_E1_scaled_d2",

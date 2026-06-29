@@ -191,3 +191,34 @@ double xc_dilogarithm(const double x)
 
   return dspenc;
 }
+
+/* dilog (Li_2) and its derivatives out[0..n]. The elementary derivative forms
+   (Li_2' = -ln(1-q)/q, etc.) cancel near q=0 (removable singularities), so for
+   the derivatives use the power series
+     Li_2^(k)(q) = sum_{m>=k} [m!/(m-k)!]/m^2 * q^(m-k),
+   which is cancellation-free for q in (0,1) (all-positive terms); the value
+   out[0] uses the accurate xc_dilogarithm. Emitted by the AD codegen
+   (jet_compose) so special-function derivatives are isolated helpers. */
+GPU_FUNCTION
+void xc_dilogarithm_jet(double q, int n, double *out)
+{
+  int k, m, j;
+  out[0] = xc_dilogarithm(q);
+  for (k = 1; k <= n; k++) {
+    double s = 0.0, term, qp = 1.0;          /* qp = q^(m-k), starts q^0 */
+    for (m = k; m < 100000; m++) {
+      double coef = 1.0;
+      for (j = 0; j < k; j++) coef *= (double)(m - j);   /* m!/(m-k)! */
+      term = coef / ((double)m * (double)m) * qp;
+      s += term;
+      if (fabs(term) < 1e-17 * fabs(s) && m > k + 2) break;
+      qp *= q;
+    }
+    out[k] = s;
+  }
+}
+
+GPU_FUNCTION double xc_dilogarithm_d1(double q){double o[2]; xc_dilogarithm_jet(q,1,o); return o[1];}
+GPU_FUNCTION double xc_dilogarithm_d2(double q){double o[3]; xc_dilogarithm_jet(q,2,o); return o[2];}
+GPU_FUNCTION double xc_dilogarithm_d3(double q){double o[4]; xc_dilogarithm_jet(q,3,o); return o[3];}
+GPU_FUNCTION double xc_dilogarithm_d4(double q){double o[5]; xc_dilogarithm_jet(q,4,o); return o[4];}
