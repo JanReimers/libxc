@@ -372,13 +372,29 @@ class LibxcCPrinter(C99CodePrinter):
 # CSE driver
 # ---------------------------------------------------------------------------
 
-def _simplify_cond(c):
+def _simplify_cond(c, cmemo=None):
     """Canonicalize a Le/Lt/Ge/Gt as cancel(lhs - rhs) <relop> 0, and fold it to
     a constant when it involves only bounded threshold params (each known to lie
     in (0,1)) and no physical variable -- e.g. at z=0 the full-polarization clamp
     1 <= zeta_threshold is always false.  This prunes the dead spin-polarization
     branches in the spin-restricted (z=0) path; my_piecewise3.eval then drops the
-    selected-away branch."""
+    selected-away branch.
+
+    Memoized by condition (cmemo): kernel-inlined kernels reuse the same screen
+    condition at many DISTINCT piecewise nodes, and the cancel/together
+    canonicalization here is the dominant codegen cost on TPSS-class functionals
+    (it dropped mgga_c_tpss order-1 from >280s to ~the no-cancel floor)."""
+    if cmemo is not None:
+        hit = cmemo.get(c)
+        if hit is not None:
+            return hit
+        out = _simplify_cond_impl(c)
+        cmemo[c] = out
+        return out
+    return _simplify_cond_impl(c)
+
+
+def _simplify_cond_impl(c):
     if c.func not in (sp.Le, sp.Lt, sp.Ge, sp.Gt):
         return c
     diff = sp.cancel(sp.together(c.lhs - c.rhs))
@@ -403,24 +419,41 @@ def _simplify_cond(c):
 def simplify_conditions(expr):
     """Walk expr; canonicalize each my_piecewise3/5 condition so coordinate
     cancellations (e.g. (1 - (rho_a-rho_b)/(rho_a+rho_b)) -> 2*rho_b/(rho_a+rho_b))
-    collapse to a floating-point-safe screening expression."""
+    collapse to a floating-point-safe screening expression.
+
+    Memoized over the expression DAG: kernel-inlined expressions share the same
+    subtrees at many points, and an un-memoized tree walk revisits each shared
+    subtree once per reference (exponential on heavily-shared TPSS-class kernels).
+    The memo makes it linear in the number of distinct subexpressions; rebuilding
+    is skipped where no child changed, so unchanged branches stay identical."""
+    return _simplify_conditions(expr, {}, {})
+
+
+def _simplify_conditions(expr, memo, cmemo):
     if not isinstance(expr, sp.Basic):
         return expr
+    cached = memo.get(expr)
+    if cached is not None:
+        return cached
     if expr.func is my_piecewise3:
         c, t, e = expr.args
-        return my_piecewise3(
-            _simplify_cond(c), simplify_conditions(t), simplify_conditions(e)
-        )
-    if expr.func is my_piecewise5:
+        out = my_piecewise3(_simplify_cond(c, cmemo),
+                            _simplify_conditions(t, memo, cmemo),
+                            _simplify_conditions(e, memo, cmemo))
+    elif expr.func is my_piecewise5:
         c1, t1, c2, t2, e = expr.args
-        return my_piecewise5(
-            _simplify_cond(c1), simplify_conditions(t1),
-            _simplify_cond(c2), simplify_conditions(t2),
-            simplify_conditions(e),
-        )
-    if expr.args:
-        return expr.func(*[simplify_conditions(a) for a in expr.args])
-    return expr
+        out = my_piecewise5(
+            _simplify_cond(c1, cmemo), _simplify_conditions(t1, memo, cmemo),
+            _simplify_cond(c2, cmemo), _simplify_conditions(t2, memo, cmemo),
+            _simplify_conditions(e, memo, cmemo))
+    elif expr.args:
+        new_args = [_simplify_conditions(a, memo, cmemo) for a in expr.args]
+        out = (expr if all(n is o for n, o in zip(new_args, expr.args))
+               else expr.func(*new_args))
+    else:
+        out = expr
+    memo[expr] = out
+    return out
 
 
 def cse_emit(named_exprs, printer=None, indent="  "):
