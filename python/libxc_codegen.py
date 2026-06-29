@@ -639,7 +639,7 @@ class xc_E1_scaled(sp.Function):
     SymPy equivalent: ``sp.exp(y) * sp.expint(1, y)``."""
     def fdiff(self, argindex=1):
         (y,) = self.args
-        return xc_E1_scaled(y) - 1 / y
+        return _E1S_DERIV[1](y)
 
     def _eval_evalf(self, prec):
         (y,) = self.args
@@ -652,7 +652,7 @@ class xc_erfcx(sp.Function):
     SymPy equivalent: ``sp.exp(y**2) * sp.erfc(y)``."""
     def fdiff(self, argindex=1):
         (y,) = self.args
-        return 2 * y * xc_erfcx(y) - 2 / sp.sqrt(sp.pi)
+        return _ERFCX_DERIV[1](y)
 
     def _eval_evalf(self, prec):
         (y,) = self.args
@@ -708,12 +708,45 @@ class xc_dilogarithm(sp.Function):
     SymPy equivalent: ``sp.polylog(2, y)``."""
     def fdiff(self, argindex=1):
         (y,) = self.args
-        # d/dy Li_2(y) = -log(1-y)/y, except at y=0 where the limit is 1.
-        return -sp.log(1 - y) / y
+        # d/dy Li_2(y) = -log(1-y)/y; emitted via the isolated C jet-helper.
+        return _DILOG_DERIV[1](y)
 
     def _eval_evalf(self, prec):
         (y,) = self.args
         return sp.polylog(2, y)._eval_evalf(prec)
+
+
+def _make_deriv_classes(base_name, elem_fn, maxk=4):
+    """Isolated-helper derivative classes xc_<base>_d1..dK for a special
+    function with elementary form elem_fn(y). Each prints as the C jet-helper
+    xc_<base>_dk(y); fdiff chains to the next order so sp.diff in the codegen
+    emits helper calls instead of the inline (cancellation-prone) recurrence.
+    _eval_evalf computes the TRUE k-th derivative at arbitrary precision via
+    elem_fn, so eval_reference stays an INDEPENDENT oracle -- the references are
+    bit-identical to before and the build-vs-reference check is not circular."""
+    reg = {}
+    yv = sp.Symbol("_deriv_y")
+    for k in range(1, maxk + 1):
+        elem_k = sp.diff(elem_fn(yv), yv, k)
+
+        def _fdiff(self, argindex=1, _k=k):
+            (y,) = self.args
+            nxt = reg.get(_k + 1)
+            return nxt(y) if nxt is not None else sp.diff(elem_fn(y), y, _k + 1)
+
+        def _evalf(self, prec, _elem_k=elem_k):
+            (y,) = self.args
+            return _elem_k.subs(yv, y)._eval_evalf(prec)
+
+        reg[k] = type("%s_d%d" % (base_name, k), (sp.Function,),
+                      {"fdiff": _fdiff, "_eval_evalf": _evalf})
+    return reg
+
+
+# Derivative-helper registries (referenced by the base classes' fdiff above).
+_ERFCX_DERIV = _make_deriv_classes("xc_erfcx", lambda y: sp.exp(y * y) * sp.erfc(y))
+_E1S_DERIV = _make_deriv_classes("xc_E1_scaled", lambda y: sp.exp(y) * sp.expint(1, y))
+_DILOG_DERIV = _make_deriv_classes("xc_dilogarithm", lambda y: sp.polylog(2, y))
 
 
 zeta = sp.zeta                    # Maple's Riemann Zeta
