@@ -91,6 +91,40 @@ GPU_FUNCTION double LambertW(double z)
   return w;
 }
 
+/* LambertW W(z) and its derivatives out[0..n]. Rather than differentiate the
+   implicit relation, reverse the trivial series of the inverse z(w) = w e^w
+   (z^(k)(w) = e^w (k+w), coefficients positive for w > -1, so no cancellation):
+   out[0] = W(z), then series-reversion gives the derivatives. Emitted by the AD
+   codegen (jet_compose) as an isolated helper. */
+GPU_FUNCTION
+void xc_lambertw_jet(double z, int n, double *out)
+{
+  double w = LambertW(z), ew, a1, a2, a3, a4;
+  out[0] = w;
+  if (n < 1) return;
+  ew = exp(w);
+  a1 = ew * (1.0 + w);            /* a_k = coeff of (w-w0)^k in z(w) = e^w(k+w)/k! */
+  out[1] = 1.0 / a1;             /* W'(z) = b_1 */
+  if (n >= 2) {
+    a2 = ew * (2.0 + w) / 2.0;
+    out[2] = 2.0 * (-a2 / (a1 * a1 * a1));
+    if (n >= 3) {
+      a3 = ew * (3.0 + w) / 6.0;
+      out[3] = 6.0 * (2.0 * a2 * a2 - a1 * a3) / pow(a1, 5);
+      if (n >= 4) {
+        a4 = ew * (4.0 + w) / 24.0;
+        out[4] = 24.0 * (5.0 * a1 * a2 * a3 - a1 * a1 * a4 - 5.0 * a2 * a2 * a2)
+                 / pow(a1, 7);
+      }
+    }
+  }
+}
+
+GPU_FUNCTION double xc_lambertw_d1(double z){double o[2]; xc_lambertw_jet(z,1,o); return o[1];}
+GPU_FUNCTION double xc_lambertw_d2(double z){double o[3]; xc_lambertw_jet(z,2,o); return o[2];}
+GPU_FUNCTION double xc_lambertw_d3(double z){double o[4]; xc_lambertw_jet(z,3,o); return o[3];}
+GPU_FUNCTION double xc_lambertw_d4(double z){double o[5]; xc_lambertw_jet(z,4,o); return o[4];}
+
 /*
   Compute the dilogarithm, a form of spence-s function.
 

@@ -249,6 +249,10 @@ class DAG:
                     ew = math.exp(w)
                     w -= (w * ew - z) / (ew * (w + 1))
                 val[i] = w
+            elif o in ("LambertW_d1", "LambertW_d2", "LambertW_d3",
+                       "LambertW_d4"):
+                k = int(o[-1])
+                val[i] = _lambertw_jet(val[self.l[i]], k)[k]
             elif o == "xc_E1_scaled":
                 x = val[self.l[i]]                       # e^x E_1(x), x > 0
                 if x < 1:                                # series: E_1 = -gamma-ln x + sum
@@ -812,13 +816,12 @@ def jet_compose(d, derivs, U, idx):
 _IMPLICIT_JETS = {
     "br89_x": _br_phi_builder(_BR_SPECS["br89_x"]),
     "mbrxc_x": _br_phi_builder(_BR_SPECS["mbrxc_x"]),
-    "LambertW": _lambertw_phi,
 }
 
 # Special functions emitted as stable C jet-helpers (Q3): the value op plus
 # xc_<name>_d1..dN cancellation-free derivative ops, composed with the inner
 # jet via jet_compose -- replaces the inline, cancellation-prone recurrence.
-_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled", "my_dilog"}
+_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled", "my_dilog", "LambertW"}
 
 
 def _erfcx_jet(z, n):
@@ -912,6 +915,34 @@ def _dilog_jet(q, n):
             qp *= q
             m += 1
         out[k] = s
+    return out
+
+
+def _lambertw_jet(z, n):
+    """LambertW W(z) and derivatives 0..n via series reversion of the inverse
+    z(w) = w e^w (z^(k)(w) = e^w (k+w), no cancellation for w > -1). Mirrors the
+    emitted C xc_lambertw_jet."""
+    out = [0.0] * (n + 1)
+    w = math.log(1 + z) if z > -0.3 else -1.0
+    for _ in range(60):
+        ew = math.exp(w)
+        w -= (w * ew - z) / (ew * (w + 1))
+    out[0] = w
+    if n < 1:
+        return out
+    ew = math.exp(w)
+    a1 = ew * (1.0 + w)
+    out[1] = 1.0 / a1
+    if n >= 2:
+        a2 = ew * (2.0 + w) / 2.0
+        out[2] = 2.0 * (-a2 / a1 ** 3)
+        if n >= 3:
+            a3 = ew * (3.0 + w) / 6.0
+            out[3] = 6.0 * (2.0 * a2 * a2 - a1 * a3) / a1 ** 5
+            if n >= 4:
+                a4 = ew * (4.0 + w) / 24.0
+                out[4] = 24.0 * (5.0 * a1 * a2 * a3 - a1 * a1 * a4
+                                 - 5.0 * a2 * a2 * a2) / a1 ** 7
     return out
 
 
@@ -1205,7 +1236,10 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
             "my_dilog_d2": "xc_dilogarithm_d2",
             "my_dilog_d3": "xc_dilogarithm_d3",
             "my_dilog_d4": "xc_dilogarithm_d4",
-            "LambertW": "LambertW", "xc_E1_scaled": "xc_E1_scaled",
+            "LambertW": "LambertW",
+            "LambertW_d1": "xc_lambertw_d1", "LambertW_d2": "xc_lambertw_d2",
+            "LambertW_d3": "xc_lambertw_d3", "LambertW_d4": "xc_lambertw_d4",
+            "xc_E1_scaled": "xc_E1_scaled",
             "xc_E1_scaled_d1": "xc_E1_scaled_d1",
             "xc_E1_scaled_d2": "xc_E1_scaled_d2",
             "xc_E1_scaled_d3": "xc_E1_scaled_d3",
