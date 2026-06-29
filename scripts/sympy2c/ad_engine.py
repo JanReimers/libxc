@@ -242,6 +242,10 @@ class DAG:
                 val[i] = math.atan2(val[self.l[i]], val[self.r[i]])
             elif o in ("br89_x", "mbrxc_x"):
                 val[i] = self._br_root_float(val[self.l[i]], o)
+            elif o in ("br89_x_d1", "br89_x_d2", "br89_x_d3", "br89_x_d4",
+                       "mbrxc_x_d1", "mbrxc_x_d2", "mbrxc_x_d3", "mbrxc_x_d4"):
+                k = int(o[-1])
+                val[i] = _br_jet(val[self.l[i]], k, o[:-3])[k]
             elif o == "LambertW":
                 z = val[self.l[i]]                       # principal branch
                 w = math.log(1 + z) if z > -0.3 else -1.0
@@ -813,15 +817,15 @@ def jet_compose(d, derivs, U, idx):
 
 
 # value-op name -> phi builder, for implicit/self-referential-derivative jets.
-_IMPLICIT_JETS = {
-    "br89_x": _br_phi_builder(_BR_SPECS["br89_x"]),
-    "mbrxc_x": _br_phi_builder(_BR_SPECS["mbrxc_x"]),
-}
+# All special functions now go through _COMPOSE_JETS (isolated C jet-helpers).
+# _br_phi_builder / _BR_SPECS retained for reference but no longer dispatched.
+_IMPLICIT_JETS = {}
 
 # Special functions emitted as stable C jet-helpers (Q3): the value op plus
 # xc_<name>_d1..dN cancellation-free derivative ops, composed with the inner
 # jet via jet_compose -- replaces the inline, cancellation-prone recurrence.
-_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled", "my_dilog", "LambertW"}
+_COMPOSE_JETS = {"xc_erfcx", "xc_E1_scaled", "my_dilog", "LambertW",
+                 "br89_x", "mbrxc_x"}
 
 
 def _erfcx_jet(z, n):
@@ -943,6 +947,45 @@ def _lambertw_jet(z, n):
                 a4 = ew * (4.0 + w) / 24.0
                 out[4] = 24.0 * (5.0 * a1 * a2 * a3 - a1 * a1 * a4
                                  - 5.0 * a2 * a2 * a2) / a1 ** 7
+    return out
+
+
+def _br_jet(Q, n, kind):
+    """Becke-Roussel inverse x(Q) (Q = F(x) = K P(x) e^{-2x/3}/(x-c)) and
+    derivatives 0..n via series reversion of F's jet, built from the elementary
+    factor jets (no cancellation). Mirrors the emitted C xc_br89_x_jet /
+    xc_mbrxc_x_jet (P = x for br89, (1+x)^(5/3) for mbrxc; c = 2, 3)."""
+    x0 = DAG._br_root_float(Q, kind)
+    out = [x0] + [0.0] * n
+    if n < 1:
+        return out
+    if kind == "br89_x":
+        K, c, P = (2.0 / 3.0) * math.pi ** (2.0 / 3.0), 2.0, [x0, 1.0, 0.0, 0.0, 0.0]
+    else:
+        K, c = (32.0 * math.pi) ** (2.0 / 3.0) / 6.0, 3.0
+        o1, p, bc, P = 1.0 + x0, 5.0 / 3.0, 1.0, []
+        for k in range(n + 1):
+            P.append(o1 ** (p - k) * bc); bc *= (p - k) / (k + 1)
+    e0, t, E = math.exp(-2 * x0 / 3), 1.0, []
+    for k in range(n + 1):
+        E.append(e0 * t); t *= -(2.0 / 3.0) / (k + 1)
+    dd, dk, R = x0 - c, 1.0 / (x0 - c), []
+    for k in range(n + 1):
+        R.append(dk); dk *= -1.0 / dd
+
+    def jmul(A, B):
+        return [sum(A[j] * B[k - j] for j in range(k + 1)) for k in range(n + 1)]
+    FF = jmul(jmul(P[:n + 1], E), R)
+    FF = [f * K for f in FF]
+    a1 = FF[1]
+    out[1] = 1.0 / a1
+    if n >= 2:
+        out[2] = 2.0 * (-FF[2] / a1 ** 3)
+    if n >= 3:
+        out[3] = 6.0 * (2 * FF[2] ** 2 - a1 * FF[3]) / a1 ** 5
+    if n >= 4:
+        out[4] = 24.0 * (5 * a1 * FF[2] * FF[3] - a1 ** 2 * FF[4]
+                         - 5 * FF[2] ** 3) / a1 ** 7
     return out
 
 
@@ -1231,6 +1274,10 @@ _C_UNARY = {"exp": "exp", "log": "log", "expm1": "xc_expm1", "log1p": "xc_log1p"
             "sin": "sin", "cos": "cos", "sinh": "sinh", "cosh": "cosh",
             "br89_x": "xc_mgga_x_br89_get_x",
             "mbrxc_x": "xc_mgga_x_mbrxc_get_x",
+            "br89_x_d1": "xc_br89_x_d1", "br89_x_d2": "xc_br89_x_d2",
+            "br89_x_d3": "xc_br89_x_d3", "br89_x_d4": "xc_br89_x_d4",
+            "mbrxc_x_d1": "xc_mbrxc_x_d1", "mbrxc_x_d2": "xc_mbrxc_x_d2",
+            "mbrxc_x_d3": "xc_mbrxc_x_d3", "mbrxc_x_d4": "xc_mbrxc_x_d4",
             "my_dilog": "xc_dilogarithm",
             "my_dilog_d1": "xc_dilogarithm_d1",
             "my_dilog_d2": "xc_dilogarithm_d2",

@@ -256,3 +256,66 @@ GPU_FUNCTION double xc_dilogarithm_d1(double q){double o[2]; xc_dilogarithm_jet(
 GPU_FUNCTION double xc_dilogarithm_d2(double q){double o[3]; xc_dilogarithm_jet(q,2,o); return o[2];}
 GPU_FUNCTION double xc_dilogarithm_d3(double q){double o[4]; xc_dilogarithm_jet(q,3,o); return o[3];}
 GPU_FUNCTION double xc_dilogarithm_d4(double q){double o[5]; xc_dilogarithm_jet(q,4,o); return o[4];}
+
+/* Becke-Roussel inverses x(Q) defined implicitly by Q = F(x) = K P(x) e^{-2x/3}
+   /(x-c). Their derivatives are obtained by reversing the series of F (built
+   from the elementary factor jets -- no cancellation), given the root x0 from
+   the existing solver. Emitted by the AD codegen (jet_compose) as isolated
+   helpers. */
+static GPU_FUNCTION
+void xc_br_jmul(const double *A, const double *B, double *C, int n) {
+  int k, j;
+  for (k = 0; k <= n; k++) {
+    double s = 0.0;
+    for (j = 0; j <= k; j++) s += A[j] * B[k - j];
+    C[k] = s;
+  }
+}
+
+static GPU_FUNCTION
+void xc_br_reversion_jet(double x0, const double *P, double c, double K,
+                         int n, double *out) {
+  double E[5], R[5], A[5], FF[5], e0, t, dd, dk, a1;
+  int k;
+  out[0] = x0;
+  if (n < 1) return;
+  e0 = exp(-2.0 * x0 / 3.0); t = 1.0;     /* e^{-2x/3} jet: coeff_k = e0*(-2/3)^k/k! */
+  for (k = 0; k <= n; k++) { E[k] = e0 * t; t *= -(2.0 / 3.0) / (double)(k + 1); }
+  dd = x0 - c; dk = 1.0 / dd;             /* 1/(x-c) jet: coeff_k = (-1)^k/(x0-c)^(k+1) */
+  for (k = 0; k <= n; k++) { R[k] = dk; dk *= -1.0 / dd; }
+  xc_br_jmul(P, E, A, n); xc_br_jmul(A, R, FF, n);
+  for (k = 0; k <= n; k++) FF[k] *= K;    /* FF[k] = a_k = coeff of (x-x0)^k in F */
+  a1 = FF[1];                             /* series reversion -> out[k] = x^(k)(Q) */
+  out[1] = 1.0 / a1;
+  if (n >= 2) out[2] = 2.0 * (-FF[2] / (a1 * a1 * a1));
+  if (n >= 3) out[3] = 6.0 * (2.0 * FF[2] * FF[2] - a1 * FF[3]) / pow(a1, 5);
+  if (n >= 4) out[4] = 24.0 * (5.0 * a1 * FF[2] * FF[3] - a1 * a1 * FF[4]
+                               - 5.0 * FF[2] * FF[2] * FF[2]) / pow(a1, 7);
+}
+
+GPU_FUNCTION
+void xc_br89_x_jet(double Q, int n, double *out) {
+  double x0 = xc_mgga_x_br89_get_x(Q);
+  double K = (2.0 / 3.0) * pow(M_PI, 2.0 / 3.0);
+  double P[5] = {x0, 1.0, 0.0, 0.0, 0.0};            /* P(x) = x */
+  xc_br_reversion_jet(x0, P, 2.0, K, n, out);
+}
+
+GPU_FUNCTION
+void xc_mbrxc_x_jet(double Q, int n, double *out) {
+  double x0 = xc_mgga_x_mbrxc_get_x(Q);
+  double K = pow(32.0 * M_PI, 2.0 / 3.0) / 6.0;
+  double P[5], o1 = 1.0 + x0, p = 5.0 / 3.0, bc = 1.0; /* P(x) = (1+x)^(5/3) */
+  int k;
+  for (k = 0; k <= n; k++) { P[k] = pow(o1, p - (double)k) * bc; bc *= (p - (double)k) / (double)(k + 1); }
+  xc_br_reversion_jet(x0, P, 3.0, K, n, out);
+}
+
+GPU_FUNCTION double xc_br89_x_d1(double Q){double o[2]; xc_br89_x_jet(Q,1,o); return o[1];}
+GPU_FUNCTION double xc_br89_x_d2(double Q){double o[3]; xc_br89_x_jet(Q,2,o); return o[2];}
+GPU_FUNCTION double xc_br89_x_d3(double Q){double o[4]; xc_br89_x_jet(Q,3,o); return o[3];}
+GPU_FUNCTION double xc_br89_x_d4(double Q){double o[5]; xc_br89_x_jet(Q,4,o); return o[4];}
+GPU_FUNCTION double xc_mbrxc_x_d1(double Q){double o[2]; xc_mbrxc_x_jet(Q,1,o); return o[1];}
+GPU_FUNCTION double xc_mbrxc_x_d2(double Q){double o[3]; xc_mbrxc_x_jet(Q,2,o); return o[2];}
+GPU_FUNCTION double xc_mbrxc_x_d3(double Q){double o[4]; xc_mbrxc_x_jet(Q,3,o); return o[3];}
+GPU_FUNCTION double xc_mbrxc_x_d4(double Q){double o[5]; xc_mbrxc_x_jet(Q,4,o); return o[4];}

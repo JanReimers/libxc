@@ -434,6 +434,19 @@ void set_ext_params_cpy_lcy(xc_func_type *p, const double *ext_params);
 
 GPU_FUNCTION
 double xc_mgga_x_br89_get_x(double Q);
+GPU_FUNCTION double xc_mgga_x_mbrxc_get_x(double Q);
+/* Becke-Roussel inverses and derivatives 0..n (series-reversion of the
+   defining function; cancellation-free). xc_<fn>_dk = the k-th derivative. */
+GPU_FUNCTION void xc_br89_x_jet(double Q, int n, double *out);
+GPU_FUNCTION double xc_br89_x_d1(double Q);
+GPU_FUNCTION double xc_br89_x_d2(double Q);
+GPU_FUNCTION double xc_br89_x_d3(double Q);
+GPU_FUNCTION double xc_br89_x_d4(double Q);
+GPU_FUNCTION void xc_mbrxc_x_jet(double Q, int n, double *out);
+GPU_FUNCTION double xc_mbrxc_x_d1(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d2(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d3(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d4(double Q);
 
 /* memory managemend on cpu or gpu depending on flags */
 
