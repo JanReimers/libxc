@@ -103,6 +103,8 @@ _ORDER_CAPS = {
     "gga_c_acgga": 3,        # order-4 sp.diff ~62 min
     "gga_c_zpbeint": 3,      # order-4 sp.diff ~61 min
     "mgga_x_mscan": 3,       # order-4 sp.diff ~60 min (SCAN exp switch -> C-inf)
+    "gga_x_hjs": 3,          # HJS exchange (nested-rational erf-model attenuation); order-4 ~2.8 MB; shared base for hjs_b88/_b97x/_pbe/_pbe_sol
+    "gga_x_hjs_b88_v2": 3,   # HJS-B88v2 exchange; order-4 ~2584 s / 3.2 MB
 }
 
 
