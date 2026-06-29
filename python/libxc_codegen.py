@@ -747,6 +747,27 @@ def _make_deriv_classes(base_name, elem_fn, maxk=4):
 _ERFCX_DERIV = _make_deriv_classes("xc_erfcx", lambda y: sp.exp(y * y) * sp.erfc(y))
 _E1S_DERIV = _make_deriv_classes("xc_E1_scaled", lambda y: sp.exp(y) * sp.expint(1, y))
 _DILOG_DERIV = _make_deriv_classes("xc_dilogarithm", lambda y: sp.polylog(2, y))
+_LAMBERTW_DERIV = _make_deriv_classes("xc_lambertw", lambda y: sp.LambertW(y))
+
+
+def _lambertw_fdiff(self, argindex=1):
+    (y,) = self.args
+    return _LAMBERTW_DERIV[1](y)
+
+
+def _lambertw_evalf(self, prec):
+    (y,) = self.args
+    return sp.LambertW(y)._eval_evalf(prec)
+
+
+# Shadow the imported sympy LambertW with a same-named class whose derivatives
+# emit the isolated C jet-helpers (xc_lambertw_dk). Generated modules pick this
+# up via `from libxc_codegen import *`; it prints as "LambertW" (the C value) and
+# the AD path still dispatches it by name. _eval_evalf keeps the true value so
+# eval_reference stays an independent oracle. (Only internal uses of the name
+# were the sympy import and a string literal, so shadowing is safe.)
+LambertW = type("LambertW", (sp.Function,),
+                {"fdiff": _lambertw_fdiff, "_eval_evalf": _lambertw_evalf})
 
 
 zeta = sp.zeta                    # Maple's Riemann Zeta
