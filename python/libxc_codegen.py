@@ -1937,43 +1937,60 @@ def _inline_perfunc_helpers(expr):
     library_ids = {id(h) for h in _LIBRARY_HELPERS}
     _benefit_cache = {}
 
-    def benefits(helper):
-        hid = id(helper)
-        if hid in _benefit_cache:
-            return _benefit_cache[hid]
-        # A helper needs inlining if it has the chain, reaches a screen marker
-        # (which must be resolved against na/nb at the kernel), OR if any of its
-        # nested per-functional helper callees do (both propagate up).
-        ok = _helper_has_through_z_chain(helper) or _helper_reaches_screen(helper)
+    def benefits(helper, screen_only):
+        key = (id(helper), screen_only)
+        if key in _benefit_cache:
+            return _benefit_cache[key]
+        # A helper needs inlining if it has the through-z chain, reaches a screen
+        # marker (which must be resolved against na/nb at the kernel), OR if any
+        # nested per-functional callee does (both propagate up). Inside a
+        # piecewise CONDITION (screen_only) only the screen-marker need applies:
+        # the (1+z)/(1-z) precision rewrite is a VALUE concern (its 1/(1-z) -> inf
+        # only corrupts arithmetic, not a boolean comparison), so through-z-only
+        # helpers (e.g. f_pbe via its callees) stay opaque there. That keeps a
+        # comparison like `f_pbe(a) > f_pbe(b)` a small comparison of helper calls
+        # instead of two inlined ~1000-op bodies that explode simplify_conditions'
+        # cancel (1.17M ops on tpss) -- the 14x generation speedup for TPSS-class
+        # correlation (cost: those functionals' C grows ~1.8x; localized to them).
+        ok = _helper_reaches_screen(helper) or (
+            not screen_only and _helper_has_through_z_chain(helper))
         if not ok:
             for sub in sp.preorder_traversal(helper.expr):
                 cls = getattr(sub, "func", None)
                 if (cls is not None and isinstance(sub, sp.Function)
                         and hasattr(cls, "helper")
                         and id(cls.helper) not in library_ids
-                        and benefits(cls.helper)):
+                        and benefits(cls.helper, screen_only)):
                     ok = True
                     break
-        _benefit_cache[hid] = ok
+        _benefit_cache[key] = ok
         return ok
 
-    def go(e):
+    def go(e, in_cond):
         if not isinstance(e, sp.Basic) or e.is_Atom:
             return e
         cls = e.func
         if isinstance(e, sp.Function) and hasattr(cls, "helper"):
             helper = cls.helper
-            if id(helper) not in library_ids and benefits(helper):
+            if id(helper) not in library_ids and benefits(helper, in_cond):
                 helper.ensure_order(sum(cls.multiindex))
                 body = helper._derivs[cls.multiindex]
                 body = body.xreplace(dict(zip(helper.args, e.args)))
-                return go(body)
-        new = tuple(go(a) for a in e.args)
+                return go(body, in_cond)
+        if cls is my_piecewise3:
+            c, t, el = e.args
+            new = (go(c, True), go(t, in_cond), go(el, in_cond))
+        elif cls is my_piecewise5:
+            c1, t1, c2, t2, el = e.args
+            new = (go(c1, True), go(t1, in_cond), go(c2, True),
+                   go(t2, in_cond), go(el, in_cond))
+        else:
+            new = tuple(go(a, in_cond) for a in e.args)
         if any(na is not oa for na, oa in zip(new, e.args)):
             return e.func(*new)
         return e
 
-    result = go(expr)
+    result = go(expr, False)
     # A screen marker that survives to the C output is undefined (won't compile),
     # so screen-reaching helpers must inline regardless of the size cap.
     if (sp.count_ops(result) > _KERNEL_INLINE_SIZE_CAP
