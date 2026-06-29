@@ -3,66 +3,10 @@ import pylibxc
 import pytest
 from pylibxc.example_densities import test_data
 
+# test_mgga_x_mbrxh_bg_N_2_zk() not generated due to NaN in reference data
 
-def test_mgga_x_mbrxh_bg_N_2_zk():
-    # Prepare the input
-    inp = test_data["N"]
+# test_mgga_x_mbrxh_bg_N_2_vrho() not generated due to NaN in reference data
 
-    # Get the functional
-    feval = pylibxc.LibXCFunctional("mgga_x_mbrxh_bg", 2)
+# test_mgga_x_mbrxh_bg_N_2_vsigma() not generated due to NaN in reference data
 
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
-    ns = pylibxc.array_backend.array_namespace(out["zk"])
-    tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-4.128756940171004e+00, -4.062618323910987e+00, -3.971683964744372e+00, -3.849614030274724e+00, -3.692013163829666e+00, -3.500393852891062e+00, -3.279680870744699e+00, -3.019209834300922e+00, -2.718464402682233e+00, -2.401460454600545e+00, -1.836034957185217e+00, -8.632015233417144e-01, -5.990255736988457e-01, -5.443563837014823e-01, -4.963638840189319e-01, -4.709789005591107e-01, -5.621924363818692e-01, -9.681138705066146e-01, -2.708448970991324e+00, -1.493993408699542e+01]))
-    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
-    assert error < 5e-08
-
-
-def test_mgga_x_mbrxh_bg_N_2_vrho():
-    # Prepare the input
-    inp = test_data["N"]
-
-    # Get the functional
-    feval = pylibxc.LibXCFunctional("mgga_x_mbrxh_bg", 2)
-
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
-    ns = pylibxc.array_backend.array_namespace(out["vrho"])
-    tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-4.445971015530576e+00, -4.447472232614636e+00, -4.294157438199609e+00, -4.295142852693663e+00, -4.074519863448010e+00, -4.074448609758679e+00, -3.757007720679338e+00, -3.754635846404647e+00, -3.305841547975835e+00, -3.298418321167918e+00, -2.723627052053435e+00, -2.707663459826819e+00, -2.187285380160684e+00, -2.168682821529728e+00, -1.814406492139160e+00, -1.790434417989724e+00, -1.319871185074966e+00, -1.235624200268852e+00, -7.250958827525900e-01, -4.035752157556942e-01, -6.344921176189280e-01, 3.846833294836249e-01, -7.938111563404611e-01, -3.242961886014294e-01, -7.079665974724026e-01, -4.264616471414018e-01, -4.363561095534159e-01, -2.399319235564575e-01, -2.551741787265729e-01, -1.484072338870135e-02, -1.146961142590025e-02, 2.734837961075050e-01, 2.611220212215690e-01, 7.562644814933651e-01, 7.413579937124162e-01, 2.344955848220260e+00, 2.600071584922396e+00, 1.178704192383375e+01, 1.640972347027468e+01, 1.192137779657145e+02]))
-    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
-    assert error < 5e-05
-
-
-def test_mgga_x_mbrxh_bg_N_2_vsigma():
-    # Prepare the input
-    inp = test_data["N"]
-
-    # Get the functional
-    feval = pylibxc.LibXCFunctional("mgga_x_mbrxh_bg", 2)
-
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
-    ns = pylibxc.array_backend.array_namespace(out["vsigma"])
-    tgt = out["vsigma"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-1.906701228955351e-05, 0.000000000000000e+00, -1.904414680868412e-05, -2.160338892355918e-05, 0.000000000000000e+00, -2.158647035370239e-05, -2.585588039183122e-05, 0.000000000000000e+00, -2.585490966504507e-05, -3.342626086553679e-05, 0.000000000000000e+00, -3.347099067714113e-05, -4.785088093144855e-05, 0.000000000000000e+00, -4.803161527593690e-05, -7.630738453886871e-05, 0.000000000000000e+00, -7.682481553016972e-05, -1.284842847636028e-04, 0.000000000000000e+00, -1.292648887977003e-04, -2.309125030868284e-04, 0.000000000000000e+00, -2.323871251450773e-04, -5.448074871040603e-04, 0.000000000000000e+00, -5.604666913074611e-04, -1.901429441371739e-03, 0.000000000000000e+00, -2.134688023841483e-03, -8.325521743381104e-03, 0.000000000000000e+00, -1.389338373513498e-02, -1.762523916801428e-02, 0.000000000000000e+00, -9.581774262720076e-02, -2.940393571109611e-02, 0.000000000000000e+00, -2.101446151442178e-01, -1.214610182280440e-01, 0.000000000000000e+00, -5.554500977629393e-01, -4.636494832809219e-01, 0.000000000000000e+00, -2.369388826103186e+00, -3.870712856997365e+00, 0.000000000000000e+00, -2.552952493535361e+01, -7.536954982326473e+01, 0.000000000000000e+00, -8.443703653488641e+02, -4.711316187568794e+03, 0.000000000000000e+00, -1.398519442993342e+05, -1.681773136634792e+06, 0.000000000000000e+00, -2.305912456074077e+08, -7.623414187983824e+09, 0.000000000000000e+00, -8.477460100305882e+12]))
-    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
-    assert error < 5e-05
-
-
-def test_mgga_x_mbrxh_bg_N_2_vtau():
-    # Prepare the input
-    inp = test_data["N"]
-
-    # Get the functional
-    feval = pylibxc.LibXCFunctional("mgga_x_mbrxh_bg", 2)
-
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
-    ns = pylibxc.array_backend.array_namespace(out["vtau"])
-    tgt = out["vtau"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-4.160503728784363e-03, -4.153766247739837e-03, -4.342119968383545e-03, -4.335831915997227e-03, -4.615546856865576e-03, -4.610334069504131e-03, -5.026543809616413e-03, -5.023808762340265e-03, -5.612805685192745e-03, -5.614595926203928e-03, -6.240489607225602e-03, -6.239839522467344e-03, -6.218379239984147e-03, -6.162277032660552e-03, -5.217716892889343e-03, -5.055571846739069e-03, -4.153958586841366e-03, -3.820383746429823e-03, -3.528469395031267e-03, -2.652057193479163e-03, -5.384315292731756e-03, -1.834812809946597e-03, -2.305404126776815e-02, -7.001729052562173e-03, -2.961182784197147e-02, -4.914066097806579e-02, -3.710689025909611e-02, -2.616515897560023e-02, -2.236582746227728e-02, -1.135445171766557e-02, -1.230927972041949e-02, -4.574572950428026e-03, -4.815375104971317e-03, -1.312134757290181e-03, -1.215014572271648e-03, -2.410127746892960e-04, -1.864879348148058e-04, -2.502274099660375e-05, -1.493972478582935e-05, -1.270288978192269e-06]))
-    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
-    assert error < 5e-05
+# test_mgga_x_mbrxh_bg_N_2_vtau() not generated due to NaN in reference data

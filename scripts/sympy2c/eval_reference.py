@@ -251,6 +251,18 @@ def _read_dens_threshold(name):
                     val = float(m.group(1))
                 except ValueError:
                     pass
+        # A few functionals override dens_threshold in their init() with a
+        # computed value (e.g. gga_c_q2d: 2*DBL_MIN**(1/32)); that overrides
+        # the struct default the build uses, so honour it here too.
+        mo = re.search(r"p->dens_threshold\s*=\s*([^;]+);", text)
+        if mo:
+            try:
+                val = float(eval(
+                    mo.group(1).replace("DBL_MIN",
+                                        repr(sys.float_info.min)),
+                    {"__builtins__": {}}, {"pow": pow}))
+            except Exception:
+                pass
     _THRESHOLD_CACHE[name] = val
     return val
 
@@ -474,6 +486,7 @@ def _build_outputs(mod, family, spin, max_order,
         family_fields = L.MGGA_FIELDS
 
     fields = {}
+    field_partials = {}
     for o in range(max_order + 1):
         if family == "lda":
             field_descs = [(L.LDA_FIELDS[o][0],) + (o,)]
@@ -486,6 +499,7 @@ def _build_outputs(mod, family, spin, max_order,
             field_name = desc[0]
             counts = desc[1:]
             exprs = []
+            partials = []
             for partial in _partials(counts, groups):
                 expr = nf if o > 0 else f_expr
                 for grp, idxs in zip(groups, partial):
@@ -508,8 +522,10 @@ def _build_outputs(mod, family, spin, max_order,
                            or type(a).__name__ == "my_dilog" for a in heads):
                         expr = _lower_piecewise(L.to_elementary(expr))
                 exprs.append(expr)
+                partials.append(partial)
             fields[field_name] = exprs
-    return rho_syms, sigma_syms, lapl_syms, tau_syms, fields
+            field_partials[field_name] = partials
+    return rho_syms, sigma_syms, lapl_syms, tau_syms, fields, field_partials
 
 
 def _partials(counts, groups):
@@ -576,8 +592,8 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         for obj in list(vars(mod).values()):
             if getattr(obj, "_is_helper_proxy", False):
                 obj._resolve()
-        rho_syms, sigma_syms, lapl_syms, tau_syms, fields = _kernel_outputs(
-            mod, spin, max_order)
+        rho_syms, sigma_syms, lapl_syms, tau_syms, fields, field_partials = \
+            _kernel_outputs(mod, spin, max_order)
     finally:
         _helper_mod.Helper.ensure_order = _orig_ensure_order
 
@@ -659,6 +675,10 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
         (sp.Float(dens_threshold, precision) ** sp.Rational(4, 3))
         .evalf(precision))
     s2thr = sig_thr * sig_thr
+    # work_mgga_inc.c clamps tau to a fixed floor (functionals.c default 1e-20)
+    # for XC_FLAGS_NEEDS_TAU; harmless to apply unconditionally since a
+    # tau-independent functional has zero tau derivatives anyway.
+    tau_threshold = 1e-20
 
     saved_dps = mpmath.mp.dps
     mpmath.mp.dps = precision
@@ -695,14 +715,66 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
                     vals_sigma[1] = max(-s_ave, min(s_ave, raw))
             vals_lapl = [lapl[ip][j] if lapl is not None else 0.0
                          for j in range(len(lapl_syms))]
-            vals_tau = [tau[ip][j] if tau is not None else 0.0
+            vals_tau = [max(tau_threshold, tau[ip][j]) if tau is not None
+                        else 0.0
                         for j in range(len(tau_syms))]
+            # The build clamps each input to its floor (work_*_inc.c m_max), so
+            # d(clamped input)/d(raw input) = 0: every output derivative taken
+            # w.r.t. a clamped variable is exactly 0 in the build, even though
+            # the analytic derivative at the clamped point is not. Collect the
+            # clamped (group_idx, var_idx) pairs; group order matches `groups`
+            # in _build_outputs (0=rho, 1=sigma, 2=lapl, 3=tau).
+            #
+            # The screen is PER CHANNEL: when a channel's rho falls below
+            # dens_threshold the build zeros that channel's whole gradient/tau/
+            # lapl derivative set, not just its rho derivative (verified on
+            # mgga_x_r2scan N pt19: rho_b<thr -> vrho_b = vsigma_bb = vtau_b = 0,
+            # while the rho_a-above-threshold up channel computes normally).
+            # On top of that the per-variable m_max floors zero a derivative
+            # whose own input sits below its threshold even when rho is fine.
+            sig_diag = ({0: 0, 1: 2} if (sigma_syms and len(sigma_syms) == 3)
+                        else {0: 0})
+            rho_clamped = [rho[ip][s] < dens_threshold
+                           for s in range(len(rho_syms))]
+            clamped = set()
+            for s in range(len(rho_syms)):
+                if rho_clamped[s]:
+                    clamped.add((0, s))
+                    if sigma_syms and s in sig_diag:
+                        clamped.add((1, sig_diag[s]))
+                    if s < len(tau_syms):
+                        clamped.add((3, s))
+                    if s < len(lapl_syms):
+                        clamped.add((2, s))
+            if sigma_syms:
+                for s, j in sig_diag.items():
+                    if s < len(rho_syms):
+                        raw = sigma[ip][j] if sigma is not None else 0.0
+                        if raw < s2thr:
+                            clamped.add((1, j))
+                if spin == 2 and len(sigma_syms) == 3:
+                    s_ave = 0.5 * (vals_sigma[0] + vals_sigma[2])
+                    raw = sigma[ip][1] if sigma is not None else 0.0
+                    if (rho_clamped[0] or rho_clamped[1]
+                            or not (-s_ave <= raw <= s_ave)):
+                        clamped.add((1, 1))
+            for s in range(len(tau_syms)):
+                raw = tau[ip][s] if tau is not None else 0.0
+                if raw < tau_threshold:
+                    clamped.add((3, s))
             args = tuple(to_mpf(v)
                          for v in vals_rho + vals_sigma + vals_lapl
                          + vals_tau)
             for field in fields:
                 point_vals = []
-                for fn in compiled[field]:
+                for fn, partial in zip(compiled[field],
+                                       field_partials[field]):
+                    # Zero any derivative taken w.r.t. a clamped input.
+                    if any((gi, vi) in clamped
+                           for gi, idxs in enumerate(partial)
+                           for vi in idxs):
+                        point_vals.append(0.0)
+                        continue
                     try:
                         v = fn(*args)
                         point_vals.append(float(v))
