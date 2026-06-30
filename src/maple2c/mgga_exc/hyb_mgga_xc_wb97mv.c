@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/hyb_mgga_xc_wb97mv.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py hyb_mgga_xc_wb97mv
 */

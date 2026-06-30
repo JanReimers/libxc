@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_x_sregtm_v1.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_sregtm_v1
 */
@@ -947,52 +947,6 @@ static inline void tm_fx_SC(const xc_func_type *p, double x, double t, double *o
 #endif
 }
 
-static inline void regtm_w(const xc_func_type *p, double zp, double *out) {
-
-  const double _t1 = (zp * zp * zp);
-  const double _t2 = _t1 + 0.1e1;
-  const double _t3 = (0.1e1 / (_t2 * _t2));
-  const double _t4 = (zp * zp);
-  const double _t5 = 0.3e1*_t1 + _t4;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t6 = 0.9e1*_t4 + 0.2e1*zp;
-  const double _t7 = (0.1e1 / (_t2 * _t2 * _t2));
-  const double _t8 = _t5*_t7;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t9 = 0.18e2*zp + 0.2e1;
-  const double _t10 = 0.12e2*_t8;
-  const double _t11 = _t4*_t7;
-  const double _t12 = (zp * zp * zp * zp);
-  const double _t13 = (0.1e1 / (_t2 * _t2 * _t2 * _t2));
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t14 = _t6*_t7;
-  const double _t15 = pow(zp, 0.6e1);
-  const double _t16 = pow(_t2, -0.5e1);
-  const double _t17 = _t16*_t5;
-#endif
-
-  const double f = _t3*_t5;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dzp = _t3*_t6 - 0.6e1*_t4*_t8;
-  out[1] = df_dzp;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dzp2 = -_t10*zp - 0.12e2*_t11*_t6 + 0.54e2*_t12*_t13*_t5 + _t3*_t9;
-  out[2] = d2f_dzp2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dzp3 = 0.324e3*_t1*_t13*_t5 - _t10 - 0.18e2*_t11*_t9 + 0.162e3*_t12*_t13*_t6 - 0.36e2*_t14*zp - 0.648e3*_t15*_t17 + 0.18e2*_t3;
-  out[3] = d3f_dzp3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dzp4 = 0.1296e4*_t1*_t13*_t6 - 0.432e3*_t11 + 0.324e3*_t12*_t13*_t9 + 0.1080e4*_t13*_t4*_t5 - 0.48e2*_t14 - 0.2592e4*_t15*_t16*_t6 - 0.7776e4*_t17*pow(zp, 0.5e1) - 0.72e2*_t7*_t9*zp + 0.9720e4*_t5*pow(zp, 0.8e1)/pow(_t2, 0.6e1);
-  out[4] = d4f_dzp4;
-#endif
-}
-
 static inline void sregtm_zrev(const xc_func_type *p, double a, double p_, double *out) {
 
   const double _t1 = 0.5e1*p_ + 0.5;
@@ -1079,6 +1033,52 @@ static inline void sregtm_zrev(const xc_func_type *p, double a, double p_, doubl
   out[13] = d4f_da3_dp_;
   const double d4f_da4 = 0.1944e4*_t11*(_t12 * _t12 * _t12 * _t12);
   out[14] = d4f_da4;
+#endif
+}
+
+static inline void regtm_w(const xc_func_type *p, double zp, double *out) {
+
+  const double _t1 = (zp * zp * zp);
+  const double _t2 = _t1 + 0.1e1;
+  const double _t3 = (0.1e1 / (_t2 * _t2));
+  const double _t4 = (zp * zp);
+  const double _t5 = 0.3e1*_t1 + _t4;
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t6 = 0.9e1*_t4 + 0.2e1*zp;
+  const double _t7 = (0.1e1 / (_t2 * _t2 * _t2));
+  const double _t8 = _t5*_t7;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double _t9 = 0.18e2*zp + 0.2e1;
+  const double _t10 = 0.12e2*_t8;
+  const double _t11 = _t4*_t7;
+  const double _t12 = (zp * zp * zp * zp);
+  const double _t13 = (0.1e1 / (_t2 * _t2 * _t2 * _t2));
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double _t14 = _t6*_t7;
+  const double _t15 = pow(zp, 0.6e1);
+  const double _t16 = pow(_t2, -0.5e1);
+  const double _t17 = _t16*_t5;
+#endif
+
+  const double f = _t3*_t5;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dzp = _t3*_t6 - 0.6e1*_t4*_t8;
+  out[1] = df_dzp;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_dzp2 = -_t10*zp - 0.12e2*_t11*_t6 + 0.54e2*_t12*_t13*_t5 + _t3*_t9;
+  out[2] = d2f_dzp2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_dzp3 = 0.324e3*_t1*_t13*_t5 - _t10 - 0.18e2*_t11*_t9 + 0.162e3*_t12*_t13*_t6 - 0.36e2*_t14*zp - 0.648e3*_t15*_t17 + 0.18e2*_t3;
+  out[3] = d3f_dzp3;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_dzp4 = 0.1296e4*_t1*_t13*_t6 - 0.432e3*_t11 + 0.324e3*_t12*_t13*_t9 + 0.1080e4*_t13*_t4*_t5 - 0.48e2*_t14 - 0.2592e4*_t15*_t16*_t6 - 0.7776e4*_t17*pow(zp, 0.5e1) - 0.72e2*_t7*_t9*zp + 0.9720e4*_t5*pow(zp, 0.8e1)/pow(_t2, 0.6e1);
+  out[4] = d4f_dzp4;
 #endif
 }
 

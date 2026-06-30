@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_x_msb.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_msb
 */

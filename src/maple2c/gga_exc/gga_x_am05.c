@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_x_am05.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_x_am05
 */
@@ -167,56 +167,60 @@ static inline void gga_s(const xc_func_type *p, double x, double *out) {
 
 static inline void am05_csi(const xc_func_type *p, double s, double *out) {
 
-  const double _t1 = LambertW((0.1e1 / 0.12e2)*sqrt(0.6e1)*pow(s, 0.3e1 / 0.2e1));
-  const double _t2 = (POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t3 = M_CBRT2;
-  const double _t4 = (POW_1_3(0.3e1) * POW_1_3(0.3e1));
-  const double _t5 = _t3*_t4;
-  const double _t6 = _t2*_t5;
-  const double _t7 = (0.1e1 / 0.2e1)*_t6;
+  const double _t1 = pow(s, 0.3e1 / 0.2e1);
+  const double _t2 = (0.1e1 / 0.12e2)*sqrt(0.6e1)*_t1;
+  const double _t3 = LambertW(_t2);
+  const double _t4 = M_CBRT2*(POW_1_3(0.3e1) * POW_1_3(0.3e1));
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t8 = _t1 + 0.1e1;
-  const double _t9 = (0.1e1 / (_t8));
-  const double _t10 = _t7*_t9;
+  const double _t5 = sqrt(s);
+  const double _t6 = xc_lambertw_d1(_t2);
+  const double _t7 = (0.1e1 / (POW_1_3(_t3)));
+  const double _t8 = pow(0.2e1, 0.5e1 / 0.6e1)*pow(0.3e1, 0.1e1 / 0.6e1);
+  const double _t9 = _t7*_t8;
+  const double _t10 = _t6*_t9;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t11 = (0.1e1 / (s * s));
-  const double _t12 = (0.1e1 / (_t8 * _t8 * _t8));
-  const double _t13 = (_t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t14 = _t13*_t5;
-  const double _t15 = _t12*_t14;
-  const double _t16 = (0.1e1 / (_t8 * _t8));
+  const double _t11 = xc_lambertw_d2(_t2);
+  const double _t12 = _t11*_t4;
+  const double _t13 = _t12*_t7;
+  const double _t14 = (_t6 * _t6);
+  const double _t15 = (0.1e1 / (_t3 * POW_1_3(_t3)));
+  const double _t16 = _t15*_t4;
+  const double _t17 = _t14*_t16;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t17 = (0.1e1 / (s * s * s));
-  const double _t18 = _t17*_t6;
-  const double _t19 = (0.27e2 / 0.8e1)*_t17;
-  const double _t20 = pow(_t8, -0.5e1);
-  const double _t21 = (_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t22 = _t20*_t21*_t5;
-  const double _t23 = (0.1e1 / (_t8 * _t8 * _t8 * _t8));
+  const double _t18 = (0.3e1 / 0.64e2)*_t7;
+  const double _t19 = xc_lambertw_d3(_t2);
+  const double _t20 = _t19*_t9;
+  const double _t21 = _t1*_t8;
+  const double _t22 = (0.1e1 / (_t3 * _t3 * POW_1_3(_t3)));
+  const double _t23 = _t22*(_t6 * _t6 * _t6);
+  const double _t24 = _t11*_t15*_t6;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double _t24 = (0.1e1 / (s * s * s * s));
-  const double _t25 = 0.3e1*_t24*_t6;
+  const double _t25 = (0.1e1 / (s));
+  const double _t26 = (s * s);
+  const double _t27 = _t26*_t4;
+  const double _t28 = _t16*_t26;
+  const double _t29 = _t5*_t8;
 #endif
 
-  const double f = _t7;
+  const double f = (0.1e1 / 0.2e1)*(POW_1_3(_t3) * POW_1_3(_t3))*_t4;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_ds = _t10/s;
+  const double df_ds = (0.1e1 / 0.8e1)*_t10*_t5;
   out[1] = df_ds;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_ds2 = -_t10*_t11 - 0.3e1 / 0.4e1*_t11*_t15 + (0.1e1 / 0.2e1)*_t11*_t16*_t2*_t3*_t4;
+  const double d2f_ds2 = (0.1e1 / 0.16e2)*_t10/_t5 + (0.1e1 / 0.32e2)*_t13*s - 0.1e1 / 0.96e2*_t17*s;
   out[2] = d2f_ds2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_ds3 = _t12*_t17*_t7 - _t14*_t19*_t23 + (0.9e1 / 0.4e1)*_t15*_t17 - 0.3e1 / 0.2e1*_t16*_t18 + _t18*_t9 + _t19*_t22;
+  const double d3f_ds3 = (0.3e1 / 0.256e3)*_t1*_t20 + _t12*_t18 - 0.1e1 / 0.64e2*_t17 + (0.1e1 / 0.192e3)*_t21*_t23 - 0.3e1 / 0.256e3*_t21*_t24 - 0.1e1 / 0.32e2*_t10/_t1;
   out[3] = d3f_ds3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_ds4 = -0.405e3 / 0.16e2*(_t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1))*_t24*_t5/pow(_t8, 0.7e1) - _t12*_t25 + (0.81e2 / 0.4e1)*_t13*_t23*_t24*_t3*_t4 - 0.171e3 / 0.16e2*_t14*_t20*_t24 - 0.33e2 / 0.4e1*_t15*_t24 + (0.11e2 / 0.2e1)*_t16*_t2*_t24*_t3*_t4 + (0.1e1 / 0.2e1)*_t2*_t23*_t24*_t3*_t4 + (0.135e3 / 0.4e1)*_t21*_t24*_t3*_t4/pow(_t8, 0.6e1) - 0.81e2 / 0.4e1*_t22*_t24 - _t25*_t9;
+  const double d4f_ds4 = -0.3e1 / 0.1024e4*(_t11 * _t11)*_t28 + (0.1e1 / 0.128e3)*_t12*_t14*_t22*_t26 - 0.1e1 / 0.128e3*_t13*_t25 + (0.1e1 / 0.384e3)*_t17*_t25 + _t18*_t6*_t8/pow(s, 0.5e1 / 0.2e1) - 0.1e1 / 0.256e3*_t19*_t28*_t6 + (0.9e1 / 0.256e3)*_t20*_t5 + (0.1e1 / 0.64e2)*_t23*_t29 - 0.9e1 / 0.256e3*_t24*_t29 + (0.3e1 / 0.1024e4)*_t27*_t7*xc_lambertw_d4(_t2) - 0.7e1 / 0.2304e4*_t27*(_t6 * _t6 * _t6 * _t6)/(_t3 * _t3 * _t3 * POW_1_3(_t3));
   out[4] = d4f_ds4;
 #endif
 }

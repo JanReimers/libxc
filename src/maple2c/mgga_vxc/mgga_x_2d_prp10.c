@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_vxc/mgga_x_2d_prp10.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_x_2d_prp10
 */
@@ -145,58 +145,31 @@ static inline void prhg07_C(const xc_func_type *p, double x, double u, double t,
 
 static inline void prhg07_y(const xc_func_type *p, double x, double *out) {
 
-  const double _t1 = (0.1e1 / (M_PI));
-  const double _t2 = _t1*x;
-  const double _t3 = _t2 > -0.99999999989999999;
-  const double _t4 = my_piecewise3(_t3, _t2, -0.99999999989999999);
-  const double _t5 = LambertW(_t4*exp(-0.1e1));
-  const double _t6 = _t5 + 0.1e1;
+  const double _t1 = exp(-0.1e1);
+  const double _t2 = (0.1e1 / (M_PI));
+  const double _t3 = _t2*x;
+  const double _t4 = _t3 > -0.99999999989999999;
+  const double _t5 = _t1*my_piecewise3(_t4, _t3, -0.99999999989999999);
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t7 = my_piecewise3(_t3, _t1, 0);
-  const double _t8 = _t5/_t6;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t9 = (_t7 * _t7);
-  const double _t10 = (0.1e1 / (_t4 * _t4));
-  const double _t11 = _t10*_t9;
-  const double _t12 = (0.1e1 / (_t6 * _t6));
-  const double _t13 = (0.1e1 / (_t6 * _t6 * _t6));
-  const double _t14 = (_t5 * _t5);
-  const double _t15 = _t13*_t14;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t16 = (_t7 * _t7 * _t7)/(_t4 * _t4 * _t4);
-  const double _t17 = _t13*_t5;
-  const double _t18 = 0.3e1*_t16;
-  const double _t19 = pow(_t6, -0.5e1);
-  const double _t20 = (_t5 * _t5 * _t5);
-  const double _t21 = _t19*_t20;
-  const double _t22 = (0.1e1 / (_t6 * _t6 * _t6 * _t6));
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double _t23 = (_t7 * _t7 * _t7 * _t7);
-  const double _t24 = (0.1e1 / (_t4 * _t4 * _t4 * _t4));
-  const double _t25 = _t23*_t24;
-  const double _t26 = 0.6e1*_t25;
-  const double _t27 = 0.11e2*_t25;
+  const double _t6 = my_piecewise3(_t4, _t2, 0);
 #endif
 
-  const double f = _t6;
+  const double f = LambertW(_t5) + 0.1e1;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t7*_t8/_t4;
+  const double df_dx = _t1*_t6*xc_lambertw_d1(_t5);
   out[1] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = _t10*_t12*_t5*_t9 - _t11*_t15 - _t11*_t8;
+  const double d2f_dx2 = (_t6 * _t6)*xc_lambertw_d2(_t5)*exp(-0.2e1);
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = -_t12*_t18*_t5 - 0.4e1*_t14*_t16*_t22 + _t15*_t18 + _t16*_t17 + 0.2e1*_t16*_t8 + _t18*_t21;
+  const double d3f_dx3 = (_t6 * _t6 * _t6)*xc_lambertw_d3(_t5)*exp(-0.3e1);
   out[3] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0.11e2*_t12*_t23*_t24*_t5 - _t14*_t19*_t27 + 0.24e2*_t14*_t22*_t23*_t24 - _t15*_t27 - _t17*_t26 + 0.25e2*_t20*_t23*_t24/pow(_t6, 0.6e1) - 0.18e2*_t21*_t25 + _t22*_t23*_t24*_t5 - 0.15e2*_t25*(_t5 * _t5 * _t5 * _t5)/pow(_t6, 0.7e1) - _t26*_t8;
+  const double d4f_dx4 = (_t6 * _t6 * _t6 * _t6)*xc_lambertw_d4(_t5)*exp(-0.4e1);
   out[4] = d4f_dx4;
 #endif
 }

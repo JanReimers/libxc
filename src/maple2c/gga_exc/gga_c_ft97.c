@@ -1,6 +1,6 @@
 /*
   Generated from python/gga_exc/gga_c_ft97.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py gga_c_ft97
 */
@@ -565,34 +565,34 @@ static inline void f_eab(const xc_func_type *p, double mu, double *out) {
   const double _t3 = _t1*mu + 0.1e1;
   const double _t4 = (0.1e1 / 0.2e1)*(0.1e1 - M_LN2)/(M_PI * M_PI);
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t5 = 0.2e1*_hc0[1]*mu + _t1;
-  const double _t6 = _t2 - 0.1e1/mu;
+  const double _t5 = xc_E1_scaled_d1(mu);
+  const double _t6 = 0.2e1*_hc0[1]*mu + _t1;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t7 = 0.4e1*_hc0[1] + 0.2e1*_hc0[2]*mu;
-  const double _t8 = _t6 + (0.1e1 / (mu * mu));
+  const double _t7 = xc_E1_scaled_d2(mu);
+  const double _t8 = 0.4e1*_hc0[1] + 0.2e1*_hc0[2]*mu;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t9 = 0.6e1*_hc0[2] + 0.2e1*_hc0[3]*mu;
-  const double _t10 = _t8 - 0.2e1/(mu * mu * mu);
+  const double _t9 = xc_E1_scaled_d3(mu);
+  const double _t10 = 0.6e1*_hc0[2] + 0.2e1*_hc0[3]*mu;
 #endif
 
   const double f = _t4*(_t1 - _t2*_t3);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dmu = _t4*(0.2e1*_hc0[1] - _t2*_t5 - _t3*_t6);
+  const double df_dmu = _t4*(0.2e1*_hc0[1] - _t2*_t6 - _t3*_t5);
   out[1] = df_dmu;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dmu2 = _t4*(0.2e1*_hc0[2] - _t2*_t7 - _t3*_t8 - 0.2e1*_t5*_t6);
+  const double d2f_dmu2 = _t4*(0.2e1*_hc0[2] - _t2*_t8 - _t3*_t7 - 0.2e1*_t5*_t6);
   out[2] = d2f_dmu2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dmu3 = _t4*(0.2e1*_hc0[3] - _t10*_t3 - _t2*_t9 - 0.3e1*_t5*_t8 - 0.3e1*_t6*_t7);
+  const double d3f_dmu3 = _t4*(0.2e1*_hc0[3] - _t10*_t2 - _t3*_t9 - 0.3e1*_t5*_t8 - 0.3e1*_t6*_t7);
   out[3] = d3f_dmu3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dmu4 = _t4*(0.2e1*_hc0[4] - 0.4e1*_t10*_t5 - _t2*(0.8e1*_hc0[3] + 0.2e1*_hc0[4]*mu) - _t3*(_t10 + 0.6e1/(mu * mu * mu * mu)) - 0.4e1*_t6*_t9 - 0.6e1*_t7*_t8);
+  const double d4f_dmu4 = _t4*(0.2e1*_hc0[4] - 0.4e1*_t10*_t5 - _t2*(0.8e1*_hc0[3] + 0.2e1*_hc0[4]*mu) - _t3*xc_E1_scaled_d4(mu) - 0.4e1*_t6*_t9 - 0.6e1*_t7*_t8);
   out[4] = d4f_dmu4;
 #endif
 }

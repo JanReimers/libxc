@@ -1,6 +1,6 @@
 /*
   Generated from python/mgga_exc/mgga_c_scan.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py mgga_c_scan
 */
@@ -1844,42 +1844,6 @@ static inline void scan_f_alpha(const xc_func_type *p, double a, double *out) {
 #endif
 }
 
-static inline void scan_eclda0(const xc_func_type *p, double rs, double *out) {
-
-  const double _t1 = sqrt(rs);
-  const double _t2 = 0.088900000000000007*_t1 + 0.12554100000000001*rs + 0.1e1;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = (0.1e1 / (_t2 * _t2));
-  const double _t4 = (0.1e1 / (_t1));
-  const double _t5 = -0.044450000000000003*_t4 - 0.12554100000000001;
-  const double _t6 = 0.028576399999999998*_t5;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t7 = pow(rs, -0.3e1 / 0.2e1);
-  const double _t8 = (0.1e1 / (_t2 * _t2 * _t2));
-  const double _t9 = -0.088900000000000007*_t4 - 0.25108200000000003;
-  const double _t10 = _t8*_t9;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t11 = 0.0012702209800000001*_t7;
-#endif
-
-  const double f = -0.028576399999999998/_t2;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = -_t3*_t6;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = -_t10*_t6 - 0.00063511049000000003*_t3*_t7;
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -_t10*_t11 - _t11*_t5*_t8 + 0.00095266573499999999*_t3/pow(rs, 0.5e1 / 0.2e1) - _t6*_t9*(-0.13335000000000002*_t4 - 0.37662300000000004)/(_t2 * _t2 * _t2 * _t2);
-  out[3] = d3f_drs3;
-#endif
-}
-
 static inline void scan_Gc(const xc_func_type *p, double z, double *out) {
 
   double _hc0[4];
@@ -1935,6 +1899,42 @@ static inline void scan_Gc(const xc_func_type *p, double z, double *out) {
 #ifndef XC_DONT_COMPILE_KXC
   const double d3f_dz3 = 0.3e1*_t1*_t12*_t23*_t4*_t5 + 0.6e1*_t1*_t15*_t21*_t4*_t5 + _t1*_t2*_t7*(0.120e3*_t18 + 0.336e3*_t19 + 0.720e3*_t20 + 0.24e2*z) - 0.3e1*_t1*_t28*_t7 + 0.6e1*_t12*_t15*_t4*_t5 - _t14*_t16*(_hc0[3] - _hc1[3]) - 0.3e1*_t2*_t24 - 0.6e1*_t2*_t27 + 0.3e1*_t2*_t28*_t7 - _t21*_t23*_t29*_t6 - 0.6e1*_t25 - _t26*_t28*_t29;
   out[3] = d3f_dz3;
+#endif
+}
+
+static inline void scan_eclda0(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = sqrt(rs);
+  const double _t2 = 0.088900000000000007*_t1 + 0.12554100000000001*rs + 0.1e1;
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t3 = (0.1e1 / (_t2 * _t2));
+  const double _t4 = (0.1e1 / (_t1));
+  const double _t5 = -0.044450000000000003*_t4 - 0.12554100000000001;
+  const double _t6 = 0.028576399999999998*_t5;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double _t7 = pow(rs, -0.3e1 / 0.2e1);
+  const double _t8 = (0.1e1 / (_t2 * _t2 * _t2));
+  const double _t9 = -0.088900000000000007*_t4 - 0.25108200000000003;
+  const double _t10 = _t8*_t9;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double _t11 = 0.0012702209800000001*_t7;
+#endif
+
+  const double f = -0.028576399999999998/_t2;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = -_t3*_t6;
+  out[1] = df_drs;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_drs2 = -_t10*_t6 - 0.00063511049000000003*_t3*_t7;
+  out[2] = d2f_drs2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_drs3 = -_t10*_t11 - _t11*_t5*_t8 + 0.00095266573499999999*_t3/pow(rs, 0.5e1 / 0.2e1) - _t6*_t9*(-0.13335000000000002*_t4 - 0.37662300000000004)/(_t2 * _t2 * _t2 * _t2);
+  out[3] = d3f_drs3;
 #endif
 }
 

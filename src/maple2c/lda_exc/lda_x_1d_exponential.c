@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_x_1d_exponential.py via
-  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_x_1d_exponential
 */
@@ -42,39 +42,33 @@ static inline void z_thr(const xc_func_type *p, double z, double *out) {
 static inline void x1d_inter(const xc_func_type *p, double x, double *out) {
 
   const double _t1 = (x * x);
-  const double _t2 = xc_E1_scaled(_t1);
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = (0.1e1 / (_t1));
-  const double _t4 = _t2 - _t3;
-  const double _t5 = 0.2e1*x;
-  const double _t6 = _t4*_t5;
+  const double _t2 = 0.2e1*xc_E1_scaled_d1(_t1);
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t7 = (0.1e1 / (x * x * x));
-  const double _t8 = _t6 + 0.2e1*_t7;
-  const double _t9 = 0.2e1*_t2 - 0.2e1*_t3 + _t5*_t8;
+  const double _t3 = xc_E1_scaled_d2(_t1);
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t10 = (0.1e1 / (x * x * x * x));
-  const double _t11 = 0.8e1*_t4*x + _t5*(-0.6e1*_t10 + _t9) + 0.8e1*_t7;
+  const double _t4 = 0.12e2*_t3;
+  const double _t5 = xc_E1_scaled_d3(_t1);
 #endif
 
-  const double f = _t2;
+  const double f = xc_E1_scaled(_t1);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t6;
+  const double df_dx = _t2*x;
   out[1] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = _t9;
+  const double d2f_dx2 = 0.4e1*_t1*_t3 + _t2;
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = _t11;
+  const double d3f_dx3 = _t4*x + 0.8e1*_t5*(x * x * x);
   out[3] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = -0.36e2*_t10 + 0.12e2*_t2 - 0.12e2*_t3 + _t5*(_t11 + 0.24e2/pow(x, 0.5e1)) + 0.12e2*_t8*x;
+  const double d4f_dx4 = 0.48e2*_t1*_t5 + _t4 + 0.16e2*(x * x * x * x)*xc_E1_scaled_d4(_t1);
   out[4] = d4f_dx4;
 #endif
 }
