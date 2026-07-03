@@ -29,7 +29,7 @@ static inline double FT_inter(double x)
 }
 
 GPU_FUNCTION
-static void func1(double *x, int n, void *dummy)
+static void func1(double *x, int n, const void *dummy)
 {
   int ii;
 
@@ -38,7 +38,7 @@ static void func1(double *x, int n, void *dummy)
 }
 
 GPU_FUNCTION
-static void func2(double *x, int n, void *dummy)
+static void func2(double *x, int n, const void *dummy)
 {
   int ii;
 

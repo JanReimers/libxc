@@ -42,22 +42,22 @@ static inline double FT_inter(int n, double x, double fd_beta)
 }
 
 GPU_FUNCTION
-static void func0(double *x, int n, void *beta)
+static void func0(double *x, int n, const void *beta)
 {
   int ii;
   double b;
-  b = *((double *)beta);
+  b = *((const double *)beta);
 
   for(ii=0; ii<n; ii++)
     x[ii] = FT_inter(0, x[ii], b);
 }
 
 GPU_FUNCTION
-static void func1(double *x, int n, void *beta)
+static void func1(double *x, int n, const void *beta)
 {
   int ii;
   double b;
-  b = *((double *)beta);
+  b = *((const double *)beta);
 
   for(ii=0; ii<n; ii++)
     x[ii] = FT_inter(1, x[ii], b);

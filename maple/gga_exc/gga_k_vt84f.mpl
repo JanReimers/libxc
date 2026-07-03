@@ -21,14 +21,14 @@ vt84f_f0_orig := s -> 1 - params_a_mu*s^2*exp(-params_a_alpha*s^2)/(1+params_a_m
    behaved.  Even-only series, so order 7 (degree-6 polynomial,
    3 nonzero coefficients) drops the 4th derivative truncation to
      8*7*6*5 * c_8 * sqrt(eps)^4 ~ O(1680) * eps^2 ~ 8e-29 below
-   DBL_EPSILON * |actual 4th derivative ~ O(1)|. *)
+   XC_EPSILON * |actual 4th derivative ~ O(1)|. *)
 (* series() (not taylor) through to_elementary: the s^(-2) factor is a
    removable singularity that taylor() refuses, and the expression
    carries the inert xc_expm1 wrapper -- to_elementary makes it native
    so series() can expand it. *)
 vt84f_f0_series := s -> eval(convert(series(to_elementary(vt84f_f0_orig(st)), st = 0, 7), polynom), st=s):
 (* Glue the functions together *)
-vt84f_f0 := s-> my_piecewise3(s <= sqrt(DBL_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(DBL_EPSILON)))):
+vt84f_f0 := s-> my_piecewise3(s <= sqrt(XC_EPSILON), vt84f_f0_series(s), vt84f_f0_orig(m_max(s, sqrt(XC_EPSILON)))):
 
 (* Convert from x to s *)
 vt84f_f := x -> vt84f_f0(gga_s(x)):

@@ -23,7 +23,7 @@
   number of evaluations for smooth integrands and handles algebraic
   endpoint singularities naturally. For the libxc callers (FT97,
   FD-LB94, 1D-exponential, 1D-soft) -- all smooth finite-domain
-  integrands -- a target precision of 2*DBL_EPSILON is reached in
+  integrands -- a target precision of 2*XC_EPSILON is reached in
   O(50-100) evaluations.
 
   Refinement uses the standard halving identity for tanh-sinh: at
@@ -36,13 +36,13 @@
   Replaces an earlier QUADPACK DQAGSE-based implementation (~1100
   lines, adapted from the R Project) whose epsabs/epsrel defaults
   were 1e-10 -- six orders looser than double precision can
-  represent. The new code targets 2*DBL_EPSILON throughout.
+  represent. The new code targets 2*XC_EPSILON throughout.
 */
 
 #include "util.h"
 
 /* Maximum levels of refinement. h_min = 2^-MAX_LEVELS; for the
-   integrands libxc passes, convergence to 2*DBL_EPSILON typically
+   integrands libxc passes, convergence to 2*XC_EPSILON typically
    reaches level 6-8, so 12 is generous. */
 #define XC_TANH_SINH_MAX_LEVELS 12
 
@@ -50,24 +50,24 @@
    for which tanh(pi/2 * sinh(t_max)) is still strictly less than 1 in
    the working floating-point precision. The condition
 
-       1 - tanh(pi/2 * sinh(t)) > DBL_EPSILON
-   <=> exp(-pi * sinh(t)) > DBL_EPSILON
-   <=> t < asinh(-log(DBL_EPSILON) / pi)
+       1 - tanh(pi/2 * sinh(t)) > XC_EPSILON
+   <=> exp(-pi * sinh(t)) > XC_EPSILON
+   <=> t < asinh(-log(XC_EPSILON) / pi)
 
    gives t_max ~= 3.1 in IEEE double, ~= 2.3 in float, ~= 3.4 in
    long double, etc. Beyond t_max the abscissa rounds to exactly a
    or b and libxc integrands like FT97's xc_E1_scaled(x^2) would
    abort. The double-exponential weight pi/2 * cosh(t) /
-   cosh^2(pi/2 * sinh(t)) is itself below DBL_EPSILON well before
+   cosh^2(pi/2 * sinh(t)) is itself below XC_EPSILON well before
    t_max, so the missing tail contributes nothing meaningful.
 
    asinh(-log(eps)/pi) is computed once at function entry; modern
    compilers fold the constant in -O2 builds. */
-#define XC_TANH_SINH_T_MAX  (asinh(-log(DBL_EPSILON) / M_PI))
+#define XC_TANH_SINH_T_MAX  (asinh(-log(XC_EPSILON) / M_PI))
 
-GPU_FUNCTION double xc_integrate(integr_fn func, void *ex, double a, double b)
+GPU_FUNCTION double xc_integrate(integr_fn func, const void *ex, double a, double b)
 {
-  const double tol = 2.0 * DBL_EPSILON;
+  const double tol = 2.0 * XC_EPSILON;
   const double pi_2 = M_PI / 2.0;
   const double mid = 0.5 * (a + b);
   const double rad = 0.5 * (b - a);

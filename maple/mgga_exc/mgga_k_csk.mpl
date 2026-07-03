@@ -28,8 +28,8 @@ csk_f0 := (p, q, z) ->  1 + 5*p/3 + z*csk_I(z):
    For positive z, I(z)=1 identically, because of the step function.
 *)
 csk_I_negz := z -> (-xc_expm1(-1/m_abs(z)^params_a_csk_a))^(1/params_a_csk_a):
-csk_I_cutoff_small := (-log(DBL_EPSILON))^(-1/params_a_csk_a):
-csk_I_cutoff_large := (-log(1 - DBL_EPSILON))^(-1/params_a_csk_a):
+csk_I_cutoff_small := (-log(XC_EPSILON))^(-1/params_a_csk_a):
+csk_I_cutoff_large := (-log(1 - XC_EPSILON))^(-1/params_a_csk_a):
 
 csk_I := z -> my_piecewise5(
       z < -csk_I_cutoff_large, 0,
