@@ -22,15 +22,6 @@
 */
 
 void
-xc_mgga_vars_allocate_all(int family, size_t np, const xc_dimensions *dim,
-                     int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
-                     double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ))
-{
-  xc_mgga_vars_allocate_all_flags(family, np, dim, do_zk, do_vrho, do_v2rho2, do_v3rho3, do_v4rho4,
-                                  zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ), 0);
-}
-
-void
 xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
                      int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
                      double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ), int flags)
@@ -221,14 +212,6 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
 }
 
 void
-xc_mgga_vars_free_all(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ))
-{
-
-  xc_mgga_vars_free_all_flags(zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA, ), 0);
-
-}
-
-void
 xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ), int flags)
 {
   traceRangePush(__func__);
@@ -326,17 +309,24 @@ xc_deorbitalize_init(xc_func_type *p, int mgga_id, int ked_id)
   xc_func_init_flags (p->func_aux[1], ked_id,  p->nspin, flags);
 }
 
+/* Index a per-particle output / input array. The maple2c/deorbitalize_N.c
+   bodies are written in terms of these macros so that one call site can
+   address point `ip` without advancing the base pointer, which makes the
+   loop body trivially parallelizable on the GPU. */
+#define OUT(var, ip, idx)  (var)[(ip)*func->dim.var + (idx)]
+#define MGGA(var, ip, idx) mgga_##var[(ip)*func->func_aux[0]->dim.var + (idx)]
+#define KED1(var, ip, idx) ked1_##var[(ip)*func->func_aux[1]->dim.var + (idx)]
+#define KED2(var, ip, idx) ked2_##var[(ip)*func->func_aux[1]->dim.var + (idx)]
+
 GPU_FUNCTION static void
 xc_deorbitalize_func_combine_kernel(const xc_func_type *func, size_t np,
                                     double *zk      MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,      ),
                                     double *mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, mgga_),
                                     double *ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked1_),
                                     double *ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ked2_)) {
-  const double *null = NULL;
-
-  for (size_t ii = 0; ii < np; ++ii) {
+  for (size_t ip = 0; ip < np; ++ip) {
     if(zk != NULL){
-      *zk = *mgga_zk;
+      OUT(zk, ip, 0) = MGGA(zk, ip, 0);
     }
 
 #ifndef XC_DONT_COMPILE_VXC
@@ -359,27 +349,13 @@ xc_deorbitalize_func_combine_kernel(const xc_func_type *func, size_t np,
 #endif
 #endif
 #endif
-    internal_counters_mgga_next(&(func->dim), 0, &null, &null, &null, &null,
-                                &zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ));
-    internal_counters_mgga_next(&(func->func_aux[0]->dim), 0, &null, &null, &null, &null,
-                                &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_));
-    internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, &null, &null, &null, &null,
-                                &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_));
-    if(func->nspin == XC_POLARIZED){
-      internal_counters_mgga_next(&(func->func_aux[1]->dim), 0, &null, &null, &null, &null,
-                                  &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
-    }
-  }
-
-  internal_counters_mgga_random(&(func->func_aux[0]->dim), -np, 0, &null, &null, &null, &null,
-                                &mgga_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, mgga_));
-  internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, &null, &null, &null, &null,
-                                &ked1_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked1_));
-  if(func->nspin == XC_POLARIZED){
-    internal_counters_mgga_random(&(func->func_aux[1]->dim), -np, 0, &null, &null, &null, &null,
-                                  &ked2_zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA &, ked2_));
   }
 }
+
+#undef OUT
+#undef MGGA
+#undef KED1
+#undef KED2
 
 #ifdef HAVE_CUDA
 __global__ static void

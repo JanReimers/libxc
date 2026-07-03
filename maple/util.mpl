@@ -80,7 +80,7 @@ to_elementary := proc(expr)
 end proc:
 
 # The function exp(-1/x) is used in some functionals but it is ill-behaved for x -> 0
-m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(DBL_EPSILON),x))):
+m_recexp := x -> my_piecewise3(x <= -1/log(XC_EPSILON), 0, exp(-1/m_max(-1/log(XC_EPSILON),x))):
 
 # 1 - exp(-1/x), the complement of m_recexp.  This is the numerically
 # stable way to write factors of the form g = 1 - exp(-b/sqrt(s))
@@ -95,7 +95,7 @@ m_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 0, exp(-1/m_max(-1/log(
 #     plain `1 - m_recexp(x)` subtraction loses.
 # Prefer this over `1 - m_recexp(x)` wherever the g (not the 1 - g) form
 # is needed.
-m_one_minus_recexp := x -> my_piecewise3(x <= -1/log(DBL_EPSILON), 1, -xc_expm1(-1/m_max(-1/log(DBL_EPSILON),x))):
+m_one_minus_recexp := x -> my_piecewise3(x <= -1/log(XC_EPSILON), 1, -xc_expm1(-1/m_max(-1/log(XC_EPSILON),x))):
 
 # a series of useful definitions
 
@@ -343,9 +343,9 @@ nu := (rs, z) -> p_a_cam_omega/kF(rs, z):
    inverse powers in up to 4th derivatives do not overflow).  This
    replaces hard-coded ~1e-10 floors, which silently assume double
    precision and would not scale to higher precision (task #31):
-   DBL_EPSILON^(2/3) is ~3.7e-11 in double and shrinks with the working
+   XC_EPSILON^(2/3) is ~3.7e-11 in double and shrinks with the working
    precision.  (1/floor^5 ~ 1e52 << DBL_MAX, so safe through 4th order.) *)
-xc_reduced_floor := DBL_EPSILON^(2/3):
+xc_reduced_floor := XC_EPSILON^(2/3):
 
 (* meta-GGA iso-orbital indicator alpha = (tau - tau_W)/tau_unif, in
    libxc reduced units tau_W -> x^2/8, tau_unif -> K_FACTOR_C.  Arises in
@@ -365,7 +365,7 @@ mgga_alpha_reg := (x, t, eta) -> (t - x^2/8)/(K_FACTOR_C + eta*x^2/8):
    that 1 - x^2/(8t) >= 0; used e.g. by mgga_x_sa_tpss).  Compare the two
    approaches and pick one consistently -- ideally route all alpha >= 0
    needs through the FHC enforcement rather than per-functional floors. *)
-mgga_alpha_safe := (x, t) -> (t/K_FACTOR_C)*m_max(1 - x^2/(8*t), xc_reduced_floor):
+mgga_alpha_safe := (x, t) -> (t/K_FACTOR_C)*m_max((8*t - x^2)/(8*t), xc_reduced_floor):
 
 (* Spin-resolved (total) form used by the meta-GGA correlations: tau and
    tau_unif are summed over spin via t_total, with the reduced total

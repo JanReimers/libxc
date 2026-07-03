@@ -134,6 +134,39 @@
 #ifndef M_SQRT2
 # define M_SQRT2        1.41421356237309504880  /* sqrt(2) */
 #endif
+/* The remaining <math.h> constants are POSIX, not ISO C, so they are
+   absent under a strict compiler. The SymPy code generator emits them
+   for recognised constant subexpressions (e.g. M_LN2 for log(2)). */
+#ifndef M_LOG2E
+# define M_LOG2E        1.4426950408889634074   /* log_2(e) */
+#endif
+#ifndef M_LOG10E
+# define M_LOG10E       0.43429448190325182765  /* log_10(e) */
+#endif
+#ifndef M_LN2
+# define M_LN2          0.69314718055994530942  /* log(2) */
+#endif
+#ifndef M_LN10
+# define M_LN10         2.30258509299404568402  /* log(10) */
+#endif
+#ifndef M_PI_2
+# define M_PI_2         1.57079632679489661923  /* pi/2 */
+#endif
+#ifndef M_PI_4
+# define M_PI_4         0.78539816339744830962  /* pi/4 */
+#endif
+#ifndef M_1_PI
+# define M_1_PI         0.31830988618379067154  /* 1/pi */
+#endif
+#ifndef M_2_PI
+# define M_2_PI         0.63661977236758134308  /* 2/pi */
+#endif
+#ifndef M_2_SQRTPI
+# define M_2_SQRTPI     1.12837916709551257390  /* 2/sqrt(pi) */
+#endif
+#ifndef M_SQRT1_2
+# define M_SQRT1_2      0.70710678118654752440  /* 1/sqrt(2) */
+#endif
 
 #define POW_2(x) ((x)*(x))
 #define POW_3(x) ((x)*(x)*(x))
@@ -165,16 +198,16 @@
 /* Computes nderiv derivatives of B-spline Nip(u) */
 GPU_FUNCTION void xc_bspline(int i, int p, double u, int nderiv, const double *U, double *ders);
 
-#define M_SQRTPI        1.772453850905516027298167483341145182798L
-#define M_CBRTPI        1.464591887561523263020142527263790391739L
-#define M_SQRT3         1.732050807568877293527446341505872366943L
-#define M_CBRT2         1.259921049894873164767210607278228350570L
-#define M_CBRT3         1.442249570307408382321638310780109588392L
-#define M_CBRT4         1.587401051968199474751705639272308260391L
-#define M_CBRT5         1.709975946676696989353108872543860109868L
-#define M_CBRT6         1.817120592832139658891211756327260502428L
-#define M_CBRT7         1.912931182772389101199116839548760282862L
-#define M_CBRT9         2.080083823051904114530056824357885386338L
+#define M_SQRTPI        1.772453850905516027298167483341145182798
+#define M_CBRTPI        1.464591887561523263020142527263790391739
+#define M_SQRT3         1.732050807568877293527446341505872366943
+#define M_CBRT2         1.259921049894873164767210607278228350570
+#define M_CBRT3         1.442249570307408382321638310780109588392
+#define M_CBRT4         1.587401051968199474751705639272308260391
+#define M_CBRT5         1.709975946676696989353108872543860109868
+#define M_CBRT6         1.817120592832139658891211756327260502428
+#define M_CBRT7         1.912931182772389101199116839548760282862
+#define M_CBRT9         2.080083823051904114530056824357885386338
 
 /* Very useful macros */
 #ifndef m_min
@@ -188,6 +221,30 @@ GPU_FUNCTION void xc_bspline(int i, int p, double u, int nderiv, const double *U
 #define LOG_DBL_MIN        (log(DBL_MIN))
 #define LOG_DBL_MAX        (log(DBL_MAX))
 #define SQRT_DBL_EPSILON   (sqrt(DBL_EPSILON))
+
+/* Precision-abstract floating-point limits. The libxc functional
+   sources (both Maple and SymPy) should refer to these names rather
+   than DBL_*; a future single-precision or extended-precision build
+   would only redefine these macros, leaving every functional source
+   unchanged. For now they map to the IEEE-double constants. */
+#ifndef XC_EPSILON
+#define XC_EPSILON         DBL_EPSILON
+#endif
+#ifndef XC_MIN
+#define XC_MIN             DBL_MIN
+#endif
+#ifndef XC_MAX
+#define XC_MAX             DBL_MAX
+#endif
+#ifndef LOG_XC_MIN
+#define LOG_XC_MIN         LOG_DBL_MIN
+#endif
+#ifndef LOG_XC_MAX
+#define LOG_XC_MAX         LOG_DBL_MAX
+#endif
+#ifndef SQRT_XC_EPSILON
+#define SQRT_XC_EPSILON    SQRT_DBL_EPSILON
+#endif
 
 /* special functions */
 #define Heaviside(x) (((x) >= 0) ? 1.0 : 0.0)
@@ -252,11 +309,35 @@ GPU_FUNCTION static inline double expint_Ei(const double x)         { return -xc
 GPU_FUNCTION static inline double expint_Ei_scaled(const double x)  { return -xc_expint_e1_impl(-x, 1); }
 
 GPU_FUNCTION double xc_erfcx(double x);
+/* erfcx(z) and derivatives 0..n (cancellation-free); xc_erfcx_dk = the k-th */
+GPU_FUNCTION void xc_erfcx_jet(double z, int n, double *out);
+GPU_FUNCTION double xc_erfcx_d1(double z);
+GPU_FUNCTION double xc_erfcx_d2(double z);
+GPU_FUNCTION double xc_erfcx_d3(double z);
+GPU_FUNCTION double xc_erfcx_d4(double z);
+/* e^z E_1(z) and derivatives 0..n (cancellation-free); xc_E1_scaled_dk = k-th */
+GPU_FUNCTION void xc_E1_scaled_jet(double z, int n, double *out);
+GPU_FUNCTION double xc_E1_scaled_d1(double z);
+GPU_FUNCTION double xc_E1_scaled_d2(double z);
+GPU_FUNCTION double xc_E1_scaled_d3(double z);
+GPU_FUNCTION double xc_E1_scaled_d4(double z);
+/* dilog (Li_2) and derivatives 0..n (series-based, cancellation-free) */
+GPU_FUNCTION void xc_dilogarithm_jet(double q, int n, double *out);
+GPU_FUNCTION double xc_dilogarithm_d1(double q);
+GPU_FUNCTION double xc_dilogarithm_d2(double q);
+GPU_FUNCTION double xc_dilogarithm_d3(double q);
+GPU_FUNCTION double xc_dilogarithm_d4(double q);
+/* LambertW W(z) and derivatives 0..n (series-reversion, cancellation-free) */
+GPU_FUNCTION void xc_lambertw_jet(double z, int n, double *out);
+GPU_FUNCTION double xc_lambertw_d1(double z);
+GPU_FUNCTION double xc_lambertw_d2(double z);
+GPU_FUNCTION double xc_lambertw_d3(double z);
+GPU_FUNCTION double xc_lambertw_d4(double z);
 
 /* integration */
-typedef void integr_fn(double *x, int n, void *ex);
+typedef void integr_fn(double *x, int n, const void *ex);
 
-GPU_FUNCTION double xc_integrate(integr_fn func, void *ex, double a, double b);
+GPU_FUNCTION double xc_integrate(integr_fn func, const void *ex, double a, double b);
 
 /* root finding */
 typedef double xc_brent_f(double, void *);
@@ -293,66 +374,19 @@ typedef struct xc_functional_key_t {
   (fabs(x)==1.0 ? (FLT_MAX) : (pow(1.0 + (x), -5.0/3.0) - pow(1.0 - (x), -5.0/3.0)))
 
 
-/* The following inlines confuse the xlc compiler */
-GPU_FUNCTION void xc_rho2dzeta(int nspin, const double *rho, double *d, double *zeta);
-
 /* Functions to handle the internal counters */
 
 void internal_counters_set_lda (int nspin, xc_dimensions *dim);
-GPU_FUNCTION void internal_counters_lda_random
-(const xc_dimensions *dim, int ip, int offset,
- const double **rho,
- double **zk LDA_OUT_PARAMS_NO_EXC(XC_COMMA double **, XC_NOARG));
-GPU_FUNCTION void internal_counters_lda_next
-(const xc_dimensions *dim, int offset,
- const double **rho,
- double **zk LDA_OUT_PARAMS_NO_EXC(XC_COMMA double **, XC_NOARG));
-GPU_FUNCTION void internal_counters_lda_prev
-(const xc_dimensions *dim, int offset,
- const double **rho,
- double **zk LDA_OUT_PARAMS_NO_EXC(XC_COMMA double **, XC_NOARG));
-
 void internal_counters_set_gga (int nspin, xc_dimensions *dim);
-GPU_FUNCTION void internal_counters_gga_random
-(const xc_dimensions *dim, int pos, int offset,
- const double **rho, const double **sigma,
- double **zk GGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
-GPU_FUNCTION void internal_counters_gga_next
-(const xc_dimensions *dim, int offset,
- const double **rho, const double **sigma,
- double **zk GGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
-GPU_FUNCTION void internal_counters_gga_prev
-(const xc_dimensions *dim, int offset,
- const double **rho, const double **sigma,
- double **zk GGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
-
 void internal_counters_set_mgga(int nspin, xc_dimensions *dim);
-GPU_FUNCTION void internal_counters_mgga_random
-(const xc_dimensions *dim, int pos, int offset,
- const double **rho, const double **sigma, const double **lapl, const double **tau,
- double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
-GPU_FUNCTION void internal_counters_mgga_next
-(const xc_dimensions *dim, int offset,
- const double **rho, const double **sigma, const double **lapl, const double **tau,
- double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
-GPU_FUNCTION void internal_counters_mgga_prev
-(const xc_dimensions *dim, int offset,
- const double **rho, const double **sigma, const double **lapl, const double **tau,
- double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
 
 /* Functionals that are defined as deorbitalized */
 void xc_mgga_vars_allocate_all_flags
   (int family, size_t np, const xc_dimensions *dim,
    int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
    double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ), int flags);
-void xc_mgga_vars_allocate_all
-  (int family, size_t np, const xc_dimensions *dim,
-   int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
-   double **zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double **, ));
 void xc_mgga_vars_free_all_flags
   (double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ), int flags);
-void xc_mgga_vars_free_all
-  (double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ));
 void xc_mgga_evaluate_functional
   (const xc_func_type *func, size_t np,
    const double *rho, const double *sigma, const double *lapl, const double *tau,
@@ -371,12 +405,10 @@ void xc_mix_func
 /* Hybrid functional intializers. The order of arguments is the same
    as in the external parameter setters.
  */
-void xc_hyb_init(xc_func_type *p, int n_terms, const int *type, const double *coeff, const double *omega);
 void xc_hyb_init_hybrid(xc_func_type *p, double alpha);
 void xc_hyb_init_sr  (xc_func_type *p, double beta, double omega);
 void xc_hyb_init_cam (xc_func_type *p, double alpha, double beta, double omega);
 void xc_hyb_init_camy(xc_func_type *p, double alpha, double beta, double omega);
-void xc_hyb_init_camg(xc_func_type *p, double alpha, double beta, double omega);
 
 /* Some useful functions */
 const char *get_kind(const xc_func_type *func);
@@ -402,6 +434,19 @@ void set_ext_params_cpy_lcy(xc_func_type *p, const double *ext_params);
 
 GPU_FUNCTION
 double xc_mgga_x_br89_get_x(double Q);
+GPU_FUNCTION double xc_mgga_x_mbrxc_get_x(double Q);
+/* Becke-Roussel inverses and derivatives 0..n (series-reversion of the
+   defining function; cancellation-free). xc_<fn>_dk = the k-th derivative. */
+GPU_FUNCTION void xc_br89_x_jet(double Q, int n, double *out);
+GPU_FUNCTION double xc_br89_x_d1(double Q);
+GPU_FUNCTION double xc_br89_x_d2(double Q);
+GPU_FUNCTION double xc_br89_x_d3(double Q);
+GPU_FUNCTION double xc_br89_x_d4(double Q);
+GPU_FUNCTION void xc_mbrxc_x_jet(double Q, int n, double *out);
+GPU_FUNCTION double xc_mbrxc_x_d1(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d2(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d3(double Q);
+GPU_FUNCTION double xc_mbrxc_x_d4(double Q);
 
 /* memory managemend on cpu or gpu depending on flags */
 

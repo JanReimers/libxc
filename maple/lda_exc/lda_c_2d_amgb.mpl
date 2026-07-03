@@ -35,7 +35,7 @@ amgb_alpha := (i, rs) -> amgb_aa[i]
    residual for |z| < 1/2 (where the series converges fast enough to
    stay ULP-accurate with reasonable order) and the direct form
    otherwise.  Order 32 (4 derivatives + ~26 series terms) keeps the
-   4th-derivative truncation below DBL_EPSILON at the cutoff. *)
+   4th-derivative truncation below XC_EPSILON at the cutoff. *)
 amgb_ex6_residual_orig   := z -> f_zeta_2d_m1(z) - 3/8*z^2 - 3/128*z^4:
 (* For the series input we use the elementary form of f_zeta_2d_m1,
    ((1+z)^(3/2) + (1-z)^(3/2))/2 - 1.  This equals f_zeta_2d_m1 in its

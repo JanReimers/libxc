@@ -104,9 +104,11 @@ wpbeh_EG_orig := s -> -(3*Pi/4 + Ga(s))/Gb(s):
        only holds to ~1e-9 and series() leaves a spurious ~1e-9/s^2
        principal part; keep only the non-negative powers (the true
        expansion is regular at s = 0). *)
-wpbeh_EG_poly := s -> eval(add(
-  coeff(convert(eval(series(to_elementary(wpbeh_EG_orig(st)), st=0, 24),
-    csgn=1), polynom), st, k)*st^k, k=0..22), st=s):
+wpbeh_EG_poly := proc(s) local P, k;
+  P := convert(eval(series(to_elementary(wpbeh_EG_orig(st)), st=0, 24),
+    csgn=1), polynom):
+  eval(add(coeff(P, st, k)*st^k, k=0..22), st=s)
+end proc:
 (* Clamp each branch's argument so the exact form is never evaluated
    below EGscut (its 0/0 region) nor the polynomial far above it. *)
 wpbeh_EG := s -> my_piecewise3(s > EGscut,

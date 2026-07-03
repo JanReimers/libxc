@@ -43,16 +43,16 @@ mbrxc_v0 := x ->
    precise at all x > 0, so the Taylor branch is needed only to
    handle the formal 0/0 at x = 0 in xc_expm1(-x)/x and to keep
    derivatives correct at the boundary.  Tightened to cutoff
-   sqrt(DBL_EPSILON) with Maple order 7 (degree-6 polynomial): at
+   sqrt(XC_EPSILON) with Maple order 7 (degree-6 polynomial): at
    the boundary the 4th derivative truncation is
      7*6*5*4 * c_7 * sqrt(eps)^3 ~ O(840) * eps^(3/2) ~ 4e-21,
-   well below DBL_EPSILON * |actual 4th derivative ~ O(1)|. *)
+   well below XC_EPSILON * |actual 4th derivative ~ O(1)|. *)
 (* series() through to_elementary: the 1/x factor is a removable
    singularity (the numerator vanishes at x=0) that taylor() refuses,
    and mbrxc_v0 carries the inert xc_expm1 wrapper -- to_elementary
    makes it native so series() can expand through the singularity. *)
 mbrxc_v_smallq := x -> eval(convert(series(to_elementary(mbrxc_v0(y)), y = 0, 7), polynom), y=x):
-mbrxc_v_cutoff := sqrt(DBL_EPSILON):
+mbrxc_v_cutoff := sqrt(XC_EPSILON):
 mbrxc_v := x -> my_piecewise3(x < mbrxc_v_cutoff, mbrxc_v_smallq(x), mbrxc_v0(m_max(x, mbrxc_v_cutoff))):
 
 mbrxc_f := (x, u, t) ->

@@ -122,3 +122,40 @@ GPU_FUNCTION double xc_expint_e1_impl(double x, const int scale){
   return e1;
 }
 
+/* e^z E_1(z) and its derivatives out[0..n], numerically stable. The recurrence
+   E1s^(k) = E1s^(k-1) + (-1)^k (k-1)!/z^k catastrophically cancels for large z
+   (where E1s ~ 1/z), so there we use the optimal-truncation asymptotic series;
+   below z = 18 the recurrence from an accurate E1s(z) is stable. Emitted by the
+   AD codegen (jet_compose) so special-function derivatives are cancellation-free. */
+GPU_FUNCTION
+void xc_E1_scaled_jet(double z, int n, double *out)
+{
+  int k, m;
+  if (z > 18.0) {
+    for (k = 0; k <= n; k++) {
+      double ssum = 0.0, prev = HUGE_VAL, num = 1.0, term;
+      for (m = 1; m <= k; m++) num *= (double)m;          /* num = k! */
+      for (m = 0; m < 60; m++) {
+        term = num / pow(z, m + 1 + k);
+        if (m & 1) term = -term;
+        if (fabs(term) > prev) break;                     /* optimal truncation */
+        ssum += term; prev = fabs(term);
+        num *= (double)(m + k + 1);
+      }
+      out[k] = (k & 1) ? -ssum : ssum;
+    }
+  } else {
+    double fk = 1.0;
+    out[0] = xc_expint_e1_impl(z, 1);
+    for (k = 1; k <= n; k++) {
+      out[k] = out[k-1] + ((k & 1) ? -1.0 : 1.0) * fk / pow(z, k);
+      fk *= (double)k;
+    }
+  }
+}
+
+GPU_FUNCTION double xc_E1_scaled_d1(double z){double o[2]; xc_E1_scaled_jet(z,1,o); return o[1];}
+GPU_FUNCTION double xc_E1_scaled_d2(double z){double o[3]; xc_E1_scaled_jet(z,2,o); return o[2];}
+GPU_FUNCTION double xc_E1_scaled_d3(double z){double o[4]; xc_E1_scaled_jet(z,3,o); return o[3];}
+GPU_FUNCTION double xc_E1_scaled_d4(double z){double o[5]; xc_E1_scaled_jet(z,4,o); return o[4];}
+

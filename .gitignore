@@ -42,6 +42,7 @@ Makefile.in
 # /build/
 /build
 /objdir
+/install-cmake
 
 /pkgconfig/*.pc
 

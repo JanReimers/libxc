@@ -52,10 +52,10 @@ double xc_mgga_x_br89_get_x(double Q)
 
   /* Solve to floating-point precision. The BR89 root is the inverse
      of a strictly monotone smooth function so Brent's near-linear
-     convergence brings the bracket to ~2*DBL_EPSILON in 50-60 iters
+     convergence brings the bracket to ~2*XC_EPSILON in 50-60 iters
      from the conservative starting bracket below -- well inside
      the 500-iter budget. */
-  tol = 2.0*DBL_EPSILON;
+  tol = 2.0*XC_EPSILON;
   if(fabs(Q) < tol)
     return 2.0;
 
