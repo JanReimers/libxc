@@ -2101,3 +2101,6 @@
  ! Simplified regularized Tao-Mo exchange (v3)
  integer(c_int), parameter, public :: XC_MGGA_X_SREGTM_V3  =    774
 
+ ! Random Phase Approximation based Functional (RPAF)
+ integer(c_int), parameter, public :: XC_LDA_C_RPAF  =    775
+

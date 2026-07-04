@@ -699,3 +699,4 @@
 #define  XC_MGGA_X_SREGTM_V1               772 /* Simplified regularized Tao-Mo exchange (v1) */
 #define  XC_MGGA_X_SREGTM_V2               773 /* Simplified regularized Tao-Mo exchange (v2) */
 #define  XC_MGGA_X_SREGTM_V3               774 /* Simplified regularized Tao-Mo exchange (v3) */
+#define  XC_LDA_C_RPAF                     775 /* Random Phase Approximation based Functional (RPAF) */

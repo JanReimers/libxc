@@ -712,5 +712,6 @@ xc_functional_key_t xc_functional_keys[] = {
   {"mgga_x_sregtm_v1", 772},
   {"mgga_x_sregtm_v2", 773},
   {"mgga_x_sregtm_v3", 774},
+  {"lda_c_rpaf", 775},
 {"", -1}
 };

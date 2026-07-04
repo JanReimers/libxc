@@ -3226,3 +3226,17 @@ func_reference_type xc_ref_vonBarth1972_1629 = {
   "vonBarth1972_1629"
 };
 
+func_reference_type xc_ref_Benites2024_195151 = {
+  "M. Benites, A. Rosado, and E. Manousakis,  Phys. Rev. B 110, 195151 (2024)",
+  "10.1103/PhysRevB.110.195151",
+  "@article{Benites2024_195151,\n  author = {Benites, Mario and Rosado, Angel and Manousakis, Efstratios},\n  title = {Accurate electron correlation energy functional: Expansion in the interaction renormalized by the random-phase approximation},\n  journal = {Phys. Rev. B},\n  volume = {110},\n  issue = {19},\n  pages = {195151},\n  year = {2024},\n  month = {Nov},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.110.195151},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.110.195151}\n}\n",
+  "Benites2024_195151"
+};
+
+func_reference_type xc_ref_Rosado2025_109594 = {
+  "A. Rosado, M. Benites, and E. Manousakis,  Computer Physics Communications 312, 109594 (2025)",
+  "https://doi.org/10.1016/j.cpc.2025.109594",
+  "@article{Rosado2025_109594,\n  author = {Rosado, Angel and Benites, Mario and Manousakis, Efstratios},\n  title = {QUANTUM ESPRESSO implementation of the RPA-based functional},\n  journal = {Computer Physics Communications},\n  volume = {312},\n  pages = {109594},\n  year = {2025},\n  issn = {0010-4655},\n  doi = {https://doi.org/10.1016/j.cpc.2025.109594},\n  url = {https://www.sciencedirect.com/science/article/pii/S0010465525000979}\n}\n",
+  "Rosado2025_109594"
+};
+
