@@ -407,8 +407,8 @@ func_reference_type xc_ref_Brual1978_1177 = {
 
 func_reference_type xc_ref_Burke2014_4834 = {
   "K. Burke, A. Cancio, T. Gould, and S. Pittalis,  ArXiv e-prints  (2014)",
-  "",
-  "@article{Burke2014_4834,\n  author = {Burke, K. and Cancio, A. and Gould, T. and Pittalis, S.},\n  title = {{Atomic correlation energies and the generalized gradient approximation}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1409.4834},\n  primaryClass = {cond-mat.mtrl-sci},\n  year = {2014},\n  month = {September}\n}\n",
+  "10.48550/arXiv.1409.4834",
+  "@article{Burke2014_4834,\n  author = {Burke, K. and Cancio, A. and Gould, T. and Pittalis, S.},\n  title = {{Atomic correlation energies and the generalized gradient approximation}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1409.4834},\n  primaryClass = {cond-mat.mtrl-sci},\n  year = {2014},\n  month = {September},\n  doi = {10.48550/arXiv.1409.4834}\n}\n",
   "Burke2014_4834"
 };
 
@@ -862,8 +862,8 @@ func_reference_type xc_ref_Fermi1927_602 = {
 
 func_reference_type xc_ref_Filatov1997_603 = {
   "M. Filatov and W. Thiel,  Int. J. Quantum Chem. 62, 603 (1997)",
-  "10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-#",
-  "@article{Filatov1997_603,\n  author = {Filatov, M. and Thiel, W.},\n  title = {A nonlocal correlation energy density functional from a {Coulomb} hole model},\n  journal = {Int. J. Quantum Chem.},\n  volume = {62},\n  number = {6},\n  pages = {603},\n  year = {1997},\n  publisher = {John Wiley \\& Sons, Inc.},\n  issn = {1097-461X},\n  doi = {10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\#},\n  url = {http://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\\\%23}\n}\n",
+  "10.1002/(SICI)1097-461X(1997)62\%3A6<603\%3A\%3AAID-QUA4>3.0.CO\%3B2-\%23",
+  "@article{Filatov1997_603,\n  author = {Filatov, M. and Thiel, W.},\n  title = {A nonlocal correlation energy density functional from a {Coulomb} hole model},\n  journal = {Int. J. Quantum Chem.},\n  volume = {62},\n  number = {6},\n  pages = {603},\n  year = {1997},\n  publisher = {John Wiley \\& Sons, Inc.},\n  issn = {1097-461X},\n  doi = {10.1002/(SICI)1097-461X(1997)62\\\\%3A6<603\\\\%3A\\\\%3AAID-QUA4>3.0.CO\\\\%3B2-\\\\%23},\n  url = {http://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\\\%23}\n}\n",
   "Filatov1997_603"
 };
 
@@ -2785,11 +2785,11 @@ func_reference_type xc_ref_Ugalde1994_423 = {
   "Ugalde1994_423"
 };
 
-func_reference_type xc_ref_Urso2021_1 = {
-  "V. Urso and L. A. Constantin,  Eur. Phys. J. B 94, 1–9 (2021)",
-  "",
-  "@article{Urso2021_1,\n  author = {Urso, Vittoria and Constantin, Lucian A.},\n  title = {Quasi-dimensional models applied to kinetic and exchange energy density functionals},\n  journal = {Eur. Phys. J. B},\n  volume = {94},\n  number = {7},\n  pages = {1--9},\n  year = {2021},\n  publisher = {Springer}\n}\n",
-  "Urso2021_1"
+func_reference_type xc_ref_Urso2021_147 = {
+  "V. Urso and L. A. Constantin,  Eur. Phys. J. B 94, 147 (2021)",
+  "10.1140/epjb/s10051-021-00159-y",
+  "@article{Urso2021_147,\n  author = {Urso, Vittoria and Constantin, Lucian A.},\n  title = {RETRACTED ARTICLE: Quasi-dimensional models applied to kinetic and exchange energy density functionals},\n  volume = {94},\n  pages = {147},\n  ISSN = {1434-6036},\n  url = {http://dx.doi.org/10.1140/epjb/s10051-021-00159-y},\n  DOI = {10.1140/epjb/s10051-021-00159-y},\n  number = {7},\n  journal = {Eur. Phys. J. B},\n  publisher = {Springer Science and Business Media LLC},\n  year = {2021}\n}\n",
+  "Urso2021_147"
 };
 
 func_reference_type xc_ref_VanVoorhis1998_400 = {
