@@ -407,8 +407,8 @@ func_reference_type xc_ref_Brual1978_1177 = {
 
 func_reference_type xc_ref_Burke2014_4834 = {
   "K. Burke, A. Cancio, T. Gould, and S. Pittalis,  ArXiv e-prints  (2014)",
-  "",
-  "@article{Burke2014_4834,\n  author = {Burke, K. and Cancio, A. and Gould, T. and Pittalis, S.},\n  title = {{Atomic correlation energies and the generalized gradient approximation}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1409.4834},\n  primaryClass = {cond-mat.mtrl-sci},\n  year = {2014},\n  month = {September}\n}\n",
+  "10.48550/arXiv.1409.4834",
+  "@article{Burke2014_4834,\n  author = {Burke, K. and Cancio, A. and Gould, T. and Pittalis, S.},\n  title = {{Atomic correlation energies and the generalized gradient approximation}},\n  journal = {ArXiv e-prints},\n  archivePrefix = {arXiv},\n  eprint = {1409.4834},\n  primaryClass = {cond-mat.mtrl-sci},\n  year = {2014},\n  month = {September},\n  doi = {10.48550/arXiv.1409.4834}\n}\n",
   "Burke2014_4834"
 };
 
