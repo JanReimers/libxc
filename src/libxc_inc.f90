@@ -1030,6 +1030,9 @@
  ! Becke 86 reoptimized by Chakraborty et al for use with vdW functional
  integer(c_int), parameter, public :: XC_GGA_X_DF3_OPT2  =    347
 
+ ! HLE17 reparametrization for band gaps
+ integer(c_int), parameter, public :: XC_MGGA_XC_T_HLE17  =    348
+
  ! Barbiellini & Jarlborg 89
  integer(c_int), parameter, public :: XC_LDA_C_BJ89  =    349
 
