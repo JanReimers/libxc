@@ -862,8 +862,8 @@ func_reference_type xc_ref_Fermi1927_602 = {
 
 func_reference_type xc_ref_Filatov1997_603 = {
   "M. Filatov and W. Thiel,  Int. J. Quantum Chem. 62, 603 (1997)",
-  "10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-#",
-  "@article{Filatov1997_603,\n  author = {Filatov, M. and Thiel, W.},\n  title = {A nonlocal correlation energy density functional from a {Coulomb} hole model},\n  journal = {Int. J. Quantum Chem.},\n  volume = {62},\n  number = {6},\n  pages = {603},\n  year = {1997},\n  publisher = {John Wiley \\& Sons, Inc.},\n  issn = {1097-461X},\n  doi = {10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\#},\n  url = {http://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\\\%23}\n}\n",
+  "10.1002/(SICI)1097-461X(1997)62\%3A6<603\%3A\%3AAID-QUA4>3.0.CO\%3B2-\%23",
+  "@article{Filatov1997_603,\n  author = {Filatov, M. and Thiel, W.},\n  title = {A nonlocal correlation energy density functional from a {Coulomb} hole model},\n  journal = {Int. J. Quantum Chem.},\n  volume = {62},\n  number = {6},\n  pages = {603},\n  year = {1997},\n  publisher = {John Wiley \\& Sons, Inc.},\n  issn = {1097-461X},\n  doi = {10.1002/(SICI)1097-461X(1997)62\\\\%3A6<603\\\\%3A\\\\%3AAID-QUA4>3.0.CO\\\\%3B2-\\\\%23},\n  url = {http://onlinelibrary.wiley.com/doi/10.1002/(SICI)1097-461X(1997)62:6<603::AID-QUA4>3.0.CO;2-\\\\%23}\n}\n",
   "Filatov1997_603"
 };
 
