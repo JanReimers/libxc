@@ -2785,11 +2785,11 @@ func_reference_type xc_ref_Ugalde1994_423 = {
   "Ugalde1994_423"
 };
 
-func_reference_type xc_ref_Urso2021_1 = {
-  "V. Urso and L. A. Constantin,  Eur. Phys. J. B 94, 1–9 (2021)",
-  "",
-  "@article{Urso2021_1,\n  author = {Urso, Vittoria and Constantin, Lucian A.},\n  title = {Quasi-dimensional models applied to kinetic and exchange energy density functionals},\n  journal = {Eur. Phys. J. B},\n  volume = {94},\n  number = {7},\n  pages = {1--9},\n  year = {2021},\n  publisher = {Springer}\n}\n",
-  "Urso2021_1"
+func_reference_type xc_ref_Urso2021_147 = {
+  "V. Urso and L. A. Constantin,  Eur. Phys. J. B 94, 147 (2021)",
+  "10.1140/epjb/s10051-021-00159-y",
+  "@article{Urso2021_147,\n  author = {Urso, Vittoria and Constantin, Lucian A.},\n  title = {RETRACTED ARTICLE: Quasi-dimensional models applied to kinetic and exchange energy density functionals},\n  volume = {94},\n  pages = {147},\n  ISSN = {1434-6036},\n  url = {http://dx.doi.org/10.1140/epjb/s10051-021-00159-y},\n  DOI = {10.1140/epjb/s10051-021-00159-y},\n  number = {7},\n  journal = {Eur. Phys. J. B},\n  publisher = {Springer Science and Business Media LLC},\n  year = {2021}\n}\n",
+  "Urso2021_147"
 };
 
 func_reference_type xc_ref_VanVoorhis1998_400 = {
