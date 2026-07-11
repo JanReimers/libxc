@@ -33,6 +33,29 @@ xc_mix_init(xc_func_type *p, int n_funcs, const int *funcs_id, const double *mix
     xc_func_init_flags (p->func_aux[ii], funcs_id[ii], p->nspin, flags);
   }
 
+  /* The available derivatives of a mixed functional are the lowest common
+     denominator of its components: the mix can supply a derivative order only
+     if EVERY component supplies it (and only up to what was compiled in, which
+     each component's flags already reflect). Conversely the mix needs the
+     Laplacian or tau if ANY component does. Derive both from the components
+     here rather than trusting the hard-coded info flags -- p->info is a
+     per-instance copy (see xc_func_init in functionals.c), so narrowing its
+     flags is safe and local to this functional. */
+  {
+    int have  = XC_FLAGS_HAVE_EXC | XC_FLAGS_HAVE_VXC | XC_FLAGS_HAVE_FXC |
+                XC_FLAGS_HAVE_KXC | XC_FLAGS_HAVE_LXC;
+    int needs = 0;
+    for(ii=0; ii<n_funcs; ii++){
+      have  &= p->func_aux[ii]->info->flags;
+      needs |= p->func_aux[ii]->info->flags &
+               (XC_FLAGS_NEEDS_LAPLACIAN | XC_FLAGS_NEEDS_TAU);
+    }
+    p->info->flags &= ~(XC_FLAGS_HAVE_EXC | XC_FLAGS_HAVE_VXC | XC_FLAGS_HAVE_FXC |
+                        XC_FLAGS_HAVE_KXC | XC_FLAGS_HAVE_LXC |
+                        XC_FLAGS_NEEDS_LAPLACIAN | XC_FLAGS_NEEDS_TAU);
+    p->info->flags |= have | needs;
+  }
+
   /* initialize variables */
   p->cam_alpha = 0.0;
   p->cam_beta  = 0.0;
@@ -86,48 +109,11 @@ xc_mix_func(const xc_func_type *func, size_t np,
 
   const xc_dimensions *dim = &(func->dim);
 
-  /* Sanity check: have we claimed the highest possible derivatives?
-     First, check for the lowest common derivative (also need to make
-     sure the derivatives have been compiled in!)
-  */
-  int have_vxc = XC_FLAGS_I_HAVE_VXC;
-  int have_fxc = XC_FLAGS_I_HAVE_FXC;
-  int have_kxc = XC_FLAGS_I_HAVE_KXC;
-  int have_lxc = XC_FLAGS_I_HAVE_LXC;
-  for(ii=0; ii<func->n_func_aux; ii++){
-    aux = func->func_aux[ii];
-    if(! (aux->info->flags & XC_FLAGS_HAVE_VXC))
-      have_vxc = 0;
-    if(! (aux->info->flags & XC_FLAGS_HAVE_FXC))
-      have_fxc = 0;
-    if(! (aux->info->flags & XC_FLAGS_HAVE_KXC))
-      have_kxc = 0;
-    if(! (aux->info->flags & XC_FLAGS_HAVE_LXC))
-      have_lxc = 0;
-  }
-  /* Then, for the actual checks */
-  assert(have_lxc == (func->info->flags & XC_FLAGS_I_HAVE_LXC));
-  assert(have_kxc == (func->info->flags & XC_FLAGS_I_HAVE_KXC));
-  assert(have_fxc == (func->info->flags & XC_FLAGS_I_HAVE_FXC));
-  assert(have_vxc == (func->info->flags & XC_FLAGS_I_HAVE_VXC));
-
-  /* Sanity check: if component needs the Laplacian, then the mix
-     must require it too */
-  int need_laplacian = 0;
-  for(ii=0; ii<func->n_func_aux; ii++){
-    aux = func->func_aux[ii];
-    if(aux->info->flags & XC_FLAGS_NEEDS_LAPLACIAN)
-      need_laplacian = XC_FLAGS_NEEDS_LAPLACIAN;
-  }
-  assert((func->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) == need_laplacian);
-  /* Same for tau */
-  int need_tau = 0;
-  for(ii=0; ii<func->n_func_aux; ii++){
-    aux = func->func_aux[ii];
-    if(aux->info->flags & XC_FLAGS_NEEDS_TAU)
-      need_tau = XC_FLAGS_NEEDS_TAU;
-  }
-  assert((func->info->flags & XC_FLAGS_NEEDS_TAU) == need_tau);
+  /* The mix's available derivatives (lowest common denominator) and its
+     Laplacian/tau requirements are derived from the components in
+     xc_mix_init, so the info flags are authoritative here -- no recomputation
+     needed. The per-component compatibility asserts below still verify that
+     invariant. */
 
   /* Check compatibility of the individual components */
   for(ii=0; ii<func->n_func_aux; ii++){

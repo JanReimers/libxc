@@ -89,7 +89,7 @@ const xc_func_info_type xc_func_info_hyb_gga_xc_hflyp = {
   "HF + LYP correlation",
   XC_FAMILY_HYB_GGA,
   {&xc_ref_Lee1988_785, &xc_ref_Miehlich1989_200, NULL, NULL, NULL},
-  XC_FLAGS_3D | XC_FLAGS_I_HAVE_ALL,
+  XC_FLAGS_3D,
   1e-15,
   {0, NULL, NULL, NULL, NULL},
   xc_hyb_gga_xc_hflyp_init, NULL,
