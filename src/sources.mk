@@ -193,6 +193,7 @@ libxc_la_FUNC_SOURCES = \
 	lda_c_pz.c \
 	lda_c_rc04.c \
 	lda_c_rpa.c \
+	lda_c_rpaf.c \
 	lda_c_vwn.c \
 	lda_c_vwn_1.c \
 	lda_c_vwn_2.c \

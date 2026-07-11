@@ -3226,3 +3226,10 @@ func_reference_type xc_ref_vonBarth1972_1629 = {
   "vonBarth1972_1629"
 };
 
+func_reference_type xc_ref_Benites2024_195151 = {
+  "M. Benites, A. Rosado, and E. Manousakis,  Phys. Rev. B 110, 195151 (2024)",
+  "10.1103/PhysRevB.110.195151",
+  "@article{Benites2024_195151,\n  author = {Benites, Mario and Rosado, Angel and Manousakis, Efstratios},\n  title = {Accurate electron correlation energy functional: Expansion in the interaction renormalized by the random-phase approximation},\n  journal = {Phys. Rev. B},\n  volume = {110},\n  issue = {19},\n  pages = {195151},\n  year = {2024},\n  month = {Nov},\n  publisher = {American Physical Society},\n  doi = {10.1103/PhysRevB.110.195151},\n  url = {https://link.aps.org/doi/10.1103/PhysRevB.110.195151}\n}\n",
+  "Benites2024_195151"
+};
+

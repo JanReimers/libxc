@@ -17,4 +17,4 @@ lda_c_epc17.c         lda_c_rc04.c    lda_k_zlp.c             lda_xc_th_fl.c \
 lda_c_epc18.c         lda_c_rpa.c     lda_x.c                 lda_xc_zlp.c \
 lda_c_gk72.c          lda_c_vwn.c     lda_x_1d_exponential.c \
 lda_c_gombas.c        lda_c_vwn_1.c   lda_x_1d_soft.c \
-lda_c_hl.c            lda_c_vwn_2.c   lda_x_2d.c
+lda_c_hl.c            lda_c_vwn_2.c   lda_x_2d.c              lda_c_rpaf.c
