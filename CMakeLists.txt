@@ -52,10 +52,34 @@ option_with_print(ENABLE_PYTHON "Install Python API interface" OFF)
 if(${ENABLE_PYTHON} AND NOT ${BUILD_SHARED_LIBS})
   message(FATAL_ERROR "ENABLE_PYTHON ON requires BUILD_SHARED_LIBS ON because only shared libraries can be dynamically loaded")
 endif()
-option_with_print(DISABLE_VXC "Don't compile first derivative code" OFF)
-option_with_print(DISABLE_FXC "Don't compile second derivative code" OFF)
-option_with_print(DISABLE_KXC "Don't compile third derivative code" ON)
-option_with_print(DISABLE_LXC "Don't compile fourth derivative code" ON)
+# Highest derivative order compiled into the library:
+#   0 = energy (exc) only, 1 = +vxc, 2 = +fxc, 3 = +kxc, 4 = +lxc.
+set(MAXORDER 2 CACHE STRING "Highest derivative order to build (0..4)")
+message(STATUS "MAXORDER: ${MAXORDER}")
+# Deprecated per-order switches, kept as aliases for one release: a truthy
+# -DDISABLE_<ORDER> caps MAXORDER at the order below it.
+foreach(_dep "VXC;0" "FXC;1" "KXC;2" "LXC;3")
+  list(GET _dep 0 _o)
+  list(GET _dep 1 _cap)
+  if(DEFINED DISABLE_${_o} AND DISABLE_${_o})
+    message(DEPRECATION "DISABLE_${_o} is deprecated; use -DMAXORDER=${_cap}")
+    if(MAXORDER GREATER ${_cap})
+      set(MAXORDER ${_cap})
+    endif()
+  endif()
+endforeach()
+if(MAXORDER LESS 1)
+  add_compile_definitions(XC_DONT_COMPILE_VXC)
+endif()
+if(MAXORDER LESS 2)
+  add_compile_definitions(XC_DONT_COMPILE_FXC)
+endif()
+if(MAXORDER LESS 3)
+  add_compile_definitions(XC_DONT_COMPILE_KXC)
+endif()
+if(MAXORDER LESS 4)
+  add_compile_definitions(XC_DONT_COMPILE_LXC)
+endif()
 option_with_print(DISABLE_FHC "Disable enforcement of Fermi hole curvature?" OFF)
 option_with_print(XC_CHECK_NUMERICS "Check functional outputs for NaN/Inf and (where supported) trap FPEs during evaluation" OFF)
 option_with_print(XC_PROFILING "Enable additional profiling code" OFF)
@@ -145,29 +169,11 @@ string(REGEX MATCHALL "[a-z_0-9][a-z_0-9]*\\.c" raw_sources_list "${_sources_mk}
 set(src_prefix "src/")
 string(REGEX REPLACE "([^;]+)" "${src_prefix}\\1" sources_list "${raw_sources_list}")
 
-# Turn off derivative code
-foreach(source_file ${sources_list})
-  if("${DISABLE_VXC}" OR "${source_file}" IN_LIST DISABLE_VXC)
-    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
-      "XC_DONT_COMPILE_VXC;XC_DONT_COMPILE_FXC;XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
-  endif()
-  if("${DISABLE_FXC}" OR "${source_file}" IN_LIST DISABLE_FXC)
-    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
-      "XC_DONT_COMPILE_FXC;XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
-  endif()
-  if("${DISABLE_KXC}" OR "${source_file}" IN_LIST DISABLE_KXC)
-    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
-      "XC_DONT_COMPILE_KXC;XC_DONT_COMPILE_LXC")
-  endif()
-  if("${DISABLE_LXC}" OR "${source_file}" IN_LIST DISABLE_LXC)
-    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
-      "XC_DONT_COMPILE_LXC")
-  endif()
-  if(NOT DISABLE_FHC)
-    set_property(SOURCE ${source_file} APPEND PROPERTY COMPILE_DEFINITIONS
-      "XC_ENFORCE_FERMI_HOLE_CURVATURE")
-  endif()
-endforeach()
+# Derivative-order compile gating is driven by MAXORDER (global
+# XC_DONT_COMPILE_* definitions set above).
+if(NOT DISABLE_FHC)
+  add_compile_definitions(XC_ENFORCE_FERMI_HOLE_CURVATURE)
+endif()
 
 if(ENABLE_CUDA)
   set_source_files_properties(${sources_list} PROPERTIES LANGUAGE CUDA)

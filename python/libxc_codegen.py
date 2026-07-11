@@ -502,6 +502,50 @@ def gga_kinetic(func, rs, z, xs0, xs1):
     )
 
 
+def gga_exchange_p(func, rs, z, xs0, xs1):
+    """Separable GGA exchange with the enhancement expressed in the SQUARE of
+    the reduced gradient: func receives xs**2 instead of xs.
+
+    For a functional that depends on the reduced gradient only through xs**2
+    (the physical gradient-expansion variable), this keeps every sigma
+    derivative cancellation-free. The kernel substitutes xs = sqrt(gaa)/na**k,
+    so xs**2 = gaa/na**(2k) is rational in gaa; the opaque enhancement is then
+    differentiated with respect to gaa/na**(2k) rather than sqrt(gaa)/na**k, and
+    no half-integer power of gaa (1/sqrt(gaa), 1/gaa**(3/2), ...) ever enters.
+    Passing xs itself makes the chain rule route through d(sqrt(gaa)) and the
+    resulting 1/gaa**(k/2) terms cancel only in exact arithmetic, losing all
+    accuracy in the second and higher derivatives at low density."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z)) * func(xs0**2))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z)) * func(xs1**2))
+    )
+
+
+def gga_kinetic_p(func, rs, z, xs0, xs1):
+    """Separable GGA kinetic energy with the enhancement expressed in xs**2.
+    See gga_exchange_p for why feeding the squared reduced gradient makes the
+    sigma derivatives cancellation-free."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_k_spin(rs, z_thr( z)) * func(xs0**2))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_k_spin(rs, z_thr(-z)) * func(xs1**2))
+    )
+
+
+def gga_exchange_nsp_p(func, rs, z, xs0, xs1):
+    """Non-separable GGA exchange (func also receives rs, z) with the
+    enhancement expressed in xs**2. See gga_exchange_p."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z)) * func(rs, z_thr( z), xs0**2))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z)) * func(rs, z_thr(-z), xs1**2))
+    )
+
+
 def mgga_exchange(func, rs, z, xs0, xs1, u0, u1, t0, t1):
     """Separable meta-GGA exchange."""
     return (
@@ -531,6 +575,34 @@ def mgga_kinetic(func, rs, z, xs0, xs1, u0, u1):
                       lda_k_spin(rs, z_thr( z)) * func(xs0, u0))
       + my_piecewise3(screen_dens(rs, -z), 0,
                       lda_k_spin(rs, z_thr(-z)) * func(xs1, u1))
+    )
+
+
+def mgga_exchange_p(func, rs, z, xs0, xs1, u0, u1, t0, t1):
+    """Separable meta-GGA exchange with the reduced gradient passed as the
+    squared value p = mgga_p(xs) = s**2 instead of xs. p = X2S**2*gaa/na**(8/3)
+    is rational in sigma (the sqrt(gaa) folds), so the opaque enhancement is
+    differentiated with respect to it and the sigma derivatives stay
+    cancellation-free -- see gga_exchange_p. The laplacian u and tau t carry no
+    sqrt and are passed unchanged. Use for functionals whose gradient
+    dependence is through s**2 only. mgga_p (= s**2) is inlined, so mgga_p(xs)
+    folds the sqrt at the expression level."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_x_spin(rs, z_thr( z)) * func(mgga_p(xs0), u0, t0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_x_spin(rs, z_thr(-z)) * func(mgga_p(xs1), u1, t1))
+    )
+
+
+def mgga_kinetic_p(func, rs, z, xs0, xs1, u0, u1):
+    """Separable meta-GGA kinetic energy with the reduced gradient passed as
+    p = mgga_p(xs) = s**2. See mgga_exchange_p."""
+    return (
+        my_piecewise3(screen_dens(rs,  z), 0,
+                      lda_k_spin(rs, z_thr( z)) * func(mgga_p(xs0), u0))
+      + my_piecewise3(screen_dens(rs, -z), 0,
+                      lda_k_spin(rs, z_thr(-z)) * func(mgga_p(xs1), u1))
     )
 
 
@@ -3579,7 +3651,9 @@ __all__ = [
     "t_total", "u_total", "t_vw",
     "f_zeta", "f_zeta_2d", "mphi", "tt", "beta_Hu_Langreth",
     "gga_exchange", "gga_exchange_nsp", "gga_kinetic",
+    "gga_exchange_p", "gga_exchange_nsp_p", "gga_kinetic_p",
     "mgga_exchange", "mgga_exchange_nsp", "mgga_kinetic",
+    "mgga_exchange_p", "mgga_kinetic_p",
     "lda_stoll_par", "lda_stoll_perp", "gga_stoll_par",
     "Fermi_D", "Fermi_D_corrected",
     "b88_R_F", "b88_zss", "b88_zab",
@@ -3725,7 +3799,9 @@ def mgga_exchange_erf(func, rs, z, xs0, xs1, u0, u1, t0, t1):
 _SEPARABLE_WRAPPERS = (
     "lda_exchange",
     "gga_exchange", "gga_kinetic", "gga_exchange_erf",
+    "gga_exchange_p", "gga_exchange_nsp_p", "gga_kinetic_p",
     "mgga_exchange", "mgga_kinetic", "mgga_exchange_erf",
+    "mgga_exchange_p", "mgga_kinetic_p",
 )
 _EMIT_EXCHANGE = True
 # Set True (per compile) the first time a separable wrapper actually runs with
@@ -3839,22 +3915,26 @@ def _split_xc(f_func):
     return f_rest_func, f_x_func
 
 
-@helper
+# These reduced-gradient / reduced-Laplacian variables are just a constant
+# times the input (s = X2S*x, p = s**2, q = X2S**2*u), so they are inlined
+# rather than emitted as opaque C helpers. Emitting them as helpers hid the
+# structure from the differentiator: e.g. mgga_p(xs) with xs = sqrt(gaa)/... was
+# differentiated through its argument and reintroduced sqrt(gaa) (and the
+# 1/gaa**(k/2) tail cancellation) even though (X2S*xs)**2 = X2S**2*gaa/na**(8/3)
+# is rational in gaa. Inlining folds the sqrt at the expression level, which is
+# what makes the *_p reduced-gradient helpers cancellation-free.
 def gga_s(x):
     return X2S*x
 
 
-@helper
 def gga_s_total(xt):
     return XT2S*xt
 
 
-@helper
 def mgga_p(x):
     return gga_s(x)**Integer(2)
 
 
-@helper
 def mgga_q(u):
     return X2S**Integer(2)*u
 

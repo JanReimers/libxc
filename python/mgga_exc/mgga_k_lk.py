@@ -52,14 +52,16 @@ def lk_x1(p, q):
 def lk_x2(p, q):
     return Integer(2)*(Integer(5)/Integer(27)*p)*lk_delta(p,q)/params_a_kappa + (Integer(5)/Integer(27)*p)**Integer(3)/params_a_kappa**Integer(2)
 
-# Full functional
+# Full functional.  p = s^2 is fed directly (mgga_kinetic_p) so the sigma
+
+# derivatives are cancellation-free.
 
 @helper
-def lk_f(x, u):
-    return lk_f0(lk_x1(mgga_p(x),mgga_q(u)), lk_x2(mgga_p(x),mgga_q(u)))
+def lk_f(p, u):
+    return lk_f0(lk_x1(p, mgga_q(u)), lk_x2(p, mgga_q(u)))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
-    return mgga_kinetic(lk_f, rs, z, xs0, xs1, u0, u1)
+    return mgga_kinetic_p(lk_f, rs, z, xs0, xs1, u0, u1)
 
 TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_k_lk_params"

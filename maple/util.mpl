@@ -261,6 +261,28 @@ gga_kinetic := (func, rs, z, xs0, xs1) ->
   + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(xs0))
   + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(xs1)):
 
+# GGA exchange / kinetic energy with the enhancement expressed in the SQUARE of
+# the reduced gradient: func receives xs^2 instead of xs.  For a functional that
+# depends on the reduced gradient only through xs^2 (the physical
+# gradient-expansion variable) this keeps every sigma derivative
+# cancellation-free: the kernel substitutes xs = sqrt(sigma)/rho^k, so
+# xs^2 = sigma/rho^(2k) is rational in sigma and the opaque enhancement is
+# differentiated with respect to it, so no half-integer power of sigma
+# (1/sqrt(sigma), 1/sigma^(3/2), ...) enters.  Feeding xs itself routes the chain
+# rule through d(sqrt(sigma)) and the resulting 1/sigma^(k/2) terms cancel only
+# in exact arithmetic, destroying all accuracy in the 2nd and higher derivatives
+# at low density.
+gga_exchange_p := (func, rs, z, xs0, xs1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs, z_thr( z))*func(xs0^2))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, z_thr(-z))*func(xs1^2)):
+gga_kinetic_p := (func, rs, z, xs0, xs1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(xs0^2))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(xs1^2)):
+# non-separable variant (func also receives rs, z)
+gga_exchange_nsp_p := (func, rs, z, xs0, xs1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs, z_thr( z))*func(rs, z_thr( z), xs0^2))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, z_thr(-z))*func(rs, z_thr(-z), xs1^2)):
+
 # non-separable meta-GGA exchange
 mgga_exchange_nsp := (func, rs, z, xs0, xs1, u0, u1, t0, t1) ->
   + my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs, z_thr( z))*func(rs, z_thr( z), xs0, u0, t0))
@@ -273,6 +295,19 @@ mgga_exchange := (func, rs, z, xs0, xs1, u0, u1, t0, t1) ->
 mgga_kinetic := (func, rs, z, xs0, xs1, u0, u1) ->
   + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(xs0, u0))
   + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(xs1, u1)):
+
+# meta-GGA exchange / kinetic energy with the reduced gradient passed as the
+# squared value p = mgga_p(xs) = s^2 instead of xs.  p = X2S^2*sigma/rho^(8/3)
+# is rational in sigma (the sqrt folds), so the opaque enhancement is
+# differentiated with respect to it and the sigma derivatives stay
+# cancellation-free (see gga_exchange_p).  Laplacian u and tau t carry no sqrt
+# and are passed unchanged.  Use for functionals even in the reduced gradient.
+mgga_exchange_p := (func, rs, z, xs0, xs1, u0, u1, t0, t1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_x_spin(rs, z_thr( z))*func(mgga_p(xs0), u0, t0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_x_spin(rs, z_thr(-z))*func(mgga_p(xs1), u1, t1)):
+mgga_kinetic_p := (func, rs, z, xs0, xs1, u0, u1) ->
+  + my_piecewise3(screen_dens(rs,  z), 0, lda_k_spin(rs, z_thr( z))*func(mgga_p(xs0), u0))
+  + my_piecewise3(screen_dens(rs, -z), 0, lda_k_spin(rs, z_thr(-z))*func(mgga_p(xs1), u1)):
 
 # Range-separated (erf-attenuated) exchange.  The per-channel short-range LDA
 # base lda_x_erf_spin(rs, z) is opz_pow_n-safe at full polarization, so unlike

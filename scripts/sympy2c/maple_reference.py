@@ -37,6 +37,30 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
 _MAPLE_DIR = os.path.join(_REPO, "maple")
 _SRC = os.path.join(_REPO, "src")
+
+# Per-functional Maple lines injected after the .mpl include (see _build_driver)
+# that REPLACE a slow-to-evaluate definition with an equivalent one -- same math,
+# only cheaper for the oracle. gga_x_wpbeh windows two order-24 Taylor series
+# (wpbeh_EG_poly, term2345_series) around s=0; my_piecewise3 is eager, so the
+# .mpl re-expands them on every finite-difference evaluation. Expand each ONCE
+# instead: the s-only wpbeh_EG series is a plain precomputed polynomial, and the
+# w-dependent term2345 series is memoised per w value (`option remember`). Because
+# standalone wpbeh is PBEh (omega=0), w = nu simplifies to 0 and the memoised
+# series is computed a single time. Cuts order-2 generation from ~150 to ~35
+# s/point. The definitions mirror the .mpl's exactly (k=0..22 drops the spurious
+# ~1e-9/s^2 principal part; the piecewise/clamp collapse matches term2345_series).
+_ORACLE_OVERRIDES = {
+    "gga_x_wpbeh": [
+        "_wpbeh_EGpoly := convert(eval(series(to_elementary(wpbeh_EG_orig(st)), "
+        "st=0, 24), csgn=1), polynom):",
+        "wpbeh_EG_poly := proc(s) local k; "
+        "eval(add(coeff(_wpbeh_EGpoly, st, k)*st^k, k=0..22), st=s) end proc:",
+        "_wpbeh_t2345 := proc(w) option remember; convert(series(eval("
+        "term2345(w, ss), [my_piecewise3 = ((c,a,b)->b), m_min = ((a,b)->a), "
+        "m_max = ((a,b)->a)]), ss=0, 24), polynom) end proc:",
+        "term2345_series := proc(w, s) eval(_wpbeh_t2345(w), ss=s) end proc:",
+    ],
+}
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
@@ -327,19 +351,24 @@ def _cam_env(reg, spin):
         return {}
 
 
-def _computed_params(reg, text, cam=None):
+def _computed_params(reg, text, cam=None, ext_override=None):
     """Params produced by a CUSTOM set_ext_params function that computes the
     struct fields from the ext-param inputs rather than copying them (e.g.
     gga_k_tflw's N_set_ext_params: gamma = 1 - 1.412/CBRT(N) from the
     electron-count input N; s12h's bx = 1 - cam_alpha). Replicates the
     pre-switch defaults plus this functional's `case XC_<REG>:` assignments,
     using the ext-param array's default values and (for cam-derived fields)
-    the resolved cam coefficients. Returns {} for set_ext_params_cpy."""
+    the resolved cam coefficients. Returns {} for set_ext_params_cpy.
+
+    ``ext_override`` ({ext_param_name: value}) supplies the ACTUAL ext-param
+    INPUTS a mix imposed on this constituent, so the computed fields are derived
+    from the imposed values (mpw91's alpha from the imposed bt) rather than the
+    defaults."""
     import math
     anchor = re.search(r"xc_func_info_" + re.escape(reg) + r"\b", text)
     if not anchor:
         return {}
-    blk = re.search(r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*(\w+)\s*\}",
+    blk = re.search(r"\{\s*[^,{}]+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*(\w*set_ext_params\w*)\s*\}",
                     text[anchor.start():])
     if not blk:
         return {}
@@ -355,33 +384,51 @@ def _computed_params(reg, text, cam=None):
                 "cbrt": lambda x: math.copysign(abs(x) ** (1.0 / 3.0), x),
                 "pow": pow, "sqrt": math.sqrt, "log": math.log,
                 "exp": math.exp, "M_PI": math.pi, "M_E": math.e})
-    # ext-param inputs: NAME = get_ext_param(p, ext_params, idx)
+    # ext-param inputs: NAME = get_ext_param(p, ext_params, idx). The imposed
+    # ext_override (matched to the ext-param name at that index) wins over the
+    # C default, so computed fields derive from what the mix actually set.
     dv = _er._read_c_array(text, values_arr)
     dvals = [_eval_param(s, env) for s in dv.split(",")] if dv else []
+    nb = _er._read_c_array(text, blk.group(1))
+    enames = [s.strip().strip('"').lstrip("_")
+              for s in nb.split(",")] if nb else []
+    def _gep(idx):
+        """Value of ext-param index idx: the imposed override (matched by name)
+        wins over the C default array."""
+        if ext_override and idx < len(enames) and enames[idx] in ext_override:
+            return float(ext_override[enames[idx]])
+        if idx < len(dvals) and dvals[idx] is not None:
+            return dvals[idx]
+        return None
+
     for vm in re.finditer(
             r"(\w+)\s*=\s*get_ext_param\s*\([^;]*?,\s*(\d+)\s*\)", body):
-        idx = int(vm.group(2))
-        if idx < len(dvals) and dvals[idx] is not None:
-            env[vm.group(1)] = dvals[idx]
+        val = _gep(int(vm.group(2)))
+        if val is not None:
+            env[vm.group(1)] = val
     # file-local scalar consts declared-and-initialised (double C0 = ...)
     for lm in re.finditer(r"\bdouble\s+(\w+)\s*=\s*([^;]+);", body):
         v = _eval_param(lm.group(2), env)
         if v is not None:
             env[lm.group(1)] = v
-    # bare assignments to a local declared without an initialiser
-    # (mpw91: `double bt, beta;` then `beta = 5.0*pow(...)`); needed before
-    # the params->d expression that uses beta. Processed in body order.
+    # M_CBRT2 and friends: libxc-global math macros a setter may use
+    # (pbe_lambda's params->kappa = lambda/M_CBRT2 - 1) that _local_macros
+    # cannot see because they are not defined in this .c file.
+    env.setdefault("M_CBRT2", 2.0 ** (1.0 / 3.0))
+    env.setdefault("M_SQRT2", 2.0 ** 0.5)
+    # local scalars declared without an initialiser (mpw91: `double bt, beta;`
+    # then `beta = 5.0*pow(...)`; pbe_lambda: `double lambda, N;`).
     locals_decl = set()
     for dm in re.finditer(r"\bdouble\s+([\w,\s]+);", body):
         for nm in dm.group(1).split(","):
             nm = nm.strip()
             if nm and "[" not in nm:
                 locals_decl.add(nm)
-    for am in re.finditer(r"(?<![>\w])(\w+)\s*=\s*([^;]+);", body):
-        if am.group(1) in locals_decl and "get_ext_param" not in am.group(2):
-            v = _eval_param(am.group(2), env)
-            if v is not None:
-                env[am.group(1)] = v
+    # A C local can be spelled as a Python keyword (pbe_lambda: `double lambda`),
+    # which would make _eval_param's eval() choke; alias those to a safe name in
+    # both the env and the expressions that read them.
+    import keyword as _kw
+    _mangle = {nm: nm + "_loc" for nm in locals_decl if _kw.iskeyword(nm)}
     # pre-switch defaults, then this functional's case (which overrides them)
     sw = body.find("switch")
     pre = body[:sw] if sw >= 0 else body
@@ -390,20 +437,61 @@ def _computed_params(reg, text, cam=None):
     scope = pre + (cm.group(1) if cm else "")
     cam = cam or {}
     pvals = {}
-    for am in re.finditer(r"params->(\w+)\s*=\s*([^;]+);", scope):
-        expr = am.group(2)
-        # resolve p->cam_omega/alpha/beta from the build's resolved values
+    # A setter that first COPIES the ext-params (set_ext_params_cpy) and then
+    # tweaks a field in place (lspbe: mu += alpha*(1+kappa)) needs each struct
+    # field seeded with its ext-param default, so the compound assignment starts
+    # from the copied value rather than 0. Struct field name == ext-param name.
+    if re.search(r"\bset_ext_params_cpy\s*\(", body):
+        for _nm, _dv in zip(enames, dvals):
+            if _nm and _dv is not None:
+                env.setdefault(_nm, _dv)
+                pvals.setdefault(_nm, _dv)
+
+    def _subst(expr):
+        # inline get_ext_param(p, ext_params, idx) reads (lda_c_xalpha:
+        # params->alpha = 1.5*get_ext_param(...,0) - 1.0), honouring any imposed
+        # override; range-separation p->cam_*; and params->field back-references
+        # (pbe_lambda's local lambda reads params->lambda already assigned above)
+        # -- from pvals, else the bare field name captured in env.
+        expr = re.sub(r"get_ext_param\s*\([^;]*?,\s*(\d+)\s*\)",
+                      lambda g: repr(_gep(int(g.group(1)))
+                                     if _gep(int(g.group(1))) is not None
+                                     else 0.0), expr)
         expr = re.sub(r"\bp->(cam_\w+)",
                       lambda g: repr(cam.get(g.group(1), 0.0)), expr)
-        # a params->field may itself be a direct get_ext_param copy that the
-        # pvals loop can't evaluate (params->expo); fall back to the env, where
-        # the ext-param inputs pass captured it under the bare field name.
-        expr = re.sub(r"params->(\w+)",
+        expr = re.sub(r"params->\s*(\w+)",
                       lambda g: repr(pvals.get(g.group(1),
                                                env.get(g.group(1), 0.0))), expr)
-        v = _eval_param(expr, env)
-        if v is not None:
-            pvals[am.group(1)] = v
+        for _nm, _alias in _mangle.items():
+            expr = re.sub(r"\b" + _nm + r"\b", _alias, expr)
+        return expr
+
+    # Single source-ordered pass over both params->field assignments and local
+    # scalar assignments, so an interleaved setter resolves (pbe_lambda:
+    # params->lambda = ext; lambda = f(params->lambda, N); params->kappa =
+    # g(lambda)). A local feeds later fields; a field is recorded in pvals AND
+    # env so a subsequent statement can read it back.
+    for am in re.finditer(
+            r"(?:params->\s*(\w+)|(?<![>\w.])(\w+))\s*([-+*/]?=)\s*([^;=]+);", scope):
+        fld, loc, op = am.group(1), am.group(2), am.group(3)
+        if loc is not None and loc not in locals_decl:
+            continue                              # not a tracked local; skip
+        v = _eval_param(_subst(am.group(4)), env)
+        if v is None:
+            continue
+        key = fld or loc
+        if op != "=":                             # compound X op= rhs
+            cur = (pvals.get(fld) if fld is not None
+                   else env.get(_mangle.get(key, key)))
+            if cur is None:
+                cur = env.get(key)
+            if cur is None:
+                continue
+            v = {"+=": cur + v, "-=": cur - v,
+                 "*=": cur * v, "/=": cur / v}[op]
+        if fld is not None:
+            pvals[fld] = v
+        env[_mangle.get(key, key)] = v
     return {"params_a_" + k: repr(v) for k, v in pvals.items()}
 
 
@@ -441,7 +529,7 @@ def _struct_fields(name, text):
     return fields
 
 
-def _params(name, c_path=None, base=None, spin=2):
+def _params(name, c_path=None, base=None, spin=2, ext_override=None):
     """{maple_name: value_string} for functional `name`. Sources, in order:
     the set_ext_params defaults (reusing eval_reference's <prefix>_values /
     par_<name> parsing), then the C *_init hard-coded `params->X = <val>`
@@ -452,7 +540,13 @@ def _params(name, c_path=None, base=None, spin=2):
     is the base struct/.mpl name (defaults to `name`). They differ for a
     variant sharing a base .mpl -- the ext_params block is anchored on the
     registered `name` (xc_func_info_<name>) but the struct typedef uses
-    `base` (gga_k_mpbe_params for gga_k_pbe2)."""
+    `base` (gga_k_mpbe_params for gga_k_pbe2).
+
+    `ext_override` is {ext_param_name: value} of the ACTUAL ext-params a
+    functional was instantiated with (a mix reparametrises a constituent, e.g.
+    edf1 uses gga_x_b88 twice with different beta). When given, those values
+    replace the C defaults, so both the ext-name symbol (params_a_beta) and the
+    struct-field symbol it aliases get the imposed value."""
     fname = c_path or os.path.join(_SRC, name + ".c")
     base = base or name
     out = {}
@@ -465,7 +559,7 @@ def _params(name, c_path=None, base=None, spin=2):
     # 5th field is the setter; accept a prefixed name (cam_s12's
     # s12h_set_ext_params, which is still a standard cpy-cam copy setter).
     block = re.search(
-        r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*\w*set_ext_params",
+        r"\{\s*[^,{}]+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*\w*set_ext_params",
         tail)
     if block:
         nb = _er._read_c_array(text, block.group(1))
@@ -482,6 +576,11 @@ def _params(name, c_path=None, base=None, spin=2):
             names = [s.strip().strip('"').lstrip("_")
                      for s in nb.split(",") if s.strip()]
             vals = [_eval_param(s, env) for s in vb.split(",")]
+            if ext_override:
+                # replace the C defaults with the imposed values (matched on the
+                # ext-param name); everything below maps these onto the symbols
+                vals = [float(ext_override[n]) if n in ext_override else v
+                        for n, v in zip(names, vals)]
             for n, v in zip(names, vals):
                 if v is not None:
                     out["params_a_" + n] = repr(float(v))
@@ -520,7 +619,8 @@ def _params(name, c_path=None, base=None, spin=2):
     # s12h's bx = 1 - cam_alpha). These OVERRIDE the contiguous struct mapping
     # above, which would otherwise mis-assign a computed field (s12h: the 6th
     # ext-param 'alpha' wrongly lands on the struct's bx slot).
-    for k, v in _computed_params(name, text, _cam_env(name, spin)).items():
+    for k, v in _computed_params(name, text, _cam_env(name, spin),
+                                 ext_override).items():
         out[k] = v
     # Some functionals split an array parameter into flat ext_params scalars
     # (e.g. TPSS's C0_c -> C0_c0,C0_c1,C0_c2,C0_c3) but the .mpl uses it as a
@@ -668,6 +768,10 @@ def _build_driver(base, reg, family, spin, max_order, digits, dens_thr,
     for k, v in params.items():
         if v.lstrip().startswith("["):
             L.append(f"{k} := {v}:")
+
+    # Precompute-once overrides for slow series windows (see _ORACLE_OVERRIDES).
+    for line in _ORACLE_OVERRIDES.get(base, []):
+        L.append(line)
 
     # Numerical-integration helpers (xc_integrate): the .mpl gives these only a
     # `diff/<name>` derivative rule (consumed by codegen), with no value -- so
@@ -844,8 +948,11 @@ def _point_vars(family, spin, inp, ip, dens_thr):
     import numpy as np
     sig_thr = dens_thr ** (4.0 / 3.0)
     s2thr = sig_thr * sig_thr
-    rho = np.atleast_2d(inp["rho"])
-    r = rho[ip] if rho.shape[0] > ip else rho[0]
+    # Index the raw arrays directly: unpolarised rho is (npts,) and polarised
+    # (npts, 2) -- both index as [ip]. (np.atleast_2d turns the unpolarised
+    # (npts,) into (1, npts), collapsing every point onto point 0.)
+    rho = np.asarray(inp["rho"])
+    r = rho[ip]
     v = {}
     if spin == 1:
         v["na"] = max(dens_thr, float(r if r.ndim == 0 else r[0]))
@@ -853,7 +960,7 @@ def _point_vars(family, spin, inp, ip, dens_thr):
         v["na"] = max(dens_thr, float(r[0]))
         v["nb"] = max(dens_thr, float(r[1]))
     if family != "lda":
-        sg = np.atleast_2d(inp["sigma"])[ip]
+        sg = np.asarray(inp["sigma"])[ip]
         if spin == 1:
             v["gaa"] = max(s2thr, float(sg if sg.ndim == 0 else sg[0]))
         else:
@@ -863,8 +970,8 @@ def _point_vars(family, spin, inp, ip, dens_thr):
             gab = max(-s_ave, min(s_ave, float(sg[1])))
             v["gaa"], v["gab"], v["gbb"] = gaa, gab, gbb
     if family == "mgga":
-        la = np.atleast_2d(inp["lapl"])[ip]
-        ta = np.atleast_2d(inp["tau"])[ip]
+        la = np.asarray(inp["lapl"])[ip]
+        ta = np.asarray(inp["tau"])[ip]
         if spin == 1:
             v["la"] = float(la if la.ndim == 0 else la[0])
             v["ta"] = float(ta if ta.ndim == 0 else ta[0])
@@ -875,21 +982,29 @@ def _point_vars(family, spin, inp, ip, dens_thr):
 
 
 def _cam_coef(reg, spin):
-    """(cam_omega, cam_alpha, cam_beta) the build resolves for `reg`, or None
-    for a non-hybrid / unregistered functional. Read from pylibxc so every
-    range-separation setter shape is honoured exactly."""
+    """(cam_omega, cam_alpha, cam_beta) the build resolves for `reg`, or None if
+    it cannot be instantiated. Read from pylibxc so every range-separation setter
+    shape is honoured exactly. A screened functional whose omega is a plain
+    ext-param (gga_x_wpbeh -> 0 (PBEh), gga_x_hjs_pbe -> 0.11) does NOT carry the
+    XC_FLAGS_HYB_CAM flag, but the build still resolves cam_omega/alpha/beta into
+    the func struct -- read them straight from there so p_a_cam_* stays numeric
+    in the driver instead of leaving f symbolic. (0, 0, 0) for a functional that
+    does not use range separation is harmless: the .mpl never reads p_a_cam_*."""
     try:
         import pylibxc
         f = pylibxc.LibXCFunctional(reg, spin)
     except Exception:
         return None
-    if not getattr(f, "_have_cam", False):
-        return None
+    if getattr(f, "_have_cam", False):
+        try:
+            return f.get_cam_coef()
+        except Exception:
+            pass
     try:
-        return f.get_cam_coef()
+        st = f.xc_func.contents
+        return (st.cam_omega, st.cam_alpha, st.cam_beta)
     except Exception:
-        return (getattr(f, "_cam_omega", 0.0), getattr(f, "_cam_alpha", 0.0),
-                getattr(f, "_cam_beta", 0.0))
+        return None
 
 
 def _has_mpl(name):
@@ -900,15 +1015,31 @@ def _has_mpl(name):
 def _mix_constituents(reg, spin):
     """For a C 'mix' hybrid (xc_mix_init: a linear combination of constituent
     functionals, e.g. B3LYP = 0.08 lda_x + 0.72 gga_x_b88 + 0.19 lda_c_vwn_rpa
-    + 0.81 gga_c_lyp), return [(constituent_name, coef), ...] read straight
-    from the built functional's func_aux/mix_coef. None if not a mix."""
+    + 0.81 gga_c_lyp), return [(constituent_name, coef, cam, ext_params), ...]
+    read straight from the built functional's func_aux/mix_coef. None if not a
+    mix.
+
+    ``ext_params`` is {ext_param_name: value} of the constituent's ACTUAL
+    instantiated ext-params (read with xc_func_get_ext_params), not its
+    defaults -- a mix may reparametrise a constituent (edf1 uses gga_x_b88
+    twice with different beta), and combining both with default beta is wrong."""
     try:
         import ctypes
         import pylibxc
         from pylibxc.structs import xc_func_type
-        getname = pylibxc.core.xc_functional_get_name
+        core = pylibxc.core
+        getname = core.xc_functional_get_name
         getname.restype = ctypes.c_char_p
         getname.argtypes = [ctypes.c_int]
+        n_ext = core.xc_func_info_get_n_ext_params
+        n_ext.restype = ctypes.c_int
+        n_ext.argtypes = [ctypes.c_void_p]
+        ext_name = core.xc_func_info_get_ext_params_name
+        ext_name.restype = ctypes.c_char_p
+        ext_name.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        get_ext = core.xc_func_get_ext_params
+        get_ext.restype = None
+        get_ext.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_double)]
         f = pylibxc.LibXCFunctional(reg, spin)
         st = f.xc_func.contents
         n = st.n_func_aux
@@ -925,7 +1056,15 @@ def _mix_constituents(reg, spin):
             # each constituent carries its own resolved range-separation
             # (the parent imposes omega on the SR/LR pieces of a CAM mix)
             cam = (float(c.cam_omega), float(c.cam_alpha), float(c.cam_beta))
-            out.append((getname(num).decode(), float(st.mix_coef[i]), cam))
+            info_ptr = ctypes.cast(c.info, ctypes.c_void_p)
+            nx = n_ext(info_ptr)
+            ext = {}
+            if nx:
+                vbuf = (ctypes.c_double * nx)()
+                get_ext(ctypes.cast(arr[i], ctypes.c_void_p), vbuf)
+                for j in range(nx):
+                    ext[ext_name(info_ptr, j).decode().lstrip("_")] = float(vbuf[j])
+            out.append((getname(num).decode(), float(st.mix_coef[i]), cam, ext))
         return out
     except Exception:
         return None
@@ -957,7 +1096,8 @@ def _generate_mix(mix, spin, system, max_order, digits, fd):
     return results, npts, errs
 
 
-def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
+def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
+             timeout=600):
     # C 'mix' hybrids (B3LYP etc.) have no math .mpl of their own: their energy
     # is a linear combination of constituent functionals assembled in C. Check
     # this FIRST -- _resolve can otherwise land on an unrelated multi-functional
@@ -971,7 +1111,7 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
     from pylibxc.example_densities import test_data
     inp = test_data[system]
     import numpy as np
-    npts = np.atleast_2d(inp["rho"]).shape[0]
+    npts = np.asarray(inp["rho"]).shape[0]
     dens_thr = _er._read_dens_threshold(base)
     points = [_point_vars(family, spin, inp, ip, dens_thr)
               for ip in range(npts)]
@@ -999,7 +1139,7 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None):
     incs += ["-I", _MAPLE_DIR]
     try:
         r = subprocess.run([_maple_exe()] + incs + ["-q", "-u", path],
-                           capture_output=True, text=True, timeout=600)
+                           capture_output=True, text=True, timeout=timeout)
     finally:
         os.remove(path)
     # collect: results[field][ip] = [components...]
@@ -1259,6 +1399,56 @@ def _main():
         for ip in range(npts):
             comps = results[field].get(ip, [])
             print("  [%d] %s" % (ip, "  ".join(comps)))
+
+
+_RESOLVED_PARAMS_CACHE = {}
+
+
+def resolved_params(name, spin=2, ext_override=None):
+    """Shared parameter-resolution entry point.
+
+    Returns the fully-resolved parameter values for ``name`` keyed by symbol
+    name (e.g. ``'params_a_pg_mu' -> '1.0'``), covering variant specialization,
+    init-hardcoded, computed, list, and ext-params-default parameters. This is
+    THE single authoritative resolver: the AD (ad_reference) and symbolic
+    (eval_reference) engines call it too, so all three agree instead of each
+    carrying a divergent hand-copied resolver. Returns ``{}`` on any failure so
+    callers can fall back gracefully.
+
+    ``ext_override`` ({ext_param_name: value}) supplies the ACTUAL ext-params a
+    functional was instantiated with -- used for a mix constituent the parent
+    reparametrised -- and is part of the cache key."""
+    ekey = tuple(sorted(ext_override.items())) if ext_override else ()
+    key = (name, spin, ekey)
+    if key not in _RESOLVED_PARAMS_CACHE:
+        try:
+            base, c_path, reg = _resolve(name)
+            _RESOLVED_PARAMS_CACHE[key] = dict(
+                _params(reg, c_path, base, spin, ext_override))
+        except Exception:
+            _RESOLVED_PARAMS_CACHE[key] = {}
+    return _RESOLVED_PARAMS_CACHE[key]
+
+
+_COMPUTED_KEYS_CACHE = {}
+
+
+def computed_param_keys(name, spin=2):
+    """Keys whose value a CUSTOM (non-cpy) set_ext_params COMPUTES from the
+    ext-param inputs rather than copying them (lda_c_xalpha's struct alpha =
+    1.5*ext_alpha - 1). For these the resolver -- not the functional module's
+    baked ext-param default -- is authoritative even when the functional is
+    evaluated standalone, so a caller must override its own default rather than
+    setdefault. Returns an empty set for plain set_ext_params_cpy functionals."""
+    if name not in _COMPUTED_KEYS_CACHE:
+        try:
+            base, c_path, reg = _resolve(name)
+            text = open(c_path).read()
+            _COMPUTED_KEYS_CACHE[name] = set(
+                _computed_params(reg, text, _cam_env(reg, spin)).keys())
+        except Exception:
+            _COMPUTED_KEYS_CACHE[name] = set()
+    return _COMPUTED_KEYS_CACHE[name]
 
 
 if __name__ == "__main__":

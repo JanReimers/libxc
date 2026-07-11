@@ -142,30 +142,6 @@ GPU_DEVICE_FUNCTION static inline void lda_x_spin(const xc_func_type *p, double 
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gga_s(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = (0.1e1 / 0.12e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))/(M_CBRTPI * M_CBRTPI);
-
-  const double f = _t1*x;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0;
-  out[4] = d4f_dx4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void br89_aux_dfdx(const xc_func_type *p, double x, double *out) {
 
   const double _t1 = 0.2e1*x;
@@ -282,17 +258,19 @@ GPU_DEVICE_FUNCTION static inline void mbr_D(const xc_func_type *p, double ts, d
 
 GPU_DEVICE_FUNCTION static inline void tm_p(const xc_func_type *p, double x, double *out) {
 
-  double _hc0[5];
-  gga_s(p, x, _hc0);
+  const double _t1 = POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t2 = (0.1e1 / 0.12e2)*_t1;
+#endif
 
-  const double f = ((_hc0[0]) * (_hc0[0]));
+  const double f = (0.1e1 / 0.24e2)*_t1*(x * x);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = 0.2e1*_hc0[0]*_hc0[1];
+  const double df_dx = _t2*x;
   out[1] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0.2e1*((_hc0[1]) * (_hc0[1]));
+  const double d2f_dx2 = _t2;
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
@@ -323,11 +301,11 @@ GPU_DEVICE_FUNCTION static inline void tm_y(const xc_func_type *p, double x, dou
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = _hc0[3]*_t1;
+  const double d3f_dx3 = 0;
   out[3] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = _hc0[4]*_t1;
+  const double d4f_dx4 = 0;
   out[4] = d4f_dx4;
 #endif
 }

@@ -86,7 +86,13 @@ WORK_MGGA_KERNEL(ORDER_TXT, SPIN_TXT)
     my_sigma[1] = (my_sigma[1] <= +s_ave ? my_sigma[1] : +s_ave);
   }
 
-  FUNC(ORDER_TXT, SPIN_TXT)(p, ip, my_rho, my_sigma, &VAR(lapl, ip, 0), my_tau, out);
+  /* lapl is passed by reference into the caller's array (it is not clamped
+     into a local like rho/sigma/tau). When the functional does not use the
+     laplacian the caller passes lapl == NULL; forming &VAR(lapl, ip, 0) would
+     then produce the bogus non-NULL address ip*p->dim.lapl, which the kernel's
+     own (lapl != NULL) guard cannot detect. Propagate NULL instead. */
+  FUNC(ORDER_TXT, SPIN_TXT)(p, ip, my_rho, my_sigma,
+                            (lapl != NULL) ? &VAR(lapl, ip, 0) : NULL, my_tau, out);
 }
 
 #ifdef HAVE_CUDA
@@ -187,7 +193,8 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
         printf("./xc-get_data %d 1 ", p->info->number);
         if(p->info->flags & (XC_FLAGS_NEEDS_LAPLACIAN | XC_FLAGS_NEEDS_TAU))
           printf("%le 0.0 %le 0.0 0.0 %le 0.0 %le 0.0\n",
-                 VAR(rho, ip, 0), VAR(sigma, ip, 0), VAR(lapl, ip, 0), VAR(tau, ip, 0));
+                 VAR(rho, ip, 0), VAR(sigma, ip, 0),
+                 (lapl != NULL) ? VAR(lapl, ip, 0) : 0.0, VAR(tau, ip, 0));
         else if(p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN)
           printf("%le 0.0 %le 0.0 0.0 %le 0.0 0.0 0.0\n",
                  VAR(rho, ip, 0), VAR(sigma, ip, 0), VAR(lapl, ip, 0));
@@ -200,7 +207,8 @@ WORK_MGGA(ORDER_TXT, SPIN_TXT)
           printf("%le %le %le %le %le %le %le %le %le\n",
                  VAR(rho, ip, 0), VAR(rho, ip, 1),
                  VAR(sigma, ip, 0), VAR(sigma, ip, 1), VAR(sigma, ip, 2),
-                 VAR(lapl, ip, 0), VAR(lapl, ip, 1),
+                 (lapl != NULL) ? VAR(lapl, ip, 0) : 0.0,
+                 (lapl != NULL) ? VAR(lapl, ip, 1) : 0.0,
                  VAR(tau, ip, 0), VAR(tau, ip, 1));
         else if(p->info->flags & XC_FLAGS_NEEDS_LAPLACIAN)
           printf("%le %le %le %le %le %le %le 0.0 0.0\n",

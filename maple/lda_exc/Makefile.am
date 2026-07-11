@@ -20,7 +20,7 @@ lda_order_4 = \
   lda_c_gombas.mpl        lda_c_vwn_rpa.mpl       lda_xc_ksdt.mpl \
   lda_c_hl.mpl            lda_c_w20.mpl           lda_xc_teter93.mpl \
   lda_c_lp96.mpl          lda_c_wigner.mpl        lda_xc_th_fl.mpl \
-  lda_c_ml1.mpl           lda_k_gds08_worker.mpl  lda_xc_zlp.mpl \
+  lda_c_ml1.mpl           lda_xc_zlp.mpl \
   lda_c_pmgb06.mpl        lda_k_tf.mpl
 
 lda_order_3 = \

@@ -47,12 +47,23 @@ _CONST_SPECIAL = {
 
 def _eval_const_specials(v, digits):
     """sp.N(v, digits) with constant-argument special-function heads lowered to
-    elementary so they evaluate numerically (my_dilog(-1), xc_erfcx(2), ...)."""
-    for fn in list(v.atoms(sp.Function)):
-        rep = _CONST_SPECIAL.get(type(fn).__name__)
-        if rep is not None and all(getattr(x, "is_number", False)
-                                   for x in fn.args):
-            v = v.subs(fn, rep(*fn.args))
+    elementary so they evaluate numerically (my_dilog(-1), xc_erfcx(2), ...).
+
+    Folds to a fixpoint: heads can nest (xc_expm1(5*xc_log1p(0)/3)), and lowering
+    the inner one turns the outer argument into a fresh constant, so a single
+    pass over the original atoms would step past the newly-constant outer head
+    and leave a residual it cannot mpf()."""
+    changed = True
+    while changed:
+        changed = False
+        for fn in list(v.atoms(sp.Function)):
+            rep = _CONST_SPECIAL.get(type(fn).__name__)
+            if rep is not None and all(getattr(x, "is_number", False)
+                                       for x in fn.args):
+                new = v.subs(fn, rep(*fn.args))
+                if new != v:
+                    v = new
+                    changed = True
     return sp.N(v, digits)
 
 

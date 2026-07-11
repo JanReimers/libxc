@@ -16,7 +16,7 @@ gga_c_cs1.c          gga_c_zvpbeint.c    gga_x_beefvdw.c     gga_x_pbeint.c \
 gga_c_ft97.c         gga_c_zvpbeloc.c    gga_x_bkl.c         gga_x_pbepow.c \
 gga_c_gapc.c         gga_k_apbe.c        gga_x_bpccac.c      gga_x_pbetrans.c \
 gga_c_gaploc.c       gga_k_apbeint.c     gga_x_c09x.c        gga_x_pw86.c \
-gga_c_hcth_a.c       gga_k_dk.c          gga_x_cap.c         gga_x_pw91.c \
+gga_c_hcth_a.c       gga_k_dk.c          gga_k_gds08.c       gga_x_cap.c         gga_x_pw91.c \
 gga_c_lm.c           gga_k_exp4.c        gga_x_chachiyo.c    gga_x_q1d.c \
 gga_c_lyp.c          gga_k_lc94.c        gga_x_dk87.c        gga_x_q2d.c \
 gga_c_lypr.c         gga_k_lgap.c        gga_x_ev93.c        gga_x_rge2.c \
