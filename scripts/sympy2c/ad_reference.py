@@ -11,9 +11,10 @@ symbolic sp.diff -- take milliseconds here, at the same arbitrary precision.
 ({field: [[per-channel] per point]}, {field: [[status] ...]}), so the test
 generator can prefer it and fall back to the symbolic oracle then the build.
 
-Scope: orders 0..1 (the reference generator's REF_MAX_ORDER). Higher orders
-return None (caller falls back to the symbolic oracle). vxc-direct functionals
-(no energy density) also return None -- AD differentiates the energy density too.
+Scope: energy (*_exc) functionals to arbitrary derivative order (each output
+field read from the Taylor jet and rescaled by the multi-index factorial, since
+the jet stores coefficients d^a f / a! while libxc reports the derivative d^a f).
+vxc-direct functionals expose only order-1 (the potential is f itself).
 """
 import sys as _sys
 _HERE = __file__.rsplit("/", 1)[0]
@@ -21,18 +22,45 @@ for _p in (_HERE, _HERE.rsplit("/", 2)[0] + "/python"):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
 
+import ast
+import re
 import sympy as sp
 import ad_bridge as AB
 import ad_engine as AE
 import eval_reference as ER
 
 
-def _penv_from(free_symbols, vs, name, mod):
-    """Parameter environment for the AD DAG: eval_reference's resolved defaults
-    (init-hardcoded / computed / list params) and thresholds, keyed by the free
-    symbols of the assembled expression. A symbol left unbound maps to None ->
-    the caller returns (the case cannot be AD'd)."""
+def _penv_from(free_symbols, vs, name, mod, spin=2, ext_params=None, cam=None):
+    """Parameter environment for the AD DAG: the shared parameter resolver's
+    defaults (variant / init-hardcoded / computed / list / ext-params) and
+    thresholds, keyed by the free symbols of the assembled expression. A symbol
+    left unbound maps to None -> the caller returns (the case cannot be AD'd).
+
+    ``ext_params`` ({ext_param_name: value}) are the ACTUAL ext-params a mix
+    constituent was instantiated with; when given, the resolver's values are
+    authoritative and override the module defaults."""
     pv = {str(k): v for k, v in ER._read_parameters(name, mod).items()}
+    # Fill any parameter ER._read_parameters misses -- notably scalar variant
+    # ext-params such as params_a_pg_mu (pg1) or params_a_csk_a (csk1), whose
+    # value lives only in the C ext-params default array -- from the single
+    # authoritative resolver in maple_reference, so the AD, symbolic, and Maple
+    # engines share ONE parameter resolution. setdefault: never override a value
+    # the existing path already bound -- UNLESS ext_params were imposed, in which
+    # case the resolver has the correct (reparametrised) values and wins.
+    try:
+        import maple_reference as _MR
+        _ck = _MR.computed_param_keys(name, spin)
+        for _k, _v in _MR.resolved_params(name, spin, ext_params).items():
+            # resolved_params wins when ext-params were imposed, or when the key
+            # is one a custom set_ext_params COMPUTES (the module bakes the raw
+            # ext default, but the setter derives a different struct value --
+            # lda_c_xalpha's alpha); otherwise defer to the module's binding.
+            if ext_params or _k in _ck:
+                pv[_k] = _v
+            else:
+                pv.setdefault(_k, _v)
+    except Exception:
+        pass
     macro = ER._macro_env()
     dthr = ER._read_dens_threshold(name)
     penv_src = {}
@@ -50,12 +78,68 @@ def _penv_from(free_symbols, vs, name, mod):
             penv_src[s] = 2.220446049250313e-16     # = DBL_EPSILON
         elif nm in macro:
             penv_src[s] = macro[nm]
+        elif nm in ("cam_omega", "cam_alpha", "cam_beta"):
+            # Range-separation coefficients. A CAM mix imposes its own omega
+            # (and alpha/beta) on the SR/LR constituent, so use the passed cam
+            # when given; otherwise the pure short-range exchange GGAs
+            # (hjs/ityh/wpbeh/...) copy the "omega" ext_param into cam_omega, so
+            # read it from the ext_params block.
+            if cam is not None:
+                penv_src[s] = {"cam_omega": cam[0], "cam_alpha": cam[1],
+                               "cam_beta": cam[2]}[nm]
+            else:
+                # Standalone CAM functional: the resolver's _cam_env replicates
+                # the C cam setter, mapping the (often differently-named)
+                # ext-params onto cam_alpha/beta/omega -- e.g. js18's cam_sr
+                # setter puts ext 'a' into cam_beta and ext 'omega' into
+                # cam_omega, which a bare get('beta')/get('omega') would miss.
+                cenv = {}
+                try:
+                    import maple_reference as _MR
+                    cenv = _MR._cam_env(name, spin)
+                except Exception:
+                    pass
+                penv_src[s] = cenv.get(
+                    nm, ER._ext_param_values(name).get(nm[len("cam_"):]))
         else:
-            penv_src[s] = None                   # unbound -> can't AD this one
+            # Array-parameter element params_a_X[i] (0-based: _Param.__getitem__
+            # already maps Maple's 1-based subscript down). Three resolvers, in
+            # order of directness:
+            #  1. the assembled struct-array list params_a_X, indexed 0-based --
+            #     always in struct declaration order, so unambiguous;
+            #  2. the flat scalar key params_a_X<i>, as a fallback if no list was
+            #     assembled;
+            #  3. the raw C ext-params default array under the name X<i>.
+            # The list MUST come first: the flat scalar key silently mis-maps
+            # when the C ext-param scalars are 1-indexed while the struct field
+            # (and therefore the .mpl's access) is 0-based -- gga_k_lgap's struct
+            # mu[3] <- ext-params mu1/mu2/mu3, so DAG params_a_mu[1] would re-key
+            # to params_a_mu1 (the s^1 coefficient) instead of the s^2 one. Only
+            # tpss's C0_c happened to be safe because ITS scalars are 0-indexed
+            # (C0_c0..C0_c3). The list carries any mix ext_params override too.
+            m = re.match(r"params_a_(.+)\[(\d+)\]$", nm)
+            idx = int(m.group(2)) if m else None
+            lst = pv.get("params_a_" + m.group(1)) if m else None
+            flat = ("params_a_" + m.group(1) + str(idx)) if m else None
+            val = None
+            if isinstance(lst, str) and lst.lstrip().startswith("["):
+                try:
+                    arr = ast.literal_eval(lst)
+                    if 0 <= idx < len(arr):
+                        val = arr[idx]
+                except (ValueError, SyntaxError):
+                    pass
+            if val is None and flat is not None and pv.get(flat) is not None:
+                val = pv[flat]
+            if val is None and m is not None:
+                ev = ER._ext_param_values(name)
+                key = m.group(1) + str(idx)
+                val = ev[key] if (ev and key in ev) else None
+            penv_src[s] = val
     return penv_src
 
 
-def _build(name, spin, max_order):
+def _build(name, spin, max_order, ext_params=None, cam=None):
     """Assemble (dag, fj, nfj, idx, vs, groups, penv_template, family, potjets).
 
     ``potjets`` is None for an energy (*_exc) functional; for a *_vxc functional
@@ -68,7 +152,12 @@ def _build(name, spin, max_order):
     # Load via eval_reference so the parameter-default block binds numerically
     # (init-hardcoded / computed / list params like PBE's BB, PW92's a[i] that a
     # plain import leaves as free symbols); mirrors what ER.evaluate evaluates.
-    mod = ER._import_functional(name, macro_name=name)
+    # When ext-params are imposed (a reparametrised mix constituent), do NOT
+    # activate that block -- it would bake the DEFAULT ext-params as Floats and
+    # shadow the override. Leave every parameter symbolic instead, so _penv_from
+    # binds them all from the override-aware shared resolver.
+    mod = ER._import_functional(
+        name, macro_name=("__ext_override__" if ext_params else name))
     AB._apply_dimension(mod)
     AB._resolve(mod, max_order)
     sp_s = "pol" if spin == 2 else "unpol"
@@ -84,7 +173,7 @@ def _build(name, spin, max_order):
             funcs, _ = AB._funcs_for(px)
             potjets.append(AE.to_jet(d, px, vs, idx, memo, funcs=funcs))
             free |= px.free_symbols
-        penv_src = _penv_from(free, vs, name, mod)
+        penv_src = _penv_from(free, vs, name, mod, spin, ext_params, cam)
         return d, None, None, idx, vs, groups, penv_src, fam, potjets
     if fam == "lda":
         f, rho_s, nt = AB._assemble_lda(mod, sp_s)
@@ -101,25 +190,88 @@ def _build(name, spin, max_order):
     idx = AE.multi_indices(len(vs), max_order)
     fj = AE.to_jet(d, fx, vs, idx, memo, funcs=funcs)
     nfj = AE.to_jet(d, nt * fx, vs, idx, memo, funcs=funcs)
-    penv_src = _penv_from(fx.free_symbols, vs, name, mod)
+    penv_src = _penv_from(fx.free_symbols, vs, name, mod, spin, ext_params, cam)
     return d, fj, nfj, idx, vs, groups, penv_src, fam, None
 
 
+def _energy_field_layout(fam, groups, vs, max_order):
+    """Output-field layout for an energy (*_exc) functional, orders 0..max_order.
+
+    Returns ``[(field_name, order, [(multi_index, alpha_fact) per component])]``
+    where each multi-index is over ``vs`` (the flattened variable list). zk
+    (order 0) is a single component read from the f jet; every higher field is
+    read from the n*f jet. Field names and per-group derivative counts come from
+    libxc_codegen's FIELDS tables (so they match the build's output layout), and
+    the per-component channel combinations from eval_reference._partials -- the
+    same source the symbolic oracle uses.
+
+    ``alpha_fact`` is the multi-index factorial prod(a_i!): to_jet stores Taylor
+    COEFFICIENTS d^a f / a!, while libxc's output field is the derivative d^a f
+    itself, so the jet value is scaled back up by a!."""
+    import libxc_codegen as L
+    from math import factorial, prod
+    layout = []
+    for o in range(max_order + 1):
+        if fam == "lda":
+            descs = [(L.LDA_FIELDS[o][0], (o,))]
+        elif fam == "gga":
+            descs = [(f, (oR, oS)) for f, oR, oS in L.GGA_FIELDS[o]]
+        else:
+            descs = [(d[0], tuple(d[1:])) for d in L.MGGA_FIELDS[o]]
+        for field_name, counts in descs:
+            comps = []
+            for partial in ER._partials(counts, groups):
+                midx = [0] * len(vs)
+                for gi, idxs in enumerate(partial):
+                    for i in idxs:
+                        midx[vs.index(groups[gi][i])] += 1
+                comps.append((tuple(midx), prod(factorial(c) for c in midx)))
+            layout.append((field_name, o, comps))
+    return layout
+
+
+# Assembled-DAG cache. _build re-runs the whole symbolic assembly (import,
+# inline, fold, lower to the Taylor-jet DAG) -- the dominant cost -- and it is
+# INPUT-INDEPENDENT: the DAG, jets, variable/parameter environment and family
+# depend only on (name, spin, max_order), not on the density point, so the same
+# assembly serves every system. Reusing it is safe because DAG.evaluate reads
+# the structural condition caches but computes node VALUES into its own per-call
+# map (no input state is written back). The key is parameter-aware through the
+# functional name: a variant carries its own name (hence its own resolved
+# parameters), so two variants of one base never share an entry.
+_BUILD_CACHE = {}
+
+
+def _build_cached(name, spin, max_order, ext_params=None, cam=None):
+    key = (name, spin, max_order,
+           tuple(sorted(ext_params.items())) if ext_params else (), cam)
+    if key not in _BUILD_CACHE:
+        _BUILD_CACHE[key] = _build(name, spin, max_order, ext_params, cam)
+    return _BUILD_CACHE[key]
+
+
 def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
-             precision=50, max_order=1, **_ignored):
+             precision=50, max_order=1, ext_params=None, cam=None,
+             **_ignored):
     """Return {field: [[per-channel] per point]} of mpf values, or None if AD
     cannot handle this functional / order."""
-    if max_order > 1:
-        return None
     try:
-        d, fj, nfj, idx, vs, groups, penv_src, fam, potjets = _build(
-            name, spin, max_order)
+        d, fj, nfj, idx, vs, groups, penv_src, fam, potjets = _build_cached(
+            name, spin, max_order, ext_params, cam)
     except Exception:
         return None
     if any(v is None for v in penv_src.values()):
         return None
     import mpmath
-    penv = {s: mpmath.mpf(str(v)) for s, v in penv_src.items()}
+    # A parameter that did not resolve to a plain number (e.g. a default left as
+    # a symbolic expression) means this functional cannot be AD'd here; bail so
+    # the caller falls back rather than crashing in mpf().
+    penv = {}
+    for s, v in penv_src.items():
+        try:
+            penv[s] = mpmath.mpf(str(v))
+        except (ValueError, TypeError):
+            return None
     npts = len(rho)
     # work_*_inc.c input clamping / screening: reuse eval_reference's shared
     # helper so this oracle screens and clamps identically to the build (and to
@@ -151,66 +303,62 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
             for gi, grp in enumerate(groups):
                 for i, ch in enumerate(grp):
                     point[ch] = mpmath.mpf(str(clamped_vals[gi][i]))
-            val = d.evaluate(point, penv, prec=precision)
+            try:
+                val = d.evaluate(point, penv, prec=precision)
+            except Exception:
+                return None
             out["vrho"].append([val[pj.get(zero)] for pj in potjets])
         return out
-    # field layout driven by which groups are populated
-    layout = [("zk", None), ("vrho", 0)]
-    if groups[1]:
-        layout.append(("vsigma", 1))
-    if groups[2]:
-        layout.append(("vlapl", 2))
-    if groups[3]:
-        layout.append(("vtau", 3))
-    out = {f: [] for f, _ in layout}
+    # Output fields for orders 0..max_order: zk from the f jet, every derivative
+    # field from the n*f jet, indexed by the mixed-partial multi-indices that
+    # match libxc's output layout. Both jets are evaluated at the (floored)
+    # inputs, so the k-th partial IS the build's d^k(n*f)/d(input)^k -- the build
+    # differentiates the floored kernel too, it does not chain-rule the floors.
+    layout = _energy_field_layout(fam, groups, vs, max_order)
+    out = {fld: [] for fld, _, _ in layout}
     for p in range(npts):
         (screened, vals_rho, vals_sigma, vals_lapl, vals_tau,
-         clamped) = ER.clamp_point(
+         _clamped) = ER.clamp_point(
             p, rho, sigma, lapl, tau, n_rho, n_sig, n_lap, n_tau, spin,
             dthr, s2thr)
         if screened:
-            for fld, gi in layout:
-                nch = 1 if fld == "zk" else len(groups[gi])
-                out[fld].append([mpmath.mpf(0)] * nch)
+            for fld, _o, comps in layout:
+                out[fld].append([mpmath.mpf(0)] * len(comps))
             continue
         clamped_vals = [vals_rho, vals_sigma, vals_lapl, vals_tau]
         point = {}
         for gi, grp in enumerate(groups):
             for i, ch in enumerate(grp):
                 point[ch] = mpmath.mpf(str(clamped_vals[gi][i]))
-        val = d.evaluate(point, penv, prec=precision)
-        for fld, gi in layout:
-            if fld == "zk":
-                out[fld].append([val[fj.get(zero)]])
-                continue
-            row = []
-            for ci, s in enumerate(groups[gi]):
-                # Zero the derivative w.r.t. a clamped input: the build floors
-                # that input, so d(output)/d(clamped input) is exactly 0.
-                if (gi, ci) in clamped:
-                    row.append(mpmath.mpf(0))
-                    continue
-                j = vs.index(s)
-                e = tuple(1 if k == j else 0 for k in range(len(vs)))
-                row.append(val[nfj.get(e)])
-            out[fld].append(row)
+        try:
+            val = d.evaluate(point, penv, prec=precision)
+        except Exception:
+            return None
+        for fld, o, comps in layout:
+            jet = fj if o == 0 else nfj
+            out[fld].append([val[jet.get(midx)] * fact for midx, fact in comps])
     return out
 
 
 def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
                        max_order=1, base_precision=50, check_precision=100,
-                       max_precision=400, **_ignored):
+                       max_precision=400, ext_params=None, cam=None,
+                       **_ignored):
     """AD reference with a self-convergence guard: evaluate at base_precision and
     check_precision; a value passes only if the two agree to ~base_precision
     relative digits. Returns ({field: [[double per-channel] per point]},
     {field: [[status] ...]}) with double-rounded values (matching
-    eval_reference), or (None, None) when AD cannot handle the case."""
+    eval_reference), or (None, None) when AD cannot handle the case.
+
+    ``ext_params`` ({ext_param_name: value}) forces the ext-params (a mix
+    constituent the parent reparametrised) instead of the functional's own
+    defaults."""
     lo = evaluate(name, spin, rho, sigma, lapl, tau, precision=base_precision,
-                  max_order=max_order)
+                  max_order=max_order, ext_params=ext_params, cam=cam)
     if lo is None:
         return None, None
     hi = evaluate(name, spin, rho, sigma, lapl, tau, precision=check_precision,
-                  max_order=max_order)
+                  max_order=max_order, ext_params=ext_params, cam=cam)
     if hi is None:
         return None, None
     import mpmath

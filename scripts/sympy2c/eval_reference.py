@@ -289,6 +289,41 @@ def _read_parameters(name, mod):
     return out
 
 
+_EXTVALS_CACHE = {}
+
+
+def _ext_param_values(name):
+    """``{stripped_ext_param_name: default_value}`` for every entry of the
+    functional's ext_params block, array elements included. Some functionals
+    store an array parameter as individual scalars (e.g. tpss keeps its C0_c[4]
+    as C0_c0..C0_c3) while the .py accesses the array ``params_a_C0_c[i]``;
+    _read_parameters binds only entries with a matching module symbol, so those
+    array elements are dropped there. Callers resolving ``params_a_X[i]`` use
+    this name-keyed view instead."""
+    if name in _EXTVALS_CACHE:
+        return _EXTVALS_CACHE[name]
+    _, text, _, _ = _resolve_source(name)
+    out = {}
+    if text:
+        anchor = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
+        tail = text[anchor.start():] if anchor else text
+        block = re.search(
+            r"\{\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*,\s*(\w+)\s*,\s*set_ext_params",
+            tail)
+        if block:
+            nb = _read_c_array(text, block.group(1))
+            vb = _read_c_array(text, block.group(2))
+            if nb is not None and vb is not None:
+                names = [s.strip().strip('"').lstrip("_")
+                         for s in nb.split(",") if s.strip()]
+                values = [_eval_param_value(s) for s in vb.split(",")]
+                for n, v in zip(names, values):
+                    if v is not None:
+                        out[n] = v
+    _EXTVALS_CACHE[name] = out
+    return out
+
+
 def _read_dens_threshold(name):
     """Return the per-functional dens_threshold declared in
     ``src/<name>.c`` (the 7th positional initializer of the
@@ -312,8 +347,12 @@ def _read_dens_threshold(name):
         # match the XC_FLAGS line directly inside the struct rather
         # than trying to balance braces. The dens_threshold is the
         # very next field after XC_FLAGS.
-        anchor = "xc_func_info_" + name
-        idx = text.find(anchor)
+        # Word-boundary anchor so a functional does NOT match a longer sibling
+        # sharing its name as a prefix (e.g. gga_c_wi vs gga_c_wi0, whose
+        # thresholds differ): a plain substring find() would pick the first,
+        # reading the wrong dens_threshold.
+        am = re.search(r"xc_func_info_" + re.escape(name) + r"\b", text)
+        idx = am.start() if am else -1
         if idx >= 0:
             after = text[idx:idx + 4000]
             m = re.search(
