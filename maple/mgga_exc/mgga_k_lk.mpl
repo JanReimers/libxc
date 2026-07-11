@@ -29,9 +29,10 @@ lk_x1 := (p, q) -> 5/27*p + lk_delta(p,q) + (5/27*p)^2/params_a_kappa:
 (* Equation (17) *)
 lk_x2 := (p, q) -> 2*(5/27*p)*lk_delta(p,q)/params_a_kappa + (5/27*p)^3/params_a_kappa^2:
 
-(* Full functional *)
-lk_f := (x, u) ->
-  lk_f0(lk_x1(mgga_p(x),mgga_q(u)), lk_x2(mgga_p(x),mgga_q(u))):
+(* Full functional.  p = s^2 is fed directly (mgga_kinetic_p) so the sigma
+   derivatives are cancellation-free. *)
+lk_f := (p, u) ->
+  lk_f0(lk_x1(p, mgga_q(u)), lk_x2(p, mgga_q(u))):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) ->
-  mgga_kinetic(lk_f, rs, z, xs0, xs1, u0, u1):
+  mgga_kinetic_p(lk_f, rs, z, xs0, xs1, u0, u1):

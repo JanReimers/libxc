@@ -17,6 +17,7 @@ gga_order_4 = \
   gga_c_sogga11.mpl gga_c_tca.mpl gga_c_w94.mpl gga_c_wi.mpl \
   gga_c_wl.mpl gga_c_zpbeint.mpl gga_c_zvpbeint.mpl gga_c_zvpbeloc.mpl \
   gga_k_apbe.mpl gga_k_apbeint.mpl gga_k_dk.mpl gga_k_exp4.mpl \
+  gga_k_gds08.mpl \
   gga_k_lc94.mpl gga_k_lgap.mpl gga_k_lgap_ge.mpl gga_k_lkt.mpl \
   gga_k_llp.mpl gga_k_meyer.mpl gga_k_mpbe.mpl gga_k_ol1.mpl \
   gga_k_ol2.mpl gga_k_pearson.mpl gga_k_pg.mpl gga_k_pw86.mpl \

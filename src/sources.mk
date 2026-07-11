@@ -201,7 +201,6 @@ libxc_la_FUNC_SOURCES = \
 	lda_c_vwn_rpa.c \
 	lda_c_w20.c \
 	lda_c_wigner.c \
-	lda_k_gds08_worker.c \
 	lda_k_tf.c \
 	lda_k_zlp.c \
 	lda_x.c \

@@ -18,7 +18,9 @@ pkzb_xx := (p, qt) -> MU_GE*p + pkzb_a2*qt*qt + pkzb_a3*qt*p + pkzb_a4*p*p:
 
 (* qt(x, t) is the second argument of pkzb_xx in pkzb_f; isolated so
    the f-expression below shows only one occurrence. *)
-pkzb_qt := (x, t) -> 6*X2S^2*t - 9/20 - X2S^2*x^2/12:
+(* p = s^2 = X2S^2*x^2 is fed directly (mgga_exchange_p) so the sigma
+   derivatives are cancellation-free *)
+pkzb_qt := (p, t) -> 6*X2S^2*t - 9/20 - p/12:
 
 (* Algebraic identity:
      1 + kappa - kappa^2/(kappa + X) = 1 + kappa*X/(kappa + X);
@@ -27,7 +29,7 @@ pkzb_qt := (x, t) -> 6*X2S^2*t - 9/20 - X2S^2*x^2/12:
    that emerges from the cancellation.  The single-fraction form
    is cancellation-free and identical to the standard PBE
    enhancement structure. *)
-pkzb_f := (x, u, t) -> 1 + pkzb_kappa*pkzb_xx(X2S^2*x^2, pkzb_qt(x, t))/
-  (pkzb_kappa + pkzb_xx(X2S^2*x^2, pkzb_qt(x, t))):
+pkzb_f := (p, u, t) -> 1 + pkzb_kappa*pkzb_xx(p, pkzb_qt(p, t))/
+  (pkzb_kappa + pkzb_xx(p, pkzb_qt(p, t))):
 
-f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) -> mgga_exchange(pkzb_f, rs, z, xs0, xs1, u0, u1, t0, t1):
+f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) -> mgga_exchange_p(pkzb_f, rs, z, xs0, xs1, u0, u1, t0, t1):
