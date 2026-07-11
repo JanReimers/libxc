@@ -3233,10 +3233,3 @@ func_reference_type xc_ref_Benites2024_195151 = {
   "Benites2024_195151"
 };
 
-func_reference_type xc_ref_Rosado2025_109594 = {
-  "A. Rosado, M. Benites, and E. Manousakis,  Computer Physics Communications 312, 109594 (2025)",
-  "https://doi.org/10.1016/j.cpc.2025.109594",
-  "@article{Rosado2025_109594,\n  author = {Rosado, Angel and Benites, Mario and Manousakis, Efstratios},\n  title = {QUANTUM ESPRESSO implementation of the RPA-based functional},\n  journal = {Computer Physics Communications},\n  volume = {312},\n  pages = {109594},\n  year = {2025},\n  issn = {0010-4655},\n  doi = {https://doi.org/10.1016/j.cpc.2025.109594},\n  url = {https://www.sciencedirect.com/science/article/pii/S0010465525000979}\n}\n",
-  "Rosado2025_109594"
-};
-

@@ -347,6 +347,7 @@
 #define  XC_GGA_X_LLP                      350 /* Lee, Lee & Parr reparametrization of B88 */
 #define  XC_LDA_C_LP96_B                   351 /* Liu-Parr correlation with 4 parameters */
 #define  XC_LDA_K_LP96_B                   352 /* Liu-Parr kinetic with 4 parameters */
+#define  XC_LDA_C_RPAF                     353 /* Random Phase Approximation based Functional (RPAF) */
 #define  XC_HYB_GGA_XC_CQTP25              385 /* CAM-B3LYP retuned for core electron ionization energies */
 #define  XC_MGGA_C_CC                      387 /* Self-interaction corrected correlation functional by Schmidt et al */
 #define  XC_MGGA_C_CCALDA                  388 /* Iso-orbital corrected LDA correlation by Lebeda et al */
@@ -699,4 +700,3 @@
 #define  XC_MGGA_X_SREGTM_V1               772 /* Simplified regularized Tao-Mo exchange (v1) */
 #define  XC_MGGA_X_SREGTM_V2               773 /* Simplified regularized Tao-Mo exchange (v2) */
 #define  XC_MGGA_X_SREGTM_V3               774 /* Simplified regularized Tao-Mo exchange (v3) */
-#define  XC_LDA_C_RPAF                     775 /* Random Phase Approximation based Functional (RPAF) */

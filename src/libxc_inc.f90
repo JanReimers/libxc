@@ -1045,6 +1045,9 @@
  ! Liu-Parr kinetic with 4 parameters
  integer(c_int), parameter, public :: XC_LDA_K_LP96_B  =    352
 
+ ! Random Phase Approximation based Functional (RPAF)
+ integer(c_int), parameter, public :: XC_LDA_C_RPAF  =    353
+
  ! CAM-B3LYP retuned for core electron ionization energies
  integer(c_int), parameter, public :: XC_HYB_GGA_XC_CQTP25  =    385
 
@@ -2100,7 +2103,4 @@
 
  ! Simplified regularized Tao-Mo exchange (v3)
  integer(c_int), parameter, public :: XC_MGGA_X_SREGTM_V3  =    774
-
- ! Random Phase Approximation based Functional (RPAF)
- integer(c_int), parameter, public :: XC_LDA_C_RPAF  =    775
 
