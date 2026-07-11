@@ -18,7 +18,7 @@ make install
 ```
 
 Notable `configure` flags:
-- `--disable-vxc`, `--disable-fxc`, `--disable-kxc`, `--disable-lxc` — skip compilation of higher-order derivatives
+- `--enable-maxorder=N` — highest derivative order to compile (0 exc, 1 vxc, 2 fxc, 3 kxc, 4 lxc; default 2). Replaces the deprecated `--disable-{vxc,fxc,kxc,lxc}`
 - `--enable-cuda` / `--enable-hip` — GPU support (NVIDIA / AMD)
 
 ### CMake (alternative)

@@ -26,15 +26,13 @@ before_build:
           -DCMAKE_BUILD_TYPE=%CONFIGURATION%
           -DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=On
           -DBUILD_TESTING=Off
-          -DDISABLE_KXC=ON
-          -DDISABLE_LXC=ON
+          -DMAXORDER=2
           -DCMAKE_C_FLAGS="/wd4101 /wd4996"
           ..
   - sh: cmake
           -DCMAKE_BUILD_TYPE=$CONFIGURATION
           -DBUILD_TESTING=Off
-          -DDISABLE_KXC=ON
-          -DDISABLE_LXC=ON
+          -DMAXORDER=2
           ..
 
 build_script:

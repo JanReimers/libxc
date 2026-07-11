@@ -204,44 +204,35 @@ AC_ARG_WITH([custom-fmoddir],
 	    [AC_SUBST([FMODDIR],["$withval"])],
 	    [AC_SUBST([FMODDIR],['${includedir}'])])
 
-# Enable/disable derivatives
-AC_ARG_ENABLE([vxc],
-	      AS_HELP_STRING([--disable-vxc], [don't build first derivatives]),
-	      [ac_cv_build_vxc=$enableval],
-	      [ac_cv_build_vxc=yes])
-if test x"${ac_cv_build_vxc}" = x"no"; then
-  AC_DEFINE(XC_DONT_COMPILE_VXC, 1, [defined if first derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_FXC, 1, [defined if second derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_KXC, 1, [defined if third derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])
-fi
+# Highest derivative order to build:
+#   0 = energy (exc) only, 1 = +vxc, 2 = +fxc, 3 = +kxc, 4 = +lxc.
+AC_ARG_ENABLE([maxorder],
+	      AS_HELP_STRING([--enable-maxorder@<:@=N@:>@],
+	        [highest derivative order to build: 0 exc, 1 vxc, 2 fxc, 3 kxc, 4 lxc (default 2)]),
+	      [maxorder=$enableval], [maxorder=2])
 
-AC_ARG_ENABLE([fxc],
-	      AS_HELP_STRING([--disable-fxc], [don't build second derivatives]),
-	      [ac_cv_build_fxc=$enableval],
-	      [ac_cv_build_fxc=yes])
-if test x"${ac_cv_build_fxc}" = x"no"; then
-  AC_DEFINE(XC_DONT_COMPILE_FXC, 1, [defined if second derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_KXC, 1, [defined if third derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])
-fi
+# Deprecated per-order switches, kept as aliases for one release: each caps
+# maxorder at the order below it.
+AC_ARG_ENABLE([vxc], AS_HELP_STRING([--disable-vxc], [deprecated; use --enable-maxorder=0]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [AC_MSG_WARN([--disable-vxc is deprecated; use --enable-maxorder=0]); maxorder=0])])
+AC_ARG_ENABLE([fxc], AS_HELP_STRING([--disable-fxc], [deprecated; use --enable-maxorder=1]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [AC_MSG_WARN([--disable-fxc is deprecated; use --enable-maxorder=1]); AS_IF([test "$maxorder" -gt 1], [maxorder=1])])])
+AC_ARG_ENABLE([kxc], AS_HELP_STRING([--disable-kxc], [deprecated; use --enable-maxorder=2]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [AC_MSG_WARN([--disable-kxc is deprecated; use --enable-maxorder=2]); AS_IF([test "$maxorder" -gt 2], [maxorder=2])])])
+AC_ARG_ENABLE([lxc], AS_HELP_STRING([--disable-lxc], [deprecated; use --enable-maxorder=3]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [AC_MSG_WARN([--disable-lxc is deprecated; use --enable-maxorder=3]); AS_IF([test "$maxorder" -gt 3], [maxorder=3])])])
 
-AC_ARG_ENABLE([kxc],
-	      AS_HELP_STRING([--disable-kxc], [don't build third derivatives]),
-	      [ac_cv_build_kxc=$enableval],
-	      [ac_cv_build_kxc=no])
-if test x"${ac_cv_build_kxc}" = x"no"; then
-  AC_DEFINE(XC_DONT_COMPILE_KXC, 1, [defined if third derivatives are disabled])
-  AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])
-fi
-
-AC_ARG_ENABLE([lxc],
-	      AS_HELP_STRING([--disable-lxc], [don't build fourth derivatives]),
-	      [ac_cv_build_lxc=$enableval],
-	      [ac_cv_build_lxc=no])
-if test x"${ac_cv_build_lxc}" = x"no"; then
-  AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])
-fi
+AS_CASE([$maxorder], [0|1|2|3|4], [],
+        [AC_MSG_ERROR([--enable-maxorder must be an integer 0..4 (got '$maxorder')])])
+AC_MSG_NOTICE([building derivatives up to order $maxorder])
+AS_IF([test "$maxorder" -lt 1], [AC_DEFINE(XC_DONT_COMPILE_VXC, 1, [defined if first derivatives are disabled])])
+AS_IF([test "$maxorder" -lt 2], [AC_DEFINE(XC_DONT_COMPILE_FXC, 1, [defined if second derivatives are disabled])])
+AS_IF([test "$maxorder" -lt 3], [AC_DEFINE(XC_DONT_COMPILE_KXC, 1, [defined if third derivatives are disabled])])
+AS_IF([test "$maxorder" -lt 4], [AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])])
 
 AC_ARG_ENABLE([fhc],
 	      AS_HELP_STRING([--disable-fhc], [do not enforce Fermi hole curvature]),
