@@ -142,30 +142,6 @@ GPU_DEVICE_FUNCTION static inline void lda_x_spin(const xc_func_type *p, double 
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gga_s(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = (0.1e1 / 0.12e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))/(M_CBRTPI * M_CBRTPI);
-
-  const double f = _t1*x;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0;
-  out[4] = d4f_dx4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void bkl_f0(const xc_func_type *p, double s, double *out) {
   const gga_x_bkl_params *params = (const gga_x_bkl_params *)(p->params);
 
@@ -220,27 +196,27 @@ GPU_DEVICE_FUNCTION static inline void bkl_f0(const xc_func_type *p, double s, d
 
 GPU_DEVICE_FUNCTION static inline void bkl_f(const xc_func_type *p, double x, double *out) {
 
+  const double _t1 = (POW_1_3(0.6e1) * POW_1_3(0.6e1));
+  const double _t2 = (0.1e1 / 0.12e2)*_t1/(M_CBRTPI * M_CBRTPI);
   double _hc0[5];
-  gga_s(p, x, _hc0);
-  double _hc1[5];
-  bkl_f0(p, _hc0[0], _hc1);
+  bkl_f0(p, _t2*x, _hc0);
 
-  const double f = _hc1[0];
+  const double f = _hc0[0];
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _hc0[1]*_hc1[1];
+  const double df_dx = _hc0[1]*_t2;
   out[1] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = ((_hc0[1]) * (_hc0[1]))*_hc1[2];
+  const double d2f_dx2 = (0.1e1 / 0.24e2)*POW_1_3(0.6e1)*_hc0[2]/(M_PI * M_CBRTPI);
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]))*_hc1[3];
+  const double d3f_dx3 = (0.1e1 / 0.48e2)*_hc0[3]/(M_PI * M_PI);
   out[3] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]) * (_hc0[1]))*_hc1[4];
+  const double d4f_dx4 = (0.1e1 / 0.576e3)*_hc0[4]*_t1/(M_PI * M_PI * M_CBRTPI * M_CBRTPI);
   out[4] = d4f_dx4;
 #endif
 }

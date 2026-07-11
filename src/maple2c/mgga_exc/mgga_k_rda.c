@@ -40,54 +40,6 @@ GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, do
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gga_s(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = (0.1e1 / 0.12e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))/(M_CBRTPI * M_CBRTPI);
-
-  const double f = _t1*x;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0;
-  out[4] = d4f_dx4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void mgga_q(const xc_func_type *p, double u, double *out) {
-
-  const double _t1 = (0.1e1 / 0.24e2)*POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
-
-  const double f = _t1*u;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_du = _t1;
-  out[1] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_du2 = 0;
-  out[2] = d2f_du2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_du3 = 0;
-  out[3] = d3f_du3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_du4 = 0;
-  out[4] = d4f_du4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, double *out) {
 
   const double _t1 = z + 0.1e1 <= p->zeta_threshold;
@@ -922,79 +874,79 @@ GPU_DEVICE_FUNCTION static inline void rda_f0(const xc_func_type *p, double s, d
 
 GPU_DEVICE_FUNCTION static inline void rda_f(const xc_func_type *p, double xs, double us, double *out) {
 
-  double _hc0[5];
-  gga_s(p, xs, _hc0);
-  double _hc1[5];
-  mgga_q(p, us, _hc1);
-  double _hc2[15];
-  rda_f0(p, _hc0[0], _hc1[0], _hc2);
+  const double _t1 = (POW_1_3(0.6e1) * POW_1_3(0.6e1));
+  const double _t2 = (0.1e1 / 0.12e2)*_t1/(M_CBRTPI * M_CBRTPI);
+  const double _t3 = POW_1_3(0.6e1);
+  const double _t4 = (0.1e1 / 0.24e2)*_t3/(M_PI * M_CBRTPI);
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t1 = ((_hc1[1]) * (_hc1[1]));
+  const double _t5 = (0.1e1 / 0.576e3)*_t1/(M_PI * M_PI * M_CBRTPI * M_CBRTPI);
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t2 = ((_hc1[1]) * (_hc1[1]) * (_hc1[1]));
+  const double _t6 = (0.1e1 / 0.2304e4)/(M_PI * M_PI * M_PI * M_PI);
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t3 = ((_hc0[1]) * (_hc0[1]));
+  const double _t7 = (0.1e1 / 0.48e2)/(M_PI * M_PI);
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t4 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]));
+  const double _t8 = (0.1e1 / 0.1152e4)*_t3/(M_PI * M_PI * M_PI * M_CBRTPI);
 #endif
+  double _hc0[15];
+  rda_f0(p, _t2*xs, _t4*us, _hc0);
 
-  const double f = _hc2[0];
+  const double f = _hc0[0];
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dus = _hc1[1]*_hc2[1];
+  const double df_dus = _hc0[1]*_t4;
   out[1] = df_dus;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dus2 = _hc2[2]*_t1;
+  const double d2f_dus2 = _hc0[2]*_t5;
   out[2] = d2f_dus2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dus3 = _hc2[3]*_t2;
+  const double d3f_dus3 = _hc0[3]*_t6;
   out[3] = d3f_dus3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dus4 = ((_hc1[1]) * (_hc1[1]) * (_hc1[1]) * (_hc1[1]))*_hc2[4];
+  const double d4f_dus4 = (0.1e1 / 0.55296e5)*_hc0[4]*_t3/(M_PI * M_PI * M_PI * M_PI * M_PI * M_CBRTPI);
   out[4] = d4f_dus4;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs = _hc0[1]*_hc2[5];
+  const double df_dxs = _hc0[5]*_t2;
   out[5] = df_dxs;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs_dus = _hc0[1]*_hc1[1]*_hc2[6];
+  const double d2f_dxs_dus = _hc0[6]*_t7;
   out[6] = d2f_dxs_dus;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs_dus2 = _hc0[1]*_hc2[7]*_t1;
+  const double d3f_dxs_dus2 = _hc0[7]*_t8;
   out[7] = d3f_dxs_dus2;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs_dus3 = _hc0[1]*_hc2[8]*_t2;
+  const double d4f_dxs_dus3 = (0.1e1 / 0.27648e5)*_hc0[8]*_t1/(M_PI * M_PI * M_PI * M_PI * M_CBRTPI * M_CBRTPI);
   out[8] = d4f_dxs_dus3;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs2 = _hc2[9]*_t3;
+  const double d2f_dxs2 = _hc0[9]*_t4;
   out[9] = d2f_dxs2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs2_dus = _hc1[1]*_hc2[10]*_t3;
+  const double d3f_dxs2_dus = _hc0[10]*_t5;
   out[10] = d3f_dxs2_dus;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs2_dus2 = _hc2[11]*_t1*_t3;
+  const double d4f_dxs2_dus2 = _hc0[11]*_t6;
   out[11] = d4f_dxs2_dus2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs3 = _hc2[12]*_t4;
+  const double d3f_dxs3 = _hc0[12]*_t7;
   out[12] = d3f_dxs3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs3_dus = _hc1[1]*_hc2[13]*_t4;
+  const double d4f_dxs3_dus = _hc0[13]*_t8;
   out[13] = d4f_dxs3_dus;
-  const double d4f_dxs4 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]) * (_hc0[1]))*_hc2[14];
+  const double d4f_dxs4 = _hc0[14]*_t5;
   out[14] = d4f_dxs4;
 #endif
 }

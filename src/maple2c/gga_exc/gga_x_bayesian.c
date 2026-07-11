@@ -142,30 +142,6 @@ GPU_DEVICE_FUNCTION static inline void lda_x_spin(const xc_func_type *p, double 
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gga_s(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = (0.1e1 / 0.12e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))/(M_CBRTPI * M_CBRTPI);
-
-  const double f = _t1*x;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0;
-  out[4] = d4f_dx4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void bayesian_f0(const xc_func_type *p, double s, double *out) {
 
   const double _t1 = (s * s);
@@ -203,44 +179,47 @@ GPU_DEVICE_FUNCTION static inline void bayesian_f0(const xc_func_type *p, double
 
 GPU_DEVICE_FUNCTION static inline void bayesian_f(const xc_func_type *p, double x, double *out) {
 
-  double _hc0[5];
-  gga_s(p, x, _hc0);
-  double _hc1[5];
-  bayesian_f0(p, _hc0[0], _hc1);
-  const double _t1 = 1.8962000000000001*_hc1[0];
-  const double _t2 = _t1 + 0.19259999999999999;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = _hc0[1]*_hc1[1];
-#endif
+  const double _t1 = (POW_1_3(0.6e1) * POW_1_3(0.6e1));
+  const double _t2 = _t1/(M_CBRTPI * M_CBRTPI);
+  const double _t3 = (0.1e1 / 0.12e2)*_t2;
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = ((_hc0[1]) * (_hc0[1]));
-  const double _t5 = _hc1[2]*_t4;
+  const double _t5 = POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t6 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]));
-  const double _t7 = _hc1[3]*_t6;
+  const double _t7 = (0.1e1 / (M_PI * M_PI));
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double _t8 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]) * (_hc0[1]));
-  const double _t9 = _hc1[4]*_t8;
+  const double _t9 = _t1/(M_PI * M_PI * M_CBRTPI * M_CBRTPI);
+#endif
+  double _hc0[5];
+  bayesian_f0(p, _t3*x, _hc0);
+  const double _t4 = 1.8962000000000001*_hc0[0] + 0.19259999999999999;
+#ifndef XC_DONT_COMPILE_FXC
+  const double _t6 = _hc0[2]*_t5;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double _t8 = _hc0[3]*_t7;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double _t10 = _hc0[4]*_t9;
 #endif
 
-  const double f = _hc1[0]*_t2 + 1.0007999999999999;
+  const double f = _hc0[0]*_t4 + 1.0007999999999999;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1*_t3 + _t2*_t3;
+  const double df_dx = 0.15801666666666667*_hc0[0]*_hc0[1]*_t2 + _hc0[1]*_t3*_t4;
   out[1] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 3.7924000000000002*((_hc1[1]) * (_hc1[1]))*_t4 + _t1*_t5 + _t2*_t5;
+  const double d2f_dx2 = 0.079008333333333319*_hc0[0]*_t6 + 0.15801666666666664*((_hc0[1]) * (_hc0[1]))*_t5 + (0.1e1 / 0.24e2)*_t4*_t6;
   out[2] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 11.3772*_hc1[1]*_hc1[2]*_t6 + _t1*_t7 + _t2*_t7;
+  const double d3f_dx3 = 0.03950416666666666*_hc0[0]*_t8 + 0.23702499999999999*_hc0[1]*_hc0[2]*_t7 + (0.1e1 / 0.48e2)*_t4*_t8;
   out[3] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 15.169600000000001*_hc1[1]*_hc1[3]*_t8 + 11.3772*((_hc1[2]) * (_hc1[2]))*_t8 + _t1*_t9 + _t2*_t9;
+  const double d4f_dx4 = 0.0032920138888888882*_hc0[0]*_t10 + 0.026336111111111109*_hc0[1]*_hc0[3]*_t9 + 0.01975208333333333*((_hc0[2]) * (_hc0[2]))*_t9 + (0.1e1 / 0.576e3)*_t10*_t4;
   out[4] = d4f_dx4;
 #endif
 }

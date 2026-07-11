@@ -19,11 +19,11 @@ params_a_gamma = param_default("gamma")
 params_a_lambda = param_default("lambda")
 
 @helper
-def tflw_f(x):
-    return params_a_gamma + (params_a_lambda/Integer(8))*x**Integer(2)/K_FACTOR_C
+def tflw_f(p):
+    return params_a_gamma + (params_a_lambda/Integer(8))*p/K_FACTOR_C
 
 def f(rs, zeta, xt, xs0, xs1):
-    return gga_kinetic(tflw_f, rs, zeta, xs0, xs1)
+    return gga_kinetic_p(tflw_f, rs, zeta, xs0, xs1)
 
 TYPE = "gga_exc"
 PARAMS_STRUCT = "gga_k_tflw_params"

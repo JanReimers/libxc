@@ -40,54 +40,6 @@ GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, do
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gga_s(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = (0.1e1 / 0.12e2)*(POW_1_3(0.6e1) * POW_1_3(0.6e1))/(M_CBRTPI * M_CBRTPI);
-
-  const double f = _t1*x;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _t1;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 0;
-  out[4] = d4f_dx4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void mgga_q(const xc_func_type *p, double u, double *out) {
-
-  const double _t1 = (0.1e1 / 0.24e2)*POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
-
-  const double f = _t1*u;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_du = _t1;
-  out[1] = df_du;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_du2 = 0;
-  out[2] = d2f_du2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_du3 = 0;
-  out[3] = d3f_du3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_du4 = 0;
-  out[4] = d4f_du4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void opz_pow_n_m1(const xc_func_type *p, double z, double n, double *out) {
 
   const double _t1 = z + 0.1e1 <= p->zeta_threshold;
@@ -269,24 +221,24 @@ GPU_DEVICE_FUNCTION static inline void gea4_f0(const xc_func_type *p, double s, 
 
 GPU_DEVICE_FUNCTION static inline void gea4_f(const xc_func_type *p, double x, double u, double *out) {
 
-  double _hc0[5];
-  gga_s(p, x, _hc0);
-  double _hc1[5];
-  mgga_q(p, u, _hc1);
-  double _hc2[15];
-  gea4_f0(p, _hc0[0], _hc1[0], _hc2);
+  const double _t1 = (POW_1_3(0.6e1) * POW_1_3(0.6e1));
+  const double _t2 = (0.1e1 / 0.12e2)*_t1/(M_CBRTPI * M_CBRTPI);
+  const double _t3 = (0.1e1 / 0.24e2)*POW_1_3(0.6e1)/(M_PI * M_CBRTPI);
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t1 = ((_hc0[1]) * (_hc0[1]));
+  const double _t4 = (0.1e1 / 0.576e3)*_t1/(M_PI * M_PI * M_CBRTPI * M_CBRTPI);
+  const double _t5 = (0.1e1 / 0.48e2)/(M_PI * M_PI);
 #endif
+  double _hc0[15];
+  gea4_f0(p, _t2*x, _t3*u, _hc0);
 
-  const double f = _hc2[0];
+  const double f = _hc0[0];
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_du = _hc1[1]*_hc2[1];
+  const double df_du = _hc0[1]*_t3;
   out[1] = df_du;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_du2 = ((_hc1[1]) * (_hc1[1]))*_hc2[2];
+  const double d2f_du2 = _hc0[2]*_t4;
   out[2] = d2f_du2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
@@ -298,11 +250,11 @@ GPU_DEVICE_FUNCTION static inline void gea4_f(const xc_func_type *p, double x, d
   out[4] = d4f_du4;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _hc0[1]*_hc2[5];
+  const double df_dx = _hc0[5]*_t2;
   out[5] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx_du = _hc0[1]*_hc1[1]*_hc2[6];
+  const double d2f_dx_du = _hc0[6]*_t5;
   out[6] = d2f_dx_du;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
@@ -314,11 +266,11 @@ GPU_DEVICE_FUNCTION static inline void gea4_f(const xc_func_type *p, double x, d
   out[8] = d4f_dx_du3;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = _hc2[9]*_t1;
+  const double d2f_dx2 = _hc0[9]*_t3;
   out[9] = d2f_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx2_du = _hc1[1]*_hc2[10]*_t1;
+  const double d3f_dx2_du = _hc0[10]*_t4;
   out[10] = d3f_dx2_du;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
@@ -326,13 +278,13 @@ GPU_DEVICE_FUNCTION static inline void gea4_f(const xc_func_type *p, double x, d
   out[11] = d4f_dx2_du2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]))*_hc2[12];
+  const double d3f_dx3 = _hc0[12]*_t5;
   out[12] = d3f_dx3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
   const double d4f_dx3_du = 0;
   out[13] = d4f_dx3_du;
-  const double d4f_dx4 = ((_hc0[1]) * (_hc0[1]) * (_hc0[1]) * (_hc0[1]))*_hc2[14];
+  const double d4f_dx4 = _hc0[14]*_t4;
   out[14] = d4f_dx4;
 #endif
 }
@@ -1038,12 +990,14 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #if _KMAX >= 2
   double _hc1[70];
   xchan(p, _t1, _t2, 0, 0, _hc1);
+  double _hc2[70];
+  xchan(p, _t1, 0, 0, 0, _hc2);
   const double d2F_dna2 = (0.1e1 / 0.2e1)*_hc0[55];
   const double d2F_dna_dgaa = (0.1e1 / 0.4e1)*_hc0[45];
   const double d2F_dna_dla = (0.1e1 / 0.2e1)*_hc0[39];
   const double d2F_dgaa2 = (0.1e1 / 0.8e1)*_hc0[25];
   const double d2F_dgaa_dla = (0.1e1 / 0.4e1)*_hc1[19];
-  const double d2F_dla2 = (0.1e1 / 0.2e1)*_hc0[9];
+  const double d2F_dla2 = (0.1e1 / 0.2e1)*_hc2[9];
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
   if(out->v2rhosigma != NULL) out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += d2F_dna_dgaa;
   if(out->v2rholapl != NULL) out->v2rholapl[ip*p->dim.v2rholapl + 0] += d2F_dna_dla;
@@ -1061,7 +1015,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d3F_dgaa3 = (0.1e1 / 0.32e2)*_hc0[31];
   const double d3F_dgaa2_dla = (0.1e1 / 0.16e2)*_hc1[28];
   const double d3F_dgaa_dla2 = (0.1e1 / 0.8e1)*_hc1[22];
-  const double d3F_dla3 = (0.1e1 / 0.4e1)*_hc0[12];
+  const double d3F_dla3 = (0.1e1 / 0.4e1)*_hc2[12];
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
   if(out->v3rho2sigma != NULL) out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += d3F_dna2_dgaa;
   if(out->v3rho2lapl != NULL) out->v3rho2lapl[ip*p->dim.v3rho2lapl + 0] += d3F_dna2_dla;
@@ -1088,7 +1042,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d4F_dgaa3_dla = (0.1e1 / 0.64e2)*_hc1[33];
   const double d4F_dgaa2_dla2 = (0.1e1 / 0.32e2)*_hc1[30];
   const double d4F_dgaa_dla3 = (0.1e1 / 0.16e2)*_hc1[24];
-  const double d4F_dla4 = (0.1e1 / 0.8e1)*_hc0[14];
+  const double d4F_dla4 = (0.1e1 / 0.8e1)*_hc2[14];
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
   if(out->v4rho3sigma != NULL) out->v4rho3sigma[ip*p->dim.v4rho3sigma + 0] += d4F_dna3_dgaa;
   if(out->v4rho3lapl != NULL) out->v4rho3lapl[ip*p->dim.v4rho3lapl + 0] += d4F_dna3_dla;
@@ -1138,6 +1092,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   xchan(p, na, gaa, 0, 0, _hc2);
   double _hc3[70];
   xchan(p, nb, gbb, 0, 0, _hc3);
+  double _hc4[70];
+  xchan(p, na, 0, 0, 0, _hc4);
+  double _hc5[70];
+  xchan(p, nb, 0, 0, 0, _hc5);
   const double d2F_dna2 = _hc0[55];
   const double d2F_dnb2 = _hc1[55];
   const double d2F_dna_dgaa = _hc0[45];
@@ -1148,8 +1106,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d2F_dgbb2 = _hc1[25];
   const double d2F_dgaa_dla = _hc2[19];
   const double d2F_dgbb_dlb = _hc3[19];
-  const double d2F_dla2 = _hc0[9];
-  const double d2F_dlb2 = _hc1[9];
+  const double d2F_dla2 = _hc4[9];
+  const double d2F_dlb2 = _hc5[9];
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
   if(out->v2rhosigma != NULL) out->v2rhosigma[ip*p->dim.v2rhosigma + 0] += d2F_dna_dgaa;
@@ -1182,8 +1140,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d3F_dgbb2_dlb = _hc3[28];
   const double d3F_dgaa_dla2 = _hc2[22];
   const double d3F_dgbb_dlb2 = _hc3[22];
-  const double d3F_dla3 = _hc0[12];
-  const double d3F_dlb3 = _hc1[12];
+  const double d3F_dla3 = _hc4[12];
+  const double d3F_dlb3 = _hc5[12];
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
   if(out->v3rho2sigma != NULL) out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += d3F_dna2_dgaa;
@@ -1234,8 +1192,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d4F_dgbb2_dlb2 = _hc3[30];
   const double d4F_dgaa_dla3 = _hc2[24];
   const double d4F_dgbb_dlb3 = _hc3[24];
-  const double d4F_dla4 = _hc0[14];
-  const double d4F_dlb4 = _hc1[14];
+  const double d4F_dla4 = _hc4[14];
+  const double d4F_dlb4 = _hc5[14];
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 4] += d4F_dnb4;
   if(out->v4rho3sigma != NULL) out->v4rho3sigma[ip*p->dim.v4rho3sigma + 0] += d4F_dna3_dgaa;

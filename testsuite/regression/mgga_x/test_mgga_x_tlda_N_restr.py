@@ -10,12 +10,16 @@ def test_mgga_x_tlda_N_restr_1_zk():
 
     # Get the functional
     feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_exc:
+        pytest.skip("build lacks the derivative order for zk")
 
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=False, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["zk"])
     tgt = out["zk"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-3.202616286074069e+00, -3.162622844048273e+00, -3.106011411341612e+00, -3.026465316987966e+00, -2.915894638414739e+00, -2.764604193092445e+00, -2.562250669604906e+00, -2.300137690338608e+00, -1.975208198110677e+00, -1.595444242875706e+00, -1.186018583060680e+00, -7.993976967601515e-01, -5.434692740906627e-01, -4.415346702654298e-01, -3.459956430983337e-01, -2.392121746497134e-01, -1.423780400336715e-01, -7.011970785363328e-02, -2.672877574592146e-02, -7.037947923907980e-03]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.202616286074069e+00, -3.162622844048273e+00, -3.106011411341612e+00, -3.026465316987967e+00, -2.915894638414740e+00, -2.764604193092445e+00, -2.562250669604906e+00, -2.300137690338609e+00, -1.975208198110677e+00, -1.595444242875707e+00, -1.186018583060680e+00, -7.993976967601516e-01, -5.434692740906627e-01, -4.415346702654299e-01, -3.459956430983338e-01, -2.392121746497135e-01, -1.423780400336715e-01, -7.011970785363329e-02, -2.672877574592146e-02, -7.037947923907981e-03]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-08
 
@@ -26,12 +30,16 @@ def test_mgga_x_tlda_N_restr_1_vrho():
 
     # Get the functional
     feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_vxc:
+        pytest.skip("build lacks the derivative order for vrho")
 
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vrho"])
     tgt = out["vrho"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-3.202616286074068e+00, -3.162622844048272e+00, -3.106011411341612e+00, -3.026465316987966e+00, -2.915894638414738e+00, -2.764604193092445e+00, -2.562250669604906e+00, -2.300137690338607e+00, -1.975208198110677e+00, -1.595444242875707e+00, -1.186018583060680e+00, -7.993976967601514e-01, -5.434692740906627e-01, -4.415346702654298e-01, -3.459956430983337e-01, -2.392121746497134e-01, -1.423780400336715e-01, -7.011970785363328e-02, -2.672877574592146e-02, -7.037947923907981e-03]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-3.202616286074069e+00, -3.162622844048273e+00, -3.106011411341612e+00, -3.026465316987967e+00, -2.915894638414740e+00, -2.764604193092445e+00, -2.562250669604906e+00, -2.300137690338609e+00, -1.975208198110677e+00, -1.595444242875707e+00, -1.186018583060680e+00, -7.993976967601516e-01, -5.434692740906627e-01, -4.415346702654299e-01, -3.459956430983338e-01, -2.392121746497135e-01, -1.423780400336715e-01, -7.011970785363329e-02, -2.672877574592146e-02, -7.037947923907981e-03]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
 
@@ -42,9 +50,13 @@ def test_mgga_x_tlda_N_restr_1_vsigma():
 
     # Get the functional
     feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_vxc:
+        pytest.skip("build lacks the derivative order for vsigma")
 
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vsigma"])
     tgt = out["vsigma"].flatten()
     ref_tgt = ns.full_like(tgt, ns.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00]))
@@ -58,11 +70,135 @@ def test_mgga_x_tlda_N_restr_1_vtau():
 
     # Get the functional
     feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_vxc:
+        pytest.skip("build lacks the derivative order for vtau")
 
-    # Evaluate the data
-    out = feval.compute(inp, do_exc=True, do_vxc=True, do_fxc=False, do_kxc=False, do_lxc=False)
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=False, do_kxc=False, do_lxc=False)
     ns = pylibxc.array_backend.array_namespace(out["vtau"])
     tgt = out["vtau"].flatten()
-    ref_tgt = ns.full_like(tgt, ns.asarray([-2.605735570163511e-02, -2.577345613850076e-02, -2.537179772403279e-02, -2.480684978134363e-02, -2.401804882804048e-02, -2.292669993230901e-02, -2.143470296887859e-02, -1.943326876409998e-02, -1.685590942971068e-02, -1.392592073397217e-02, -1.242857938793309e-02, -2.321449371933116e-02, -7.214607214923406e-02, -8.602233431467872e-02, -7.155973997915302e-02, -5.441942581367996e-02, -3.658036012672262e-02, -2.037893461228003e-02, -8.565507645384203e-03, -2.408682237254057e-03]))
+    ref_tgt = ns.full_like(tgt, ns.asarray([-2.605735570163510e-02, -2.577345613850077e-02, -2.537179772403279e-02, -2.480684978134363e-02, -2.401804882804048e-02, -2.292669993230901e-02, -2.143470296887859e-02, -1.943326876409998e-02, -1.685590942971068e-02, -1.392592073397217e-02, -1.242857938793309e-02, -2.321449371933116e-02, -7.214607214923408e-02, -8.602233431467873e-02, -7.155973997915302e-02, -5.441942581367996e-02, -3.658036012672262e-02, -2.037893461228003e-02, -8.565507645384203e-03, -2.408682237254057e-03]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2rho2():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2rho2")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2rho2"])
+    tgt = out["v2rho2"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([5.375339056483467e-18, -1.712210394742000e-18, 5.393493131532248e-18, 9.105411085177891e-18, 3.116687877445383e-18, 1.049625738818713e-17, 3.658338970265176e-17, 8.865330756871900e-18, 1.519905631142815e-17, -2.775557561562891e-17, -3.412780107709567e-17, -1.561340492023024e-16, 2.023213412053474e-16, -8.213454170738420e-16, -1.016031286634577e-15, 6.969632478882576e-16, -2.151589336344995e-14, -8.992419485946674e-13, -6.101418109311900e-11, -6.495602022989286e-09]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2rhosigma():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2rhosigma")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2rhosigma"])
+    tgt = out["v2rhosigma"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2rhotau():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2rhotau")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2rhotau"])
+    tgt = out["v2rhotau"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([-1.455013635548171e-04, -1.530019902761772e-04, -1.644653852366712e-04, -1.824500090865306e-04, -2.117382821076069e-04, -2.620323097187423e-04, -3.551405257956391e-04, -5.468539542343952e-04, -1.005622951264754e-03, -2.362436640503532e-03, -7.736075852099007e-03, -3.748306741539884e-02, -1.754634693624006e-01, -4.027424897382750e-01, -1.068080962846044e+00, -4.674698198079713e+00, -3.724900307294382e+01, -6.331787083784299e+02, -2.998958288804173e+04, -6.238820613842914e+06]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2sigma2():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2sigma2")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2sigma2"])
+    tgt = out["v2sigma2"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2sigmatau():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2sigmatau")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2sigmatau"])
+    tgt = out["v2sigmatau"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00, 0.000000000000000e+00]))
+    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
+    assert error < 5e-05
+
+
+def test_mgga_x_tlda_N_restr_1_v2tau2():
+    # Prepare the input
+    inp = test_data["N_restr"]
+
+    # Get the functional
+    feval = pylibxc.LibXCFunctional("mgga_x_tlda", 1)
+    if not feval._have_fxc:
+        pytest.skip("build lacks the derivative order for v2tau2")
+
+    # Evaluate only up to the tested field's derivative order. Computing higher
+    # orders than this test checks is wasteful and can trip a latent bug in an
+    # order the test does not exercise (e.g. an fxc segfault under a vrho test).
+    out = feval.compute(inp, do_exc=feval._have_exc, do_vxc=feval._have_vxc, do_fxc=feval._have_fxc, do_kxc=False, do_lxc=False)
+    ns = pylibxc.array_backend.array_namespace(out["v2tau2"])
+    tgt = out["v2tau2"].flatten()
+    ref_tgt = ns.full_like(tgt, ns.asarray([4.735354405967210e-06, 4.987493330616293e-06, 5.373814753665128e-06, 5.981908918776272e-06, 6.976301998608191e-06, 8.692074116796479e-06, 1.188382038173446e-05, 1.848091079414187e-05, 3.432689152094588e-05, 8.248262022716566e-05, 3.242729388969967e-04, 4.354030223617819e-03, 9.317178154261488e-02, 3.138584707213602e-01, 8.836133922787468e-01, 4.253870308470054e+00, 3.828067717317756e+01, 7.360844984047289e+02, 3.844186564341262e+04, 8.540748841252357e+06]))
     error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))
     assert error < 5e-05
