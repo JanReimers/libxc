@@ -55,5 +55,5 @@ const xc_func_info_type xc_func_info_hyb_mgga_xc_b0kcis = {
   1e-14,
   {0, NULL, NULL, NULL, NULL},
   xc_hyb_mgga_xc_b0kcis_init, NULL,
-  NULL, NULL, &work_mgga
+  NULL, NULL, NULL
 };
