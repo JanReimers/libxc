@@ -3,7 +3,6 @@
 image: debian:stable-backports
 
 variables:
-  GIT_SUBMODULE_STRATEGY: recursive
   PYTEST_ADDOPTS: "--color=yes"
 
 
@@ -151,6 +150,28 @@ gcc_cmake_python:
       - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install
 
+# The atomic tier: E_xc, vxc/fxc-vs-energy and Fock consistency on real
+# Hartree-Fock atomic densities, swept over every functional. It runs on every
+# pipeline, in its own job. It stays deselected from the default suite by the
+# `-m 'not atomic'` addopts in pyproject.toml so that a local `make check`
+# (which is serial, and where this tier dominates the wall clock) stays fast.
+atomic:
+    stage: build
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy python3-sympy cmake
+      - mkdir build/
+      - cd build/
+      - export CFLAGS="-O3 -pipe -Wall"
+      - export CC=gcc
+      - cmake -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON ../
+      - make -j$(nproc)
+      - cd ..
+      # Same environment ctest hands the default pytest run (testsuite/CMakeLists.txt).
+      - export PYTHONPATH="$PWD:$PYTHONPATH"
+      - export LD_LIBRARY_PATH="$PWD/build:$LD_LIBRARY_PATH"
+      - python3 -m pytest -m atomic -q
+
 clang_cmake_python:
     stage: build
     script:
@@ -182,7 +203,9 @@ nvcc_nocuda:
       - export CC="nvcc -x cu"
       - export CFLAGS="-g -O3 --std=c++03 --compiler-options -g,-Wall"
       - export CCLD="nvcc"
-      - ../configure --prefix=$HOME
+      # nvcc cannot build shared libraries, so ask for a static one explicitly
+      # (shared is now the configure default).
+      - ../configure --prefix=$HOME --disable-shared --enable-static
       - make -j$(nproc)
       - make install
 
@@ -204,7 +227,8 @@ cuda:
       - export CC="nvcc -x cu"
       - export CFLAGS="-g -O3 --std=c++03 --compiler-options -g,-Wall"
       - export CCLD="nvcc"
-      - ../configure --enable-cuda --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
+      # nvcc cannot build shared libraries, so ask for a static one explicitly.
+      - ../configure --enable-cuda --prefix=$HOME --disable-shared --enable-static XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make -j$(nproc)
       - make install
 
@@ -240,7 +264,8 @@ cuda_cmake:
       - export CC="hipcc -fgpu-rdc -x hip"
       - export CFLAGS="-O0"
       - export CCLD="hipcc -fgpu-rdc -flto-partitions=1"
-      - ../configure --enable-hip --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
+      # hipcc cannot build shared libraries, so ask for a static one explicitly.
+      - ../configure --enable-hip --prefix=$HOME --disable-shared --enable-static XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make -j$(nproc)
       - make install
 

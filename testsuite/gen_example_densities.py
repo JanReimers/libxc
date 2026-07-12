@@ -27,8 +27,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, "/home/work/AtomicOrbitals")
-from AtomicOrbitals import Atom
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "atomic"))
+from koga_hf import Atom  # vendored Koga HF densities (was AtomicOrbitals)
 
 # Geometric radial grids from the core to the density tail.
 RADII_3D = np.geomspace(0.01, 10.0, 20)

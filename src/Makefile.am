@@ -62,6 +62,12 @@ noinst_HEADERS = \
 	libxc_inc.f90
 include_HEADERS = xc.h xc_funcs.h xc_funcs_removed.h xc_funcs_worker.h
 
+# Machine-readable functional database emitted by 'make funcs'
+# (scripts/get_functional_info.py). Tracked and shipped so downstream
+# documentation tooling (e.g. the wiki functional list) can consume it,
+# including the atomic-quadrature convergence characterisation.
+EXTRA_DIST = libxc_docs.json
+
 ## declare fortran modules so they are installed
 fmoddir = @FMODDIR@
 fmod_DATA =
