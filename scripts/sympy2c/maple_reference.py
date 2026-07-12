@@ -1070,15 +1070,20 @@ def _mix_constituents(reg, spin):
         return None
 
 
-def _generate_mix(mix, spin, system, max_order, digits, fd):
+def _generate_mix(mix, spin, system, max_order, digits, fd, timeout=600):
     """Arbitrary-precision reference for a mix hybrid: evaluate each
     constituent's .mpl and linearly combine the per-field/per-point
     components with the build's coefficients. A constituent missing a field
     that another supplies (an LDA piece has no vsigma) contributes 0 there."""
     combined, npts, errs = {}, 0, []
-    for cname, coef, cam in mix:
+    for cname, coef, cam, ext in mix:
+        # ext matters: a mix may instantiate the SAME constituent twice with
+        # different ext-params (HSE uses gga_x_wpbeh at omega=0 and at
+        # omega=omega_PBE; they differ by nothing else), so evaluating both
+        # with the constituent's defaults would silently collapse the mix.
         res, npts, cerr = generate(cname, spin, system, max_order, digits, fd,
-                                   cam_override=cam)
+                                   cam_override=cam, ext_override=ext,
+                                   timeout=timeout)
         errs += [f"[{cname}] {e}" for e in cerr]
         for field, perpt in res.items():
             dst = combined.setdefault(field, {})
@@ -1097,7 +1102,7 @@ def _generate_mix(mix, spin, system, max_order, digits, fd):
 
 
 def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
-             timeout=600):
+             timeout=600, ext_override=None):
     # C 'mix' hybrids (B3LYP etc.) have no math .mpl of their own: their energy
     # is a linear combination of constituent functionals assembled in C. Check
     # this FIRST -- _resolve can otherwise land on an unrelated multi-functional
@@ -1105,7 +1110,7 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
     # in gga_c_zvpbeloc.c).
     mix = _mix_constituents(name, spin)
     if mix:
-        return _generate_mix(mix, spin, system, max_order, digits, fd)
+        return _generate_mix(mix, spin, system, max_order, digits, fd, timeout)
     base, c_path, reg = _resolve(name)
     family, _ = _find_mpl(base)
     from pylibxc.example_densities import test_data
@@ -1116,7 +1121,7 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
     points = [_point_vars(family, spin, inp, ip, dens_thr)
               for ip in range(npts)]
     zeta_thr = 1e-15
-    params = _params(reg, c_path, base, spin)
+    params = _params(reg, c_path, base, spin, ext_override=ext_override)
     # Range-separation / hybrid coefficients (p_a_cam_omega/alpha/beta in the
     # .mpl) are set by per-functional C setters (xc_hyb_init_*, the cam_sr/lc
     # ext-params setters) -- too many shapes to replay, so read the exact
