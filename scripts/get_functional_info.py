@@ -209,6 +209,24 @@ for info in sorted(all_infos.values(), key=lambda item: item["number"]):
 fh1.close()
 fh2.close()
 
+# merge in the atomic-quadrature convergence characterisation, if it has been
+# generated (testsuite/atomic/generate_atomic_energies.py). This is a runtime
+# property -- how quickly the functional's atomic energy converges with the
+# radial grid -- so it cannot be read from the source; it is committed as
+# convergence.json and merged here when present.
+conv_json = os.path.join(params.srcdir, "..", "testsuite", "atomic",
+                         "references", "convergence.json")
+if os.path.exists(conv_json):
+  with open(conv_json) as fh:
+    convergence = json.load(fh)
+  for name, info in all_infos.items():
+    if name in convergence:
+      c = convergence[name]
+      info["quadrature_convergence"] = c.get("band")
+      info["quadrature_convergence_n0"] = c.get("n0")
+      info["fock_quadrature_convergence"] = c.get("fock_band")
+      info["fock_quadrature_convergence_n0"] = c.get("fock_n0")
+
 # dump all information to a json file
 with open(params.srcdir + "/libxc_docs.json", "w") as fh:
   json.dump(all_infos, fh, indent=2)
