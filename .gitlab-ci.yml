@@ -209,7 +209,9 @@ nvcc_nocuda:
       - export CC="nvcc -x cu"
       - export CFLAGS="-g -O3 --std=c++03 --compiler-options -g,-Wall"
       - export CCLD="nvcc"
-      - ../configure --prefix=$HOME
+      # nvcc cannot build shared libraries, so ask for a static one explicitly
+      # (shared is now the configure default).
+      - ../configure --prefix=$HOME --disable-shared --enable-static
       - make -j$(nproc)
       - make install
 
@@ -231,7 +233,8 @@ cuda:
       - export CC="nvcc -x cu"
       - export CFLAGS="-g -O3 --std=c++03 --compiler-options -g,-Wall"
       - export CCLD="nvcc"
-      - ../configure --enable-cuda --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
+      # nvcc cannot build shared libraries, so ask for a static one explicitly.
+      - ../configure --enable-cuda --prefix=$HOME --disable-shared --enable-static XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make -j$(nproc)
       - make install
 
@@ -267,7 +270,8 @@ cuda_cmake:
       - export CC="hipcc -fgpu-rdc -x hip"
       - export CFLAGS="-O0"
       - export CCLD="hipcc -fgpu-rdc -flto-partitions=1"
-      - ../configure --enable-hip --prefix=$HOME XC_TEST_FLAGS=XC_FLAGS_ON_HOST
+      # hipcc cannot build shared libraries, so ask for a static one explicitly.
+      - ../configure --enable-hip --prefix=$HOME --disable-shared --enable-static XC_TEST_FLAGS=XC_FLAGS_ON_HOST
       - make -j$(nproc)
       - make install
 
