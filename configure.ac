@@ -119,7 +119,10 @@ AC_SUBST(XC_MICRO_VERSION)
 # Installation prefix by default
 AC_PREFIX_DEFAULT([/opt/etsf])
 
-AC_DISABLE_SHARED
+# Default to a shared-only build: the Python test suite ctypes-loads libxc.so,
+# so `./configure && make && make check` cannot work without it. CMake already
+# defaults to shared for the same reason.
+AC_DISABLE_STATIC
 LT_PREREQ([2.2])
 LT_INIT
 
