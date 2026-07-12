@@ -10,6 +10,7 @@ variables:
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
     - if: $CI_COMMIT_TAG
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -149,6 +150,33 @@ gcc_cmake_python:
       - make -j$(nproc)
       - CTEST_OUTPUT_ON_FAILURE=1 make test
       - make install
+
+# The atomic tier (E_xc, vxc/fxc-vs-energy and Fock consistency on real
+# Hartree-Fock atomic densities) sweeps every functional over a radial grid and
+# takes ~20 minutes, so it is deselected from the default suite by the
+# `-m 'not atomic'` addopts in pyproject.toml. Run it on a schedule, and on
+# demand from a merge request.
+atomic:
+    stage: build
+    rules:
+      - if: $CI_PIPELINE_SOURCE == 'schedule'
+      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+        when: manual
+        allow_failure: true
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc g++ gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy python3-sympy cmake
+      - mkdir build/
+      - cd build/
+      - export CFLAGS="-O3 -pipe -Wall"
+      - export CC=gcc
+      - cmake -DENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON ../
+      - make -j$(nproc)
+      - cd ..
+      # Same environment ctest hands the default pytest run (testsuite/CMakeLists.txt).
+      - export PYTHONPATH="$PWD:$PYTHONPATH"
+      - export LD_LIBRARY_PATH="$PWD/build:$LD_LIBRARY_PATH"
+      - python3 -m pytest -m atomic -q
 
 clang_cmake_python:
     stage: build

@@ -27,10 +27,15 @@ import atomic_energies_common as aoc  # noqa: E402
 import atomic_convergence as ac  # noqa: E402
 import model_convergence as mc  # noqa: E402
 
-pytestmark = pytest.mark.skipif(
-    not aoc.have_atomicorbitals(),
-    reason="embedded reference-density data (koga_hf_data.json) missing",
-)
+# Slow (~20 min for the whole tier): deselected from the default run by the
+# `-m 'not atomic'` addopts in pyproject.toml. Run with `pytest -m atomic`.
+pytestmark = [
+    pytest.mark.atomic,
+    pytest.mark.skipif(
+        not aoc.have_atomicorbitals(),
+        reason="embedded reference-density data (koga_hf_data.json) missing",
+    ),
+]
 
 REF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "references")
 

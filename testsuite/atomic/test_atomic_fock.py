@@ -19,10 +19,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atomic_fock_common as afc  # noqa: E402
 import model_convergence as mc  # noqa: E402
 
-pytestmark = pytest.mark.skipif(
-    not afc.aoc.have_atomicorbitals(),
-    reason="embedded reference-density data (koga_hf_data.json) missing",
-)
+# Slow (~20 min for the whole tier): deselected from the default run by the
+# `-m 'not atomic'` addopts in pyproject.toml. Run with `pytest -m atomic`.
+pytestmark = [
+    pytest.mark.atomic,
+    pytest.mark.skipif(
+        not afc.aoc.have_atomicorbitals(),
+        reason="embedded reference-density data (koga_hf_data.json) missing",
+    ),
+]
 
 # Analytic matrix and finite difference are both computed by this build; the
 # loose tolerance absorbs the finite-difference truncation of functionals with a

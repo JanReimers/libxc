@@ -20,10 +20,15 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atomic_derivatives_common as adc  # noqa: E402
 
-pytestmark = pytest.mark.skipif(
-    not adc.have_atomicorbitals(),
-    reason="embedded reference-density data (koga_hf_data.json) missing",
-)
+# Slow (~20 min for the whole tier): deselected from the default run by the
+# `-m 'not atomic'` addopts in pyproject.toml. Run with `pytest -m atomic`.
+pytestmark = [
+    pytest.mark.atomic,
+    pytest.mark.skipif(
+        not adc.have_atomicorbitals(),
+        reason="embedded reference-density data (koga_hf_data.json) missing",
+    ),
+]
 
 # Analytic fold and finite difference are both computed by this build and agree
 # to the finite-difference floor (typically ~1e-9). The tolerance is kept loose
