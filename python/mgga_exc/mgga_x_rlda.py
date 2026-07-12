@@ -17,7 +17,9 @@ from libxc_codegen import *  # noqa: F401, F403
 
 params_a_prefactor = param_default("prefactor")
 
-# the extra factor of 1/2 comes from the spin sum rule
+# the derivation with prefactor=4/5 can be found in
+# S. K. Ghosh and R. G. Parr, Phys. Rev. A 34, 785 (1986) and
+# F. R. Manby and P. J. Knowles, J. Chem. Phys. 112, 7002 (2000)
 
 rlda_a1 = (Integer(5)/Integer(4)) * Integer(3)*pi * params_a_prefactor/X_FACTOR_C
 
