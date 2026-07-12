@@ -33,12 +33,30 @@ pytestmark = pytest.mark.skipif(
 RTOL = 1e-3
 ATOL = 1e-5
 
-# Deorbitalized (Laplacian-level) functionals compute tau internally as
-# tau = rho * ked(rho,sigma,lapl); their fxc is inconsistent with the energy
-# because the second-order term of that substitution is not propagated by
-# deorbitalize_func.c (the potential/vxc is correct). Long-standing bug, present
-# already in the Maple deorbitalization pipeline.
-DEORBITALIZED_FXC_BUG = {
+# These fail through the Fermi-hole-curvature guard, not through the
+# deorbitalization: the deorbitalize chain rule is exact at every order.
+#
+# work_mgga_inc.c enforces a positive Fermi hole curvature by clamping
+# sigma <- min(sigma, 8*rho*tau) whenever XC_FLAGS_ENFORCE_FHC is set (which is
+# the default, for every functional). Only the *value* is clamped: the kernel
+# then differentiates as if rho, sigma and tau were independent, although in the
+# clamped region sigma_eff = 8*rho*tau. So d/dsigma should vanish and d/drho,
+# d/dtau should pick up the clamp, and neither happens -- the kernel instead
+# multiplies an O(1) df/dalpha by an unclamped d(alpha)/d(tau) ~ 1/rho^(5/3).
+# The energy is unaffected, which is why only fxc shows it.
+#
+# The deorbitalized functionals reach the clamp because PC07 undershoots the von
+# Weizsaecker bound in the tail (tau~ = 0.56*tau_W there), and the atomic
+# quadrature weight r^2 amplifies that single grid point into the whole error.
+# Orbital tau always satisfies tau >= tau_W, so all-electron mGGAs never hit it --
+# but PAW/pseudopotential densities do, so plain SCAN/TPSS are affected too.
+#
+# Chaining the clamp in the harness cannot fix this: alpha == 0 identically in the
+# clamped region, so reconstructing d(alpha)/d(rho) = 0 from the kernel's partials
+# cancels ~1e25 terms (17 digits at order 2, more beyond). The clamp has to be
+# applied symbolically in the codegen, where alpha collapses to 0 before
+# differentiation. Deferred to the post-7.1 refactor.
+FHC_CLAMP_FXC_BUG = {
     "mgga_x_scanl", "mgga_x_revscanl", "mgga_x_r2scanl",
     "mgga_c_scanl", "mgga_c_r2scanl",
     "mgga_c_scanl_vv10", "mgga_c_scanl_rvv10",
@@ -123,9 +141,10 @@ def test_atomic_vxc(func):
 
 @pytest.mark.parametrize("func", _FUNCS)
 def test_atomic_fxc(func):
-    if func in DEORBITALIZED_FXC_BUG:
-        pytest.xfail("deorbitalized fxc inconsistent with energy "
-                     "(deorbitalize 2nd-order chain rule; vxc is correct)")
+    if func in FHC_CLAMP_FXC_BUG:
+        pytest.xfail("fxc inconsistent with energy: the Fermi-hole-curvature "
+                     "clamp in work_mgga_inc.c is not propagated to the "
+                     "derivatives (see the note above; not a deorbitalize bug)")
     if func in KNOWN_FXC_INCONSISTENT:
         pytest.xfail("fxc inconsistent with the energy (to investigate)")
     _check(func, 2)
