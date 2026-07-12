@@ -263,6 +263,20 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     if any(v is None for v in penv_src.values()):
         return None
     import mpmath
+    # Raise the working precision BEFORE the parameters are converted. mpf()
+    # rounds to the *ambient* mp.dps, which in a fresh process is the mpmath
+    # default of 15 -- so every parameter would be silently truncated to 15
+    # significant digits and the whole arbitrary-precision evaluation would run
+    # on them. (ad_engine raises mp.dps too, but only once it is inside
+    # d.evaluate(), by which point penv has already been rounded; it also never
+    # restores it, which is why only the FIRST call in a process was wrong and
+    # every later one inherited a raised dps and looked fine.)
+    #
+    # For a well-conditioned functional the 1e-16 perturbation is invisible.
+    # For an ill-conditioned one it is not: mgga_c_tpss's potential has a
+    # condition number ~1e13 w.r.t. the density, which turns it into a ~1e-2
+    # relative error in vrho. Match ad_engine's guard digits.
+    mpmath.mp.dps = int(precision) + 30
     # A parameter that did not resolve to a plain number (e.g. a default left as
     # a symbolic expression) means this functional cannot be AD'd here; bail so
     # the caller falls back rather than crashing in mpf().
