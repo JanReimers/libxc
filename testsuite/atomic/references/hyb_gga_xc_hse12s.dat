@@ -1,0 +1,17 @@
+# 3D exchange-correlation energies (Hartree) at the radial-quadrature convergence limit
+# functional: hyb_gga_xc_hse12s
+# probe atoms (3D): Lehtola & Marques, J. Chem. Phys. 157, 174114 (2022)
+# convergence: pathological (never converges)
+# system  spin         npts  converged  E_xc
+LI     unpolarized    400         1 -1.1939209864e+00
+LI     polarized      100         1 -1.2000018546e+00
+N      unpolarized   1600         1 -4.2352946920e+00
+N      polarized      800         1 -4.2945640575e+00
+NE     unpolarized   3200         0 -7.8024123783e+00
+NE     polarized     3200         0 -7.8024123783e+00
+NA     unpolarized   3200         0 -8.9408150621e+00
+NA     polarized     3200         0 -8.9454457604e+00
+P      unpolarized   3200         0 -1.4187517047e+01
+P      polarized     3200         0 -1.4221651088e+01
+AR     unpolarized   1600         1 -1.8870277394e+01
+AR     polarized     1600         1 -1.8870277394e+01
