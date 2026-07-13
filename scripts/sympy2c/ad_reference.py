@@ -380,12 +380,31 @@ def evaluate_converged(name, spin, rho, sigma=None, lapl=None, tau=None,
     thr = mpmath.mpf(10) ** (-(base_precision - 2))
     refs, status = {}, {}
     for fld in lo:
+        # The purpose of the guard is to certify the value we are about to write
+        # as a DOUBLE. A purely relative test cannot do that for a value whose
+        # true magnitude is zero: there the evaluation is pure cancellation
+        # noise whose floor tracks the working precision (e.g. 1e-131 at 100
+        # digits, 1e-231 at 200), so base and check precision never agree
+        # relatively, however far the precision is pushed -- yet every one of
+        # those values is zero to a double, and the reference is fine.
+        #
+        # So certify against the scale the test actually compares at: the field's
+        # own largest magnitude. A value is converged if base and check agree
+        # relatively, OR if they agree to far below the double-precision
+        # resolution of that scale. A genuinely uncertain value (the oracle
+        # disagreeing at, say, 1e-3 relative on an O(1) quantity) still fails.
+        scale = mpmath.mpf(1)
+        for pt_hi in hi[fld]:
+            for b in pt_hi:
+                scale = max(scale, abs(mpmath.mpf(b)))
+        abs_thr = scale * mpmath.mpf(10) ** (-20)
         refs[fld], status[fld] = [], []
         for pt_lo, pt_hi in zip(lo[fld], hi[fld]):
             rrow, srow = [], []
             for a, b in zip(pt_lo, pt_hi):
                 a, b = mpmath.mpf(a), mpmath.mpf(b)
-                ok = (a == b) or abs(a - b) <= thr * (abs(b) + thr)
+                ok = (a == b) or abs(a - b) <= thr * (abs(b) + thr) \
+                    or abs(a - b) <= abs_thr
                 rrow.append(float(b))
                 # Status convention matches eval_reference.evaluate_converged:
                 # "ok" when base and check precision agree, otherwise the
