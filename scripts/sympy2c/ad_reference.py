@@ -166,7 +166,11 @@ def _build(name, spin, max_order, ext_params=None, cam=None):
     if is_vxc:
         pots, groups = AB._assemble_vxc(mod, sp_s, fam)
         vs = [s for g in groups for s in g]
-        idx = AE.multi_indices(len(vs), 0)        # order 0: value only
+        # f IS the potential, so it is already libxc's order-1 output (vrho).
+        # Every order-2 output is therefore a FIRST derivative of f: v2rho2 =
+        # dv/drho, v2rhosigma = dv/dsigma, and so on. Carry the jet one order
+        # below the requested one.
+        idx = AE.multi_indices(len(vs), max(0, max_order - 1))
         potjets, free = [], set()
         for pot in pots:
             px = AB._fold_const_piecewise(AB._inline(pot))
@@ -300,17 +304,77 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     s2thr = sig_thr * sig_thr
     zero = (0,) * len(vs)
     if potjets is not None:
-        # *_vxc: f is the potential, so the only reference field is vrho and it
-        # is f evaluated (no zk, no differentiation). One channel per potjet
-        # (up / up+dn), evaluated at the clamped inputs exactly as the build's
-        # work_*_vxc kernel evaluates the potential.
+        # *_vxc: f IS the potential, so it is libxc's order-1 output (vrho) and
+        # there is no energy density to differentiate. Consequently:
+        #
+        #   vrho        = f
+        #   vsigma/vlapl/vtau = 0   (not determined by the potential alone)
+        #   v2rho2      = dv/drho,  v2rhosigma = dv/dsigma,
+        #   v2rholapl   = dv/dlapl, v2rhotau   = dv/dtau
+        #   v2sigma2, v2sigmalapl, v2sigmatau, v2lapl2, v2lapltau, v2tau2 = 0
+        #
+        # which is exactly what the build emits. One potjet per channel.
+        nrho, nsig = len(groups[0]), len(groups[1])
+        nlap, ntau = len(groups[2]), len(groups[3])
+        npot = len(potjets)
+
+        def unit(k):
+            e = [0] * len(vs)
+            e[k] = 1
+            return tuple(e)
+
+        # (field, per-point component count, group index the second slot runs
+        # over, offset of that group in vs). None group => an all-zero field.
+        mixed = []
+        if max_order >= 2:
+            if nsig:
+                mixed.append(("v2rhosigma", 1, nrho))
+            if nlap:
+                mixed.append(("v2rholapl", 2, nrho + nsig))
+            if ntau:
+                mixed.append(("v2rhotau", 3, nrho + nsig + nlap))
+        zero_fields = []
+        if nsig:
+            zero_fields.append(("vsigma", nsig))
+        if nlap:
+            zero_fields.append(("vlapl", nlap))
+        if ntau:
+            zero_fields.append(("vtau", ntau))
+        if max_order >= 2:
+            if nsig:
+                zero_fields += [("v2sigma2", 6 if spin == 2 else 1)]
+                if nlap:
+                    zero_fields += [("v2sigmalapl", 6 if spin == 2 else 1)]
+                if ntau:
+                    zero_fields += [("v2sigmatau", 6 if spin == 2 else 1)]
+            if nlap:
+                zero_fields += [("v2lapl2", 3 if spin == 2 else 1)]
+                if ntau:
+                    zero_fields += [("v2lapltau", 4 if spin == 2 else 1)]
+            if ntau:
+                zero_fields += [("v2tau2", 3 if spin == 2 else 1)]
+
         out = {"vrho": []}
+        if max_order >= 2:
+            out["v2rho2"] = []
+        for fld, _g, _o in mixed:
+            out[fld] = []
+        for fld, _n in zero_fields:
+            out[fld] = []
+
         for p in range(npts):
             screened, vr, vsg, vl, vt, _ = ER.clamp_point(
-                p, rho, sigma, lapl, tau, len(groups[0]), len(groups[1]),
-                len(groups[2]), len(groups[3]), spin, dthr, s2thr)
+                p, rho, sigma, lapl, tau, nrho, nsig, nlap, ntau,
+                spin, dthr, s2thr)
             if screened:
-                out["vrho"].append([mpmath.mpf(0)] * len(potjets))
+                out["vrho"].append([mpmath.mpf(0)] * npot)
+                if max_order >= 2:
+                    out["v2rho2"].append(
+                        [mpmath.mpf(0)] * (1 if nrho == 1 else 3))
+                for fld, gi, off in mixed:
+                    out[fld].append([mpmath.mpf(0)] * (npot * len(groups[gi])))
+                for fld, n in zero_fields:
+                    out[fld].append([mpmath.mpf(0)] * n)
                 continue
             clamped_vals = [vr, vsg, vl, vt]
             point = {}
@@ -322,6 +386,28 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
             except Exception:
                 return None
             out["vrho"].append([val[pj.get(zero)] for pj in potjets])
+            # v2rho2 is symmetric in its two rho slots: libxc stores (aa, ab, bb),
+            # not the full npot x nrho product the mixed fields below use.
+            if max_order >= 2:
+                if nrho == 1:
+                    out["v2rho2"].append([val[potjets[0].get(unit(0))]])
+                else:
+                    out["v2rho2"].append([
+                        val[potjets[0].get(unit(0))],   # d v_a / d rho_a
+                        val[potjets[0].get(unit(1))],   # d v_a / d rho_b
+                        val[potjets[1].get(unit(1))],   # d v_b / d rho_b
+                    ])
+            # libxc lays the mixed order-2 fields out with the rho channel as
+            # the outer index and the other variable as the inner one, which is
+            # the order these nested loops produce.
+            for fld, gi, off in mixed:
+                row = []
+                for pj in potjets:
+                    for k in range(len(groups[gi])):
+                        row.append(val[pj.get(unit(off + k))])
+                out[fld].append(row)
+            for fld, n in zero_fields:
+                out[fld].append([mpmath.mpf(0)] * n)
         return out
     # Output fields for orders 0..max_order: zk from the f jet, every derivative
     # field from the n*f jet, indexed by the mixed-partial multi-indices that
