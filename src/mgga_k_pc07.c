@@ -12,7 +12,12 @@
 #define XC_MGGA_K_PC07_OPT      634 /* Reoptimized version by Mejia-Rodriguez and Trickey */
 
 typedef struct{
-  double a, b;
+  /* Named pc07_a / pc07_b rather than a / b: the deorbitalized functionals
+     compose PC07 with a SCAN-family parent in one symbolic namespace, where a
+     bare `a` collides with the PW92 correlation parameter list that PBE (and
+     hence SCAN correlation) pulls in.  The user-visible parameter names below
+     are unchanged. */
+  double pc07_a, pc07_b;
 } mgga_k_pc07_params;
 
 static void

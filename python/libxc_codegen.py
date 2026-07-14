@@ -3952,6 +3952,50 @@ def mgga_alpha_reg(x, t, eta):
     return (t - x**Integer(2)/Integer(8))/(K_FACTOR_C + eta*x**Integer(2)/Integer(8))
 
 
+# Deorbitalized counterparts. A kinetic energy functional written as an
+# enhancement over the von Weizsaecker limit, tau_ked = tau_W + tau_unif*a,
+# yields the iso-orbital indicator directly as `a`: K_FACTOR_C*f_W(x) is
+# identically x^2/8, so the tau_W that mgga_alpha subtracts is exactly the one
+# the KED added, and the two cancel analytically. Passing `a` avoids forming
+# tau and subtracting tau_W back off it -- a cancellation costing
+# ~log10(tau/alpha) digits, unbounded in the tail where tau -> tau_W.
+# mgga_alpha_deorb is the identity, and exists so the substitution is stated
+# rather than implied.
+def mgga_alpha_deorb(a):
+    return a
+
+
+@helper
+def mgga_alpha_deorb_reg(x, a, eta):
+    return K_FACTOR_C*a/(K_FACTOR_C + eta*x**Integer(2)/Integer(8))
+
+
+# The correlation counterpart. mgga_alpha_total measures the *total* tau
+# against the von Weizsaecker term of the *total* density, so a per-spin KED
+# leaves a residue: t_total is linear in its last two arguments, and
+# K_FACTOR_C*f_W(xs) = xs^2/8, hence
+#
+#   t_total(z, ts0, ts1) - xt^2/8
+#      = [t_total(z, xs0^2, xs1^2) - xt^2]/8 + K_FACTOR_C*t_total(z, a0, a1).
+#
+# The first bracket is sum_s |grad rho_s|^2/rho_s - |grad rho|^2/rho =
+# |rho_1 grad rho_0 - rho_0 grad rho_1|^2/(rho_0 rho_1 rho) >= 0, and vanishes
+# identically when the spin densities are proportional. The dominant
+# tau-against-tau_W cancellation is gone.
+@helper
+def mgga_alpha_total_deorb(z, xt, xs0, xs1, a0, a1):
+    return ((t_total(z, xs0**Integer(2), xs1**Integer(2)) - xt**Integer(2))/Integer(8)
+            + K_FACTOR_C*t_total(z, a0, a1)) / (K_FACTOR_C*t_total(z, Integer(1), Integer(1)))
+
+
+@helper
+def mgga_alpha_total_deorb_reg(z, xt, xs0, xs1, a0, a1, eta):
+    # ... and with the regularized denominator (the r2SCAN family).
+    return ((t_total(z, xs0**Integer(2), xs1**Integer(2)) - xt**Integer(2))/Integer(8)
+            + K_FACTOR_C*t_total(z, a0, a1)) / (K_FACTOR_C*t_total(z, Integer(1), Integer(1))
+            + eta*xt**Integer(2)/Integer(8))
+
+
 @helper
 def mgga_alpha_safe(x, t):
     # (8t - x^2)/(8t) is the cancellation-free form of 1 - x^2/(8t): at the
@@ -3976,7 +4020,7 @@ def b97_u(mgamma, x):
 
 
 __all__ += [
-    "b97_u", "f_zeta_2d_m1", "gga_exchange_erf", "gga_s", "gga_s_total", "m_one_minus_recexp", "mgga_alpha", "mgga_alpha_reg", "mgga_alpha_safe", "mgga_alpha_total", "mgga_alpha_total_reg", "mgga_exchange_erf", "mgga_p", "mgga_q", "mphi_m1", "my_dilog", "one_minus_f_zeta", "opz_pow_n_m1", "params_a_Fermi_D_cnst", "to_elementary", "xc_asinh", "xc_atanh", "xc_expm1", "xc_log1p", "xc_reduced_floor", "xc_x_minus_log1p", "one_minus_z_pow_n",
+    "b97_u", "f_zeta_2d_m1", "gga_exchange_erf", "gga_s", "gga_s_total", "m_one_minus_recexp", "mgga_alpha", "mgga_alpha_deorb", "mgga_alpha_deorb_reg", "mgga_alpha_total_deorb", "mgga_alpha_total_deorb_reg", "mgga_alpha_reg", "mgga_alpha_safe", "mgga_alpha_total", "mgga_alpha_total_reg", "mgga_exchange_erf", "mgga_p", "mgga_q", "mphi_m1", "my_dilog", "one_minus_f_zeta", "opz_pow_n_m1", "params_a_Fermi_D_cnst", "to_elementary", "xc_asinh", "xc_atanh", "xc_expm1", "xc_log1p", "xc_reduced_floor", "xc_x_minus_log1p", "one_minus_z_pow_n",
 ]
 
 
