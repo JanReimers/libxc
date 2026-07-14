@@ -60,7 +60,25 @@ _ORDER_CAP = {0: "_have_exc", 1: "_have_vxc", 2: "_have_fxc",
 # the (double-precision, self-referential) build for that case.
 REF_DIGITS = 50
 REF_MAX_ORDER = 2
-REF_TIMEOUT_S = 90
+
+# Every reference value must come from the symbolic pipeline. Where the oracle
+# cannot produce a converged value the generator used to substitute the build's
+# own double-precision output, which makes that reference self-referential: the
+# test then compares the build against itself and can never fail, however wrong
+# the build is. Worse, whether it happens depends on how heavily the machine is
+# loaded (the oracle timeout below), so reference quality was not reproducible.
+#
+# In strict mode (the default) a case that cannot be fully resolved by the
+# oracle is reported as a FAILURE and its file is left untouched, rather than
+# being silently rewritten with build values.
+STRICT_ORACLE = True
+# Wall-clock budget for the oracle on one case. This used to be 90 s, which is
+# less than some hybrids/mixes legitimately need: on a loaded machine the alarm
+# fired on cases that would otherwise have succeeded, and the case then fell
+# back to the build. With STRICT_ORACLE that is no longer silent -- it is a hard
+# failure -- but the budget still has to be generous enough that a slow-but-fine
+# case is not reported as broken. Override with --oracle-timeout.
+REF_TIMEOUT_S = int(os.getenv("XC_REF_TIMEOUT_S", "1800"))
 # The Maple oracle (maple_oracle set) evaluates a shipped series/piecewise no
 # symbolic engine can differentiate; it is correct but slow (~35 s/point at
 # order 2 with the precomputed series), so it gets its own generous per-system
@@ -536,6 +554,11 @@ def gen_one_ref(args):
     else:
         oref, ostat = (None, None)
     build_flat = {k: list(out[k].flatten()) for k in out}
+    # Anything that would have silently come from the build lands here.
+    fellback = []
+    if oref is None:
+        fellback.append("the oracle could not evaluate this functional at all "
+                        "(unsupported, errored, or exceeded REF_TIMEOUT_S)")
     if oref is not None:
         # Per-point convergence guard: the oracle marks a point/channel "ok"
         # when its base- and check-precision evaluations agree, otherwise it
@@ -554,6 +577,12 @@ def gen_one_ref(args):
                 else bvals[i]
                 for i, v in enumerate(ovals)
             ]
+            if sflags is not None and bvals is not None:
+                nbad = sum(1 for x in sflags if x != "ok")
+                if nbad:
+                    fellback.append(
+                        f"{k}: {nbad}/{len(sflags)} value(s) did not converge in "
+                        f"the oracle, so they would come from the build")
     else:
         refvals = build_flat
 
@@ -618,6 +647,20 @@ def gen_one_ref(args):
             test_targets.append(target)
 
     os.makedirs(os.path.join(ctx.destdir, dir), exist_ok=True)
+    # Every reference value must come from the symbolic pipeline. A target the
+    # oracle never produced would silently be written from the build.
+    for target in test_targets:
+        if target not in refvals and target in out:
+            fellback.append(f"{target}: the oracle produced no value for this field")
+
+    if fellback and STRICT_ORACLE:
+        # Leave the existing reference file untouched: rewriting it with build
+        # values would replace an arbitrary-precision reference with a
+        # self-referential one, which is strictly worse than not regenerating.
+        why = "; ".join(fellback[:4]) + (" ..." if len(fellback) > 4 else "")
+        return (f"{refname}: NOT regenerated -- would have taken values from the "
+                f"build ({why})", 1)
+
     dest = os.path.join(ctx.destdir, dir, refname)
 
     # Write the test file header
@@ -727,6 +770,13 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
+        "--oracle-timeout",
+        type=int,
+        default=None,
+        help=f"per-case oracle wall-clock budget in seconds (default {REF_TIMEOUT_S})",
+    )
+
+    parser.add_argument(
         "funcs",
         metavar="FUNCTIONALS",
         nargs="*",
@@ -735,6 +785,10 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
+    # Workers are spawned, not forked, so they re-import this module and would
+    # not see a global assigned here. Pass it through the environment instead.
+    if args.oracle_timeout:
+        os.environ["XC_REF_TIMEOUT_S"] = str(args.oracle_timeout)
     src = args.srcdir or os.getenv("srcdir", "./")
     ctx = Context(
         srcdir=src,
