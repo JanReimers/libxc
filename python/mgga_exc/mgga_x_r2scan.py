@@ -50,9 +50,24 @@ def C2(ff):
 def r2scan_x(p, ff):
     return (Cn*C2(ff)*exp(-p**Integer(2)/params_a_dp2**Integer(4))+MU_GE)*p
 
+# The enhancement factor as a function of the (regularized) iso-orbital
+
+# indicator.  Taking alpha as the argument lets a deorbitalized variant supply
+
+# the alpha its kinetic energy functional yields directly, rather than
+
+# reconstructing it from tau; see mgga_x_scanl.mpl.
+
+@helper
+def r2scan_f_a(x, a):
+    return (
+        (scan_h1x(r2scan_x(mgga_p(x), rscan_fx))
+        + r2scan_f_alpha(a, rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(mgga_p(x), rscan_fx))))*scan_gx(x)
+    )
+
 @helper
 def r2scan_f(x, u, t):
-    return (scan_h1x(r2scan_x(mgga_p(x), rscan_fx)) + r2scan_f_alpha(mgga_alpha_reg(x, t, params_a_eta), rscan_fx) * (scan_h0x - scan_h1x(r2scan_x(mgga_p(x), rscan_fx))))*scan_gx(x)
+    return r2scan_f_a(x, mgga_alpha_reg(x, t, params_a_eta))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(r2scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)

@@ -153,14 +153,24 @@ def r2scan_ec1(rs, z, s, t):
 def r2scan_ec0(rs, z, s):
     return scan_e0(rs, z, s)
 
-# and the functional itself
+# and the functional itself.  r2scan_c_f_a takes the iso-orbital indicator, so
+
+# that a deorbitalized variant can pass the alpha its kinetic energy functional
+
+# yields directly; see mgga_c_r2scanl.mpl.  Named to avoid colliding with the
+
+# exchange kernel's r2scan_f_a.
+
+@helper
+def r2scan_c_f_a(rs, z, xt, a):
+    return (
+        r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)) + r2scan_f_alpha(a, rscan_fc)*(
+        + r2scan_ec0(rs, z, gga_s_total(xt)) - r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)))
+    )
 
 @helper
 def r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
-    return (
-        r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)) + r2scan_f_alpha(mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta), rscan_fc)*(
-        + r2scan_ec0(rs, z, gga_s_total(xt)) - r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)))
-    )
+    return r2scan_c_f_a(rs, z, xt, mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta))
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1)
