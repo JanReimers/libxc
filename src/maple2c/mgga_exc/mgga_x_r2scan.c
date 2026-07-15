@@ -226,7 +226,7 @@ GPU_DEVICE_FUNCTION static inline void r2scan_f_alpha_neg(const xc_func_type *p,
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void r2scan_f(const xc_func_type *p, double x, double u, double t, double *out) {
+GPU_DEVICE_FUNCTION static inline void r2scan_f_a(const xc_func_type *p, double x, double a, double *out) {
   const mgga_x_r2scan_params *params = (const mgga_x_r2scan_params *)(p->params);
 
   const double _t1 = (POW_1_3(0.6e1) * POW_1_3(0.6e1));
@@ -235,80 +235,92 @@ GPU_DEVICE_FUNCTION static inline void r2scan_f(const xc_func_type *p, double x,
   const double _t4 = (0.1e1 / 0.576e3)*_t3;
   const double _t5 = (-0.27123702538979005*params->eta - 0.1205497890621289)*exp(-_t1*_t2*_t4/(M_PI * M_PI * M_CBRTPI * M_CBRTPI));
   const double _t6 = POW_1_3(0.6e1)*(_t5 + 0.10e2 / 0.81e2)/(M_PI * M_CBRTPI);
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t33 = _t5/(M_PI * M_PI * M_PI * M_PI);
-  const double _t34 = (0.1e1 / 0.12e2)*_t6;
-  const double _t35 = -_t33*_t4*pow(x, 0.5e1) + _t34*x;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t44 = (_t35 * _t35);
-  const double _t45 = (0.1e1 / 0.82944e5)*_t1*_t5*pow(x, 0.8e1)/((M_PI * M_PI * M_PI * M_PI * M_PI * M_PI * M_CBRTPI * M_CBRTPI)*pow(params->dp2, 0.8e1)) - 0.7e1 / 0.576e3*_t2*_t3*_t33 + _t34;
-#endif
-  double _hc0[3];
-  scan_h1x(p, (0.1e1 / 0.24e2)*_t6*(x * x), _hc0);
-  double _hc1[10];
-  mgga_alpha_reg(p, x, t, params->eta, _hc1);
-  const double _t7 = _hc1[0] > 0;
-  const double _t8 = _hc1[0] > 2.5;
-  const double _t9 = 1.1739999999999999 - _hc0[0];
-  const double _t10 = _hc1[0] <= 0;
-  const double _t11 = _hc1[0] <= 2.5;
-  const double _t12 = my_piecewise3(_t8, 2.5, _hc1[0]);
+  const double _t7 = a > 0;
+  const double _t8 = a > 2.5;
+  const double _t10 = a <= 0;
+  const double _t11 = a <= 2.5;
+  const double _t12 = my_piecewise3(_t8, 2.5, a);
   const double _t13 = (_t12 * _t12);
   const double _t14 = (_t12 * _t12 * _t12);
   const double _t15 = (_t12 * _t12 * _t12 * _t12);
   const double _t16 = pow(_t12, 0.5e1);
   const double _t17 = pow(_t12, 0.6e1);
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t20 = my_piecewise3(_t7, 0, _hc1[3]);
-  const double _t21 = my_piecewise3(_t8, 0, _hc1[3]);
-  const double _t22 = 0.88911099999999998*_t12;
-  const double _t23 = 1.9892598031469999*_t13;
-  const double _t24 = 4.4399902079849998*_t15;
-  const double _t25 = 0.16230090325400001*_t17;
-  const double _t26 = my_piecewise3(_t8, _hc1[3], 0);
+  const double _t20 = my_piecewise3(_t7, 0, 0.1e1);
+  const double _t21 = my_piecewise3(_t8, 0, 0.1e1);
+  const double _t22 = my_piecewise3(_t8, 0.1e1, 0);
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t29 = (_t21 * _t21);
-  const double _t30 = 3.9785196062939998*_t12;
-  const double _t31 = 17.759960831939999*_t14;
-  const double _t32 = 0.97380541952400002*_t16;
+  const double _t25 = (_t21 * _t21);
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t36 = _hc0[1]*_t35;
-  const double _t37 = my_piecewise3(_t7, 0, _hc1[6]);
-  const double _t38 = my_piecewise3(_t8, 0, _hc1[6]);
-  const double _t39 = my_piecewise3(_t8, _hc1[6], 0);
+  const double _t26 = _t5/(M_PI * M_PI * M_PI * M_PI);
+  const double _t27 = (0.1e1 / 0.12e2)*_t6;
+  const double _t28 = -_t26*_t4*pow(x, 0.5e1) + _t27*x;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t42 = my_piecewise3(_t8, 0, _hc1[8]);
-  const double _t43 = _t21*_t38;
-  const double _t46 = my_piecewise3(_t8, 0, _hc1[9]);
-  const double _t47 = (_t38 * _t38);
+  const double _t31 = (_t28 * _t28);
+  const double _t32 = (0.1e1 / 0.82944e5)*_t1*_t5*pow(x, 0.8e1)/((M_PI * M_PI * M_PI * M_PI * M_PI * M_PI * M_CBRTPI * M_CBRTPI)*pow(params->dp2, 0.8e1)) - 0.7e1 / 0.576e3*_t2*_t26*_t3 + _t27;
 #endif
+  double _hc0[3];
+  scan_h1x(p, (0.1e1 / 0.24e2)*_t6*(x * x), _hc0);
+  double _hc1[3];
+  r2scan_f_alpha_neg(p, my_piecewise3(_t7, 0, a), _hc1);
   double _hc2[3];
-  r2scan_f_alpha_neg(p, my_piecewise3(_t7, 0, _hc1[0]), _hc2);
+  rscan_f_alpha_large(p, my_piecewise3(_t8, a, 2.5), _hc2);
   double _hc3[3];
-  rscan_f_alpha_large(p, my_piecewise3(_t8, _hc1[0], 2.5), _hc3);
-  double _hc4[3];
-  scan_gx(p, x, _hc4);
-  const double _t18 = my_piecewise5(_t10, _hc2[0], _t11, -0.023185843322000001*pow(_t12, 0.7e1) - 0.66700000000000004*_t12 - 0.44455549999999999*_t13 - 0.66308660104899997*_t14 + 1.45129704449*_t15 - 0.88799804159700002*_t16 + 0.234528941479*_t17 + 0.1e1, _hc3[0]);
+  scan_gx(p, x, _hc3);
+  const double _t9 = 1.1739999999999999 - _hc0[0];
+  const double _t18 = my_piecewise5(_t10, _hc1[0], _t11, -0.023185843322000001*pow(_t12, 0.7e1) - 0.66700000000000004*_t12 - 0.44455549999999999*_t13 - 0.66308660104899997*_t14 + 1.45129704449*_t15 - 0.88799804159700002*_t16 + 0.234528941479*_t17 + 0.1e1, _hc2[0]);
   const double _t19 = _hc0[0] + _t18*_t9;
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t27 = my_piecewise5(_t10, _hc2[1]*_t20, _t11, 5.8051881779599999*_t14*_t21 + 1.4071736488740001*_t16*_t21 - _t21*_t22 - _t21*_t23 - _t21*_t24 - _t21*_t25 - 0.66700000000000004*_t21, _hc3[1]*_t26);
-  const double _t28 = _hc4[0]*_t9;
-  const double _t40 = my_piecewise5(_t10, _hc2[1]*_t37, _t11, 5.8051881779599999*_t14*_t38 + 1.4071736488740001*_t16*_t38 - _t22*_t38 - _t23*_t38 - _t24*_t38 - _t25*_t38 - 0.66700000000000004*_t38, _hc3[1]*_t39);
-  const double _t41 = -_t18*_t36 + _t36 + _t40*_t9;
+  const double _t23 = my_piecewise5(_t10, _hc1[1]*_t20, _t11, -0.88911099999999998*_t12*_t21 - 1.9892598031469999*_t13*_t21 + 5.8051881779599999*_t14*_t21 - 4.4399902079849998*_t15*_t21 + 1.4071736488740001*_t16*_t21 - 0.16230090325400001*_t17*_t21 - 0.66700000000000004*_t21, _hc2[1]*_t22);
+  const double _t24 = _hc3[0]*_t9;
+  const double _t29 = _hc0[1]*_t28;
+  const double _t30 = _hc0[1]*_t28 - _t18*_t29;
 #endif
 
-  const double f = _hc4[0]*_t19;
+  const double f = _hc3[0]*_t19;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dt = _t27*_t28;
+  const double df_da = _t23*_t24;
+  out[1] = df_da;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_da2 = _t24*my_piecewise5(_t10, _hc1[2]*(_t20 * _t20), _t11, -3.9785196062939998*_t12*_t25 + 17.415564533880001*_t13*_t25 - 17.759960831939999*_t14*_t25 + 7.0358682443700005*_t15*_t25 - 0.97380541952400002*_t16*_t25 - 0.88911099999999998*_t25, _hc2[2]*(_t22 * _t22));
+  out[2] = d2f_da2;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dx = _hc3[0]*_t30 + _hc3[1]*_t19;
+  out[3] = df_dx;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_dx_da = -_hc3[0]*_t23*_t29 + _hc3[1]*_t23*_t9;
+  out[4] = d2f_dx_da;
+  const double d2f_dx2 = _hc3[0]*(-_hc0[1]*_t18*_t32 + _hc0[1]*_t32 - _hc0[2]*_t18*_t31 + _hc0[2]*_t31) + 0.2e1*_hc3[1]*_t30 + _hc3[2]*_t19;
+  out[5] = d2f_dx2;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void r2scan_f(const xc_func_type *p, double x, double u, double t, double *out) {
+  const mgga_x_r2scan_params *params = (const mgga_x_r2scan_params *)(p->params);
+
+  double _hc0[10];
+  mgga_alpha_reg(p, x, t, params->eta, _hc0);
+  double _hc1[6];
+  r2scan_f_a(p, x, _hc0[0], _hc1);
+#ifndef XC_DONT_COMPILE_FXC
+  const double _t1 = _hc0[6]*_hc1[2];
+#endif
+
+  const double f = _hc1[0];
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dt = _hc0[3]*_hc1[1];
   out[1] = df_dt;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dt2 = _t28*my_piecewise5(_t10, _hc2[2]*(_t20 * _t20), _t11, 17.415564533880001*_t13*_t29 + 7.0358682443700005*_t15*_t29 - _t29*_t30 - _t29*_t31 - _t29*_t32 - 0.88911099999999998*_t29, _hc3[2]*(_t26 * _t26));
+  const double d2f_dt2 = ((_hc0[3]) * (_hc0[3]))*_hc1[2];
   out[2] = d2f_dt2;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
@@ -322,15 +334,15 @@ GPU_DEVICE_FUNCTION static inline void r2scan_f(const xc_func_type *p, double x,
   out[5] = d2f_du2;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = _hc4[0]*_t41 + _hc4[1]*_t19;
+  const double df_dx = _hc0[6]*_hc1[1] + _hc1[3];
   out[6] = df_dx;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx_dt = _hc4[0]*(-_t27*_t36 + _t9*my_piecewise5(_t10, _hc2[1]*my_piecewise3(_t7, 0, _hc1[8]) + _hc2[2]*_t20*_t37, _t11, 17.415564533880001*_t13*_t21*_t38 + 5.8051881779599999*_t14*_t42 + 7.0358682443700005*_t15*_t21*_t38 + 1.4071736488740001*_t16*_t42 - _t22*_t42 - _t23*_t42 - _t24*_t42 - _t25*_t42 - _t30*_t43 - _t31*_t43 - _t32*_t43 - 0.66700000000000004*_t42 - 0.88911099999999998*_t43, _hc3[1]*my_piecewise3(_t8, _hc1[8], 0) + _hc3[2]*_t26*_t39)) + _hc4[1]*_t27*_t9;
+  const double d2f_dx_dt = _hc0[3]*_hc1[4] + _hc0[3]*_t1 + _hc0[8]*_hc1[1];
   out[7] = d2f_dx_dt;
   const double d2f_dx_du = 0;
   out[8] = d2f_dx_du;
-  const double d2f_dx2 = _hc4[0]*(-_hc0[1]*_t18*_t45 + _hc0[1]*_t45 - _hc0[2]*_t18*_t44 + _hc0[2]*_t44 - 0.2e1*_t36*_t40 + _t9*my_piecewise5(_t10, _hc2[1]*my_piecewise3(_t7, 0, _hc1[9]) + _hc2[2]*(_t37 * _t37), _t11, 17.415564533880001*_t13*_t47 + 5.8051881779599999*_t14*_t46 + 7.0358682443700005*_t15*_t47 + 1.4071736488740001*_t16*_t46 - _t22*_t46 - _t23*_t46 - _t24*_t46 - _t25*_t46 - _t30*_t47 - _t31*_t47 - _t32*_t47 - 0.66700000000000004*_t46 - 0.88911099999999998*_t47, _hc3[1]*my_piecewise3(_t8, _hc1[9], 0) + _hc3[2]*(_t39 * _t39))) + 0.2e1*_hc4[1]*_t41 + _hc4[2]*_t19;
+  const double d2f_dx2 = _hc0[6]*_hc1[4] + _hc0[6]*(_hc1[4] + _t1) + _hc0[9]*_hc1[1] + _hc1[5];
   out[9] = d2f_dx2;
 #endif
 }

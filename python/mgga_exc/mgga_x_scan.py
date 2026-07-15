@@ -87,12 +87,23 @@ def scan_gx(x):
 
 scan_h0x = Float('1.174')
 
+# The enhancement factor as a function of the iso-orbital indicator alpha.
+
+# Taking alpha as the argument (rather than tau) lets a deorbitalized variant
+
+# supply an alpha that its kinetic-energy functional yields directly, without
+
+# the round trip through tau and the cancellation against tau_W that it
+
+# entails.  scan_f recovers the orbital-dependent form.
+
+@helper
+def scan_f_a(x, a):
+    return (scan_h1x(scan_y(x, a))*(Integer(1) - scan_f_alpha(a)) + scan_h0x*scan_f_alpha(a))*scan_gx(x)
+
 @helper
 def scan_f(x, u, t):
-    return (
-        (scan_h1x(scan_y(x, mgga_alpha(x, t)))*(Integer(1) - scan_f_alpha(mgga_alpha(x, t)))
-        + scan_h0x*scan_f_alpha(mgga_alpha(x, t)))*scan_gx(x)
-    )
+    return scan_f_a(x, mgga_alpha(x, t))
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return mgga_exchange(scan_f, rs, z, xs0, xs1, u0, u1, t0, t1)

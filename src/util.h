@@ -380,7 +380,9 @@ void internal_counters_set_lda (int nspin, xc_dimensions *dim);
 void internal_counters_set_gga (int nspin, xc_dimensions *dim);
 void internal_counters_set_mgga(int nspin, xc_dimensions *dim);
 
-/* Functionals that are defined as deorbitalized */
+
+/* Allocation of the output variables, and single-functional evaluation
+   (shared by the mix machinery and xc-sanity; defined in mix_func.c) */
 void xc_mgga_vars_allocate_all_flags
   (int family, size_t np, const xc_dimensions *dim,
    int do_zk, int do_vrho, int do_v2rho2, int do_v3rho3, int do_v4rho4,
@@ -391,9 +393,6 @@ void xc_mgga_evaluate_functional
   (const xc_func_type *func, size_t np,
    const double *rho, const double *sigma, const double *lapl, const double *tau,
    double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *, ));
-void xc_deorbitalize_init
-  (xc_func_type *p, int mgga_id, int ked_id);
-extern xc_mgga_funcs_variants xc_deorbitalize_func;
 
 /* Functionals that are defined as mixtures of others */
 void xc_mix_init(xc_func_type *p, int n_funcs, const int *funcs_id, const double *mix_coef);

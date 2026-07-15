@@ -39,7 +39,8 @@ mgga_order_4 = \
   mgga_c_tpss.mpl         mgga_x_mbrxh_bg.mpl       mgga_xc_cc06.mpl \
   mgga_c_tpssloc.mpl      mgga_x_mcml.mpl           mgga_xc_lp90.mpl \
   mgga_c_vsxc.mpl         mgga_x_mggac.mpl          mgga_xc_zlp.mpl \
-  mgga_x_sregtm_v1.mpl    mgga_x_sregtm_v2.mpl      mgga_x_sregtm_v3.mpl
+  mgga_x_sregtm_v1.mpl    mgga_x_sregtm_v2.mpl      mgga_x_sregtm_v3.mpl \
+  mgga_c_r2scanl.mpl  mgga_c_scanl.mpl  mgga_x_r2scanl.mpl  mgga_x_scanl.mpl
 
 mgga_order_3 = \
   mgga_c_b94.mpl

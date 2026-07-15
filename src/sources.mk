@@ -1,6 +1,5 @@
 libxc_la_FUNC_SOURCES = \
 	bessel.c \
-	deorbitalize_func.c \
 	expint_e1.c \
 	faddeeva.c \
 	func_info.c \

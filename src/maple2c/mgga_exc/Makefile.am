@@ -30,4 +30,5 @@ mgga_c_m08.c          mgga_x_br89_explicit.c  mgga_x_msb86bl.c   mgga_xc_b97mv.c
 mgga_c_mscan.c        mgga_x_edmgga.c         mgga_x_mscan.c     mgga_xc_b98.c \
 mgga_c_pkzb.c         mgga_x_eel.c            mgga_x_mspbel.c    mgga_xc_cc06.c \
 mgga_c_r2scan.c       mgga_x_ft98.c           mgga_x_msrpbel.c   mgga_xc_lp90.c \
-mgga_c_revscan.c      mgga_x_gdme.c           mgga_x_mvs.c       mgga_xc_zlp.c
+mgga_c_revscan.c      mgga_x_gdme.c           mgga_x_mvs.c       mgga_xc_zlp.c \
+mgga_c_r2scanl.c      mgga_c_scanl.c          mgga_x_r2scanl.c   mgga_x_scanl.c

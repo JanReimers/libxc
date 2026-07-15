@@ -83,10 +83,16 @@ r2scan_ec1 := (rs, z, s, t) -> f_pw(rs, z) + fH(rs, z, s, t):
 (* Equation (S35)-(S41) are same as SCAN *)
 r2scan_ec0 := (rs, z, s) -> scan_e0(rs, z, s):
 
-(* and the functional itself *)
-r2scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
-  r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)) + r2scan_f_alpha(mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta), rscan_fc)*(
+(* and the functional itself.  r2scan_c_f_a takes the iso-orbital indicator, so
+   that a deorbitalized variant can pass the alpha its kinetic energy functional
+   yields directly; see mgga_c_r2scanl.mpl.  Named to avoid colliding with the
+   exchange kernel's r2scan_f_a. *)
+r2scan_c_f_a := (rs, z, xt, a) ->
+  r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt)) + r2scan_f_alpha(a, rscan_fc)*(
     + r2scan_ec0(rs, z, gga_s_total(xt)) - r2scan_ec1(rs, z, gga_s_total(xt), tt(rs, z, xt))):
+
+r2scan_f := (rs, z, xt, xs0, xs1, ts0, ts1) ->
+  r2scan_c_f_a(rs, z, xt, mgga_alpha_total_reg(z, xt, ts0, ts1, params_a_eta)):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->
   r2scan_f(rs, z, xt, xs0, xs1, ts0, ts1):

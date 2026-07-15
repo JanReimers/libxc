@@ -1065,6 +1065,28 @@
     "fock_quadrature_convergence": "normal",
     "fock_quadrature_convergence_n0": 50
   },
+  "lda_c_rpaf": {
+    "number": 353,
+    "file": "lda_c_rpaf.c",
+    "codename": "lda_c_rpaf",
+    "kind": "XC_CORRELATION",
+    "description": "Random Phase Approximation based Functional (RPAF)",
+    "family": "XC_FAMILY_LDA",
+    "references": [
+      "Benites2024_195151, NULL, NULL, NULL, NULL"
+    ],
+    "dimensionality": 3,
+    "other_flags": [],
+    "min_dens": 1e-32,
+    "ext_params": [
+      "0, NULL, NULL, NULL, NULL"
+    ],
+    "f_init": "NULL",
+    "f_end": " NULL",
+    "f_lda": "&work_lda",
+    "f_gga": " NULL",
+    "f_mgga": " NULL"
+  },
   "lda_x_1d_soft": {
     "number": 21,
     "file": "lda_x_1d_soft.c",
@@ -12051,13 +12073,13 @@
     "other_flags": [],
     "min_dens": 1e-15,
     "ext_params": [
-      "N_PAR, names, desc, par_r2scanl, r2scanl_set_ext_params"
+      "N_PAR, names, desc, par_r2scanl, set_ext_params_cpy"
     ],
     "f_init": "mgga_c_r2scanl_init",
     "f_end": " NULL",
     "f_lda": "NULL",
     "f_gga": " NULL",
-    "f_mgga": " &xc_deorbitalize_func",
+    "f_mgga": " &work_mgga",
     "quadrature_convergence": "medium",
     "quadrature_convergence_n0": 200,
     "fock_quadrature_convergence": "hard",
@@ -12311,13 +12333,13 @@
     "other_flags": [],
     "min_dens": 1e-15,
     "ext_params": [
-      "N_PAR, names, desc, par_r2scanl, r2scanl_set_ext_params"
+      "N_PAR, names, desc, par_r2scanl, set_ext_params_cpy"
     ],
     "f_init": "mgga_x_r2scanl_init",
     "f_end": " NULL",
     "f_lda": "NULL",
     "f_gga": " NULL",
-    "f_mgga": " &xc_deorbitalize_func",
+    "f_mgga": " &work_mgga",
     "quadrature_convergence": "hard",
     "quadrature_convergence_n0": 400,
     "fock_quadrature_convergence": "hard",
@@ -14365,13 +14387,13 @@
     "other_flags": [],
     "min_dens": 1e-15,
     "ext_params": [
-      "N_PAR_SCANL, names, desc, par_scanl, scanl_set_ext_params"
+      "N_PAR_SCANL, names, desc, par_scanl, set_ext_params_cpy"
     ],
     "f_init": "mgga_c_scanl_init",
     "f_end": " NULL",
     "f_lda": "NULL",
     "f_gga": " NULL",
-    "f_mgga": " &xc_deorbitalize_func",
+    "f_mgga": " &work_mgga",
     "quadrature_convergence": "hard",
     "quadrature_convergence_n0": 800,
     "fock_quadrature_convergence": "pathological",
@@ -15119,13 +15141,13 @@
     "other_flags": [],
     "min_dens": 1e-15,
     "ext_params": [
-      "N_PAR, names, desc, par_scanl, set_ext_params"
+      "N_PAR, names, desc, par_scanl, set_ext_params_cpy"
     ],
     "f_init": "mgga_x_scanl_init",
     "f_end": " NULL",
     "f_lda": "NULL",
     "f_gga": " NULL",
-    "f_mgga": " &xc_deorbitalize_func",
+    "f_mgga": " &work_mgga",
     "quadrature_convergence": "hard",
     "quadrature_convergence_n0": 800,
     "fock_quadrature_convergence": "pathological",
@@ -15145,13 +15167,13 @@
     "other_flags": [],
     "min_dens": 1e-15,
     "ext_params": [
-      "N_PAR, names, desc, par_revscanl, set_ext_params"
+      "N_PAR, names, desc, par_revscanl, set_ext_params_cpy"
     ],
     "f_init": "mgga_x_scanl_init",
     "f_end": " NULL",
     "f_lda": "NULL",
     "f_gga": " NULL",
-    "f_mgga": " &xc_deorbitalize_func",
+    "f_mgga": " &work_mgga",
     "quadrature_convergence": "hard",
     "quadrature_convergence_n0": 800,
     "fock_quadrature_convergence": "pathological",

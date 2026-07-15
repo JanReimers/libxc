@@ -96,7 +96,7 @@ const char *xc_version_string(void);
 /* Expansion lists of every per-order derivative output (excluding zk) for
    each family, in canonical order.  They exist only to spell out the
    parameter lists of the legacy flat evaluators (xc_lda/xc_gga/xc_mgga,
-   declared below) and the composite mix/deorbitalize plumbing.  New code
+   declared below) and the composite mix plumbing.  New code
    should use the struct interface (xc_*_new) or the convenience entry
    points instead; these macros can go once those last users are migrated. */
 
@@ -430,7 +430,7 @@ void xc_mgga_new(const xc_func_type *func, int order, size_t np,
  * Every derivative output is a separate pointer argument, spelled out by
  * the *_OUT_PARAMS_NO_EXC macros, so xc_mgga() has 70+ parameters.  These
  * are kept for backward compatibility (and are still used internally by
- * the composite mix/deorbitalize evaluators); new code should prefer
+ * the composite mix evaluators); new code should prefer
  *   - the per-order convenience entry points -- xc_lda_exc, xc_gga_exc_vxc,
  *     xc_mgga_exc_vxc_fxc, ... -- which take only the outputs requested; or
  *   - the struct interface xc_{lda,gga,mgga}_new(p, order, np, ..., &out)

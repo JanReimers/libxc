@@ -391,6 +391,42 @@ xc_reduced_floor := XC_EPSILON^(2/3):
    different functionals need different guards. *)
 mgga_alpha     := (x, t)      -> (t - x^2/8)/K_FACTOR_C:
 mgga_alpha_reg := (x, t, eta) -> (t - x^2/8)/(K_FACTOR_C + eta*x^2/8):
+
+(* Deorbitalized counterparts.  A kinetic energy functional written as an
+   enhancement over the von Weizsaecker limit, tau_ked = tau_W + tau_unif*a,
+   yields the iso-orbital indicator directly as `a`: since K_FACTOR_C*f_W(x) is
+   identically x^2/8, the tau_W that mgga_alpha subtracts is exactly the one the
+   KED added, and the two cancel analytically.  Passing `a` therefore avoids
+   forming tau and subtracting tau_W back off it -- a cancellation that costs
+   ~log10(tau/alpha) digits and grows without bound in the density tail, where
+   tau converges onto tau_W.  mgga_alpha_deorb is the identity, and exists so
+   that the substitution is stated rather than implied. *)
+mgga_alpha_deorb     := (a)         -> a:
+mgga_alpha_deorb_reg := (x, a, eta) -> K_FACTOR_C*a/(K_FACTOR_C + eta*x^2/8):
+
+(* The correlation counterpart.  mgga_alpha_total measures the *total* tau
+   against the von Weizsaecker term of the *total* density, so substituting a
+   per-spin KED leaves a residue: t_total is linear in its last two arguments,
+   and K_FACTOR_C*f_W(xs) = xs^2/8, hence
+
+     t_total(z, ts0, ts1) - xt^2/8
+        = [t_total(z, xs0^2, xs1^2) - xt^2]/8 + K_FACTOR_C*t_total(z, a0, a1).
+
+   The first bracket is sum_s |grad rho_s|^2/rho_s - |grad rho|^2/rho, which is
+   |rho_1*grad rho_0 - rho_0*grad rho_1|^2/(rho_0*rho_1*rho) >= 0 and vanishes
+   identically when the spin densities are proportional (in particular for a
+   spin-unrestricted density, where it collapses symbolically).  The dominant
+   tau-against-tau_W cancellation is gone; what remains is a difference of two
+   von Weizsaecker terms, which is genuinely small rather than a large-minus-
+   large. *)
+mgga_alpha_total_deorb := (z, xt, xs0, xs1, a0, a1) ->
+  ((t_total(z, xs0^2, xs1^2) - xt^2)/8 + K_FACTOR_C*t_total(z, a0, a1))
+  /(K_FACTOR_C*t_total(z, 1, 1)):
+
+(* ... and with the regularized denominator (the r2SCAN family). *)
+mgga_alpha_total_deorb_reg := (z, xt, xs0, xs1, a0, a1, eta) ->
+  ((t_total(z, xs0^2, xs1^2) - xt^2)/8 + K_FACTOR_C*t_total(z, a0, a1))
+  /(K_FACTOR_C*t_total(z, 1, 1) + eta*xt^2/8):
 (* nonnegativity-safeguarded form (LAK/TASK family): (t/K)*(1 - x^2/(8t))
    = mgga_alpha, but with the Fermi-hole-curvature factor floored so alpha
    stays positive when x^2/8 > t.  (Floor is the precision-relative

@@ -49,7 +49,15 @@ scan_a1 := 4.9479:
 scan_gx := x -> -xc_expm1(-scan_a1/sqrt(gga_s(x))):
 
 scan_h0x := 1.174:
-scan_f   := (x, u, t) -> (scan_h1x(scan_y(x, mgga_alpha(x, t)))*(1 - scan_f_alpha(mgga_alpha(x, t)))
-  + scan_h0x*scan_f_alpha(mgga_alpha(x, t)))*scan_gx(x):
+
+(* The enhancement factor as a function of the iso-orbital indicator alpha.
+   Taking alpha as the argument (rather than tau) lets a deorbitalized variant
+   supply an alpha that its kinetic-energy functional yields directly, without
+   the round trip through tau and the cancellation against tau_W that it
+   entails.  scan_f recovers the orbital-dependent form. *)
+scan_f_a := (x, a) ->
+  (scan_h1x(scan_y(x, a))*(1 - scan_f_alpha(a)) + scan_h0x*scan_f_alpha(a))*scan_gx(x):
+
+scan_f   := (x, u, t) -> scan_f_a(x, mgga_alpha(x, t)):
 
 f := (rs, z, xt, xs0, xs1, u0, u1, t0, t1) -> mgga_exchange(scan_f, rs, z, xs0, xs1, u0, u1, t0, t1):

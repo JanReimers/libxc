@@ -70,14 +70,26 @@ def scan_e0(rs, z, s):
 
 # parameters of f_alpha are baked above, before the $include's
 
+# As a function of the iso-orbital indicator, so that a deorbitalized variant
+
+# can supply the alpha its kinetic energy functional yields directly; see
+
+# mgga_c_scanl.mpl.  Named scan_c_f_a to avoid colliding with the exchange
+
+# kernel's scan_f_a, which arrives with the $include above.
+
 @helper
-def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
+def scan_c_f_a(rs, z, xt, xs0, xs1, a):
     return (
-        f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(mgga_alpha_total(z, xt, ts0, ts1))*(
+        f_pbe(rs, z, xt, xs0, xs1) + scan_f_alpha(a)*(
         + scan_e0(rs, z, gga_s_total(xt))
         - f_pbe(rs, z, xt, xs0, xs1)
         )
     )
+
+@helper
+def scan_f(rs, z, xt, xs0, xs1, ts0, ts1):
+    return scan_c_f_a(rs, z, xt, xs0, xs1, mgga_alpha_total(z, xt, ts0, ts1))
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
     return scan_f(rs, z, xt, xs0, xs1, ts0, ts1)
