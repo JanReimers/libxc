@@ -1,5 +1,6 @@
 program lxctest
   use xc_f03_lib_m
+  use iso_c_binding, only : c_size_t
 
   implicit none
 
@@ -18,9 +19,9 @@ program lxctest
 
   select case (xc_f03_func_info_get_family(xc_info))
   case(XC_FAMILY_LDA)
-    call xc_f03_lda_exc(xc_func, 5_8, rho(1), exc(1))
+    call xc_f03_lda_exc(xc_func, 5_c_size_t, rho(1), exc(1))
   case(XC_FAMILY_GGA, XC_FAMILY_HYB_GGA)
-    call xc_f03_gga_exc(xc_func, 5_8, rho(1), sigma(1), exc(1))
+    call xc_f03_gga_exc(xc_func, 5_c_size_t, rho(1), sigma(1), exc(1))
   end select
 
   do i = 1, 5
