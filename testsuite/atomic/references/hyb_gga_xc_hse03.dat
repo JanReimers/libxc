@@ -3,15 +3,15 @@
 # probe atoms (3D): Lehtola & Marques, J. Chem. Phys. 157, 174114 (2022)
 # convergence: pathological (never converges)
 # system  spin         npts  converged  E_xc
-LI     unpolarized    400         1 -1.4354849590e+00
-LI     polarized      100         1 -1.4432041274e+00
-N      unpolarized   1600         1 -5.1921211743e+00
-N      polarized      800         1 -5.2753587324e+00
-NE     unpolarized   3200         0 -9.6738765651e+00
-NE     polarized     3200         0 -9.6738765651e+00
-NA     unpolarized   3200         0 -1.1123327967e+01
-NA     polarized     3200         0 -1.1129077202e+01
-P      unpolarized   3200         0 -1.7757370554e+01
-P      polarized     3200         0 -1.7805775274e+01
-AR     unpolarized   1600         1 -2.3690365440e+01
-AR     polarized     1600         1 -2.3690365440e+01
+LI     unpolarized    400         1 -1.4354920617e+00
+LI     polarized      200         1 -1.4432119859e+00
+N      unpolarized   1600         1 -5.1921573575e+00
+N      polarized      800         1 -5.2753965844e+00
+NE     unpolarized   3200         0 -9.6739511301e+00
+NE     polarized     3200         0 -9.6739511301e+00
+NA     unpolarized   3200         0 -1.1123416565e+01
+NA     polarized     3200         0 -1.1129165084e+01
+P      unpolarized   3200         0 -1.7757513441e+01
+P      polarized      400         1 -1.7805914858e+01
+AR     unpolarized   1600         1 -2.3690554795e+01
+AR     polarized     1600         1 -2.3690554795e+01
