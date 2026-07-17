@@ -97,6 +97,14 @@ def _translate_maple_if(s):
   if else_expr is not None:
     result = _translate_expr(else_expr)
   else:
+    # Promoting the last elif branch to the unconditional else CHANGES the
+    # semantics for inputs matching no condition (Maple would leave the
+    # expression unevaluated; the translation returns the last branch's
+    # value). Sound only when the author knows every call site hits some
+    # branch -- so say it out loud.
+    _EXTRA_WARNINGS.append(
+        "if-chain without else: last branch promoted to unconditional "
+        "else (wrong for inputs matching no condition)")
     result = branches.pop()[1]      # last elif supplies the else value
   for cond, expr in reversed(branches):
     result = "my_piecewise3({}, {}, {})".format(cond, expr, result)
@@ -141,6 +149,10 @@ def _translate_iterators(expr):
 
 # expansion / substitution dummy variables seen in the file being
 # translated; emitted as module-level Symbols by translate().
+# Warnings raised by translation helpers that have no return channel for
+# them (e.g. the if-expression translator); drained by translate().
+_EXTRA_WARNINGS = []
+
 _SERIES_DUMMIES = set()
 
 # Helpers libxc_codegen.py provides natively, so they are not translated from
@@ -522,6 +534,14 @@ def _wrap_lists(expr):
 
 def _translate_expr(expr):
   """Translate a Maple expression fragment to Python / SymPy syntax."""
+  if '"' in expr:
+    # Every rewrite below applies INSIDE string literals too ("for Pi in x^2"
+    # would become "for_ pi in x**2"). Nothing in the corpus carries strings
+    # through here (printf scaffolding is dropped by the proc translator), so
+    # rather than grow a string-aware tokenizer, flag it loudly.
+    _EXTRA_WARNINGS.append(
+        "expression contains a string literal; translation rewrites apply "
+        "inside it and may mangle its content: " + expr[:60])
   expr = re.sub(r'\(\*.*?\*\)', ' ', expr, flags=re.S)  # drop inline comments
   # rename Maple identifiers that collide with Python keywords (e.g. a
   # variable named `lambda`). The boolean-operator keywords are spelled
@@ -658,6 +678,14 @@ def _translate_diff_rule(buf):
     return "# TODO(mpl2py): " + text[:70], ["diff rule shape: " + fname]
   argindex = fargs.index(dm.group(1)) + 1
   partial = _translate_expr(body[:dm.start()] + "1" + body[dm.end():])
+  # Only the FIRST diff(arg, dvar) factor becomes the partial: a rule whose
+  # body carries several (the diff/my_piecewise3 shape) would get a partial
+  # for one argument and a dangling diff() for the rest -- silently wrong
+  # derivatives. Refuse rather than mistranslate.
+  if re.search(r'\bdiff\(', partial):
+    return ("# TODO(mpl2py): " + text[:70],
+            ["diff rule has multiple diff() factors (only the first would be "
+             "translated, the rest silently wrong): " + fname])
 
   # The SymPy class keeps the Maple name; any `replace:` header is a
   # post-process on the generated C, applied by the engine -- it may
@@ -739,7 +767,35 @@ def _topo_sort_defs(defs):
   constant defined after one that uses it (lda_c_pw_erf's bc := d - ...)
   would raise. A stable topological sort keeps source order except where
   a forward reference forces a move; a dependency cycle is left in
-  source order (the @helper inline fallback copes)."""
+  source order (the @helper inline fallback copes).
+
+  include()/define()/undef() chunks are ordering BARRIERS: an include is a
+  textual paste that captures whatever the includer assigned ABOVE the paste
+  point (the params-before-include override pattern, e.g. gga_c_zpbeint),
+  and such chunks bind no name, so nothing would otherwise stop the sort
+  from floating a definition past one. Sort each inter-barrier segment
+  independently; a forward reference across a barrier is left in place --
+  the compile check reports it loudly instead of it being silently moved
+  to where it captures the wrong binding."""
+  barrier = re.compile(r"^\s*(include|define|undef)\(", re.M)
+  segments, cur = [], []
+  for ch in defs:
+    if _def_name(ch) is None and barrier.search(ch):
+      segments.append(cur)
+      segments.append([ch])
+      cur = []
+    else:
+      cur.append(ch)
+  segments.append(cur)
+  if len(segments) > 1:
+    out = []
+    for seg in segments:
+      out.extend(_topo_sort_segment(seg))
+    return out
+  return _topo_sort_segment(defs)
+
+
+def _topo_sort_segment(defs):
   names = {}
   for idx, ch in enumerate(defs):
     nm = _def_name(ch)
@@ -772,6 +828,7 @@ def translate(mpl_text):
 
   Returns (py_text, warnings)."""
   warnings = []
+  _EXTRA_WARNINGS.clear()
   _SERIES_DUMMIES.clear()
   _ORTHOPOLY[0] = False
   _REPLACE.clear()
@@ -1179,6 +1236,7 @@ def translate(mpl_text):
     warnings.append("generated code does not compile (line {}): {}".format(
         e.lineno, e.msg))
 
+  warnings.extend(_EXTRA_WARNINGS)
   return py_text, warnings
 
 

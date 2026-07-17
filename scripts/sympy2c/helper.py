@@ -24,6 +24,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sympy2c import LibxcCPrinter  # noqa: E402
 
 
+# Applied to every helper body before the derivative table is built (set by
+# libxc_codegen to its source-level numerical-stability cleaner). It must run
+# HERE, not after construction: __init__ eagerly differentiates the body into
+# _derivs, and emission reads _derivs -- so a later rebind of .expr leaves the
+# cached raw-body derivatives in place, silently bypassing the stability
+# rewrites inside every emitted helper.
+SOURCE_CLEAN = None
+
+
 class Helper:
     """A Maple-level definition that gets emitted as inline C functions.
 
@@ -31,6 +40,8 @@ class Helper:
     """
 
     def __init__(self, name, args, expr, max_order=4):
+        if SOURCE_CLEAN is not None:
+            expr = SOURCE_CLEAN(expr)
         self.name = name
         self.args = list(args)
         self.expr = expr

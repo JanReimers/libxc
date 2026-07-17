@@ -539,6 +539,10 @@ xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,
 {
   traceRangePush(__func__);
 
+/* mix_func.c already defines safe_free above; this file-local variant (with a
+   do/while guard) is what the relocated xc_mgga_vars_free_all_flags body uses.
+   Undef first so the redefinition does not warn; #undef'd again at the end. */
+#undef safe_free
 #define safe_free(pt, flags) do { if(pt != NULL) libxc_free_flags(pt, flags); } while (0)
   /* deallocate internal buffers */
   safe_free(zk, flags);

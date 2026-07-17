@@ -876,8 +876,20 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
                            for vi in idxs):
                         point_vals.append(0.0)
                         continue
+                    # Evaluate and convert under separate handlers: fn() can
+                    # itself raise TypeError (an mpc reaching a relational in a
+                    # lambdified Piecewise condition has no ordering), and a
+                    # single handler around both used to fall through to the
+                    # mpc-conversion path with `v` still bound to the PREVIOUS
+                    # component's value -- appending the wrong number
+                    # identically at every precision, invisible to convergence
+                    # certification.
                     try:
                         v = fn(*args)
+                    except (TypeError, ValueError, ZeroDivisionError):
+                        point_vals.append(float("nan"))
+                        continue
+                    try:
                         point_vals.append(float(v))
                     except TypeError:
                         # polylog/Ei/erfcx return an mpc even for real arguments

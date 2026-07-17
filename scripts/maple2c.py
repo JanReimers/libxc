@@ -18,8 +18,13 @@ def maple2c_init():
                        help='Name of the functional', required = True)
   mparser.add_argument('--maxorder', type = int, default = 3,
                        help='Maximum order of the derivatives')
-  mparser.add_argument('--simplify', type = str, default = False,
-                       help='Should we add a final simplification command?')
+  # BooleanOptionalAction: with type=str any value was truthy, so the natural
+  # `--simplify false` / `--simplify no` silently turned ON simplify(...,
+  # symbolic) -- which destroys the cancellation-free FP-stable forms.
+  mparser.add_argument('--simplify', default = False,
+                       action = BooleanOptionalAction,
+                       help='Add a final simplification command? (destroys '
+                            'cancellation-free forms; off by default)')
   # Exchange and kinetic-energy functionals obey exact spin scaling, so
   # each spin channel can be evaluated as an independent function of its
   # own same-spin density. Doing so avoids reconstructing the spin

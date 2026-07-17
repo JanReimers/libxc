@@ -18,11 +18,11 @@ Mirrors the pieces of scripts/maple2c.py that we need for an LDA prototype:
 
 from __future__ import annotations
 
+import re
 from itertools import product
 
 import sympy as sp
 from sympy.printing.c import C99CodePrinter
-import _cse_fast  # vendored cse: memoised node-count -> identical output, faster
 
 
 # ---------------------------------------------------------------------------
@@ -111,81 +111,6 @@ def _is_small_threshold(s):
             and "threshold" in getattr(s, "name", ""))
 
 
-def opz_pow_n(z, n):
-    """opz_pow_n(z, n) := pw3(1+z <= zeta_threshold, zeta_threshold^n, (1+z)^n).
-
-    This matches maple/util.mpl line 86. We expand inline (Maple does too)
-    so derivatives propagate via my_piecewise3's derivative rule.
-    """
-    return my_piecewise3(
-        sp.Le(1 + z, zeta_threshold),
-        zeta_threshold ** n,
-        (1 + z) ** n,
-    )
-
-
-# Symbolic stand-ins for libxc's compile-time constants. We keep them
-# symbolic during CSE so the printer can emit M_CBRT3 / M_CBRTPI macros
-# instead of decimal expansions.
-_M_CBRT3 = sp.Symbol("M_CBRT3", positive=True)
-_M_CBRTPI = sp.Symbol("M_CBRTPI", positive=True)
-# X_FACTOR_C = 3/8 * (3/pi)^(1/3) * 4^(2/3); for codegen we keep the
-# symbolic factored form so the printer can emit it as M_CBRT3/M_CBRTPI etc.
-# Concretely: X_FACTOR_C = (3/8) * 4^(2/3) * M_CBRT3 / M_CBRTPI
-X_FACTOR_C_sym = sp.Rational(3, 8) * sp.Integer(4) ** sp.Rational(2, 3) * _M_CBRT3 / _M_CBRTPI
-
-
-def lda_x_spin(rs, z):
-    """3D Slater per-spin exchange energy density, matching maple util.mpl.
-
-    lda_x_spin(rs, z) = -X_FACTOR_C * opz_pow_n(z, 4/3) * 2^(-4/3) * RS_FACTOR / rs
-    with RS_FACTOR = (3/(4*pi))^(1/3) for 3D.
-    """
-    RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
-    return (
-        -X_FACTOR_C_sym
-        * opz_pow_n(z, sp.Rational(4, 3))
-        * sp.Integer(2) ** sp.Rational(-4, 3)
-        * RS_FACTOR
-        / rs
-    )
-
-
-def n_spin(rs, z):
-    """n_spin(rs, z) = (1+z)/2 * (RS_FACTOR/rs)^3 (3D)."""
-    RS_FACTOR = (sp.Rational(3, 4) / sp.pi) ** sp.Rational(1, 3)
-    return (1 + z) / 2 * (RS_FACTOR / rs) ** 3
-
-
-def screen_dens(rs, z):
-    return sp.Le(n_spin(rs, z), dens_threshold)
-
-
-def z_thr(z):
-    """Clamp zeta to [-1+zeta_threshold, 1-zeta_threshold] (maple z_thr)."""
-    return my_piecewise5(
-        sp.Le(1 + z, zeta_threshold), zeta_threshold - 1,
-        sp.Le(1 - z, zeta_threshold), 1 - zeta_threshold,
-        z,
-    )
-
-
-def gga_exchange(func, rs, z, xs0, xs1):
-    """Maple's gga_exchange: separable GGA exchange (func is f(xs) -> Fx)."""
-    return (
-        my_piecewise3(screen_dens(rs,  z), 0,
-                       lda_x_spin(rs, z_thr( z)) * func(xs0))
-      + my_piecewise3(screen_dens(rs, -z), 0,
-                       lda_x_spin(rs, z_thr(-z)) * func(xs1))
-    )
-
-
-# X2S = 1 / (2 (6 pi^2)^(1/3)); kept symbolic so the printer can emit
-# M_CBRT6 and M_CBRTPI factors.
-def X2S_sym():
-    return sp.Rational(1, 2) * (sp.Integer(6) * sp.pi ** 2) ** sp.Rational(-1, 3)
-
-
 # ---------------------------------------------------------------------------
 # C printing
 # ---------------------------------------------------------------------------
@@ -241,6 +166,26 @@ class LibxcCPrinter(C99CodePrinter):
                     return i == len(s) - 1
         return False
 
+    @staticmethod
+    def _is_atomic_call(s):
+        """True if s is exactly one function call NAME(...) whose opening
+        paren closes at the very end, so it binds tighter than any operator
+        and needs no wrapping. A PREFIX test is not enough: "POW_1_3(x) + y"
+        and "M_CBRT2 * x + y" start like atoms but are unenclosed sums --
+        squaring one of those without parens emits mathematically wrong C."""
+        m = re.match(r"[A-Za-z_][A-Za-z0-9_]*\(", s)
+        if not m or not s.endswith(")"):
+            return False
+        depth = 0
+        for i in range(m.end() - 1, len(s)):
+            if s[i] == "(":
+                depth += 1
+            elif s[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    return i == len(s) - 1
+        return False
+
     def _print_Pow(self, expr):
         base, exp = expr.base, expr.exp
         # Recognize special bases
@@ -275,8 +220,7 @@ class LibxcCPrinter(C99CodePrinter):
                              and inner.split("[", 1)[0] in
                              ("rho", "sigma", "lapl", "tau"))
             if (inner.isidentifier() or self._is_enclosed(inner)
-                    or inner.startswith("POW_1_3(")
-                    or inner.startswith("M_")
+                    or self._is_atomic_call(inner)
                     or atomic_access):
                 inner_paren = inner
             else:
@@ -302,7 +246,7 @@ class LibxcCPrinter(C99CodePrinter):
         if exp.is_Integer and 0 < int(exp) <= 4:
             inner = self._print(base)
             if not (inner.isidentifier() or self._is_enclosed(inner)
-                    or inner.startswith("POW_1_3(") or inner.startswith("M_")
+                    or self._is_atomic_call(inner)
                     or (inner.endswith("]") and inner.count("[") == 1
                         and " " not in inner and inner.split("[", 1)[0]
                         in ("rho", "sigma", "lapl", "tau"))):
@@ -311,7 +255,7 @@ class LibxcCPrinter(C99CodePrinter):
         if exp.is_Integer and -4 <= int(exp) < 0:
             inner = self._print(base)
             if not (inner.isidentifier() or self._is_enclosed(inner)
-                    or inner.startswith("POW_1_3(") or inner.startswith("M_")
+                    or self._is_atomic_call(inner)
                     or (inner.endswith("]") and inner.count("[") == 1
                         and " " not in inner and inner.split("[", 1)[0]
                         in ("rho", "sigma", "lapl", "tau"))):
@@ -456,23 +400,3 @@ def _simplify_conditions(expr, memo, cmemo):
     return out
 
 
-def cse_emit(named_exprs, printer=None, indent="  "):
-    """Run CSE on a list of (name, expr) pairs and return C source lines.
-
-    Returns (decls, body):
-      decls -> list of temp names used (t1, t2, ...)
-      body  -> list of source lines: temp assignments then "name = expr;"
-    """
-    printer = printer or LibxcCPrinter()
-    syms = sp.numbered_symbols(prefix="t", start=1)
-    exprs = [e for _, e in named_exprs]
-    repl, reduced = sp.cse(exprs, symbols=syms, optimizations="basic")
-
-    body = []
-    used = []
-    for sym, sub in repl:
-        body.append(f"{indent}{sym} = {printer.doprint(sub)};")
-        used.append(sym.name)
-    for (name, _), red in zip(named_exprs, reduced):
-        body.append(f"{indent}{name} = {printer.doprint(red)};")
-    return used, body

@@ -48,6 +48,7 @@ from sympy2c import (  # noqa: E402
     simplify_conditions,
     zeta_threshold,
 )
+import helper as helper_mod  # noqa: E402
 from helper import Helper, HelperCPrinter  # noqa: E402
 import _cse_fast  # vendored cse: memoised node-count -> identical output, faster
 
@@ -439,15 +440,23 @@ def u_total(z, us0, us1):
     return t_total(z, us0, us1)
 
 
-def t_vw(z, xt, us0, us1):
-    """von Weizsaecker term."""
-    return (xt**2 - u_total(z, us0, us1)) / 8
+def t_vw(z, xt2, us0, us1):
+    """von Weizsaecker term. Takes the SQUARED total reduced gradient xt2 = xt**2
+    (= sigma_total/rho_total**(8/3), rational in sigma), NOT xt: a functional
+    linear in the vW term (lp90, zlp, cs) then has v2sigma2 exactly zero and stays
+    cancellation-free. Passing xt would route the sigma chain rule through
+    d(sqrt(sigma)), whose 1/sigma terms cancel only in exact arithmetic and blow
+    up at a small gradient. Callers pass xt**2 across their opaque-helper
+    boundary."""
+    return (xt2 - u_total(z, us0, us1)) / 8
 
 
 # --- zeta-interpolation functions ---
-def f_zeta(z):
-    return ((opz_pow_n(z, _R3(4, 3)) + opz_pow_n(-z, _R3(4, 3)) - 2)
-            / (sp.Integer(2) ** _R3(4, 3) - 2))
+# f_zeta lives in the appendix as a @helper (next to one_minus_f_zeta): its
+# cancellation-free body is an exp(log1p) chain whose 4th-order derivatives
+# explode when inlined at every call site -- as an opaque helper it is
+# differentiated ONCE into four small slots. Module-level names resolve at
+# call time, so every user in this file and in the math modules finds it.
 
 
 def f_zeta_2d(z):
@@ -633,12 +642,15 @@ def gga_stoll_par(gga_func, rs, z, xs, spin):
 
 # --- curvature of the Fermi hole ---
 def Fermi_D(xs, ts):
-    return 1 - xs**2 / (8 * ts)
+    # Single-fraction form, mirroring util.mpl: cancellation-free at the
+    # iso-orbital limit xs^2/(8*ts) -> 1 where 1 - close-to-1 loses all
+    # significant digits.
+    return (8 * ts - xs**2) / (8 * ts)
 
 
 def Fermi_D_corrected(xs, ts):
     cnst = param("Fermi_D_cnst")
-    return (1 - xs**2 / (8 * ts)) * (1 - sp.exp(-4 * ts**2 / cnst**2))
+    return Fermi_D(xs, ts) * (-xc_expm1(-4 * ts**2 / cnst**2))
 
 
 # --- Becke R_F factors used in several correlation functionals ---
@@ -1485,6 +1497,14 @@ class _MapleList:
     def __len__(self):
         return len(self._data)
 
+    def __iter__(self):
+        # Without this guard Python's legacy iteration protocol would start
+        # at __getitem__(0) == _data[-1], silently yielding
+        # [last, first, second, ...]. Translated code indexes explicitly
+        # (Maple is 1-based); iteration is a bug, so fail loudly like _Param.
+        raise TypeError(
+            "_MapleList is 1-indexed and not iterable; index it explicitly")
+
 
 def maple_list(data):
     """Wrap a list literal so it is subscripted with Maple 1-based indices."""
@@ -1963,10 +1983,32 @@ def _helper_has_through_z_chain(helper):
     z = z_candidates[0]
     one_plus = 1 + z
     one_minus = 1 - z
-    for sub in sp.preorder_traversal(helper.expr):
-        if sub == one_plus or sub == one_minus:
+
+    # Scan VALUE subtrees only. A (1 +- z) inside a frozen piecewise
+    # condition (e.g. the zeta-threshold clamp `1 + z <= zeta_threshold`)
+    # is never differentiated and never receives the na/nb value rewrite
+    # this inlining exists for -- and the library helpers (opz_pow_n_4_3)
+    # have always evaluated exactly such conditions from z. Counting
+    # conditions made benefits() inline every caller of the f_zeta helper
+    # (whose value path hides the 1+z inside xc_log1p), ballooning the
+    # PW92-family kernels ~2x and their generation ~10x.
+    def scan(e):
+        if not isinstance(e, sp.Basic):
+            return False
+        if e == one_plus or e == one_minus:
             return True
-    return False
+        if isinstance(e, sp.Function) and type(e).__name__ in (
+                "my_piecewise3", "my_piecewise5"):
+            # value args only: skip args[0] (and args[2] for piecewise5)
+            args = e.args
+            vals = ([args[1], args[2]] if len(args) == 3
+                    else [args[1], args[3], args[4]])
+            return any(scan(a) for a in vals)
+        if e.is_Relational:
+            return False
+        return any(scan(a) for a in e.args)
+
+    return scan(helper.expr)
 
 
 def _helper_reaches_screen(helper, _seen=None):
@@ -2136,6 +2178,13 @@ def _numeric_clean_source(expr):
     return expr
 
 
+# Helper bodies are differentiated eagerly in Helper.__init__, so the cleaner
+# must run inside construction -- rebinding h.expr afterwards leaves the
+# cached raw-body derivatives in _derivs, and emission reads _derivs. The
+# hook (rather than an import) avoids a helper.py -> libxc_codegen cycle.
+helper_mod.SOURCE_CLEAN = _numeric_clean_source
+
+
 def _has_neg_base_pow(m):
     """True if the Mul carries a `(-base)**e` factor -- the artifact that
     differentiation creates and a powsimp combine repairs."""
@@ -2160,11 +2209,6 @@ def _numeric_clean_postdiff(expr):
     without it."""
     return expr.replace(lambda m: m.is_Mul and _has_neg_base_pow(m),
                         lambda m: sp.powsimp(m))
-
-
-# Back-compat alias for the (in-tree) call sites updated separately.
-def _numeric_clean(expr):
-    return _numeric_clean_postdiff(_numeric_clean_source(expr))
 
 
 def _emit_with_helpers(exprs, printer, kmap, return_records=False):
@@ -2290,6 +2334,11 @@ _SPECIALIZED_ORDER = []    # creation order (dependencies first), for emission
 def _reset_specialized():
     _SPECIALIZED.clear()
     _SPECIALIZED_ORDER.clear()
+    # _DEEP_USED_CACHE is keyed on id(helper); once the specialized helpers
+    # are dropped, a later in-process compile can allocate a new Helper at a
+    # recycled id and silently inherit the previous functional's used-formals
+    # set -- which _zero_out_dead_helper_calls turns into wrong derivatives.
+    _DEEP_USED_CACHE.clear()
 
 
 def _const_tag(v):
@@ -2511,64 +2560,6 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     out.append("}")
     out.append("")
     return "\n".join(_coalesce_guards(out))
-
-
-def _emit_outputs(outputs, printer, kmap):
-    """Common kernel tail: emit the CSE temporaries and helper calls, the
-    named derivative locals, and the unconditional writes into the out struct.
-    `outputs` is a list of (name, field, k, order, expr).
-
-    Each output is run through the post-differentiation stability pass
-    (powdenest, force=True). The source-level rewrites have already
-    been applied to f_expr / helper bodies upstream, so they're not
-    repeated here.
-
-    Outputs that are identically zero are dropped: with unconditional writes
-    they would dereference arrays the caller legitimately leaves NULL -- a
-    tau-only meta-GGA gets NULL lapl-derivative output arrays, and all of its
-    lapl derivatives are structurally zero -- and `+= 0.0` is a no-op for the
-    arrays that *are* allocated. This realises "all arrays the functional
-    needs" rather than every array the family's out struct defines."""
-    cleaned = [(n, f, k, o, _numeric_clean_postdiff(e))
-               for n, f, k, o, e in outputs]
-    outputs = [t for t in cleaned if t[4].is_zero is not True]
-    exprs = [t[4] for t in outputs]
-    decl, strs = _emit_with_helpers(exprs, printer, kmap)
-    lines = list(decl)
-    lines.append("")
-    for (name, _, _, _, _), s in zip(outputs, strs):
-        lines.append(f"  const double {name} = {s};")
-    lines.append("")
-    # Per-output NULL guard: libxc's C API lets a caller request a single
-    # derivative order (e.g. do_fxc without do_exc/do_vxc), leaving the
-    # lower-order out arrays NULL; func_<order> writes every output up to its
-    # order, so each write must be guarded against a NULL array. NOTE: interim
-    # for the libxc 7.x contract -- libxc 8 will move to an all-or-nothing
-    # contract (caller allocates every array up to the requested order) and
-    # drop these guards for bare writes.
-    groups = {}
-    for name, field, k, o, _ in outputs:
-        groups.setdefault(field, []).append((k, name))
-    for field, items in groups.items():
-        for k, name in items:
-            lines.append(
-                f"  if(out->{field} != NULL)"
-                f" out->{field}[ip*p->dim.{field} + {k}] += {name};")
-    return lines
-
-
-# --- Order-graded single-body kernels (on-disk size reduction) --------------
-#
-# Instead of one self-contained func_<order>_<spin> per order (each recomputing
-# every lower order's temporaries), emit ONE order-graded body per spin. The
-# generated file self-includes once per (order, spin): the first pass defines
-# the helpers and the include stanza; each re-inclusion takes the #else branch
-# and expands the single graded body into a concrete func_<order>_<spin>. Each
-# order K's temporaries and writes are wrapped in `#if _KMAX >= K`, guarded at
-# the minimum derivative order that consumes them, so compiling with _KMAX=J
-# yields exactly the order-J kernel. work_*.c and the handwritten .c are
-# unchanged (the symbols are still func_<order>_<spin>).
-_GEN_NAME = None
 
 
 class _Graded:
@@ -3503,13 +3494,11 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         # emission, so the body alone can't reveal the use; flag it so the
         # helper prologue is emitted conservatively.
         h._replace_params = replace_uses_params
-        # Apply source-level numerical-stability rewrites to the helper
-        # body once, before _helper_order_map below triggers
-        # ensure_order -> sp.diff. The factored form (e.g. (1+z)(1-z))
-        # produces a stable evaluation path for the helper value, and
-        # log1p/expm1/hypot substitutions propagate through the
-        # subsequent differentiation.
-        h.expr = _numeric_clean_source(h.expr)
+        # The source-level numerical-stability rewrites run inside
+        # Helper.__init__ (helper_mod.SOURCE_CLEAN), BEFORE the derivative
+        # table is built. Rebinding h.expr here -- as this code once did --
+        # was a no-op for emission: __init__ had already differentiated the
+        # raw body into _derivs, and emission reads _derivs.
         per_functional_helpers.append(h)
 
     printer = _ParamPrefixPrinter()
@@ -3690,6 +3679,15 @@ my_dilog = Function("my_dilog")   # inert dilog wrapper (to_elementary -> polylo
 
 
 class xc_expm1(Function):
+    # Evaluate at EXACT zero only: expm1(0) = 0 lets a build-time constant
+    # (e.g. f_zeta(0) on the unpolarized path) keep propagating, which the
+    # dead-branch pruning and the f_pw-style zeta0 specialization depend on.
+    # Any other constant stays symbolic so the C still calls xc_expm1.
+    @classmethod
+    def eval(cls, y):
+        if y is sp.S.Zero:
+            return sp.S.Zero
+
     def fdiff(self, argindex=1):
         y, = self.args
         if argindex == 1:
@@ -3698,6 +3696,11 @@ class xc_expm1(Function):
 
 
 class xc_log1p(Function):
+    @classmethod
+    def eval(cls, y):
+        if y is sp.S.Zero:
+            return sp.S.Zero
+
     def fdiff(self, argindex=1):
         y, = self.args
         if argindex == 1:
@@ -3741,6 +3744,36 @@ def to_elementary(expr):
 @helper
 def opz_pow_n_m1(z, n):
     return my_piecewise3(Integer(1) + z <= p_a_zeta_threshold, (p_a_zeta_threshold)**n - Integer(1), xc_expm1(n*xc_log1p(m_max(z, p_a_zeta_threshold - Integer(1)))))
+
+
+@helper
+def f_zeta(z):
+    # Written as the sum of two (1 +- z)^(4/3) - 1 contributions, mirroring
+    # util.mpl: at small z the direct opz_pow_n(...) + opz_pow_n(...) - 2
+    # form cancels against the `- 2` (both powers are 1 + O(z)), losing
+    # every significant digit of the ~z^2 result.
+    #
+    # Structure matters as much as the math here:
+    # * a @helper: the exp(log1p) chain inlined at every call site made
+    #   4th-order generation of every PW92 dependent ~10x slower -- the
+    #   opaque call is differentiated once into four small slots;
+    # * the m1 piecewise INLINED at the fixed exponent (not a call to the
+    #   2-arg opz_pow_n_m1 helper), so that (a) the unpolarized path's
+    #   f_zeta(0) folds to an exact build-time 0 in ONE specialization
+    #   step -- the dead-branch pruning and the f_pw-style zeta0
+    #   specialization depend on that constant -- and (b) the emitted C
+    #   helper carries no runtime exponent argument, mirroring the old
+    #   opz_pow_n_4_3.
+    # KEEP IN SYNC: f_zeta and one_minus_f_zeta.
+    n = Integer(4) / Integer(3)
+
+    def m1(y):
+        return my_piecewise3(
+            Integer(1) + y <= p_a_zeta_threshold,
+            p_a_zeta_threshold ** n - Integer(1),
+            xc_expm1(n * xc_log1p(m_max(y, p_a_zeta_threshold - Integer(1)))))
+
+    return (m1(z) + m1(-z)) / (Integer(2) ** n - 2)
 
 
 @helper
@@ -4015,8 +4048,8 @@ def mgga_alpha_total_reg(z, xt, ts0, ts1, eta):
 
 
 @helper
-def b97_u(mgamma, x):
-    return mgamma*x**Integer(2)/(Integer(1) + mgamma*x**Integer(2))
+def b97_u(mgamma, x2):
+    return mgamma*x2/(Integer(1) + mgamma*x2)
 
 
 __all__ += [
