@@ -40,35 +40,51 @@ lyp_aux5 = lyp_aux4/(Integer(9)*Integer(2))
 def lyp_t1(rr, z):
     return -one_minus_z_pow_n(z, Integer(2))/(Integer(1) + params_a_d*rr)
 
+# The gradient terms enter only through the SQUARE of the reduced gradient, so
+
+# the helpers take xt^2/xs0^2/xs1^2 rather than xt/xs0/xs1. The square is
+
+# rational in sigma (sqrt(sigma) folds), so differentiating the opaque helper
+
+# with respect to sigma stays cancellation-free; passing the bare reduced
+
+# gradient routes the chain rule through d(sqrt(sigma)), whose 1/sigma terms
+
+# cancel only in exact arithmetic and lose all precision at a small gradient --
+
+# catastrophically here, where LYP is linear in sigma and v2sigma2 is exactly
+
+# zero.
+
 @helper
-def lyp_t2(rr, z, xt):
-    return -xt**Integer(2)*(one_minus_z_pow_n(z, Integer(2))*(Integer(47) - Integer(7)*lyp_delta(rr))/(Integer(4)*Integer(18)) - Integer(2)/Integer(3))
+def lyp_t2(rr, z, xt2):
+    return -xt2*(one_minus_z_pow_n(z, Integer(2))*(Integer(47) - Integer(7)*lyp_delta(rr))/(Integer(4)*Integer(18)) - Integer(2)/Integer(3))
 
 @helper
 def lyp_t3(z):
     return -lyp_Cf/Integer(2)*one_minus_z_pow_n(z, Integer(2))*(opz_pow_n(z,Integer(8)/Integer(3)) + opz_pow_n(-z,Integer(8)/Integer(3)))
 
 @helper
-def lyp_t4(rr, z, xs0, xs1):
-    return lyp_aux4*one_minus_z_pow_n(z, Integer(2))*(Integer(5)/Integer(2) - lyp_delta(rr)/Integer(18))*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3)))
+def lyp_t4(rr, z, xs02, xs12):
+    return lyp_aux4*one_minus_z_pow_n(z, Integer(2))*(Integer(5)/Integer(2) - lyp_delta(rr)/Integer(18))*(xs02*opz_pow_n(z,Integer(8)/Integer(3)) + xs12*opz_pow_n(-z,Integer(8)/Integer(3)))
 
 @helper
-def lyp_t5(rr, z, xs0, xs1):
-    return lyp_aux5*one_minus_z_pow_n(z, Integer(2))*(lyp_delta(rr) - Integer(11))*(xs0**Integer(2)*opz_pow_n(z,Integer(11)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(11)/Integer(3)))
+def lyp_t5(rr, z, xs02, xs12):
+    return lyp_aux5*one_minus_z_pow_n(z, Integer(2))*(lyp_delta(rr) - Integer(11))*(xs02*opz_pow_n(z,Integer(11)/Integer(3)) + xs12*opz_pow_n(-z,Integer(11)/Integer(3)))
 
 @helper
-def lyp_t6(z, xs0, xs1):
+def lyp_t6(z, xs02, xs12):
     return (
-        -lyp_aux6*(Integer(2)/Integer(3)*(xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3)) + xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3)))
-        -opz_pow_n(z,Integer(2))*xs1**Integer(2)*opz_pow_n(-z,Integer(8)/Integer(3))/Integer(4) - opz_pow_n(-z,Integer(2))*xs0**Integer(2)*opz_pow_n(z,Integer(8)/Integer(3))/Integer(4))
+        -lyp_aux6*(Integer(2)/Integer(3)*(xs02*opz_pow_n(z,Integer(8)/Integer(3)) + xs12*opz_pow_n(-z,Integer(8)/Integer(3)))
+        -opz_pow_n(z,Integer(2))*xs12*opz_pow_n(-z,Integer(8)/Integer(3))/Integer(4) - opz_pow_n(-z,Integer(2))*xs02*opz_pow_n(z,Integer(8)/Integer(3))/Integer(4))
     )
 
 @helper
 def f_lyp_rr(rr, z, xt, xs0, xs1):
     return (
         params_a_a*(lyp_t1(rr, z) + lyp_omega(rr)*(
-        + lyp_t2(rr, z, xt) + lyp_t3(z) + lyp_t4(rr, z, xs0, xs1)
-        + lyp_t5(rr, z, xs0, xs1) + lyp_t6(z, xs0, xs1)
+        + lyp_t2(rr, z, xt**Integer(2)) + lyp_t3(z) + lyp_t4(rr, z, xs0**Integer(2), xs1**Integer(2))
+        + lyp_t5(rr, z, xs0**Integer(2), xs1**Integer(2)) + lyp_t6(z, xs0**Integer(2), xs1**Integer(2))
         ))
     )
 

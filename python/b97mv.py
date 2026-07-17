@@ -21,11 +21,11 @@ include('lda_c_pw')
 
 @helper
 def b97mv_ux_ss(mgamma, x):
-    return b97_u(mgamma, x)
+    return b97_u(mgamma, x**Integer(2))
 
 @helper
 def b97mv_ux_os(mgamma, x):
-    return b97_u(mgamma, x)
+    return b97_u(mgamma, x**Integer(2))
 
 # article uses t = 2 tau convention.
 

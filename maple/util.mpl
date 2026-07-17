@@ -149,8 +149,13 @@ u_total    := (z, us0, us1) -> t_total(z, us0, us1):
 
 # useful formulas that enter several functionals follow
 
-# von Weizsäcker term
-t_vw := (z, xt, us0, us1) -> (xt^2 - u_total(z, us0, us1))/8:
+# von Weizsäcker term. Takes the SQUARED total reduced gradient xt2 = xt^2, not
+# xt: xt2 = sigma_total/rho_total^(8/3) is rational in sigma, so a functional
+# linear in the vW term (lp90, zlp, cs) has v2sigma2 exactly zero and stays
+# cancellation-free. Passing xt would route the sigma chain rule through
+# d(sqrt(sigma)), whose 1/sigma terms cancel only in exact arithmetic and blow up
+# at a small gradient. Callers pass xt^2 across their (opaque helper) boundary.
+t_vw := (z, xt2, us0, us1) -> (xt2 - u_total(z, us0, us1))/8:
 
 # Screening for extreme values of zeta
 z_thr := z -> my_piecewise5(
@@ -445,9 +450,11 @@ mgga_alpha_total     := (z, xt, ts0, ts1)      -> (t_total(z, ts0, ts1) - xt^2/8
 mgga_alpha_total_reg := (z, xt, ts0, ts1, eta) -> (t_total(z, ts0, ts1) - xt^2/8)/(K_FACTOR_C*t_total(z, 1, 1) + eta*xt^2/8):
 
 (* B97-type bounded reduced-gradient variable u = gamma s^2/(1 + gamma s^2)
-   in [0, 1).  Shared by the B97 family (b97, b97mv), MN12, tau-HCTH, N12;
-   each binds its own gamma. *)
-b97_u := (mgamma, x) -> mgamma*x^2/(1 + mgamma*x^2):
+   in [0, 1).  Shared by the B97 family (b97, b97mv), MN12, tau-HCTH, N12,
+   COACH; each binds its own gamma.  Takes the SQUARED reduced gradient x2
+   (= s^2), so the opaque boundary is rational in sigma and derivatives do
+   not chain through sqrt(sigma) (cf. t_vw, mgga_p). *)
+b97_u := (mgamma, x2) -> mgamma*x2/(1 + mgamma*x2):
 
 
 (* Maple 2020 has a bug where series aren't computed to the order requested; this circumvents that *)

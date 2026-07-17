@@ -20,11 +20,12 @@ params_a_c = param_default("c")
 include('mgga_c_cc')
 
 # equation 7; note that CCaLDA uses non-spin-polarized quantities
-# unlike many other meta-GGAs
+# unlike many other meta-GGAs.  Takes the SQUARED reduced gradient xt2 = xt^2
+# so the opaque boundary is rational in sigma (see mgga_c_cc.mpl).
 
 @helper
-def ccalda_alpha(z, xt, ts0, ts1):
-    return (t_total(z, ts0, ts1) - xt**Integer(2)/Integer(8)) / K_FACTOR_C * Integer(2)**(Integer(2)/Integer(3))
+def ccalda_alpha(z, xt2, ts0, ts1):
+    return (t_total(z, ts0, ts1) - xt2/Integer(8)) / K_FACTOR_C * Integer(2)**(Integer(2)/Integer(3))
 
 # equation 10. KEEP IN SYNC: ccalda_f_alpha and
 
@@ -49,8 +50,8 @@ def ccalda_one_minus_f_alpha(a):
 @helper
 def f_ccalda(rs, z, xt, ts0, ts1):
     return (
-        + ccalda_f_alpha          (ccalda_alpha(z, xt, ts0, ts1))*f_cc(rs, z, xt, ts0, ts1)
-        + ccalda_one_minus_f_alpha(ccalda_alpha(z, xt, ts0, ts1))*f_pw(rs, z)
+        + ccalda_f_alpha          (ccalda_alpha(z, xt**Integer(2), ts0, ts1))*f_cc(rs, z, xt, ts0, ts1)
+        + ccalda_one_minus_f_alpha(ccalda_alpha(z, xt**Integer(2), ts0, ts1))*f_pw(rs, z)
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
