@@ -20,13 +20,16 @@ params_a_d0 = param_default("d0")
 params_a_k = param_default("k")
 
 # Equation (60)
+# lp90_f is an opaque helper taking the squared reduced gradient xt2 = xt^2
+# (t_vw takes the square; see maple/util.mpl) so the vW term stays
+# cancellation-free -- lp90 is linear in it and v2sigma2 is exactly zero.
 
 @helper
-def lp90_f(rs, z, xt, us0, us1):
-    return - (params_a_c0 + params_a_d0*t_vw(z, xt, us0, us1))/(rs/RS_FACTOR + params_a_k)
+def lp90_f(rs, z, xt2, us0, us1):
+    return - (params_a_c0 + params_a_d0*t_vw(z, xt2, us0, us1))/(rs/RS_FACTOR + params_a_k)
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
-    return lp90_f(rs, z, xt, us0, us1)
+    return lp90_f(rs, z, xt**Integer(2), us0, us1)
 
 TYPE = "mgga_exc"
 PARAMS_STRUCT = "mgga_xc_lp90_params"

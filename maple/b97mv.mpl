@@ -15,8 +15,8 @@ $include "lda_c_pw.mpl"
 
 (* the bounded gradient variable is the shared b97_u (util.mpl);
    the ss/os wrappers exist so they can be redefined (e.g. GAS22) *)
-b97mv_ux_ss := (mgamma, x) -> b97_u(mgamma, x):
-b97mv_ux_os := (mgamma, x) -> b97_u(mgamma, x):
+b97mv_ux_ss := (mgamma, x) -> b97_u(mgamma, x^2):
+b97mv_ux_os := (mgamma, x) -> b97_u(mgamma, x^2):
 
 (* article uses t = 2 tau convention.
    wx_os is bounded in [-1, 1], but the naive rational form

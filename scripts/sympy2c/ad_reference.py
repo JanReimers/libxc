@@ -272,9 +272,10 @@ def evaluate(name, spin, rho, sigma=None, lapl=None, tau=None,
     # default of 15 -- so every parameter would be silently truncated to 15
     # significant digits and the whole arbitrary-precision evaluation would run
     # on them. (ad_engine raises mp.dps too, but only once it is inside
-    # d.evaluate(), by which point penv has already been rounded; it also never
-    # restores it, which is why only the FIRST call in a process was wrong and
-    # every later one inherited a raised dps and looked fine.)
+    # d.evaluate(), by which point penv has already been rounded. It used to
+    # LEAK the raised dps -- why only the FIRST call in a process was wrong and
+    # every later one looked fine; d.evaluate now restores its caller's dps,
+    # so the raise here is the only one penv can rely on.)
     #
     # For a well-conditioned functional the 1e-16 perturbation is invisible.
     # For an ill-conditioned one it is not: mgga_c_tpss's potential has a

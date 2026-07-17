@@ -401,64 +401,57 @@ GPU_DEVICE_FUNCTION static inline void attenuation_yukawa(const xc_func_type *p,
   const double _t16 = pow(_t3, -0.10e2);
   const double _t17 = pow(_t3, -0.8e1);
   const double _t18 = pow(_t3, -0.6e1);
-  const double _t19 = (_t3 * _t3 * _t3 * _t3);
-  const double _t20 = (0.1e1 / (_t19));
-  const double _t21 = (_t3 * _t3);
-  const double _t22 = xc_log1p(0);
-  const double _t23 = _t21*_t22;
+  const double _t19 = (0.1e1 / (_t3 * _t3 * _t3 * _t3));
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t24 = my_piecewise3(_t1, 0.1e1, 0);
-  const double _t25 = pow(_t3, -0.35e2);
-  const double _t26 = pow(_t3, -0.33e2);
-  const double _t27 = pow(_t3, -0.31e2);
-  const double _t28 = pow(_t3, -0.29e2);
-  const double _t29 = pow(_t3, -0.27e2);
-  const double _t30 = pow(_t3, -0.25e2);
-  const double _t31 = pow(_t3, -0.23e2);
-  const double _t32 = pow(_t3, -0.21e2);
-  const double _t33 = pow(_t3, -0.19e2);
-  const double _t34 = pow(_t3, -0.17e2);
-  const double _t35 = pow(_t3, -0.15e2);
-  const double _t36 = pow(_t3, -0.13e2);
-  const double _t37 = pow(_t3, -0.11e2);
-  const double _t38 = pow(_t3, -0.9e1);
-  const double _t39 = pow(_t3, -0.7e1);
-  const double _t40 = pow(_t3, -0.5e1);
-  const double _t41 = (_t3 * _t3 * _t3);
-  const double _t42 = 0.4e1*_t22;
-  const double _t43 = my_piecewise3(_t1, 0, 0.1e1);
+  const double _t20 = my_piecewise3(_t1, 0.1e1, 0);
+  const double _t21 = pow(_t3, -0.35e2);
+  const double _t22 = pow(_t3, -0.33e2);
+  const double _t23 = pow(_t3, -0.31e2);
+  const double _t24 = pow(_t3, -0.29e2);
+  const double _t25 = pow(_t3, -0.27e2);
+  const double _t26 = pow(_t3, -0.25e2);
+  const double _t27 = pow(_t3, -0.23e2);
+  const double _t28 = pow(_t3, -0.21e2);
+  const double _t29 = pow(_t3, -0.19e2);
+  const double _t30 = pow(_t3, -0.17e2);
+  const double _t31 = pow(_t3, -0.15e2);
+  const double _t32 = pow(_t3, -0.13e2);
+  const double _t33 = pow(_t3, -0.11e2);
+  const double _t34 = pow(_t3, -0.9e1);
+  const double _t35 = pow(_t3, -0.7e1);
+  const double _t36 = pow(_t3, -0.5e1);
+  const double _t37 = my_piecewise3(_t1, 0, 0.1e1);
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t44 = (_t24 * _t24);
-  const double _t45 = pow(_t3, -0.36e2);
-  const double _t46 = (0.2e1 / 0.3e1)*_t44;
+  const double _t38 = pow(_t3, -0.36e2);
+  const double _t39 = (_t20 * _t20);
+  const double _t40 = (0.2e1 / 0.3e1)*_t39;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t47 = (_t24 * _t24 * _t24);
-  const double _t48 = 0.16e2*_t22;
+  const double _t41 = (_t20 * _t20 * _t20);
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double _t49 = (_t24 * _t24 * _t24 * _t24);
+  const double _t42 = (_t20 * _t20 * _t20 * _t20);
 #endif
   double _hc0[5];
   attenuation_yukawa0(p, my_piecewise3(_t1, 1.9199999999999999, a), _hc0);
 
-  const double f = my_piecewise3(_t2, (0.1e1 / 0.1794e4)*_t10 - 0.1e1 / 0.1386e4*_t11 + (0.1e1 / 0.1045e4)*_t12 - 0.1e1 / 0.765e3*_t13 + (0.1e1 / 0.540e3)*_t14 - 0.1e1 / 0.364e3*_t15 + (0.1e1 / 0.231e3)*_t16 - 0.1e1 / 0.135e3*_t17 + (0.1e1 / 0.70e2)*_t18 + (0.2e1 / 0.3e1)*_t19*_t22 - 0.1e1 / 0.30e2*_t20 + 0.2e1*_t23 + (0.1e1 / 0.5985e4)*_t4 - 0.1e1 / 0.5049e4*_t5 + (0.1e1 / 0.4216e4)*_t6 - 0.1e1 / 0.3480e4*_t7 + (0.1e1 / 0.2835e4)*_t8 - 0.1e1 / 0.2275e4*_t9 + (0.1e1 / 0.9e1)/_t21, _hc0[0]);
+  const double f = my_piecewise3(_t2, (0.1e1 / 0.1794e4)*_t10 - 0.1e1 / 0.1386e4*_t11 + (0.1e1 / 0.1045e4)*_t12 - 0.1e1 / 0.765e3*_t13 + (0.1e1 / 0.540e3)*_t14 - 0.1e1 / 0.364e3*_t15 + (0.1e1 / 0.231e3)*_t16 - 0.1e1 / 0.135e3*_t17 + (0.1e1 / 0.70e2)*_t18 - 0.1e1 / 0.30e2*_t19 + (0.1e1 / 0.5985e4)*_t4 - 0.1e1 / 0.5049e4*_t5 + (0.1e1 / 0.4216e4)*_t6 - 0.1e1 / 0.3480e4*_t7 + (0.1e1 / 0.2835e4)*_t8 - 0.1e1 / 0.2275e4*_t9 + (0.1e1 / 0.9e1)/(_t3 * _t3), _hc0[0]);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_da = my_piecewise3(_t2, (0.8e1 / 0.3e1)*_t22*_t24*_t41 - 0.34e2 / 0.5985e4*_t24*_t25 + (0.32e2 / 0.5049e4)*_t24*_t26 - 0.15e2 / 0.2108e4*_t24*_t27 + (0.7e1 / 0.870e3)*_t24*_t28 - 0.26e2 / 0.2835e4*_t24*_t29 + _t24*_t3*_t42 + (0.24e2 / 0.2275e4)*_t24*_t30 - 0.11e2 / 0.897e3*_t24*_t31 + (0.10e2 / 0.693e3)*_t24*_t32 - 0.18e2 / 0.1045e4*_t24*_t33 + (0.16e2 / 0.765e3)*_t24*_t34 - 0.7e1 / 0.270e3*_t24*_t35 + (0.3e1 / 0.91e2)*_t24*_t36 - 0.10e2 / 0.231e3*_t24*_t37 + (0.8e1 / 0.135e3)*_t24*_t38 - 0.3e1 / 0.35e2*_t24*_t39 + (0.2e1 / 0.15e2)*_t24*_t40 - 0.2e1 / 0.9e1*_t24/_t41, _hc0[1]*_t43);
+  const double df_da = my_piecewise3(_t2, -0.34e2 / 0.5985e4*_t20*_t21 + (0.32e2 / 0.5049e4)*_t20*_t22 - 0.15e2 / 0.2108e4*_t20*_t23 + (0.7e1 / 0.870e3)*_t20*_t24 - 0.26e2 / 0.2835e4*_t20*_t25 + (0.24e2 / 0.2275e4)*_t20*_t26 - 0.11e2 / 0.897e3*_t20*_t27 + (0.10e2 / 0.693e3)*_t20*_t28 - 0.18e2 / 0.1045e4*_t20*_t29 + (0.16e2 / 0.765e3)*_t20*_t30 - 0.7e1 / 0.270e3*_t20*_t31 + (0.3e1 / 0.91e2)*_t20*_t32 - 0.10e2 / 0.231e3*_t20*_t33 + (0.8e1 / 0.135e3)*_t20*_t34 - 0.3e1 / 0.35e2*_t20*_t35 + (0.2e1 / 0.15e2)*_t20*_t36 - 0.2e1 / 0.9e1*_t20/(_t3 * _t3 * _t3), _hc0[1]*_t37);
   out[1] = df_da;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_da2 = my_piecewise3(_t2, -0.10e2 / 0.33e2*_t10*_t44 + (0.18e2 / 0.55e2)*_t11*_t44 - 0.16e2 / 0.45e2*_t12*_t44 + (0.7e1 / 0.18e2)*_t13*_t44 - 0.3e1 / 0.7e1*_t14*_t44 + (0.10e2 / 0.21e2)*_t15*_t44 - 0.8e1 / 0.15e2*_t16*_t44 + (0.3e1 / 0.5e1)*_t17*_t44 - _t18*_t46 + _t20*_t46 + 0.8e1*_t23*_t44 - 0.32e2 / 0.153e3*_t4*_t44 + _t42*_t44 + (0.34e2 / 0.171e3)*_t44*_t45 + (0.15e2 / 0.68e2)*_t44*_t5 - 0.7e1 / 0.30e2*_t44*_t6 + (0.26e2 / 0.105e3)*_t44*_t7 - 0.24e2 / 0.91e2*_t44*_t8 + (0.11e2 / 0.39e2)*_t44*_t9, _hc0[2]*(_t43 * _t43));
+  const double d2f_da2 = my_piecewise3(_t2, -0.10e2 / 0.33e2*_t10*_t39 + (0.18e2 / 0.55e2)*_t11*_t39 - 0.16e2 / 0.45e2*_t12*_t39 + (0.7e1 / 0.18e2)*_t13*_t39 - 0.3e1 / 0.7e1*_t14*_t39 + (0.10e2 / 0.21e2)*_t15*_t39 - 0.8e1 / 0.15e2*_t16*_t39 + (0.3e1 / 0.5e1)*_t17*_t39 - _t18*_t40 + _t19*_t40 + (0.34e2 / 0.171e3)*_t38*_t39 - 0.32e2 / 0.153e3*_t39*_t4 + (0.15e2 / 0.68e2)*_t39*_t5 - 0.7e1 / 0.30e2*_t39*_t6 + (0.26e2 / 0.105e3)*_t39*_t7 - 0.24e2 / 0.91e2*_t39*_t8 + (0.11e2 / 0.39e2)*_t39*_t9, _hc0[2]*(_t37 * _t37));
   out[2] = d2f_da2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_da3 = my_piecewise3(_t2, (0.64e2 / 0.9e1)*_t25*_t47 - 0.120e3 / 0.17e2*_t26*_t47 + 0.7e1*_t27*_t47 - 0.104e3 / 0.15e2*_t28*_t47 + (0.48e2 / 0.7e1)*_t29*_t47 + _t3*_t47*_t48 - 0.88e2 / 0.13e2*_t30*_t47 + (0.20e2 / 0.3e1)*_t31*_t47 - 0.72e2 / 0.11e2*_t32*_t47 + (0.32e2 / 0.5e1)*_t33*_t47 - 0.56e2 / 0.9e1*_t34*_t47 + 0.6e1*_t35*_t47 - 0.40e2 / 0.7e1*_t36*_t47 + (0.16e2 / 0.3e1)*_t37*_t47 - 0.24e2 / 0.5e1*_t38*_t47 + 0.4e1*_t39*_t47 - 0.8e1 / 0.3e1*_t40*_t47 - 0.136e3 / 0.19e2*_t47/pow(_t3, 0.37e2), _hc0[3]*(_t43 * _t43 * _t43));
+  const double d3f_da3 = my_piecewise3(_t2, (0.64e2 / 0.9e1)*_t21*_t41 - 0.120e3 / 0.17e2*_t22*_t41 + 0.7e1*_t23*_t41 - 0.104e3 / 0.15e2*_t24*_t41 + (0.48e2 / 0.7e1)*_t25*_t41 - 0.88e2 / 0.13e2*_t26*_t41 + (0.20e2 / 0.3e1)*_t27*_t41 - 0.72e2 / 0.11e2*_t28*_t41 + (0.32e2 / 0.5e1)*_t29*_t41 - 0.56e2 / 0.9e1*_t30*_t41 + 0.6e1*_t31*_t41 - 0.40e2 / 0.7e1*_t32*_t41 + (0.16e2 / 0.3e1)*_t33*_t41 - 0.24e2 / 0.5e1*_t34*_t41 + 0.4e1*_t35*_t41 - 0.8e1 / 0.3e1*_t36*_t41 - 0.136e3 / 0.19e2*_t41/pow(_t3, 0.37e2), _hc0[3]*(_t37 * _t37 * _t37));
   out[3] = d3f_da3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_da4 = my_piecewise3(_t2, (0.1512e4 / 0.11e2)*_t10*_t49 - 0.608e3 / 0.5e1*_t11*_t49 + (0.952e3 / 0.9e1)*_t12*_t49 - 0.90e2*_t13*_t49 + (0.520e3 / 0.7e1)*_t14*_t49 - 0.176e3 / 0.3e1*_t15*_t49 + (0.216e3 / 0.5e1)*_t16*_t49 - 0.28e2*_t17*_t49 + (0.40e2 / 0.3e1)*_t18*_t49 + (0.3960e4 / 0.17e2)*_t4*_t49 - 0.2240e4 / 0.9e1*_t45*_t49 + _t48*_t49 - 0.217e3*_t49*_t5 + (0.3016e4 / 0.15e2)*_t49*_t6 - 0.1296e4 / 0.7e1*_t49*_t7 + (0.2200e4 / 0.13e2)*_t49*_t8 - 0.460e3 / 0.3e1*_t49*_t9 + (0.5032e4 / 0.19e2)*_t49/pow(_t3, 0.38e2), _hc0[4]*(_t43 * _t43 * _t43 * _t43));
+  const double d4f_da4 = my_piecewise3(_t2, (0.1512e4 / 0.11e2)*_t10*_t42 - 0.608e3 / 0.5e1*_t11*_t42 + (0.952e3 / 0.9e1)*_t12*_t42 - 0.90e2*_t13*_t42 + (0.520e3 / 0.7e1)*_t14*_t42 - 0.176e3 / 0.3e1*_t15*_t42 + (0.216e3 / 0.5e1)*_t16*_t42 - 0.28e2*_t17*_t42 + (0.40e2 / 0.3e1)*_t18*_t42 - 0.2240e4 / 0.9e1*_t38*_t42 + (0.3960e4 / 0.17e2)*_t4*_t42 - 0.217e3*_t42*_t5 + (0.3016e4 / 0.15e2)*_t42*_t6 - 0.1296e4 / 0.7e1*_t42*_t7 + (0.2200e4 / 0.13e2)*_t42*_t8 - 0.460e3 / 0.3e1*_t42*_t9 + (0.5032e4 / 0.19e2)*_t42/pow(_t3, 0.38e2), _hc0[4]*(_t37 * _t37 * _t37 * _t37));
   out[4] = d4f_da4;
 #endif
 }

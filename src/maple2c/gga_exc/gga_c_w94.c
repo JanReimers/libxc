@@ -239,7 +239,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t7 = (0.1e1 / (na * POW_1_3(na)));
   const double _t8 = _t6*_t7;
   const double _t9 = (POW_1_3(XC_EPSILON) * POW_1_3(XC_EPSILON));
-  const double _t10 = sqrt(0.1e1 - ((my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9)) * POW_1_3(my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9)) * POW_1_3(my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9))));
+  const double _t10 = sqrt(0.1e1 - (my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9) * POW_1_3(my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9)) * POW_1_3(my_piecewise3(0.2e1*_t9 - 0.1e1 > 0, 0.1e1 - _t9, _t9))));
   double _hc0[15];
   f_den(p, _t3*_t5, _t8, _hc0);
   const double _t11 = _t10/_hc0[0];

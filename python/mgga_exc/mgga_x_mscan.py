@@ -21,16 +21,20 @@ from libxc_codegen import *  # noqa: F401, F403
 
 include('mgga_x_scan')
 
-# compute sigma1 from xs0, xs1 and xt
+# compute sigma1 from the SQUARED reduced gradients xt2, xs02, xs12.
+# mscan_sigma1/mscan_alpha are opaque helpers, so taking the squares keeps
+# them rational in sigma: the alpha recomputation (the bulk of mscan's
+# size) no longer chains its high-order derivatives through sqrt(sigma).
+# The genuine sqrt(xt) survives only in scan_gx below, as in base SCAN.
 
 @helper
-def mscan_sigma1(rs, z, xt, xs0, xs1):
-    # xs0 = sqrt(sigma0)/na^(4/3)
-    sigma0 = (xs0*n_spin(rs,z)**(Integer(4)/Integer(3)))**Integer(2)
-    # xs2 = sqrt(sigma2)/na^(4/3)
-    sigma2 = (xs1*n_spin(rs,-z)**(Integer(4)/Integer(3)))**Integer(2)
-    # xt = sqrt(sigma0 + 2*sigma1 + sigma2)/(na+nb)^(4/3)
-    sigma1 = ((n_total(rs)**(Integer(4)/Integer(3))*xt)**Integer(2) - sigma0 - sigma2)/Integer(2)
+def mscan_sigma1(rs, z, xt2, xs02, xs12):
+    # xs02 = sigma0/na^(8/3)
+    sigma0 = xs02*n_spin(rs,z)**(Integer(8)/Integer(3))
+    # xs12 = sigma2/nb^(8/3)
+    sigma2 = xs12*n_spin(rs,-z)**(Integer(8)/Integer(3))
+    # xt2 = (sigma0 + 2*sigma1 + sigma2)/(na+nb)^(8/3)
+    sigma1 = (n_total(rs)**(Integer(8)/Integer(3))*xt2 - sigma0 - sigma2)/Integer(2)
     return sigma1
 
 # Redefine scaled gradient; since this is now the total density the factor is different
@@ -42,14 +46,14 @@ def scan_gx(x):
 # modified SCAN alpha, eq 15
 
 @helper
-def mscan_alpha(rs, z, xt, xs0, xs1, t0, t1):
-    return (n_spin(rs,z)**(Integer(8)/Integer(3))*t0 + n_spin(rs,-z)**(Integer(8)/Integer(3))*t1 - mscan_sigma1(rs, z, xt, xs0, xs1)/Integer(4)) / (K_FACTOR_C * (n_spin(rs,z)**(Integer(8)/Integer(3)) + n_spin(rs,-z)**(Integer(8)/Integer(3))))
+def mscan_alpha(rs, z, xt2, xs02, xs12, t0, t1):
+    return (n_spin(rs,z)**(Integer(8)/Integer(3))*t0 + n_spin(rs,-z)**(Integer(8)/Integer(3))*t1 - mscan_sigma1(rs, z, xt2, xs02, xs12)/Integer(4)) / (K_FACTOR_C * (n_spin(rs,z)**(Integer(8)/Integer(3)) + n_spin(rs,-z)**(Integer(8)/Integer(3))))
 
 @helper
 def mscan_f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
     return (
-        (scan_h1x(scan_y(xt, mscan_alpha(rs, z, xt, xs0, xs1, t0, t1)))*(Integer(1) - scan_f_alpha(mscan_alpha(rs, z, xt, xs0, xs1, t0, t1)))
-        + scan_h0x*scan_f_alpha(mscan_alpha(rs, z, xt, xs0, xs1, t0, t1)))*scan_gx(xt)
+        (scan_h1x(scan_y(xt, mscan_alpha(rs, z, xt**Integer(2), xs0**Integer(2), xs1**Integer(2), t0, t1)))*(Integer(1) - scan_f_alpha(mscan_alpha(rs, z, xt**Integer(2), xs0**Integer(2), xs1**Integer(2), t0, t1)))
+        + scan_h0x*scan_f_alpha(mscan_alpha(rs, z, xt**Integer(2), xs0**Integer(2), xs1**Integer(2), t0, t1)))*scan_gx(xt)
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):

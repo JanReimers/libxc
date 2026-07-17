@@ -1070,7 +1070,8 @@ def _mix_constituents(reg, spin):
         return None
 
 
-def _generate_mix(mix, spin, system, max_order, digits, fd, timeout=600):
+def _generate_mix(mix, spin, system, max_order, digits, fd, timeout=600,
+                  point_indices=None):
     """Arbitrary-precision reference for a mix hybrid: evaluate each
     constituent's .mpl and linearly combine the per-field/per-point
     components with the build's coefficients. A constituent missing a field
@@ -1083,7 +1084,7 @@ def _generate_mix(mix, spin, system, max_order, digits, fd, timeout=600):
         # with the constituent's defaults would silently collapse the mix.
         res, npts, cerr = generate(cname, spin, system, max_order, digits, fd,
                                    cam_override=cam, ext_override=ext,
-                                   timeout=timeout)
+                                   timeout=timeout, point_indices=point_indices)
         errs += [f"[{cname}] {e}" for e in cerr]
         for field, perpt in res.items():
             dst = combined.setdefault(field, {})
@@ -1102,7 +1103,7 @@ def _generate_mix(mix, spin, system, max_order, digits, fd, timeout=600):
 
 
 def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
-             timeout=600, ext_override=None):
+             timeout=600, ext_override=None, point_indices=None):
     # C 'mix' hybrids (B3LYP etc.) have no math .mpl of their own: their energy
     # is a linear combination of constituent functionals assembled in C. Check
     # this FIRST -- _resolve can otherwise land on an unrelated multi-functional
@@ -1110,16 +1111,25 @@ def generate(name, spin, system, max_order, digits, fd=True, cam_override=None,
     # in gga_c_zvpbeloc.c).
     mix = _mix_constituents(name, spin)
     if mix:
-        return _generate_mix(mix, spin, system, max_order, digits, fd, timeout)
+        return _generate_mix(mix, spin, system, max_order, digits, fd, timeout,
+                             point_indices=point_indices)
     base, c_path, reg = _resolve(name)
     family, _ = _find_mpl(base)
     from pylibxc.example_densities import test_data
     inp = test_data[system]
     import numpy as np
     npts = np.asarray(inp["rho"]).shape[0]
+    # A caller may request a contiguous SUBSET of the system's grid points (the
+    # generator fans a single functional's points across several Maple processes
+    # for parallelism). The emitted per-point index is the driver-local
+    # enumerate() position over `points`, so a subset simply yields npts=len(sel)
+    # values in the subset's own order -- the caller stitches the chunks back
+    # together in grid order.
+    sel = range(npts) if point_indices is None else list(point_indices)
     dens_thr = _er._read_dens_threshold(base)
     points = [_point_vars(family, spin, inp, ip, dens_thr)
-              for ip in range(npts)]
+              for ip in sel]
+    npts = len(points)
     zeta_thr = 1e-15
     params = _params(reg, c_path, base, spin, ext_override=ext_override)
     # Range-separation / hybrid coefficients (p_a_cam_omega/alpha/beta in the

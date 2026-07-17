@@ -33,11 +33,7 @@ for _entry in sorted(os.listdir(_PYTHON_DIR)):
     _sub = os.path.join(_PYTHON_DIR, _entry)
     if os.path.isdir(_sub):
         sys.path.insert(0, _sub)
-# scripts/ for math_deorbitalize and its maple2c_lib helper.
-sys.path.insert(0, _SCRIPTS_DIR)
-
 import libxc_codegen  # noqa: E402
-import gen_deorbitalize  # noqa: E402
 
 
 def _find_math_file(name):
@@ -82,29 +78,40 @@ _ORDER_CAPS = {
     "mgga_x_r2scan": 2,  # r2scan_f_alpha: C2 at alpha=0 (neg-exp|poly); kxc jumps (verified: kxc(0-)=-1.7e-5 vs kxc(0+)=+4.7e-3)
     "mgga_c_r2scan": 2,  # same r2scan_f_alpha switch; C2 at alpha=0
     "mgga_x_r4scan": 2,  # r2scan_f_alpha + smooth r4 correction; C2 at alpha=0
-    # --- Performance caps (removable once CSE is fast) ---
-    "mgga_c_tpss": 3,        # TPSS correlation; order-4 did not finish (deep f_pbe-at-spin-scaled-points composition)
-    "mgga_c_revtpss": 3,     # revTPSS correlation; order-4 did not finish
-    "mgga_c_tpssloc": 3,     # TPSSloc correlation; order-4 did not finish
-    "gga_c_gapc": 3,         # order-4 sp.diff ~197 min
-    "hyb_mgga_xc_coach": 3,  # order-4 sp.diff ~177 min
-    "mgga_c_pkzb": 3,        # order-4 sp.diff ~164 min
-    "gga_c_pbe_vwn": 3,      # order-4 sp.diff ~121 min
-    "mgga_c_revscan": 3,     # order-4 sp.diff ~101 min (SCAN exp switch -> C-inf)
-    "mgga_c_rppscan": 3,     # order-4 sp.diff ~96 min
-    "mgga_c_scan": 3,        # order-4 sp.diff ~91 min (SCAN exp switch -> C-inf)
-    "gga_c_q2d": 3,          # order-4 sp.diff ~89 min
-    "mgga_c_mscan": 3,       # order-4 sp.diff ~77 min (SCAN exp switch -> C-inf)
-    "gga_c_zvpbeloc": 3,     # order-4 sp.diff ~76 min
-    "gga_c_sg4": 3,          # order-4 sp.diff ~76 min
-    "gga_c_acggap": 3,       # order-4 sp.diff ~64 min
-    "mgga_c_rregtm": 3,      # order-4 sp.diff ~63 min (SCAN exp switch -> C-inf)
-    "gga_c_zvpbeint": 3,     # order-4 sp.diff ~62 min
-    "gga_c_acgga": 3,        # order-4 sp.diff ~62 min
-    "gga_c_zpbeint": 3,      # order-4 sp.diff ~61 min
-    "mgga_x_mscan": 3,       # order-4 sp.diff ~60 min (SCAN exp switch -> C-inf)
-    "gga_x_hjs": 3,          # HJS exchange (nested-rational erf-model attenuation); order-4 ~2.8 MB; shared base for hjs_b88/_b97x/_pbe/_pbe_sol
-    "gga_x_hjs_b88_v2": 3,   # HJS-B88v2 exchange; order-4 ~2584 s / 3.2 MB
+    #
+    # --- Performance caps (C-infinity, but order-4 sp.diff is still multi-hour) ---
+    # The CSE speedup and AD fallback genuinely retired MOST former performance
+    # caps -- mgga_c_pkzb (181s), gga_x_hjs (107s), gga_x_hjs_b88_v2 (104s),
+    # mgga_c_scan (237s), mgga_c_revscan (242s) now reach order 4 in minutes and
+    # stay uncapped. But five remain 50-92+ minutes at order 4 (measured), which
+    # dominates the regeneration tail; lxc is rarely exercised for these
+    # correlation functionals, so cap them at kxc. Lift an entry here (not the
+    # differentiability block above) if a future speedup makes it cheap.
+    "gga_c_gapc": 3,       # order-4 sp.diff ~197 min (slowest in the library)
+    "gga_c_pbe_vwn": 3,    # order-4 sp.diff ~53 min
+    "mgga_c_tpss": 3,      # TPSS correlation; order-4 sp.diff ~87 min
+    "mgga_c_revtpss": 3,   # revTPSS correlation; order-4 sp.diff ~88 min
+    "mgga_c_tpssloc": 3,   # TPSSloc correlation; order-4 sp.diff ~92 min
+    #
+    # --- Size cap ---
+    # hyb_mgga_xc_coach: p-forming its B97 fitting helpers (passing the squared
+    # reduced gradient across the opaque boundary) makes order-4 sp.diff COMPLETE
+    # without the AD fallback (9.6 MB AD -> 4.0 MB sp.diff), but the sp.diff body
+    # is still ~7x its sibling hyb_mgga_xc_wb97mv (0.66 MB) and the authors' ~0.55
+    # MB reference. Measured: the gap is NOT the derivative count (identical
+    # 7-variable order-4 tensor; laplacian derivs are cheap zeros) and NOT Legendre
+    # expansion (opaque Legendre jets buy only ~1.45x because CSE already recovers
+    # the shared v-powers) -- it is the reduced-variable chain rule, which needs a
+    # generator change, not a source change. lxc is not exercised for a
+    # range-separated hybrid, so cap the disproportionate order-4 body at kxc.
+    "hyb_mgga_xc_coach": 3,
+    # mgga_x_mscan: C-infinity (original SCAN exp switch), but unlike base
+    # mgga_x_scan (0.07 MB) it RECOMPUTES a modified alpha from the gradients
+    # (mscan_alpha via mscan_sigma1's cross-gradient), a composite of xt/xs0/xs1/
+    # t0/t1 whose order-4 derivatives are intrinsically large. P-forming the
+    # opaque helpers (squared reduced gradients) removed the sqrt(sigma) blow-up
+    # (2.7 -> 1.5 MB) but not the composite itself. lxc is rarely used; cap at kxc.
+    "mgga_x_mscan": 3,
 }
 
 
@@ -120,7 +127,7 @@ def compile_one(name, output=None, spin_density=True, maxorder=1, use_ad=False):
     if use_ad:
         # Hash-consed DAG Taylor-mode AD path (scripts/sympy2c/ad_bridge.py).
         # Supported for the exc-defined LDA/GGA/MGGA families; other families
-        # (vxc-direct, hybrids, deorbitalized) still need the legacy path.
+        # (vxc-direct, hybrids) still need the legacy path.
         import ad_bridge
         gen = {"lda_exc": ad_bridge.generate_lda,
                "gga_exc": ad_bridge.generate_gga,
@@ -143,17 +150,6 @@ def compile_one(name, output=None, spin_density=True, maxorder=1, use_ad=False):
     print(f"wrote {output} ({time.perf_counter() - t0:.1f}s){note}")
 
 
-def write_deorbitalize(order):
-    """Regenerate one src/maple2c/deorbitalize_{order}.c -- shared
-    infrastructure (the chain rule of an arbitrary MGGA composed with a
-    kinetic-energy substitute), not per-functional, produced from
-    scripts/gen_deorbitalize.py."""
-    out_dir = os.path.join(_REPO, "src", "maple2c")
-    path = os.path.join(out_dir, f"deorbitalize_{order}.c")
-    with open(path, "w") as fh:
-        gen_deorbitalize.write(order, fh)
-
-
 def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
                 use_ad=False, ad_timeout=None):
     """Regenerate every functional in parallel.
@@ -170,10 +166,7 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
     `--all` run BOTH bound runaway sp.diff AND let slow AD finish -- with one
     shared cap, a value large enough for AD would never catch an sp.diff hang,
     and a value small enough to catch it would kill legitimate AD.
-
-    The shared deorbitalize_*.c chain-rule kernels are expensive at high
-    order, so they join the same pool rather than running sequentially up
-    front."""
+"""
     names = []
     for family in sorted(os.listdir(_PYTHON_DIR)):
         family_dir = os.path.join(_PYTHON_DIR, family)
@@ -184,71 +177,50 @@ def compile_all(spin_density=True, maxorder=1, jobs=None, timeout=None,
                 names.append(fname[:-3])
     jobs = jobs or os.cpu_count() or 1
 
-    # Each task is ("deorb", order) for a shared kernel or ("func", name)
-    # for a functional; all run as subprocesses in the one pool.
-    tasks = [("deorb", o) for o in range(1, maxorder + 1)]
-    tasks += [("func", n) for n in names]
+    tasks = [("func", n) for n in names]
 
     def _run(task):
-        kind, item = task
-        if kind == "deorb":
-            label = f"deorbitalize_{item}"
-            cmd = [sys.executable, os.path.abspath(__file__),
-                   "--deorbitalize", str(item)]
-            t0 = time.perf_counter()
-            try:
-                r = subprocess.run(cmd, capture_output=True, text=True,
-                                   timeout=timeout)
-            except subprocess.TimeoutExpired:
+        _, item = task
+        label = item
+
+        def _cmd(ad):
+            c = [sys.executable, os.path.abspath(__file__), item,
+                 "--maxorder", str(maxorder)]
+            if not spin_density:
+                c.append("--no-spin-density")
+            if ad:
+                c.append("--ad")
+            return c
+        t0 = time.perf_counter()
+        try:
+            r = subprocess.run(_cmd(use_ad), capture_output=True,
+                               text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # sp.diff explodes on deeply-nested helper chains (the op_
+            # family) at high order -- fall back to the Taylor-mode AD
+            # engine, which stays polynomial. The default sp.diff path
+            # is kept for the feasible bulk (5-7x smaller code).
+            if use_ad:
                 return (label, False, f"timeout (>{timeout}s)",
+                        time.perf_counter() - t0)
+            try:
+                r = subprocess.run(_cmd(True), capture_output=True,
+                                   text=True, timeout=ad_timeout)
+            except subprocess.TimeoutExpired:
+                return (label, False,
+                        f"timeout even with AD (>{ad_timeout}s)",
                         time.perf_counter() - t0)
             dt = time.perf_counter() - t0
             if r.returncode == 0:
-                return label, True, "", dt
-            last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
-            return label, False, last, dt
-        else:
-            label = item
-
-            def _cmd(ad):
-                c = [sys.executable, os.path.abspath(__file__), item,
-                     "--maxorder", str(maxorder)]
-                if not spin_density:
-                    c.append("--no-spin-density")
-                if ad:
-                    c.append("--ad")
-                return c
-            t0 = time.perf_counter()
-            try:
-                r = subprocess.run(_cmd(use_ad), capture_output=True,
-                                   text=True, timeout=timeout)
-            except subprocess.TimeoutExpired:
-                # sp.diff explodes on deeply-nested helper chains (the op_
-                # family) at high order -- fall back to the Taylor-mode AD
-                # engine, which stays polynomial. The default sp.diff path
-                # is kept for the feasible bulk (5-7x smaller code).
-                if use_ad:
-                    return (label, False, f"timeout (>{timeout}s)",
-                            time.perf_counter() - t0)
-                try:
-                    r = subprocess.run(_cmd(True), capture_output=True,
-                                       text=True, timeout=ad_timeout)
-                except subprocess.TimeoutExpired:
-                    return (label, False,
-                            f"timeout even with AD (>{ad_timeout}s)",
-                            time.perf_counter() - t0)
-                dt = time.perf_counter() - t0
-                if r.returncode == 0:
-                    return label, True, "[AD fallback]", dt
-                last = (r.stderr.strip().splitlines()
-                        or ["(no error output)"])[-1]
-                return label, False, f"[AD] {last}", dt
-            dt = time.perf_counter() - t0
-            if r.returncode == 0:
-                return label, True, "", dt
-            last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
-            return label, False, last, dt
-
+                return label, True, "[AD fallback]", dt
+            last = (r.stderr.strip().splitlines()
+                    or ["(no error output)"])[-1]
+            return label, False, f"[AD] {last}", dt
+        dt = time.perf_counter() - t0
+        if r.returncode == 0:
+            return label, True, "", dt
+        last = (r.stderr.strip().splitlines() or ["(no error output)"])[-1]
+        return label, False, last, dt
     ok, failed, t_all = 0, [], time.perf_counter()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = {pool.submit(_run, t): t for t in tasks}
@@ -288,11 +260,13 @@ def main():
                     help="use the spin-density evaluation path for "
                          "spin-scaled (exchange / kinetic) functionals")
     # Highest derivative order to generate (mirrors maple2c.py --maxorder).
-    # Defaults to 1: exc + vxc only. Higher orders (fxc/kxc/lxc) are far
-    # more expensive and are not generated unless asked for.
-    ap.add_argument("--maxorder", type=int, default=1,
+    # Defaults to 4 -- the order the checked-in generated tree is built at.
+    # The old default of 1 made the generated files' own "regenerate via
+    # compile.py <name>" instruction silently strip the fxc/kxc/lxc kernels
+    # from an order-4 file.
+    ap.add_argument("--maxorder", type=int, default=4,
                     help="highest derivative order to generate "
-                         "(0=exc, 1=+vxc, 2=+fxc, 3=+kxc, 4=+lxc)")
+                         "(0=exc, 1=+vxc, 2=+fxc, 3=+kxc, 4=+lxc; default 4)")
     ap.add_argument("-j", "--jobs", type=int, default=None,
                     help="parallel jobs for --all (default: CPU count)")
     ap.add_argument("--timeout", type=float, default=300,
@@ -307,9 +281,6 @@ def main():
                          "(0 = none, the default; legitimate AD generation of "
                          "the heaviest functionals, e.g. wpbeh, is slow but "
                          "finite, so it is given an unbounded budget)")
-    ap.add_argument("--deorbitalize", type=int, default=None,
-                    help="regenerate one src/maple2c/deorbitalize_N.c "
-                         "(used internally by --all's parallel pool)")
     ap.add_argument("--ad", action="store_true",
                     help="use the hash-consed DAG Taylor-mode AD engine "
                          "(ad_bridge) instead of the legacy sp.diff path; "
@@ -317,14 +288,13 @@ def main():
                          "families")
     args = ap.parse_args()
 
-    if args.deorbitalize is not None:
-        write_deorbitalize(args.deorbitalize)
-        return
-
     if args.all:
-        compile_all(spin_density=args.spin_density, maxorder=args.maxorder,
-                    jobs=args.jobs, timeout=(args.timeout or None),
-                    use_ad=args.ad, ad_timeout=(args.ad_timeout or None))
+        # compile_all returns the failure count; a run with failures must not
+        # exit 0, or `compile.py --all && make` proceeds on stale files.
+        sys.exit(1 if compile_all(
+            spin_density=args.spin_density, maxorder=args.maxorder,
+            jobs=args.jobs, timeout=(args.timeout or None),
+            use_ad=args.ad, ad_timeout=(args.ad_timeout or None)) else 0)
     elif args.name:
         compile_one(args.name, args.output, spin_density=args.spin_density,
                     maxorder=args.maxorder, use_ad=args.ad)

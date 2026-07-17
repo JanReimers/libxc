@@ -65,8 +65,11 @@ coach_nusc := xs -> m_one_minus_recexp(sqrt(m_max(xs, xc_reduced_floor))/13.815)
    sigma clamp xs^2 <= 8 ts this keeps beta in [0, 1) and hence
    v = 2 beta - 1 in [-1, 1), where the Legendre expansion is well
    behaved. *)
-coach_beta := (xs, ts) -> (ts - xs^2/8)/(ts + K_FACTOR_C):
-coach_v    := (xs, ts) -> 2*coach_beta(xs, ts) - 1:
+(* coach_beta/coach_v take the SQUARED reduced gradient xs2 = xs^2, so the
+   opaque fitting helpers below are rational in sigma (see maple/util.mpl
+   b97_u, t_vw): the sigma-derivatives never chain through sqrt(sigma). *)
+coach_beta := (xs2, ts) -> (ts - xs2/8)/(ts + K_FACTOR_C):
+coach_v    := (xs2, ts) -> 2*coach_beta(xs2, ts) - 1:
 
 (* SCAN alpha = 1 (revised-PBE-like) correlation energy per particle.
    H1 = gamma phi^3 log(1 + w1 (1 - g(A t^2))), g = (1 + 4 A t^2)^(-1/4),
@@ -135,12 +138,13 @@ coach_nos := 23:
 
 (* ----- fitting factors ----- *)
 (* exchange / same-spin: Legendre in v, monomial in u *)
-coach_g_lv := (mgamma, cc, n, xs, ts) ->
-  add(cc[i][1]*P(cc[i][2], coach_v(xs, ts))*b97_u(mgamma, xs)^cc[i][3], i=1..n):
+coach_g_lv := (mgamma, cc, n, xs2, ts) ->
+  add(cc[i][1]*P(cc[i][2], coach_v(xs2, ts))*b97_u(mgamma, xs2)^cc[i][3], i=1..n):
 
-(* opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2 *)
-coach_uos := (xs0, xs1) ->
-  coach_gamma_os*(xs0^2 + xs1^2)/2/(1 + coach_gamma_os*(xs0^2 + xs1^2)/2):
+(* opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2;
+   takes the SQUARED per-spin reduced gradients xs02 = xs0^2, xs12 = xs1^2 *)
+coach_uos := (xs02, xs12) ->
+  coach_gamma_os*(xs02 + xs12)/2/(1 + coach_gamma_os*(xs02 + xs12)/2):
 
 (* opposite-spin kinetic variable w = (t_ab - 1)/(t_ab + 1),
    t_ab = (t_a + t_b)/2, t_sigma = tau_sigma^UEG/tau_sigma = K/ts (the
@@ -166,14 +170,14 @@ coach_wos := (ts0, ts1) ->
   (coach_p(ts0)*mgga_w(ts1) + coach_p(ts1)*mgga_w(ts0))
   /(coach_p(ts0) + coach_p(ts1)):
 
-coach_g_os := (cc, n, ts0, ts1, xs0, xs1) ->
+coach_g_os := (cc, n, ts0, ts1, xs02, xs12) ->
   add(cc[i][1]*P(cc[i][2], coach_wos(ts0, ts1))
-      *P(cc[i][3], coach_uos(xs0, xs1)), i=1..n):
+      *P(cc[i][3], coach_uos(xs02, xs12)), i=1..n):
 
 (* ----- exchange: short-range LDA exchange (spin-scaled via mgga_exchange_erf)
    times the B97-type g_x and the NUSC factor ----- *)
 coach_fx_enh := (xs, u, ts) ->
-  coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs, ts) * coach_nusc(xs):
+  coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs^2, ts) * coach_nusc(xs):
 coach_fx := (rs, z, xs0, xs1, ts0, ts1) ->
   mgga_exchange_erf(coach_fx_enh, rs, z, xs0, xs1, 0, 0, ts0, ts1):
 
@@ -186,10 +190,10 @@ coach_fx := (rs, z, xs0, xs1, ts0, ts1) ->
 coach_fss := (rs, z, xs0, xs1, ts0, ts1) ->
   + my_piecewise3(screen_dens_zeta(rs,  z), 0,
       gga_stoll_par(coach_ec1, rs,  z, xs0,  1)
-      * (2*coach_beta(xs0, ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0, ts0))
+      * (2*coach_beta(xs0^2, ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0^2, ts0))
   + my_piecewise3(screen_dens_zeta(rs, -z), 0,
       gga_stoll_par(coach_ec1, rs, -z, xs1, -1)
-      * (2*coach_beta(xs1, ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1, ts1)):
+      * (2*coach_beta(xs1^2, ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1^2, ts1)):
 
 (* ----- opposite-spin correlation: Stoll perpendicular base ----- *)
 coach_ec_os := (rs, z, xt, xs0, xs1) ->
@@ -199,7 +203,7 @@ coach_ec_os := (rs, z, xt, xs0, xs1) ->
 
 coach_fos := (rs, z, xt, xs0, xs1, ts0, ts1) ->
   coach_ec_os(rs, z, xt, xs0, xs1)
-    * coach_g_os(coach_cos, coach_nos, ts0, ts1, xs0, xs1):
+    * coach_g_os(coach_cos, coach_nos, ts0, ts1, xs0^2, xs1^2):
 
 f := (rs, z, xt, xs0, xs1, us0, us1, ts0, ts1) ->
   + coach_fx(rs, z, xs0, xs1, ts0, ts1)

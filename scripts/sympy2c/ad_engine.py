@@ -67,6 +67,32 @@ def _eval_const_specials(v, digits):
     return sp.N(v, digits)
 
 
+class _Poison:
+    """A node value that failed to evaluate.  DAG.evaluate assigns one
+    instead of aborting, because the node may sit in a select branch whose
+    guard exists precisely to skip it; the carried exception resurfaces only
+    when a live consumer touches the value."""
+    __slots__ = ("exc",)
+
+    def __init__(self, exc):
+        self.exc = exc
+
+
+def _cond_node_refs(cond, out):
+    """Collect the DAG node indices a lowered condition tree reads."""
+    if not isinstance(cond, tuple):
+        return
+    tag = cond[0]
+    if tag == "rel":
+        out.append(cond[2])
+        out.append(cond[3])
+    elif tag in ("and", "or"):
+        for child in cond[1]:
+            _cond_node_refs(child, out)
+    elif tag == "not":
+        _cond_node_refs(cond[1], out)
+
+
 # ---------------------------------------------------------------------------
 # Hash-consed DAG of straight-line operations.
 # Leaves are variables; constants carry an exact SymPy value (rationals and
@@ -255,6 +281,7 @@ class DAG:
         reference generator. Leaf/param values in ``*_env`` must then be mpf."""
         param_env = param_env or {}
         cond_env = {**var_env, **param_env}
+        saved_dps = None
         if prec is None:
             F = math
             zero = 0.0
@@ -264,6 +291,9 @@ class DAG:
         else:
             import mpmath as F
             wp = int(prec) + 30
+            # Scope the precision: leaking a raised mp.dps to the caller is
+            # the pattern that masked the ambient-precision parameter bug.
+            saved_dps = F.mp.dps
             F.mp.dps = wp
             zero = F.mpf(0)
 
@@ -276,100 +306,141 @@ class DAG:
                     r = _eval_const_specials(v, wp + 5)
                 return F.mpf(str(r))
 
+        # The node array is topologically ordered, so a dead select branch is
+        # evaluated BEFORE the select that discards it -- a guarded 1/x at
+        # x = 0 used to abort the whole evaluation even though the guard
+        # exists precisely to skip it. Mirror the emitted C instead (a
+        # ternary evaluates both branches; IEEE non-trapping carries the
+        # dead NaN away): a node that raises is assigned a _Poison carrying
+        # the exception, every op consuming a poison propagates it (the
+        # arithmetic/F.* call rejects the foreign type, landing in the same
+        # handler), and only a select whose condition or LIVE branch is
+        # poisoned surfaces the original error -- at the caller, when the
+        # value is actually used.
         val = [zero] * len(self.op)
-        for i, o in enumerate(self.op):
-            if o == "select":
-                val[i] = (val[self.l[i]] if _eval_condition(self.k[i], val, cond_env)
-                          else val[self.r[i]])
-            elif o == "const":
-                val[i] = num(self.k[i])
-            elif o == "leaf":
-                val[i] = var_env[self.k[i]]
-            elif o == "add":
-                val[i] = val[self.l[i]] + val[self.r[i]]
-            elif o == "mul":
-                val[i] = val[self.l[i]] * val[self.r[i]]
-            elif o == "cmul":
-                val[i] = num(self.k[i]) * val[self.l[i]]
-            elif o == "div":
-                val[i] = val[self.l[i]] / val[self.r[i]]
-            elif o == "powc":
-                val[i] = val[self.l[i]] ** num(self.k[i])
-            elif o == "exp":
-                val[i] = F.exp(val[self.l[i]])
-            elif o == "log":
-                val[i] = F.log(val[self.l[i]])
-            elif o == "expm1":
-                val[i] = F.expm1(val[self.l[i]])
-            elif o == "log1p":
-                val[i] = F.log1p(val[self.l[i]])
-            elif o == "tanh":
-                val[i] = F.tanh(val[self.l[i]])
-            elif o == "erf":
-                val[i] = F.erf(val[self.l[i]])
-            elif o == "erfc":
-                val[i] = F.erfc(val[self.l[i]])
-            elif o == "atan":
-                val[i] = F.atan(val[self.l[i]])
-            elif o == "asinh":
-                val[i] = F.asinh(val[self.l[i]])
-            elif o == "atanh":
-                val[i] = F.atanh(val[self.l[i]])
-            elif o == "x_minus_log1p":
-                val[i] = val[self.l[i]] - F.log1p(val[self.l[i]])
-            elif o == "sin":
-                val[i] = F.sin(val[self.l[i]])
-            elif o == "cos":
-                val[i] = F.cos(val[self.l[i]])
-            elif o == "sinh":
-                val[i] = F.sinh(val[self.l[i]])
-            elif o == "cosh":
-                val[i] = F.cosh(val[self.l[i]])
-            elif o == "atan2":
-                val[i] = F.atan2(val[self.l[i]], val[self.r[i]])
-            elif o in ("br89_x", "mbrxc_x"):
-                val[i] = self._br_root_float(val[self.l[i]], o, prec)
-            elif o in ("br89_x_d1", "br89_x_d2", "br89_x_d3", "br89_x_d4",
-                       "mbrxc_x_d1", "mbrxc_x_d2", "mbrxc_x_d3", "mbrxc_x_d4"):
-                k = int(o[-1])
-                val[i] = _br_jet(val[self.l[i]], k, o[:-3], prec)[k]
-            elif o == "LambertW":
-                val[i] = _lambertw_jet(val[self.l[i]], 0, prec)[0]
-            elif o in ("LambertW_d1", "LambertW_d2", "LambertW_d3",
-                       "LambertW_d4"):
-                k = int(o[-1])
-                val[i] = _lambertw_jet(val[self.l[i]], k, prec)[k]
-            elif o == "xc_E1_scaled":
-                val[i] = _e1_scaled_jet(val[self.l[i]], 0, prec)[0]
-            elif o in ("xc_E1_scaled_d1", "xc_E1_scaled_d2",
-                       "xc_E1_scaled_d3", "xc_E1_scaled_d4"):
-                k = int(o[-1])
-                val[i] = _e1_scaled_jet(val[self.l[i]], k, prec)[k]
-            elif o == "sign":
-                v = val[self.l[i]]
-                val[i] = (math.copysign(1.0, v) if prec is None
-                          else (F.mpf(1) if v >= 0 else F.mpf(-1)))
-            elif o == "xc_erfcx":
-                val[i] = _erfcx_jet(val[self.l[i]], 0, prec)[0]
-            elif o in ("xc_erfcx_d1", "xc_erfcx_d2", "xc_erfcx_d3",
-                       "xc_erfcx_d4"):
-                k = int(o[-1])
-                val[i] = _erfcx_jet(val[self.l[i]], k, prec)[k]
-            elif o in ("xc_bessel_I0", "xc_bessel_I1"):
-                import mpmath
-                b = mpmath.besseli(0 if o.endswith("I0") else 1, val[self.l[i]])
-                val[i] = float(b) if prec is None else b
-            elif o == "sech":
-                val[i] = 1 / F.cosh(val[self.l[i]])
-            elif o == "my_dilog":
-                val[i] = _dilog_jet(val[self.l[i]], 0, prec)[0]
-            elif o in ("my_dilog_d1", "my_dilog_d2", "my_dilog_d3",
-                       "my_dilog_d4"):
-                k = int(o[-1])
-                val[i] = _dilog_jet(val[self.l[i]], k, prec)[k]
-            else:
-                raise ValueError(f"eval: unknown op {o}")
+        try:
+            for i, o in enumerate(self.op):
+                try:
+                    val[i] = self._eval_node(i, o, val, var_env, cond_env,
+                                             num, F, prec)
+                except Exception as e:
+                    poison = None
+                    for j in (self.l[i], self.r[i]):
+                        if (isinstance(j, int) and 0 <= j < i
+                                and isinstance(val[j], _Poison)):
+                            poison = val[j]      # keep the root cause
+                            break
+                    val[i] = poison if poison is not None else _Poison(e)
+        finally:
+            if saved_dps is not None:
+                F.mp.dps = saved_dps
         return val
+
+    def _eval_node(self, i, o, val, var_env, cond_env, num, F, prec):
+        if o == "select":
+            # A poisoned value inside the CONDITION is a genuine failure:
+            # the guard itself cannot be decided.  Re-raise the root cause
+            # rather than letting the comparison die on the foreign type.
+            refs = []
+            _cond_node_refs(self.k[i], refs)
+            for j in refs:
+                if isinstance(val[j], _Poison):
+                    raise val[j].exc
+            cond = _eval_condition(self.k[i], val, cond_env)
+            chosen = val[self.l[i]] if cond else val[self.r[i]]
+            if isinstance(chosen, _Poison):
+                raise chosen.exc             # live branch genuinely failed
+            return chosen
+        if o == "const":
+            return num(self.k[i])
+        if o == "leaf":
+            return var_env[self.k[i]]
+        # Reject poisoned inputs up front so the propagation handler in
+        # evaluate() keeps the ROOT exception rather than a downstream
+        # type error.
+        for j in (self.l[i], self.r[i]):
+            if isinstance(j, int) and isinstance(val[j], _Poison):
+                raise val[j].exc
+        if o == "add":
+            return val[self.l[i]] + val[self.r[i]]
+        if o == "mul":
+            return val[self.l[i]] * val[self.r[i]]
+        if o == "cmul":
+            return num(self.k[i]) * val[self.l[i]]
+        if o == "div":
+            return val[self.l[i]] / val[self.r[i]]
+        if o == "powc":
+            return val[self.l[i]] ** num(self.k[i])
+        if o == "exp":
+            return F.exp(val[self.l[i]])
+        if o == "log":
+            return F.log(val[self.l[i]])
+        if o == "expm1":
+            return F.expm1(val[self.l[i]])
+        if o == "log1p":
+            return F.log1p(val[self.l[i]])
+        if o == "tanh":
+            return F.tanh(val[self.l[i]])
+        if o == "erf":
+            return F.erf(val[self.l[i]])
+        if o == "erfc":
+            return F.erfc(val[self.l[i]])
+        if o == "atan":
+            return F.atan(val[self.l[i]])
+        if o == "asinh":
+            return F.asinh(val[self.l[i]])
+        if o == "atanh":
+            return F.atanh(val[self.l[i]])
+        if o == "x_minus_log1p":
+            return val[self.l[i]] - F.log1p(val[self.l[i]])
+        if o == "sin":
+            return F.sin(val[self.l[i]])
+        if o == "cos":
+            return F.cos(val[self.l[i]])
+        if o == "sinh":
+            return F.sinh(val[self.l[i]])
+        if o == "cosh":
+            return F.cosh(val[self.l[i]])
+        if o == "atan2":
+            return F.atan2(val[self.l[i]], val[self.r[i]])
+        if o in ("br89_x", "mbrxc_x"):
+            return self._br_root_float(val[self.l[i]], o, prec)
+        if o in ("br89_x_d1", "br89_x_d2", "br89_x_d3", "br89_x_d4",
+                 "mbrxc_x_d1", "mbrxc_x_d2", "mbrxc_x_d3", "mbrxc_x_d4"):
+            k = int(o[-1])
+            return _br_jet(val[self.l[i]], k, o[:-3], prec)[k]
+        if o == "LambertW":
+            return _lambertw_jet(val[self.l[i]], 0, prec)[0]
+        if o in ("LambertW_d1", "LambertW_d2", "LambertW_d3", "LambertW_d4"):
+            k = int(o[-1])
+            return _lambertw_jet(val[self.l[i]], k, prec)[k]
+        if o == "xc_E1_scaled":
+            return _e1_scaled_jet(val[self.l[i]], 0, prec)[0]
+        if o in ("xc_E1_scaled_d1", "xc_E1_scaled_d2",
+                 "xc_E1_scaled_d3", "xc_E1_scaled_d4"):
+            k = int(o[-1])
+            return _e1_scaled_jet(val[self.l[i]], k, prec)[k]
+        if o == "sign":
+            v = val[self.l[i]]
+            return (math.copysign(1.0, v) if prec is None
+                    else (F.mpf(1) if v >= 0 else F.mpf(-1)))
+        if o == "xc_erfcx":
+            return _erfcx_jet(val[self.l[i]], 0, prec)[0]
+        if o in ("xc_erfcx_d1", "xc_erfcx_d2", "xc_erfcx_d3", "xc_erfcx_d4"):
+            k = int(o[-1])
+            return _erfcx_jet(val[self.l[i]], k, prec)[k]
+        if o in ("xc_bessel_I0", "xc_bessel_I1"):
+            import mpmath
+            b = mpmath.besseli(0 if o.endswith("I0") else 1, val[self.l[i]])
+            return float(b) if prec is None else b
+        if o == "sech":
+            return 1 / F.cosh(val[self.l[i]])
+        if o == "my_dilog":
+            return _dilog_jet(val[self.l[i]], 0, prec)[0]
+        if o in ("my_dilog_d1", "my_dilog_d2", "my_dilog_d3", "my_dilog_d4"):
+            k = int(o[-1])
+            return _dilog_jet(val[self.l[i]], k, prec)[k]
+        raise ValueError(f"eval: unknown op {o}")
 
     def size(self):
         return len(self.op)
@@ -541,7 +612,10 @@ def jet_powc(d, U, p, idx):
     # multiplication so the jet never divides by u0 (the recurrence below is
     # u*D_i w = p*(D_i u)*w, which is 0/0 at u0=0). This keeps u**k well-defined
     # at u=0 instead of leaking NaN into derivatives.
-    if p.is_integer and p >= 0:
+    # sp.Float(2.0).is_integer is None, not True -- test the VALUE, so a
+    # float-literal integer exponent also takes the smooth path instead of
+    # the u0-dividing recurrence (NaN at u0 = 0 where u**2 is exact).
+    if (p.is_integer or (p.is_number and p.is_real and p == int(p))) and p >= 0:
         k = int(p)
         if k == 0:
             return jet_const(d, 1, n)
@@ -734,116 +808,6 @@ def _jet_shift(d, U, c, idx):
     return W
 
 
-# Becke-Roussel-style implicit inverses: w = ROOT(Q) is the inverse of an
-# elementary function, defined only numerically (a frozen C root solver), with
-# a closed-form derivative dw/dQ = -K / (Q^2 * aux(w)) where aux(w) is
-# elementary (this is exactly the SymPy fdiff rule in the .py). The jet is built
-# order by order: at order m the derivative jet P = dw/dQ is assembled from w's
-# coefficients of order < m (already known) and Q, then
-#   D_i w = P * D_i Q   =>   w[a] = (1/a_i) sum_b (a_i-b_i) P[b] Q[a-b],
-# in which every P[b] used has |b| <= m-1 (causal, like the exp/tanh family).
-#
-# spec = (value_op, K, aux_const, poly_coeffs (a2,a1,a0), c, extra_pow)
-#   aux(w) = aux_const * [ (1+w)**extra_pow ] * exp(-2w/3)
-#            * (a2 w^2 + a1 w + a0) / (w - c)^2
-_BR_SPECS = {
-    "br89_x": (
-        "br89_x",
-        sp.Rational(2, 3) * sp.pi ** sp.Rational(2, 3),          # K
-        sp.Rational(-2, 3),                                      # aux_const
-        (sp.Integer(1), sp.Integer(-2), sp.Integer(3)),          # w^2 - 2w + 3
-        sp.Integer(2),                                           # (w-2)^2
-        None,                                                    # no extra pow
-    ),
-    "mbrxc_x": (
-        "mbrxc_x",
-        (sp.Integer(32) * sp.pi) ** sp.Rational(2, 3) / sp.Integer(6),
-        sp.Rational(-2, 3),
-        (sp.Integer(1), sp.Integer(-3), sp.Integer(6)),          # w^2 - 3w + 6
-        sp.Integer(3),                                           # (w-3)^2
-        sp.Rational(2, 3),                                       # (1+w)^(2/3)
-    ),
-}
-
-
-def _br_aux_jet(d, W, spec, idx):
-    """Jet of aux(w) for an inverse-function spec, on multi-index set idx."""
-    _, _, aux_const, (a2, a1, a0), c, extra_pow = spec
-    n = len(idx[0])
-    em = jet_exp(d, _jet_scale(d, W, sp.Rational(-2, 3), idx), idx)   # exp(-2w/3)
-    w2 = jet_mul(d, W, W, idx)
-    poly = jet_add(d, jet_add(d, _jet_scale(d, w2, a2, idx),
-                              _jet_scale(d, W, a1, idx), idx),
-                   jet_const(d, a0, n), idx)
-    wmc = _jet_shift(d, W, -c, idx)                                  # w - c
-    inv_wmc2 = jet_powc(d, jet_mul(d, wmc, wmc, idx), sp.Integer(-1), idx)
-    aux = jet_mul(d, jet_mul(d, em, poly, idx), inv_wmc2, idx)
-    aux = _jet_scale(d, aux, aux_const, idx)
-    if extra_pow is not None:
-        opw = jet_powc(d, _jet_shift(d, W, 1, idx), extra_pow, idx)  # (1+w)^p
-        aux = jet_mul(d, aux, opw, idx)
-    return aux
-
-
-def jet_implicit(d, Q, idx, value_op, phi_builder):
-    """w = value_op(Q) whose derivative dw/dQ = phi(w, Q) is elementary but may
-    depend on w itself (Becke-Roussel inverse, LambertW, xc_E1_scaled). Built
-    order by order: D_i w = phi * D_i Q, where at order m the jet of phi is
-    rebuilt from w's coefficients of order < m (causal, like the exp family).
-    phi_builder(d, W, Q, sub_idx) returns the dw/dQ jet on sub_idx."""
-    n = len(idx[0])
-    z = (0,) * n
-    W = Jet(d)
-    W.put(z, d.unary(value_op, Q.get(z)))
-    maxord = max(sum(a) for a in idx)
-    for m in range(1, maxord + 1):
-        sub_idx = [a for a in idx if sum(a) <= m - 1]
-        P = phi_builder(d, W, Q, sub_idx)
-        for a in idx:
-            if sum(a) != m:
-                continue
-            i = _first_nonzero(a)
-            s = d.ZERO
-            rng = [range(a[k] + (0 if k == i else 1)) for k in range(n)]
-            for b in itertools.product(*rng):
-                s = d.add(s, d.cmul(a[i] - b[i],
-                                    d.mul(P.get(b), Q.get(_sub(a, b)))))
-            W.put(a, d.cmul(Fraction(1, a[i]), s))
-    return W
-
-
-def _br_phi_builder(spec):
-    """dw/dQ = -K / (Q^2 * aux(w)) for a Becke-Roussel inverse spec."""
-    _, K, *_ = spec
-
-    def builder(d, W, Q, idx):
-        denom = jet_mul(d, jet_mul(d, Q, Q, idx), _br_aux_jet(d, W, spec, idx),
-                        idx)
-        return _jet_scale(d, jet_powc(d, denom, sp.Integer(-1), idx), -K, idx)
-    return builder
-
-
-def _lambertw_phi(d, W, Q, idx):
-    """dW/dz = W / (z * (1 + W))."""
-    n = len(idx[0])
-    denom = jet_mul(d, Q, jet_add(d, jet_const(d, 1, n), W, idx), idx)
-    return jet_mul(d, W, jet_powc(d, denom, sp.Integer(-1), idx), idx)
-
-
-def _e1_scaled_phi(d, W, Q, idx):
-    """w = xc_E1_scaled(z) = e^z E_1(z): dw/dz = w - 1/z."""
-    return jet_add(d, W,
-                   _jet_scale(d, jet_powc(d, Q, sp.Integer(-1), idx), -1, idx),
-                   idx)
-
-
-def _erfcx_phi(d, W, Q, idx):
-    """w = xc_erfcx(z) = e^(z^2) erfc(z): dw/dz = 2 z w - 2/sqrt(pi)."""
-    n = len(idx[0])
-    return jet_add(d, _jet_scale(d, jet_mul(d, Q, W, idx), 2, idx),
-                   jet_const(d, -2 / sp.sqrt(sp.pi), n), idx)
-
-
 def jet_compose(d, derivs, U, idx):
     """w = f(u), given the derivative VALUES f^(k)(u0) as DAG nodes derivs[0..N]
     (produced by a numerically stable C jet-helper) rather than an inline,
@@ -872,11 +836,6 @@ def jet_compose(d, derivs, U, idx):
             W.put(a, d.add(W.get(a), d.mul(coef, Upow.get(a))))
     return W
 
-
-# value-op name -> phi builder, for implicit/self-referential-derivative jets.
-# All special functions now go through _COMPOSE_JETS (isolated C jet-helpers).
-# _br_phi_builder / _BR_SPECS retained for reference but no longer dispatched.
-_IMPLICIT_JETS = {}
 
 # Special functions emitted as stable C jet-helpers (Q3): the value op plus
 # xc_<name>_d1..dN cancellation-free derivative ops, composed with the inner
@@ -988,16 +947,24 @@ def _dilog_jet(q, n, prec=None):
     emitted C xc_dilogarithm_jet (value out[0] there uses xc_dilogarithm).
     ``prec`` set -> mpmath at prec+30 digits (value from mpmath.polylog; the
     derivative series is exact)."""
+    # The series converges only inside the unit disc, and near |q| = 1 it
+    # needs ~digits*ln(10)/|ln q| terms.  The iteration caps below are NOT a
+    # convergence criterion: a capped partial sum is precision-independent, so
+    # a base- and a check-precision run would agree on the same wrong value
+    # and convergence certification would bless it.  Refuse loudly instead.
     if prec is not None:
         import mpmath
         wp = int(prec) + 30
         mpmath.mp.dps = wp
         q = mpmath.mpf(q)
+        if abs(q) >= 1:
+            raise ValueError(f"dilog derivative series diverges at |q| >= 1 (q = {q})")
         out = [mpmath.mpf(0)] * (n + 1)
         out[0] = mpmath.polylog(2, q)
         tol = mpmath.mpf(10) ** (-(wp))
         for k in range(1, n + 1):
             s, qp, m = mpmath.mpf(0), q ** (k - k), k          # qp = q^0 = 1
+            converged = False
             while m < 2000000:
                 coef = mpmath.mpf(1)
                 for j in range(k):
@@ -1005,15 +972,23 @@ def _dilog_jet(q, n, prec=None):
                 term = coef / (m * m) * qp
                 s += term
                 if abs(term) < tol * (abs(s) + tol) and m > k + 2:
+                    converged = True
                     break
                 qp *= q
                 m += 1
+            if not converged:
+                raise ValueError(
+                    f"dilog derivative series did not converge at q = {q} "
+                    f"(order {k}, {wp} digits)")
             out[k] = s
         return out
+    if abs(q) >= 1:
+        raise ValueError(f"dilog derivative series diverges at |q| >= 1 (q = {q})")
     out = [0.0] * (n + 1)
     for k in range(n + 1):
         m0 = max(1, k)
         s, qp, m = 0.0, q ** (m0 - k), m0
+        converged = False
         while m < 100000:
             coef = 1.0
             for j in range(k):
@@ -1021,9 +996,13 @@ def _dilog_jet(q, n, prec=None):
             term = coef / (m * m) * qp
             s += term
             if abs(term) < 1e-17 * abs(s) and m > k + 2:
+                converged = True
                 break
             qp *= q
             m += 1
+        if not converged:
+            raise ValueError(
+                f"dilog derivative series did not converge at q = {q} (order {k})")
         out[k] = s
     return out
 
@@ -1237,23 +1216,6 @@ def jet_abs(d, U, idx):
     return W
 
 
-def jet_dilog(d, U, idx):
-    """w = my_dilog(u) = Li_2(u): dw/du = -log(1-u)/u (elementary, computable
-    from the argument jet). Value op 'my_dilog' -> xc_dilogarithm in C."""
-    n = len(idx[0])
-    z = (0,) * n
-    one_minus_u = jet_add(d, jet_const(d, 1, n), _jet_scale(d, U, -1, idx), idx)
-    P = _jet_scale(d, jet_mul(d, jet_log(d, one_minus_u, idx),
-                              jet_powc(d, U, sp.Integer(-1), idx), idx), -1, idx)
-    return _chain(d, U, P, d.unary("my_dilog", U.get(z)), idx)
-
-
-# Per-module SymPy Function subclasses matched by name (not class identity).
-# my_dilog now goes through _COMPOSE_JETS (stable C jet-helper); jet_dilog kept
-# for reference but no longer dispatched.
-_NAMED_UNARY_JETS = {}
-
-
 # Default unary rules, keyed by SymPy function head. Extra/overriding rules
 # (e.g. the functional-specific xc_expm1/xc_log1p/my_piecewise3 heads) are
 # passed in via `funcs`; an n-ary handler receives the whole expression and a
@@ -1323,7 +1285,7 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
     elif getattr(expr.func, "__name__", None) in _COMPOSE_JETS:
         # Q3: stable C jet-helper composition -- f(g)'s jet from f's
         # cancellation-free derivative values (value op + xc_<name>_dk) and g's
-        # jet, instead of the inline cancelling recurrence (jet_implicit).
+        # jet, instead of an inline cancelling recurrence.
         nm = expr.func.__name__
         Q = recur(expr.args[0])
         Q0 = Q.get((0,) * len(idx[0]))
@@ -1331,15 +1293,6 @@ def to_jet(d, expr, syms, idx, memo, funcs=None):
         derivs = [d.unary(nm, Q0)] + [
             d.unary("%s_d%d" % (nm, k), Q0) for k in range(1, maxord + 1)]
         J = jet_compose(d, derivs, Q, idx)
-    elif getattr(expr.func, "__name__", None) in _IMPLICIT_JETS:
-        # value-dependent-derivative jets matched by name: the Becke-Roussel
-        # inverses (br89_x, mbrxc_x, per-module Function subclasses), LambertW,
-        # and xc_E1_scaled.
-        nm = expr.func.__name__
-        J = jet_implicit(d, recur(expr.args[0]), idx, nm, _IMPLICIT_JETS[nm])
-    elif getattr(expr.func, "__name__", None) in _NAMED_UNARY_JETS:
-        # per-module unary Function subclass (my_dilog), matched by name
-        J = _NAMED_UNARY_JETS[expr.func.__name__](d, recur(expr.args[0]), idx)
     else:
         raise ValueError(f"unsupported function {expr.func} in {expr}")
     memo[expr] = J

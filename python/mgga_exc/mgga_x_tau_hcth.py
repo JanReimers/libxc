@@ -26,7 +26,7 @@ hcth_gamX = Float('0.004')
 
 @helper
 def hcth_ux(x):
-    return b97_u(hcth_gamX, x)
+    return b97_u(hcth_gamX, x**Integer(2))
 
 @helper
 def hcth_gxl(x):

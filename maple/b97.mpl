@@ -7,7 +7,7 @@
 *)
 
 (* The B97 function g (b97_u is the shared bounded gradient variable) *)
-b97_g := (gamma, cc, x) -> add(cc[i]*b97_u(gamma, x)^(i-1), i=1..5):
+b97_g := (gamma, cc, x) -> add(cc[i]*b97_u(gamma, x^2)^(i-1), i=1..5):
 
 (* The parallel and perpendicular components of the energy *)
 b97_fpar  := (lda_func, mgamma, cc, rs, z, xs0, xs1) ->

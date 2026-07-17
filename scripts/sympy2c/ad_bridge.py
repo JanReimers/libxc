@@ -285,49 +285,14 @@ from itertools import combinations_with_replacement as _cwr
 
 _LDA_FIELD = {0: "zk", 1: "vrho", 2: "v2rho2", 3: "v3rho3", 4: "v4rho4"}
 _ORD = ["exc", "vxc", "fxc", "kxc", "lxc"]
-_FLAG = {0: "XC_FLAGS_HAVE_EXC", 1: "XC_FLAGS_HAVE_VXC", 2: "XC_FLAGS_HAVE_FXC",
-         3: "XC_FLAGS_HAVE_KXC", 4: "XC_FLAGS_HAVE_LXC"}
+# Per-order compile guard, used by the order-graded kernel-tail emitters below
+# to wrap each (order, spin) self-#include in `#ifndef XC_DONT_COMPILE_<ORDER>`.
 _GUARD = {0: "XC_DONT_COMPILE_EXC", 1: "XC_DONT_COMPILE_VXC",
           2: "XC_DONT_COMPILE_FXC", 3: "XC_DONT_COMPILE_KXC",
           4: "XC_DONT_COMPILE_LXC"}
 
-
-def _emit_kernel_tail(d, named, leaf_names, pr, pstruct):
-    """Shared kernel tail for the AD generators, matching the SymPy engine's
-    convention (libxc_codegen._emit_outputs / _params_prologue):
-
-      - drop identically-zero outputs. A structurally-zero output (e.g. every
-        laplacian derivative of a tau-only meta-GGA) has node == d.ZERO; the
-        caller leaves its out array NULL, so it must not be written.
-      - per-output NULL-guarded writes. func_<order> writes every output up to
-        its order, but libxc's C API lets a caller request a single order
-        (e.g. do_fxc without do_exc/do_vxc), leaving the lower-order out arrays
-        NULL -- so each write is guarded. NOTE: interim for the libxc 7.x
-        contract; libxc 8 will switch to an all-or-nothing contract (caller
-        allocates every array up to the requested order) and drop these guards.
-      - const params prologue (const struct via const pointer).
-
-    Returns (preamble, body, assigns).
-    """
-    named = [t for t in named if t[1] != d.ZERO]
-    body = AE.emit_c(d, leaf_names,
-                     [(f"const double {cv}", nd) for cv, nd, *_ in named],
-                     ccode=pr.doprint)
-    assigns = "\n".join(
-        f"  if(out->{fld} != NULL) out->{fld}[ip*p->dim.{fld} + {comp}] += {cv};"
-        for cv, _, fld, comp, o in named)
-    if pstruct:
-        _pu = "" if "params->" in body else "  (void)params;\n"
-        preamble = (f"  assert(p->params != NULL);\n"
-                    f"  const {pstruct} *params = "
-                    f"(const {pstruct} *)(p->params);\n{_pu}\n")
-    else:
-        preamble = ""
-    return preamble, body, assigns
-
-
 def _emit_kernel_tail_graded(d, named, leaf_names, pr, pstruct, max_order):
-    """Order-graded single-body variant of _emit_kernel_tail.
+    """Order-graded kernel-tail emitter.
 
     `named` is the FULL output list for orders 0..max_order (one entry per
     (value, node, field, comp, order)). Returns (preamble, body) where body is
@@ -880,26 +845,6 @@ _LIBXC_VAR_MAP = {"na": "rho[0]", "nb": "rho[1]",
                   "la": "lapl[0]", "lb": "lapl[1]", "ta": "tau[0]", "tb": "tau[1]"}
 
 
-def emit_libxc_body(name, order):
-    """Emit the engine's straight-line DAG as libxc-style C using the production
-    _ParamPrefixPrinter: params_a_* -> params->member[i], variables -> rho[]/
-    sigma[]/lapl[]/tau[], n/3 powers -> POW_1_3/M_CBRT*, thresholds -> p->...,
-    my_piecewise3/m_max via LibxcCPrinter. Returns (body, idx).
-
-    Proves the DAG -> production-C path (resolves the my_piecewise3-in-condition
-    case generic sp.ccode cannot print). Remaining for a drop-in .c: AD the
-    energy density n_total*f rather than f, map each partial to its libxc out[]
-    field (zk/vrho/vsigma/...), split into unpol/pol kernels, and wrap with the
-    #ifndef XC_DONT_COMPILE_* order guards and the work_*.c kernel signature."""
-    from math import factorial, prod
-    pr = L._ParamPrefixPrinter(extra_symbol_map=_LIBXC_VAR_MAP)
-    d, J, idx, vs, fx = build(name, order)
-    leaf_names = {s: pr.doprint(s) for s in vs}
-    outputs = [(f"out[{k}]", d.cmul(prod(factorial(t) for t in a), J.get(a)))
-               for k, a in enumerate(idx)]
-    return AE.emit_c(d, leaf_names, outputs, ccode=pr.doprint), idx
-
-
 def _param_env(fx, vs, params=None):
     import random
     pvals = {"params_a_alpha": 1.8, "params_a_omega": 4.5,
@@ -909,7 +854,11 @@ def _param_env(fx, vs, params=None):
     for s in fx.free_symbols:
         if s in vs:
             continue
-        env[s] = pvals.get(str(s)) or random.Random(str(s)).uniform(0.2, 0.9)
+        # `in`, not `.get() or`: a legitimate 0.0 parameter is falsy, and the
+        # `or` form silently substituted a random value for it.
+        name = str(s)
+        env[s] = (pvals[name] if name in pvals
+                  else random.Random(name).uniform(0.2, 0.9))
     return env
 
 

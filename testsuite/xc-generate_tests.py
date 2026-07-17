@@ -11,7 +11,8 @@ import pylibxc
 from pylibxc import flags
 from pylibxc.example_densities import test_data, test_data_dim
 from subprocess import run, DEVNULL
-from multiprocessing import Pool
+import multiprocessing
+
 from dataclasses import dataclass, field
 
 # References are arbitrary-precision (50-digit mpmath via eval_reference),
@@ -91,6 +92,18 @@ MAPLE_ORACLE_TIMEOUT_S = 5400
 # guard digits than the 50 the AD/SymPy oracles use; 64 drops the deep-tail
 # noise from ~1e9 to ~1e-8 (normalised ~1e-17, far under tolerance).
 MAPLE_ORACLE_DIGITS = 64
+# Second, independent run for certification: different Digits changes both the
+# roundoff floor and the FD step, so agreement between the two runs is a real
+# convergence statement (the Maple oracle has no internal one).
+MAPLE_ORACLE_CHECK_DIGITS = 80
+# Upper bound on how many point-chunks one (functional, system) is split into
+# for the Maple oracle. Each chunk spawns its own Maple process (twice, for the
+# two certification runs), so an unbounded split on a high -j fans out dozens of
+# concurrent Maple processes and a single resource-starved one returning nothing
+# collapses the whole functional to a build fallback. The verdict is
+# chunk-independent (see _maple_certify), so this cap only trades a little
+# parallelism for robustness; the AD/SymPy oracles are pure Python and uncapped.
+MAPLE_MAX_CHUNKS = 8
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -264,6 +277,78 @@ if sys.stdout.isatty():
 else:
     NC = RED = GREEN = YELLOW = ""
 
+def _split_indices(npts, k):
+    "Split range(npts) into k contiguous, near-equal index chunks."
+    k = max(1, min(k, npts))
+    base, rem = divmod(npts, k)
+    out, start = [], 0
+    for i in range(k):
+        size = base + (1 if i < rem else 0)
+        out.append(list(range(start, start + size)))
+        start += size
+    return [c for c in out if c]
+
+
+def _build_chunk_tasks(ctx, pairs, nproc):
+    """Turn the (functional, system) work list into _oracle_chunk tasks,
+    splitting each pair's grid points into several chunks ONLY when there are few
+    pairs relative to the worker count. With many pairs (a full regeneration)
+    every pair is a single chunk, so the parallel unit and per-worker cost are
+    exactly as before; with few pairs (a single-functional regeneration) the
+    points fan out so the pool still fills. Returns (tasks, expected, meta) where
+    expected[refname] is the chunk count to collect and meta[refname] is
+    (func, system, dir)."""
+    import numpy as _np
+    from collections import Counter
+
+    n = max(1, len(pairs))
+    tasks, meta, expected = [], {}, Counter()
+    for (_ctx, func, system, dir, refname) in pairs:
+        meta[refname] = (func, system, dir)
+        npts = _np.asarray(test_data[system]["rho"]).shape[0]
+        split = max(1, min(npts, round(nproc / n)))
+        if _uses_maple_oracle(func, len(_np.asarray(test_data[system]["rho"]).shape)):
+            split = min(split, MAPLE_MAX_CHUNKS)
+        for chunk in _split_indices(npts, split):
+            tasks.append((ctx, func, system, dir, refname, chunk))
+            expected[refname] += 1
+    return tasks, expected, meta
+
+
+def _assemble_write(ctx, meta_entry, refname, chunks):
+    "Stitch a functional's oracle chunks back into grid order and write the file."
+    func, system, dir = meta_entry
+    tags = {c[0] for c in chunks}
+    if "none" in tags:
+        # No oracle handled this functional: hand None to _write_ref, which (in
+        # strict mode) reports it rather than writing self-referential values.
+        oref = ostat = None
+    elif "maple" in tags:
+        # Reassemble the raw base values and base/check differences, then certify
+        # ONCE with the global (all-point) field scale -- so the verdict does not
+        # depend on how the points were split across Maple processes.
+        chunks = sorted(chunks, key=lambda c: c[1])
+        base, diff = {}, {}
+        for _tag, _idx0, cbase, cdiff in chunks:
+            for k, vals in cbase.items():
+                base.setdefault(k, []).extend(vals)
+            for k, vals in cdiff.items():
+                diff.setdefault(k, []).extend(vals)
+        oref, ostat = _maple_certify(base, diff)
+    else:
+        chunks = sorted(chunks, key=lambda c: c[1])  # by first grid index
+        oref, ostat = {}, {}
+        for _tag, _idx0, coref, costat in chunks:
+            for k, vals in coref.items():
+                oref.setdefault(k, []).extend(vals)
+            if costat:
+                for k, vals in costat.items():
+                    ostat.setdefault(k, []).extend(vals)
+        if not ostat:
+            ostat = None
+    return _write_ref(ctx, func, system, dir, refname, oref, ostat)
+
+
 def main(ctx: Context, nproc=os.cpu_count()):
     "Main driver. Run reference generation in parallel."
 
@@ -278,19 +363,37 @@ def main(ctx: Context, nproc=os.cpu_count()):
                 if line.startswith("#define")
             ]
 
+    pairs = list(enum_refs(ctx))
+    tasks, expected, meta = _build_chunk_tasks(ctx, pairs, nproc)
+
     failed = []
-    with Pool(processes=nproc) as p:
-        for i, (r, rcode) in enumerate(p.imap(gen_one_ref, enum_refs(ctx), chunksize=50)):
+    got = {}
+    done = 0
+    # Spawned (not forked) workers: module globals such as REF_TIMEOUT_S are
+    # bound from os.environ at import, and main() sets the environment AFTER
+    # importing -- only a re-importing start method sees the update. Under
+    # `fork` the children inherit the stale global and --oracle-timeout is a
+    # silent no-op. Pin it rather than depend on the platform default.
+    with multiprocessing.get_context("spawn").Pool(processes=nproc) as p:
+        # Chunks of the same functional come back interleaved with others'; a
+        # functional's file is written once its last chunk arrives, so at most a
+        # handful of partial results are held at any time.
+        for refname, payload in p.imap_unordered(_oracle_chunk, tasks, chunksize=1):
+            bucket = got.setdefault(refname, [])
+            bucket.append(payload)
+            if len(bucket) < expected[refname]:
+                continue
+            r, rcode = _assemble_write(ctx, meta[refname], refname, got.pop(refname))
             if rcode != 0:
-                print(f"{RED}F{NC}", end="")
+                print(f"{RED}F{NC}", end="", flush=True)
                 failed.append(r)
             else:
-                print(f"{GREEN}.{NC}", end="")
-
-            if (i + 1) % 80 == 0:
+                print(f"{GREEN}.{NC}", end="", flush=True)
+            done += 1
+            if done % 80 == 0:
                 print()
 
-        if (i + 1) % 80 != 0:
+        if done % 80 != 0:
             print()
 
     if failed:
@@ -392,7 +495,12 @@ def _mix_oracle_refs(func, nspin, inp):
             for ip, comps in enumerate(perpt):
                 while ip >= len(dvals):
                     dvals.append([]); dstat.append([])
-                srow = cst[field][ip] if cst and field in cst else ["ok"] * len(comps)
+                # A constituent that carries no status for this field has NOT
+                # been vouched for -- fabricating "ok" here would route the mix
+                # around the strict per-value gate exactly where nobody
+                # certified the value.
+                srow = (cst[field][ip] if cst and field in cst
+                        else ["uncertified"] * len(comps))
                 for k, val in enumerate(comps):
                     term = coef * float(val)
                     if k < len(dvals[ip]):
@@ -485,37 +593,181 @@ def oracle_ref(func, nspin, inp, has_exc=True):
 maple_oracle = {"gga_x_wpbeh"}
 
 
-def maple_oracle_ref(func, nspin, system):
-    """Arbitrary-precision reference for a `maple_oracle` functional, in the same
-    ({field: [flat values]}, {field: [flat status]}) shape as oracle_ref. Returns
-    (None, None) -- whole-case build fallback -- on any error or an incomplete
-    result (a point/field the Maple run did not emit)."""
-    try:
+# A mix whose CONSTITUENT is a maple_oracle functional (HSE and LC-wPBE are
+# gga_x_wpbeh + gga_c_pbe) cannot be assembled by the AD mix oracle -- the
+# wpbeh piece has no symbolic form -- so under STRICT_ORACLE it was refused and
+# its reference silently kept the stale build value. The Maple oracle's own mix
+# path (maple_reference._generate_mix) combines the constituents' Maple
+# references, so route these through it too. Detected structurally (via the mix
+# resolver) rather than hardcoded, so a future wpbeh mix is handled automatically;
+# a functional whose computed-setter mix the resolver cannot unpack is simply not
+# matched (and stays a strict build-fallback, as before).
+_MAPLE_ROUTE_CACHE = {}
+
+
+def _uses_maple_oracle(func, nspin):
+    "True if func is a maple_oracle functional or a mix that contains one."
+    if func in maple_oracle:
+        return True
+    key = (func, nspin)
+    if key not in _MAPLE_ROUTE_CACHE:
+        hit = False
+        try:
+            import maple_reference as MR
+            mix = MR._mix_constituents(func, nspin)
+            hit = bool(mix) and any(c[0] in maple_oracle for c in mix)
+        except Exception:
+            hit = False
+        _MAPLE_ROUTE_CACHE[key] = hit
+    return _MAPLE_ROUTE_CACHE[key]
+
+
+def maple_oracle_ref(func, nspin, system, point_indices=None):
+    """Raw two-run Maple evaluation for a `maple_oracle` functional. Returns
+    ({field: [flat base values]}, {field: [flat |base - check|]}) -- the base
+    reference values and the per-value disagreement between the two independent
+    runs -- or (None, None) on any error or an incomplete result (a point/field
+    the Maple run did not emit).
+
+    ``point_indices`` restricts evaluation to a contiguous subset of the system's
+    grid points (the generator fans one functional's points across processes);
+    the returned flat lists then cover only those points, in their own order.
+
+    Certification is DEFERRED to _maple_certify(): the Maple oracle is a
+    single-shot finite-difference evaluation with no built-in convergence test,
+    so it is run twice, at MAPLE_ORACLE_DIGITS and MAPLE_ORACLE_CHECK_DIGITS
+    (which also changes the FD step), and a value is trusted only where the two
+    agree. But the scale-aware agreement floor is tied to the field's GLOBAL
+    magnitude (all grid points), which a single point-chunk does not know --
+    certifying here would make the verdict depend on how the points were chunked
+    across processes. The two quantities returned instead (the base value and the
+    base/check difference) are both per-point and chunk-independent; the caller
+    reassembles all chunks and certifies once, globally."""
+    def _run(digits):
         import maple_reference as MR
         results, npts, errs = MR.generate(
-            func, nspin, system, REF_MAX_ORDER, MAPLE_ORACLE_DIGITS, fd=True,
-            timeout=MAPLE_ORACLE_TIMEOUT_S)
+            func, nspin, system, REF_MAX_ORDER, digits, fd=True,
+            timeout=MAPLE_ORACLE_TIMEOUT_S, point_indices=point_indices)
+        if errs or not results:
+            return None, None
+        flat = {}
+        for field, perpt in results.items():
+            vals = []
+            for ip in range(npts):
+                comps = perpt.get(ip)
+                if comps is None:
+                    return None, None
+                vals.extend(float(c) for c in comps)
+            flat[field] = vals
+        return flat, npts
+
+    try:
+        base, npts = _run(MAPLE_ORACLE_DIGITS)
+        if base is None:
+            return None, None
+        check, _ = _run(MAPLE_ORACLE_CHECK_DIGITS)
+        if check is None:
+            return None, None
     except Exception:
         return None, None
-    if errs or not results:
-        return None, None
+
+    diff = {}
+    for field, vals in base.items():
+        cvals = check.get(field)
+        if cvals is None or len(cvals) != len(vals):
+            return None, None
+        diff[field] = [abs(a - b) for a, b in zip(vals, cvals)]
+    return base, diff
+
+
+def _maple_certify(base, diff):
+    """Turn reassembled Maple base values and per-value base/check differences
+    into the ({field: values}, {field: status}) shape oracle_ref returns. The
+    absolute-agreement floor is tied to the field's GLOBAL magnitude (over every
+    reassembled point), so the verdict is identical however the points were
+    chunked across processes -- and identical to a single unchunked run."""
     flat, fstat = {}, {}
-    for field, perpt in results.items():
-        vals = []
-        for ip in range(npts):
-            comps = perpt.get(ip)
-            if comps is None:
-                return None, None
-            vals.extend(float(c) for c in comps)
+    for field, vals in base.items():
+        diffs = diff[field]
+        # Scale-aware agreement, mirroring the AD oracle's criterion: a relative
+        # test plus an absolute floor tied to the field's own scale, so a value
+        # that is zero at the scale it is used at is certifiable.
+        scale = max((abs(v) for v in vals), default=1.0) or 1.0
+        # A finite-difference 2nd derivative crossing zero cannot be pinned to
+        # the tight 1e-13 relative bar -- cancellation swamps it -- yet the value
+        # is still far more precise than the test needs. The test compares the
+        # build to the stored reference at _threshold(field), normalised by
+        # (1 + max|.|) ~ (1 + scale); certify a value once the two runs agree to
+        # a thousandth of THAT resolution. This is chunk-independent (scale is
+        # global) and cannot mask a build defect: the reference is the oracle
+        # value, so a wrong build still fails the ordinary tolerance. A genuine
+        # non-convergence (runs disagree above this floor) stays "fd-noise".
+        test_floor = _threshold(field) * (1.0 + scale) * 1e-3
+        stat = ["ok" if (d == 0.0
+                         or d <= 1e-13 * (abs(v) + 1e-13)
+                         or d <= test_floor)
+                else "fd-noise"
+                for v, d in zip(vals, diffs)]
         flat[field] = vals
-        fstat[field] = ["ok"] * len(vals)
+        fstat[field] = stat
     return flat, fstat
 
 
-def gen_one_ref(args):
-    "Create a single reference file."
-    ctx, func, system, dir, refname = args
+def _slice_inp(inp, idx):
+    "The input dict restricted to grid-point indices `idx` (rows preserved)."
+    import numpy as _np
+    idx = list(idx)
+    out = {}
+    for k in ("rho", "sigma", "lapl", "tau"):
+        v = inp.get(k)
+        out[k] = None if v is None else _np.asarray(v)[idx]
+    return out
 
+
+def _oracle_chunk(args):
+    """Compute the arbitrary-precision oracle references for a CONTIGUOUS SUBSET
+    of one (functional, system)'s grid points. This is the parallel unit: for a
+    full regeneration each (functional, system) is a single chunk (identical to
+    the historical behaviour), but a single-functional regeneration splits its
+    points across the pool so the few systems still saturate every core -- most
+    valuable for the slow Maple oracle, where each point is independent work.
+
+    Returns (refname, payload); payload is ("ok", first_idx, oref, ostat) or
+    ("none", first_idx) when no oracle handles this functional (build fallback).
+    The caller stitches a functional's chunks back together in grid order."""
+    ctx, func, system, dir, refname, idx = args
+
+    inp_full = test_data[system]
+    nspin = len(inp_full["rho"].shape)
+    feval = pylibxc.LibXCFunctional(func, nspin)
+    do_v = REF_MAX_ORDER >= 1 and feval._have_vxc
+    do_e = feval._have_exc
+
+    if _uses_maple_oracle(func, nspin):
+        # The Maple oracle returns RAW base values + base/check differences; the
+        # scale-aware verdict is deferred to _maple_certify at assembly, where
+        # the field scale spans every reassembled point (chunk-independent).
+        base, diff = maple_oracle_ref(func, nspin, system, point_indices=idx)
+        if base is None:
+            return (refname, ("none", idx[0]))
+        return (refname, ("maple", idx[0], base, diff))
+    elif (do_e or do_v) and func not in oracle_build_only:
+        oref, ostat = oracle_ref(func, nspin, _slice_inp(inp_full, idx),
+                                 has_exc=do_e)
+    else:
+        oref, ostat = (None, None)
+
+    if oref is None:
+        return (refname, ("none", idx[0]))
+    return (refname, ("ok", idx[0], oref, ostat))
+
+
+def _write_ref(ctx, func, system, dir, refname, oref, ostat):
+    """Assemble and write the reference file for one (functional, system) from
+    the build output and the (already computed, possibly multi-chunk) oracle
+    references `oref`/`ostat`. This is the serial tail of generation -- the build
+    evaluation is a sub-millisecond double-precision call; the expensive
+    arbitrary-precision oracle work was done in parallel by _oracle_chunk."""
     # Input data for the system
     inp = test_data[system]
     nspin = len(inp["rho"].shape)
@@ -539,20 +791,10 @@ def gen_one_ref(args):
     # arbitrary-precision reference written below)
     out = feval.compute(inp, do_exc=do_e, do_vxc=do_v, do_fxc=do_f, do_kxc=do_k, do_lxc=do_l)
 
-    # Reference values: arbitrary precision where the oracle can compute them,
-    # otherwise the build's own double-precision output (so every case still
-    # gets a test; only the few unportable/heavy ones stay self-referential).
-    # The oracle differentiates the energy density, so it cannot represent
-    # vxc-direct functionals (no exc, e.g. tb09): fall back to the build there.
-    # Invoke the oracle when the build produces an energy (do_e) OR a
-    # potential-valued *_vxc functional (do_v without do_e): the AD oracle
-    # evaluates the latter's f directly as vrho.
-    if func in maple_oracle:
-        oref, ostat = maple_oracle_ref(func, nspin, system)
-    elif (do_e or do_v) and func not in oracle_build_only:
-        oref, ostat = oracle_ref(func, nspin, inp, has_exc=do_e)
-    else:
-        oref, ostat = (None, None)
+    # Reference values: arbitrary precision where the oracle can compute them
+    # (oref/ostat, computed in parallel by _oracle_chunk), otherwise the build's
+    # own double-precision output (so every case still gets a test; only the few
+    # unportable/heavy ones stay self-referential).
     build_flat = {k: list(out[k].flatten()) for k in out}
     # Anything that would have silently come from the build lands here.
     fellback = []
@@ -569,6 +811,12 @@ def gen_one_ref(args):
         # there, exactly as the whole-case fallback does when the oracle can't
         # run at all -- that point becomes self-referential rather than wrong.
         refvals = {}
+        # Flat indices the oracle could not certify (base/check runs disagree).
+        # Whether these block regeneration is decided AFTER the deep-tail excusal
+        # below: an unresolved *deep-tail* order-2 point is exactly what the
+        # excusal handles (build value + finiteness-only tolerance), so only
+        # non-excused non-convergence is a genuine, blocking failure.
+        noise_by_field = {}
         for k, ovals in oref.items():
             bvals = build_flat.get(k)
             sflags = ostat.get(k) if ostat else None
@@ -578,13 +826,12 @@ def gen_one_ref(args):
                 for i, v in enumerate(ovals)
             ]
             if sflags is not None and bvals is not None:
-                nbad = sum(1 for x in sflags if x != "ok")
-                if nbad:
-                    fellback.append(
-                        f"{k}: {nbad}/{len(sflags)} value(s) did not converge in "
-                        f"the oracle, so they would come from the build")
+                noise = {i for i, x in enumerate(sflags) if x != "ok"}
+                if noise:
+                    noise_by_field[k] = noise
     else:
         refvals = build_flat
+        noise_by_field = {}
 
     # Automatic deep-tail fxc-floor excusal (see DEEP_TAIL_RHO). Build a per-case
     # {target: {flat_index: relaxed_threshold}} for order-2 points at a near-empty
@@ -623,8 +870,16 @@ def gen_one_ref(args):
                 # accurate to ~1 ULP, far below DEEP_TAIL_PROBE, so a truly
                 # well-conditioned point (e.g. lda_x, build == oracle to ~1e-18)
                 # is left strict and only a genuine floor point is relaxed.
+                # Excuse a deep-tail order-2 value when the build diverges from
+                # the oracle beyond the double-precision floor OR the oracle
+                # itself could not pin it (base/check disagree): both mean the
+                # point is genuinely untestable at this density, per the
+                # DEEP_TAIL design. Comparing against the ORACLE value (ovals),
+                # not refvals, keeps a well-conditioned point (build == oracle to
+                # ~1e-18) strict.
                 e = abs(bvals[i] - ovals[i]) / scale
-                if e > DEEP_TAIL_PROBE:
+                unresolved = sflags is not None and sflags[i] != "ok"
+                if e > DEEP_TAIL_PROBE or unresolved:
                     ovr[i] = DEEP_TAIL_FLOOR_TOL
                     pts.add(ip)
             if not ovr:
@@ -636,6 +891,19 @@ def gen_one_ref(args):
             else:
                 print(f"WARNING {func} {system} {target}: {len(pts)} deep-tail "
                       f"points exceed the excusal cap -- NOT excused (investigate)")
+
+    # Reconcile the oracle's non-convergence with the deep-tail excusal: a value
+    # the oracle could not certify blocks regeneration ONLY if it was not
+    # deep-tail-excused above. A non-excused case is a normal-density point (the
+    # oracle should converge there) or more deep-tail points than the excusal cap
+    # allows -- either is a real problem, not a floor, so it must still block.
+    for k, noise in noise_by_field.items():
+        blocking = noise - set(auto_pt.get(k, {}))
+        if blocking:
+            fellback.append(
+                f"{k}: {len(blocking)}/{len(oref[k])} value(s) did not converge "
+                f"in the oracle and are not deep-tail-excused, so they would "
+                f"come from the build")
 
     test_targets = []
     # Check if functional has energy
@@ -663,8 +931,13 @@ def gen_one_ref(args):
 
     dest = os.path.join(ctx.destdir, dir, refname)
 
+    # Write to a sibling temp file and os.replace() it into place at the end:
+    # a failure mid-write must not leave a truncated-but-syntactically-valid
+    # file at the final path, where pytest would silently run FEWER tests.
+    tmp_dest = dest + ".tmp"
+
     # Write the test file header
-    fout = open(dest, 'w')
+    fout = open(tmp_dest, 'w')
     fout.write(f'''
 import pylibxc
 import pytest
@@ -740,6 +1013,7 @@ def test_{func}_{system}_{nspin}_{target}():
             fout.write('    error = ns.max(ns.abs(tgt-ref_tgt))/(1.0+ns.max(ns.asarray([ns.abs(tgt), ns.abs(ref_tgt)])))\n')
             fout.write(f'    assert error < {_threshold(target)}\n')
     fout.close()
+    os.replace(tmp_dest, dest)
 
     return (refname, 0)
 

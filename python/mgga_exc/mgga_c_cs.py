@@ -26,15 +26,19 @@ def cs_thf(z, u, t):
 
 # Note that gamma = 1 - z^2
 
+# f_cs is an opaque helper taking the squared reduced gradient xt2 = xt^2 (t_vw
+
+# takes the square; see maple/util.mpl) so its vW term stays cancellation-free.
+
 @helper
-def f_cs(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
+def f_cs(rs, z, xt2, xs0, xs1, u0, u1, t0, t1):
     return (
         cs_a*one_minus_z_pow_n(z, Integer(2))/(Integer(1) + cs_d*rs) * (Integer(1) + Integer(2)*cs_b*exp(-cs_c*rs)*(
-        cs_thf(z, u0, t0) + cs_thf(-z, u1, t1) - t_vw(z, xt, u0, u1)
+        cs_thf(z, u0, t0) + cs_thf(-z, u1, t1) - t_vw(z, xt2, u0, u1)
         ))
     )
 
 def f(rs, z, xt, xs0, xs1, u0, u1, t0, t1):
-    return f_cs(rs, z, xt, xs0, xs1, u0, u1, t0, t1)
+    return f_cs(rs, z, xt**Integer(2), xs0, xs1, u0, u1, t0, t1)
 
 TYPE = "mgga_exc"

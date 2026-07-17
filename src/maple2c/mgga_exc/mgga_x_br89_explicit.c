@@ -357,6 +357,31 @@ GPU_DEVICE_FUNCTION static inline void br89_v(const xc_func_type *p, double x, d
 #endif
 }
 
+GPU_DEVICE_FUNCTION static inline void br89_y(const xc_func_type *p, double Q, double *out) {
+
+  const double _t1 = (M_CBRTPI * M_CBRTPI);
+  const double _t2 = (0.2e1 / 0.3e1)*_t1;
+
+  const double f = _t2/Q;
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dQ = -_t2/(Q * Q);
+  out[1] = df_dQ;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_dQ2 = (0.4e1 / 0.3e1)*_t1/(Q * Q * Q);
+  out[2] = d2f_dQ2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_dQ3 = -0.4e1*_t1/(Q * Q * Q * Q);
+  out[3] = d3f_dQ3;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_dQ4 = 0.16e2*_t1/pow(Q, 0.5e1);
+  out[4] = d4f_dQ4;
+#endif
+}
+
 GPU_DEVICE_FUNCTION static inline void pgk_x_upper(const xc_func_type *p, double y, double *out) {
 
   const double _t1 = (y * y);
@@ -467,31 +492,6 @@ GPU_DEVICE_FUNCTION static inline void pgk_x_upper(const xc_func_type *p, double
 #ifndef XC_DONT_COMPILE_LXC
   const double d4f_dy4 = -0.087348591525910771*_t11/(pow(_t13, 0.7e1 / 0.2e1)*pow(y, 0.11e2)) - 3.835551282465654*_t15*_t50*_t79 - _t16*_t63*_t71 + _t17*_t27*_t70 - _t18*_t20*_t74 + _t18*_t57*_t70 - _t21*_t67 - _t21*_t69 + 11.506653847396962*_t23*_t46 - 5.2899876447620616*_t25/pow(y, 0.7e1) + 11.506653847396962*_t26*_t53 + _t28*(-198955.55618679276*y - 18845.66484024967) + 0.4e1*_t29*_t35 - _t30*_t67 - _t30*_t69 - _t31*_t63*_t78 - _t34*_t60*_t61*_t63 + _t34*_t80*(-5557.7779713525744*_t1 - 12563.776560166446*_t2 - 33159.25936446546*_t3 - 499.13814670859392*y - 1.916717240958854)/pow(_t6, 0.5e1) - _t35*_t63*_t7 - _t36*_t65 + _t36*_t66 + _t38*_t68 + 1.1399913280419786*_t43/pow(y, 0.9e1) + 0.4e1*_t47*_t48 - _t51*_t65 + _t51*_t66 - _t52*_t73*_t79 - 1.3224969111905154*_t53*_t64 + _t54*_t68 + _t56*(-198955.55618679276*_t1 - 37691.329680499339*y - 5557.7779713525744) + 0.8e1*_t57*_t72 + _t58*_t71 - _t59*_t65 + _t59*_t66 + _t62*(-28268.497260374504*_t1 - 99477.77809339638*_t2 - 8336.6669570288616*y - 374.35361003144544) - _t72*_t74 + _t75*_t76 + _t75*_t77 + _t76*_t82 + _t77*_t82 + 0.2e1*_t78*_t81 + _t9*(198955.83277898544*y + 19794.637838525374);
   out[4] = d4f_dy4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void br89_y(const xc_func_type *p, double Q, double *out) {
-
-  const double _t1 = (M_CBRTPI * M_CBRTPI);
-  const double _t2 = (0.2e1 / 0.3e1)*_t1;
-
-  const double f = _t2/Q;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dQ = -_t2/(Q * Q);
-  out[1] = df_dQ;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dQ2 = (0.4e1 / 0.3e1)*_t1/(Q * Q * Q);
-  out[2] = d2f_dQ2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dQ3 = -0.4e1*_t1/(Q * Q * Q * Q);
-  out[3] = d3f_dQ3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dQ4 = 0.16e2*_t1/pow(Q, 0.5e1);
-  out[4] = d4f_dQ4;
 #endif
 }
 

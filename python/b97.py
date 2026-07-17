@@ -13,7 +13,7 @@ from libxc_codegen import *  # noqa: F401, F403
 
 @helper
 def b97_g(gamma, cc, x):
-    return sum((cc[i]*b97_u(gamma, x)**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
+    return sum((cc[i]*b97_u(gamma, x**Integer(2))**(i-Integer(1))) for i in range(Integer(1), (Integer(5)) + Integer(1)))
 
 # The parallel and perpendicular components of the energy
 

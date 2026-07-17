@@ -15,7 +15,16 @@ wpbeh_A :=  1.0161144:
 wpbeh_B := -0.37170836:
 wpbeh_C := -0.077215461:
 wpbeh_D :=  0.57786348:
-wpbeh_E := -0.051955731:
+(* E is fixed by the requirement that EG is regular at s = 0, i.e.
+   3*Pi/4 + Ga(0) = 0 (else EG_orig carries a spurious ~epsilon/s^2 pole that
+   the series branch drops, making the two branches disagree by that epsilon
+   and the low-gradient junction discontinuous).  Solving Ga(0) = 0 for E:
+     Ga(0) = sqrt(Pi)*(15 E + 6 C D + 4 B D^2 + 8 A D^3)/(16 D^(7/2))
+             - 3*Pi/4*sqrt(A).
+   The published float -0.051955731 satisfies this only to ~1.4e-8; compute it
+   exactly instead (cf. Fc1/Fc2 below, likewise derived from A,B,C,D). *)
+wpbeh_E := (12*sqrt(Pi)*(sqrt(wpbeh_A) - 1)*wpbeh_D^(7/2)
+  - (6*wpbeh_C*wpbeh_D + 4*wpbeh_B*wpbeh_D^2 + 8*wpbeh_A*wpbeh_D^3))/15:
 
 (*
  Note that kF has a 6 and not a 3 as it should in principle
@@ -44,14 +53,13 @@ wpbeh_H := s ->
   / (1 + wpbeh_Ha3*s^4 + wpbeh_Ha4*s^5 + wpbeh_Ha5*s^6):
 
 (*
-  Now we calculate F(s). We use the parameters that were in the original code,
-  but these constants are:
-
-  wpbeh_Fc1 := 4*wpbeh_A^2/(9*wpbeh_C) + (wpbeh_B - wpbeh_A*wpbeh_D)/wpbeh_C:
-  wpbeh_Fc2 := -4/(3*36*wpbeh_C):
+  Now we calculate F(s).  Fc1/Fc2 are determined by A,B,C,D; the published
+  floats (6.4753871, 0.47965830) round them to ~6e-9 / ~8e-9, which enters EG
+  at O(s^2) (its constant term) and, like the E rounding above, makes the
+  low-gradient junction discontinuous.  Use the exact expressions.
 *)
-wpbeh_Fc1 := 6.4753871:
-wpbeh_Fc2 := 0.47965830:
+wpbeh_Fc1 := 4*wpbeh_A^2/(9*wpbeh_C) + (wpbeh_B - wpbeh_A*wpbeh_D)/wpbeh_C:
+wpbeh_Fc2 := -4/(3*36*wpbeh_C):
 wpbeh_F := s ->
   wpbeh_Fc1*wpbeh_H(s) + wpbeh_Fc2:
 
@@ -171,15 +179,15 @@ term2345_series := (w, s) -> eval(convert(series(
 
 (* Glue: series below the cutoff, original above it; the m_max/m_min
    clamps keep the unselected branch finite (cf. enforce_smooth_lr).
-   The series (radius ~1.5, set by aux1=0) and the original cross near
-   s ~ 0.7 -- the series accuracy falls toward the radius while the
-   original recovers as the aux1=D absorption eases -- so a cutoff in
-   [0.5, 0.7] maximises the junction match.  Note the junction is
-   ultimately capped at ~7-8 digits because EG_orig itself carries a
-   spurious ~1.2e-9/s^2 (the rounded model constants satisfy the EG
-   constraint 3*Pi/4 + Ga|_0 = 0 only to ~1e-8); the series branch,
-   built on the regular part, is more accurate than that. *)
-wpbeh_scut := 0.5:
+   The series is an order-24 Taylor polynomial about s = 0; its truncation
+   error grows as ~(s/0.7)^23, so it is accurate to machine precision only for
+   s below ~0.14 (4e-4 by s = 0.5).  The original is accurate everywhere the
+   value is concerned, so the junction belongs as low as the series is still
+   exact: 0.13.  With E/Fc1/Fc2 computed exactly (above) EG_poly = EG_orig to
+   machine precision, so at 0.13 both branches agree to XC_EPSILON and the hard
+   switch is continuous -- no blend needed.  (Above ~0.14 the series has drifted
+   away, which was the discontinuity when the cutoff sat at 0.5.) *)
+wpbeh_scut := 0.13:
 term2345_smooth := (w, s) -> my_piecewise3(s >= wpbeh_scut,
   term2345(w, m_max(s, wpbeh_scut)),
   term2345_series(w, m_min(s, wpbeh_scut))):

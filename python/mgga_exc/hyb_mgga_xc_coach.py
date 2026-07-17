@@ -93,13 +93,19 @@ def coach_nusc(xs):
 
 # behaved.
 
-@helper
-def coach_beta(xs, ts):
-    return (ts - xs**Integer(2)/Integer(8))/(ts + K_FACTOR_C)
+# coach_beta/coach_v take the SQUARED reduced gradient xs2 = xs^2, so the
+
+# opaque fitting helpers below are rational in sigma (see maple/util.mpl
+
+# b97_u, t_vw): the sigma-derivatives never chain through sqrt(sigma).
 
 @helper
-def coach_v(xs, ts):
-    return Integer(2)*coach_beta(xs, ts) - Integer(1)
+def coach_beta(xs2, ts):
+    return (ts - xs2/Integer(8))/(ts + K_FACTOR_C)
+
+@helper
+def coach_v(xs2, ts):
+    return Integer(2)*coach_beta(xs2, ts) - Integer(1)
 
 # SCAN alpha = 1 (revised-PBE-like) correlation energy per particle.
 
@@ -150,14 +156,16 @@ coach_nos = Integer(23)
 # exchange / same-spin: Legendre in v, monomial in u
 
 @helper
-def coach_g_lv(mgamma, cc, n, xs, ts):
-    return sum((cc[i][Integer(1)]*legendre(cc[i][Integer(2)], coach_v(xs, ts))*b97_u(mgamma, xs)**cc[i][Integer(3)]) for i in range(Integer(1), (n) + Integer(1)))
+def coach_g_lv(mgamma, cc, n, xs2, ts):
+    return sum((cc[i][Integer(1)]*legendre(cc[i][Integer(2)], coach_v(xs2, ts))*b97_u(mgamma, xs2)**cc[i][Integer(3)]) for i in range(Integer(1), (n) + Integer(1)))
 
-# opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2
+# opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2;
+
+# takes the SQUARED per-spin reduced gradients xs02 = xs0^2, xs12 = xs1^2
 
 @helper
-def coach_uos(xs0, xs1):
-    return coach_gamma_os*(xs0**Integer(2) + xs1**Integer(2))/Integer(2)/(Integer(1) + coach_gamma_os*(xs0**Integer(2) + xs1**Integer(2))/Integer(2))
+def coach_uos(xs02, xs12):
+    return coach_gamma_os*(xs02 + xs12)/Integer(2)/(Integer(1) + coach_gamma_os*(xs02 + xs12)/Integer(2))
 
 # opposite-spin kinetic variable w = (t_ab - 1)/(t_ab + 1),
 
@@ -209,10 +217,10 @@ def coach_wos(ts0, ts1):
     )
 
 @helper
-def coach_g_os(cc, n, ts0, ts1, xs0, xs1):
+def coach_g_os(cc, n, ts0, ts1, xs02, xs12):
     return (
         sum((cc[i][Integer(1)]*legendre(cc[i][Integer(2)], coach_wos(ts0, ts1))
-        *legendre(cc[i][Integer(3)], coach_uos(xs0, xs1))) for i in range(Integer(1), (n) + Integer(1)))
+        *legendre(cc[i][Integer(3)], coach_uos(xs02, xs12))) for i in range(Integer(1), (n) + Integer(1)))
     )
 
 # ----- exchange: short-range LDA exchange (spin-scaled via mgga_exchange_erf)
@@ -221,7 +229,7 @@ def coach_g_os(cc, n, ts0, ts1, xs0, xs1):
 
 @helper
 def coach_fx_enh(xs, u, ts):
-    return coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs, ts) * coach_nusc(xs)
+    return coach_g_lv(coach_gamma_x, coach_cx, coach_nx, xs**Integer(2), ts) * coach_nusc(xs)
 
 @helper
 def coach_fx(rs, z, xs0, xs1, ts0, ts1):
@@ -244,10 +252,10 @@ def coach_fss(rs, z, xs0, xs1, ts0, ts1):
     return (
         + my_piecewise3(screen_dens_zeta(rs,  z), Integer(0),
         gga_stoll_par(coach_ec1, rs,  z, xs0,  Integer(1))
-        * (Integer(2)*coach_beta(xs0, ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0, ts0))
+        * (Integer(2)*coach_beta(xs0**Integer(2), ts0)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs0**Integer(2), ts0))
         + my_piecewise3(screen_dens_zeta(rs, -z), Integer(0),
         gga_stoll_par(coach_ec1, rs, -z, xs1, -Integer(1))
-        * (Integer(2)*coach_beta(xs1, ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1, ts1))
+        * (Integer(2)*coach_beta(xs1**Integer(2), ts1)) * coach_g_lv(coach_gamma_ss, coach_css, coach_nss, xs1**Integer(2), ts1))
     )
 
 # ----- opposite-spin correlation: Stoll perpendicular base -----
@@ -264,7 +272,7 @@ def coach_ec_os(rs, z, xt, xs0, xs1):
 def coach_fos(rs, z, xt, xs0, xs1, ts0, ts1):
     return (
         coach_ec_os(rs, z, xt, xs0, xs1)
-        * coach_g_os(coach_cos, coach_nos, ts0, ts1, xs0, xs1)
+        * coach_g_os(coach_cos, coach_nos, ts0, ts1, xs0**Integer(2), xs1**Integer(2))
     )
 
 def f(rs, z, xt, xs0, xs1, us0, us1, ts0, ts1):
