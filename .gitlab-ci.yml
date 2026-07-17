@@ -270,13 +270,9 @@ cuda_cmake:
       - make install
 
 #run tests on host since the gitlab machines don't have gpus
-# allow_failure: some functionals' generated fxc (e.g. gga_x_wpbeh) exceed the
-# hard AMDGPU stack-frame limit (131056 bytes); this is a generated-code-size
-# issue to be resolved by the SymPy codegen rewrite, not a correctness problem.
 rocm_cmake:
     image: rocm/dev-ubuntu-24.04:7.1.1-complete
     stage: build
-    allow_failure: true
     script:
       - apt update
       - DEBIAN_FRONTEND="noninteractive" apt install --no-install-recommends -y make gcc gfortran bzip2 cmake python3 python3-pybtex python3-pytest python3-numpy python3-sympy
