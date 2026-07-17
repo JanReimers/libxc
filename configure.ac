@@ -7,7 +7,7 @@
 ## file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ##
 
-AC_INIT([libxc],[7.0.0],[https://gitlab.com/libxc/libxc/],[libxc],[https://libxc.gitlab.io/])
+AC_INIT([libxc],[7.1.0],[https://gitlab.com/libxc/libxc/],[libxc],[https://libxc.gitlab.io/])
 AC_CONFIG_SRCDIR([src/xc.h])
 AM_INIT_AUTOMAKE
 
@@ -81,6 +81,7 @@ AC_SEARCH_LIBS([erf], [m])
 # libxc-6.2.1  14:1:2
 # libxc-6.2.2  14:2:2
 # libxc-7.0.0  15:0:0
+# libxc-7.1.0  16:0:1
 # 
 # Note that libtool versioning was not used prior to libxc-2.0.
 # Because of this, we will start counting at 1.
@@ -97,9 +98,9 @@ AC_SEARCH_LIBS([erf], [m])
 # interfaces have been removed. removal has precedence over adding,
 # so set to 0 if both happened.
 
-XC_CURRENT=15
+XC_CURRENT=16
 XC_REVISION=0
-XC_AGE=0
+XC_AGE=1
 
 XC_LT_VERSION="${XC_CURRENT}:${XC_REVISION}:${XC_AGE}"
 AC_SUBST(XC_LT_VERSION)
@@ -340,4 +341,8 @@ AC_CONFIG_FILES([Makefile
 ])
 
 AC_OUTPUT
+
+AC_MSG_WARN([
+  The Autotools build system is deprecated and will be removed in libxc 8.0.0.
+  Please migrate to the CMake build system.])
 
