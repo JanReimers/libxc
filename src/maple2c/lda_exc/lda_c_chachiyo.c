@@ -11,27 +11,45 @@
 
 /* ---- helpers ---- */
 
-GPU_DEVICE_FUNCTION static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
+GPU_DEVICE_FUNCTION static inline void f_zeta(const xc_func_type *p, double z, double *out) {
 
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
+  const double _t1 = (0.1e1 / ((-0.2e1 + 0.2e1*M_CBRT2)));
+  const double _t2 = z + 0.1e1 <= p->zeta_threshold;
+  const double _t3 = ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)) - 0.1e1;
+  const double _t4 = p->zeta_threshold - 0.1e1;
+  const double _t5 = z > _t4;
+  const double _t6 = my_piecewise3(_t5, z, _t4);
+  const double _t7 = xc_expm1((0.4e1 / 0.3e1)*xc_log1p(_t6));
+  const double _t8 = 0.1e1 - z <= p->zeta_threshold;
+  const double _t9 = -z;
+  const double _t10 = _t9 > _t4;
+  const double _t11 = my_piecewise3(_t10, _t9, _t4);
+  const double _t12 = xc_expm1((0.4e1 / 0.3e1)*xc_log1p(_t11));
+#ifndef XC_DONT_COMPILE_VXC
+  const double _t13 = my_piecewise3(_t5, 0.1e1, 0);
+  const double _t14 = _t6 + 0.1e1;
+  const double _t15 = _t7 + 0.1e1;
+  const double _t16 = my_piecewise3(_t10, -0.1e1, 0);
+  const double _t17 = _t11 + 0.1e1;
+  const double _t18 = _t12 + 0.1e1;
+#endif
 
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
+  const double f = _t1*(my_piecewise3(_t2, _t3, _t7) + my_piecewise3(_t8, _t3, _t12));
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
+  const double df_dz = _t1*(my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*_t13*_t15/_t14) + my_piecewise3(_t8, 0, (0.4e1 / 0.3e1)*_t16*_t18/_t17));
   out[1] = df_dz;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = my_piecewise3(_t2, 0, (0.4e1 / 0.9e1)/(POW_1_3(_t1) * POW_1_3(_t1)));
+  const double d2f_dz2 = _t1*(my_piecewise3(_t2, 0, (0.4e1 / 0.9e1)*(_t13 * _t13)*_t15/(_t14 * _t14)) + my_piecewise3(_t8, 0, (0.4e1 / 0.9e1)*(_t16 * _t16)*_t18/(_t17 * _t17)));
   out[2] = d2f_dz2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = my_piecewise3(_t2, 0, -(0.8e1 / 0.27e2)/(_t1 * POW_1_3(_t1) * POW_1_3(_t1)));
+  const double d3f_dz3 = _t1*(my_piecewise3(_t2, 0, -0.8e1 / 0.27e2*(_t13 * _t13 * _t13)*_t15/(_t14 * _t14 * _t14)) + my_piecewise3(_t8, 0, -0.8e1 / 0.27e2*(_t16 * _t16 * _t16)*_t18/(_t17 * _t17 * _t17)));
   out[3] = d3f_dz3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = my_piecewise3(_t2, 0, (0.40e2 / 0.81e2)/(_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1)));
+  const double d4f_dz4 = _t1*(my_piecewise3(_t2, 0, (0.40e2 / 0.81e2)*(_t13 * _t13 * _t13 * _t13)*_t15/(_t14 * _t14 * _t14 * _t14)) + my_piecewise3(_t8, 0, (0.40e2 / 0.81e2)*(_t16 * _t16 * _t16 * _t16)*_t18/(_t17 * _t17 * _t17 * _t17)));
   out[4] = d4f_dz4;
 #endif
 }
@@ -157,85 +175,72 @@ GPU_DEVICE_FUNCTION static inline void f_chachiyo(const xc_func_type *p, double 
   double _hc1[5];
   e1(p, rs, _hc1);
   double _hc2[5];
-  opz_pow_n_4_3(p, zeta, _hc2);
-  double _hc3[5];
-  opz_pow_n_4_3(p, -zeta, _hc3);
-  const double _t1 = _hc2[0] + _hc3[0] - 0.2e1;
-  const double _t2 = (0.1e1 / ((-0.2e1 + 0.2e1*M_CBRT2)));
-  const double _t3 = _t2*(-_hc0[0] + _hc1[0]);
+  f_zeta(p, zeta, _hc2);
+  const double _t1 = -_hc0[0] + _hc1[0];
 #ifndef XC_DONT_COMPILE_VXC
-  const double _t4 = _hc2[1] - _hc3[1];
+  const double _t2 = -_hc0[1] + _hc1[1];
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double _t5 = _hc2[2] + _hc3[2];
+  const double _t3 = -_hc0[2] + _hc1[2];
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double _t6 = _hc2[3] - _hc3[3];
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t7 = _t2*(-_hc0[1] + _hc1[1]);
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t8 = _t2*(-_hc0[2] + _hc1[2]);
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t9 = _t2*(-_hc0[3] + _hc1[3]);
+  const double _t4 = -_hc0[3] + _hc1[3];
 #endif
 
-  const double f = _hc0[0] + _t1*_t3;
+  const double f = _hc0[0] + _hc2[0]*_t1;
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dzeta = _t3*_t4;
+  const double df_dzeta = _hc2[1]*_t1;
   out[1] = df_dzeta;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dzeta2 = _t3*_t5;
+  const double d2f_dzeta2 = _hc2[2]*_t1;
   out[2] = d2f_dzeta2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dzeta3 = _t3*_t6;
+  const double d3f_dzeta3 = _hc2[3]*_t1;
   out[3] = d3f_dzeta3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dzeta4 = _t3*(_hc2[4] + _hc3[4]);
+  const double d4f_dzeta4 = _hc2[4]*_t1;
   out[4] = d4f_dzeta4;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _hc0[1] + _t1*_t7;
+  const double df_drs = _hc0[1] + _hc2[0]*_t2;
   out[5] = df_drs;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs_dzeta = _t4*_t7;
+  const double d2f_drs_dzeta = _hc2[1]*_t2;
   out[6] = d2f_drs_dzeta;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs_dzeta2 = _t5*_t7;
+  const double d3f_drs_dzeta2 = _hc2[2]*_t2;
   out[7] = d3f_drs_dzeta2;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs_dzeta3 = _t6*_t7;
+  const double d4f_drs_dzeta3 = _hc2[3]*_t2;
   out[8] = d4f_drs_dzeta3;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = _hc0[2] + _t1*_t8;
+  const double d2f_drs2 = _hc0[2] + _hc2[0]*_t3;
   out[9] = d2f_drs2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs2_dzeta = _t4*_t8;
+  const double d3f_drs2_dzeta = _hc2[1]*_t3;
   out[10] = d3f_drs2_dzeta;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs2_dzeta2 = _t5*_t8;
+  const double d4f_drs2_dzeta2 = _hc2[2]*_t3;
   out[11] = d4f_drs2_dzeta2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = _hc0[3] + _t1*_t9;
+  const double d3f_drs3 = _hc0[3] + _hc2[0]*_t4;
   out[12] = d3f_drs3;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs3_dzeta = _t4*_t9;
+  const double d4f_drs3_dzeta = _hc2[1]*_t4;
   out[13] = d4f_drs3_dzeta;
-  const double d4f_drs4 = _hc0[4] + _t1*_t2*(-_hc0[4] + _hc1[4]);
+  const double d4f_drs4 = _hc0[4] + _hc2[0]*(-_hc0[4] + _hc1[4]);
   out[14] = d4f_drs4;
 #endif
 }
