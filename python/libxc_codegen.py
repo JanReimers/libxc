@@ -3756,12 +3756,39 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         for h in library_helpers + per_functional_helpers + _SPECIALIZED_ORDER:
             if not getattr(h, "params_struct", None) and _expr_uses_params(h.expr):
                 h.params_struct = params_struct
-    for h in library_helpers:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
-    for h in per_functional_helpers:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
-    for h in _SPECIALIZED_ORDER:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
+    # Emit every candidate helper, then keep only those reachable from the kernel
+    # dispatch by a call-graph pass over the generated C. The pre-emission
+    # reachability (over mod.f) predates the channel fold, which can replace a
+    # squared-only wrapper with its p-form variant and leave the original
+    # uncalled; this drops that dead code. Emission order (callee before caller)
+    # is preserved, so the surviving subset stays declaration-correct.
+    _kernel_text = ("\n".join(bodies) if not _graded
+                    else bodies.stanza + "\n" + bodies.template)
+    _emitted = [_emit_helper_c(h, printer, kmap, guard_kmaps)
+                for h in (library_helpers + per_functional_helpers
+                          + list(_SPECIALIZED_ORDER))]
+    _name_re = re.compile(r"\bvoid\s+([A-Za-z_]\w*)\s*\(")
+    _named = []
+    for _ct in _emitted:
+        _m = _name_re.search(_ct)
+        _named.append((_m.group(1) if _m else None, _ct))
+    _by_name = {nm: ct for nm, ct in _named if nm}
+
+    def _calls(text, nm):
+        return re.search(r"\b" + re.escape(nm) + r"\s*\(", text) is not None
+
+    _reach = set()
+    _frontier = [nm for nm in _by_name if _calls(_kernel_text, nm)]
+    while _frontier:
+        nm = _frontier.pop()
+        if nm in _reach:
+            continue
+        _reach.add(nm)
+        _frontier += [o for o in _by_name
+                      if o not in _reach and _calls(_by_name[nm], o)]
+    for nm, ct in _named:
+        if nm is None or nm in _reach:
+            out.append(ct)
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
     if _graded:
