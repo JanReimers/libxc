@@ -2334,6 +2334,7 @@ _SPECIALIZED_ORDER = []    # creation order (dependencies first), for emission
 def _reset_specialized():
     _SPECIALIZED.clear()
     _SPECIALIZED_ORDER.clear()
+    _PFORM_CACHE.clear()
     # _DEEP_USED_CACHE is keyed on id(helper); once the specialized helpers
     # are dropped, a later in-process compile can allocate a new Helper at a
     # recycled id and silently inherit the previous functional's used-formals
@@ -2435,6 +2436,158 @@ def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
     return f_expr, nf
 
 
+def _channel_grad_symbol(arg_syms):
+    """The sigma_ss argument of a spin-scaled meta-GGA/GGA channel (None for the
+    LDA channel, which carries no reduced gradient)."""
+    for a in arg_syms:
+        if getattr(a, "name", "") == "sigma_ss":
+            return a
+    return None
+
+
+def _has_fractional_ss(expr, ss):
+    """True if a half-integer (or other non-integer) power of sigma_ss appears
+    anywhere in `expr` -- i.e. the bare reduced gradient sqrt(sigma_ss) has not
+    folded. Integer powers (including 1/ss**k) are fine."""
+    return any(getattr(p, "base", None) == ss
+               and getattr(p.exp, "is_Rational", False) and p.exp.q != 1
+               for p in expr.atoms(sp.Pow))
+
+
+def _inline_grad_wrappers(expr, ss):
+    """Recursively inline every @helper application that carries a fractional
+    power of sigma_ss (the bare reduced gradient sqrt(sigma_ss)) in an argument.
+    A @helper already called with an argument free of fractional sigma_ss -- e.g.
+    b97_u(gamma, xs**2) with xs**2 = sigma_ss/n_s**k -- and special-function
+    applications (no `helper` attribute: Becke-Roussel, erfcx, ...) are left in
+    place, so only the opaque wrapper hiding the square is expanded."""
+    while True:
+        targets = [a for a in expr.atoms(sp.Function)
+                   if hasattr(type(a), "helper")
+                   and any(_has_fractional_ss(arg, ss) for arg in a.args)]
+        if not targets:
+            return expr
+        for app in targets:
+            h = type(app).helper
+            expr = expr.subs(app, h.expr.subs(dict(zip(h.args, app.args))))
+
+
+# --- auto p-form of squared-only helper subtrees -----------------------------
+# The compact alternative to inlining: a helper H(x, ...) that is even in its
+# reduced-gradient argument x (uses it only through x**2) has a p-form variant
+# H_p(p, ...) = H(sqrt(p), ...) that is rational in p = x**2.  Emitting H_p and
+# calling it with x**2 keeps the helper OPAQUE and compact (its order-4 jet is
+# computed once on its own small body) while feeding it the square, which is
+# rational in sigma_ss.  This is what the source-level mgga_exchange_p /
+# tpss_x p-form does by hand; here the generator does it for any squared-only
+# subtree, so the channel body neither inlines nor keeps a fractional sigma_ss.
+
+_PFORM_CACHE = {}   # (id(helper), grad_slot) -> p-form Helper (or None if not even)
+
+
+def _rewire_to_square(expr, x):
+    """Rewrite `expr` so the reduced-gradient symbol x only ever reaches an opaque
+    helper as an even quantity: a helper called with the bare x is replaced by its
+    p-form variant fed x**2; helpers called with an already-even argument are kept
+    and their arguments rewired.  Returns None if a helper (or special function) is
+    called with x in a way that cannot be squared away."""
+    if x not in expr.free_symbols:
+        return expr
+    cls = type(expr)
+    if isinstance(expr, sp.Function) and hasattr(cls, "helper"):
+        grad_slot, new_args = None, []
+        for j, a in enumerate(expr.args):
+            if a == x:
+                grad_slot = j
+                new_args.append(x**2)          # -> p after the final x->sqrt(p)
+            elif x in getattr(a, "free_symbols", ()):
+                r = _rewire_to_square(a, x)
+                if r is None:
+                    return None
+                new_args.append(r)
+            else:
+                new_args.append(a)
+        if grad_slot is not None:
+            hp = _pform_helper(cls.helper, grad_slot)
+            if hp is None:
+                return None
+            return hp.call(*new_args)
+        return expr.func(*new_args)
+    if not expr.args:
+        return expr
+    out = []
+    for a in expr.args:
+        r = _rewire_to_square(a, x)
+        if r is None:
+            return None
+        out.append(r)
+    return expr.func(*out)
+
+
+def _pform_helper(h, j):
+    """Build (memoised) the p-form variant of helper `h` in gradient slot j:
+    H_p(p, ...) = H(sqrt(p), ...), rational in p because H is even in that
+    argument.  Returns None when H is not even-reducible (a genuine
+    sqrt-of-gradient, e.g. SCAN)."""
+    key = (id(h), j)
+    if key in _PFORM_CACHE:
+        return _PFORM_CACHE[key]
+    _PFORM_CACHE[key] = None                    # recursion guard
+    x = h.args[j]
+    p = sp.Symbol(x.name + "2", positive=True)
+    rewired = _rewire_to_square(h.expr, x)
+    if rewired is None:
+        return None
+    body = rewired.subs(x, sp.sqrt(p))          # even powers of x fold to p
+    if _has_fractional_ss(body, p):             # a half-integer p survived -> not even
+        return None
+    new_args = list(h.args)
+    new_args[j] = p
+    hp = Helper(h.name + "_pf", new_args, body, h.max_order)
+    if getattr(h, "params_struct", None):
+        hp.params_struct = h.params_struct
+    if getattr(h, "_needs_params", False):
+        hp._needs_params = True
+    _PFORM_CACHE[key] = hp
+    _SPECIALIZED_ORDER.append(hp)
+    return hp
+
+
+def _fold_channel_gradient(xbody, ss):
+    """Remove the spurious sqrt(sigma_ss) a squared-only exchange enhancement picks
+    up when it is hidden behind an opaque wrapper helper with a *linear* reduced-
+    gradient interface (a mixed hyb_mgga_xc, or any functional whose exchange is
+    routed through a helper taking the bare xs).  The channel would otherwise
+    differentiate through xs = sqrt(sigma_ss) and reintroduce the 1/sigma**(k/2)
+    tail that traps at sigma_ss = 0.
+
+    For each such wrapper, first try the compact fix: replace H(xs, ...) with its
+    p-form variant H_p(xs**2, ...) (recursively p-forming H's even subtree), so the
+    helper stays opaque and its order-4 body is not inlined into the channel.  Only
+    when H is not even-reducible (a genuine sqrt-of-gradient exchange, SCAN-type)
+    fall back to inlining, and keep the inline only when it actually removes the
+    fractional sigma_ss -- otherwise the wrapper is left untouched."""
+    if ss is None:
+        return xbody
+    for app in list(xbody.atoms(sp.Function)):
+        if not hasattr(type(app), "helper"):
+            continue
+        gslot = next((j for j, a in enumerate(app.args)
+                      if _has_fractional_ss(a, ss)), None)
+        if gslot is None:
+            continue
+        hp = _pform_helper(type(app).helper, gslot)
+        if hp is not None:
+            new_args = list(app.args)
+            new_args[gslot] = app.args[gslot]**2
+            xbody = xbody.subs(app, hp.call(*new_args))
+            continue
+        inlined = _inline_grad_wrappers(app, ss)
+        if not _has_fractional_ss(inlined, ss):
+            xbody = xbody.subs(app, inlined)
+    return xbody
+
+
 def _build_xchan(arg_syms, xbody, kmap, max_order, params_struct=None):
     """Build the single-channel spin-scaled exchange/kinetic helper xchan(...)
     from its per-channel energy density `xbody` (n_s * f_x evaluated at z=1),
@@ -2450,6 +2603,13 @@ def _build_xchan(arg_syms, xbody, kmap, max_order, params_struct=None):
     n_s = arg_syms[0]
     xbody = my_piecewise3(sp.Le(n_s, p_a_dens_threshold), sp.S.Zero, xbody)
     xbody = _specialize_const_helpers(simplify_conditions(xbody))
+    # Fold any spurious sqrt(sigma_ss) hidden behind an opaque exchange wrapper
+    # (mixed hyb_mgga_xc), so the channel's sigma_ss derivatives stay
+    # cancellation-free and finite at sigma_ss = 0, matching the pure-exchange case.
+    ss = _channel_grad_symbol(arg_syms)
+    if ss is not None:
+        xbody = _specialize_const_helpers(simplify_conditions(
+            _fold_channel_gradient(xbody, ss)))
     if xbody == 0:
         return None
     xchan = Helper("xchan", list(arg_syms), xbody, max_order)
@@ -3596,12 +3756,39 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         for h in library_helpers + per_functional_helpers + _SPECIALIZED_ORDER:
             if not getattr(h, "params_struct", None) and _expr_uses_params(h.expr):
                 h.params_struct = params_struct
-    for h in library_helpers:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
-    for h in per_functional_helpers:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
-    for h in _SPECIALIZED_ORDER:
-        out.append(_emit_helper_c(h, printer, kmap, guard_kmaps))
+    # Emit every candidate helper, then keep only those reachable from the kernel
+    # dispatch by a call-graph pass over the generated C. The pre-emission
+    # reachability (over mod.f) predates the channel fold, which can replace a
+    # squared-only wrapper with its p-form variant and leave the original
+    # uncalled; this drops that dead code. Emission order (callee before caller)
+    # is preserved, so the surviving subset stays declaration-correct.
+    _kernel_text = ("\n".join(bodies) if not _graded
+                    else bodies.stanza + "\n" + bodies.template)
+    _emitted = [_emit_helper_c(h, printer, kmap, guard_kmaps)
+                for h in (library_helpers + per_functional_helpers
+                          + list(_SPECIALIZED_ORDER))]
+    _name_re = re.compile(r"\bvoid\s+([A-Za-z_]\w*)\s*\(")
+    _named = []
+    for _ct in _emitted:
+        _m = _name_re.search(_ct)
+        _named.append((_m.group(1) if _m else None, _ct))
+    _by_name = {nm: ct for nm, ct in _named if nm}
+
+    def _calls(text, nm):
+        return re.search(r"\b" + re.escape(nm) + r"\s*\(", text) is not None
+
+    _reach = set()
+    _frontier = [nm for nm in _by_name if _calls(_kernel_text, nm)]
+    while _frontier:
+        nm = _frontier.pop()
+        if nm in _reach:
+            continue
+        _reach.add(nm)
+        _frontier += [o for o in _by_name
+                      if o not in _reach and _calls(_by_name[nm], o)]
+    for nm, ct in _named:
+        if nm is None or nm in _reach:
+            out.append(ct)
     out.append("/* ---- top-level dispatch ---- */")
     out.append("")
     if _graded:

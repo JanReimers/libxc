@@ -36,35 +36,6 @@ GPU_DEVICE_FUNCTION static inline void opz_pow_n_4_3(const xc_func_type *p, doub
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
-#endif
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _t4;
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _t4;
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = _t4;
-  out[4] = d4f_dz4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void lda_x_spin(const xc_func_type *p, double rs, double z, double *out) {
 
   double _hc0[5];
@@ -142,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void lda_x_spin(const xc_func_type *p, double 
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void gdme_f(const xc_func_type *p, double x, double u, double t, double *out) {
+GPU_DEVICE_FUNCTION static inline void gdme_f_pf(const xc_func_type *p, double x2, double u, double t, double *out) {
   const mgga_x_gdme_params *params = (const mgga_x_gdme_params *)(p->params);
 
   const double _t1 = M_CBRTPI/M_CBRT3;
@@ -207,76 +178,76 @@ GPU_DEVICE_FUNCTION static inline void gdme_f(const xc_func_type *p, double x, d
   out[14] = d4f_du4;
 #endif
 #ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = 0;
-  out[15] = df_dx;
+  const double df_dx2 = 0;
+  out[15] = df_dx2;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx_dt = 0;
-  out[16] = d2f_dx_dt;
+  const double d2f_dx2_dt = 0;
+  out[16] = d2f_dx2_dt;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx_dt2 = 0;
-  out[17] = d3f_dx_dt2;
+  const double d3f_dx2_dt2 = 0;
+  out[17] = d3f_dx2_dt2;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx_dt3 = 0;
-  out[18] = d4f_dx_dt3;
+  const double d4f_dx2_dt3 = 0;
+  out[18] = d4f_dx2_dt3;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx_du = 0;
-  out[19] = d2f_dx_du;
+  const double d2f_dx2_du = 0;
+  out[19] = d2f_dx2_du;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx_du_dt = 0;
-  out[20] = d3f_dx_du_dt;
+  const double d3f_dx2_du_dt = 0;
+  out[20] = d3f_dx2_du_dt;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx_du_dt2 = 0;
-  out[21] = d4f_dx_du_dt2;
+  const double d4f_dx2_du_dt2 = 0;
+  out[21] = d4f_dx2_du_dt2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx_du2 = 0;
-  out[22] = d3f_dx_du2;
+  const double d3f_dx2_du2 = 0;
+  out[22] = d3f_dx2_du2;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx_du2_dt = 0;
-  out[23] = d4f_dx_du2_dt;
-  const double d4f_dx_du3 = 0;
-  out[24] = d4f_dx_du3;
+  const double d4f_dx2_du2_dt = 0;
+  out[23] = d4f_dx2_du2_dt;
+  const double d4f_dx2_du3 = 0;
+  out[24] = d4f_dx2_du3;
 #endif
 #ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = 0;
-  out[25] = d2f_dx2;
+  const double d2f_dx22 = 0;
+  out[25] = d2f_dx22;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx2_dt = 0;
-  out[26] = d3f_dx2_dt;
+  const double d3f_dx22_dt = 0;
+  out[26] = d3f_dx22_dt;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx2_dt2 = 0;
-  out[27] = d4f_dx2_dt2;
+  const double d4f_dx22_dt2 = 0;
+  out[27] = d4f_dx22_dt2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx2_du = 0;
-  out[28] = d3f_dx2_du;
+  const double d3f_dx22_du = 0;
+  out[28] = d3f_dx22_du;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx2_du_dt = 0;
-  out[29] = d4f_dx2_du_dt;
-  const double d4f_dx2_du2 = 0;
-  out[30] = d4f_dx2_du2;
+  const double d4f_dx22_du_dt = 0;
+  out[29] = d4f_dx22_du_dt;
+  const double d4f_dx22_du2 = 0;
+  out[30] = d4f_dx22_du2;
 #endif
 #ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = 0;
-  out[31] = d3f_dx3;
+  const double d3f_dx23 = 0;
+  out[31] = d3f_dx23;
 #endif
 #ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx3_dt = 0;
-  out[32] = d4f_dx3_dt;
-  const double d4f_dx3_du = 0;
-  out[33] = d4f_dx3_du;
-  const double d4f_dx4 = 0;
-  out[34] = d4f_dx4;
+  const double d4f_dx23_dt = 0;
+  out[32] = d4f_dx23_dt;
+  const double d4f_dx23_du = 0;
+  out[33] = d4f_dx23_du;
+  const double d4f_dx24 = 0;
+  out[34] = d4f_dx24;
 #endif
 }
 
@@ -317,7 +288,7 @@ GPU_DEVICE_FUNCTION static inline void xchan(const xc_func_type *p, double n_s, 
   const double _t64 = (0.6160e4 / 0.81e2)*_t58;
 #endif
   double _hc0[35];
-  gdme_f(p, 0, _t1*lapl_s, _t1*tau_s, _hc0);
+  gdme_f_pf(p, 0, _t1*lapl_s, _t1*tau_s, _hc0);
   double _hc1[15];
   lda_x_spin(p, _t5/POW_1_3(n_s), 0.1e1 - p->zeta_threshold, _hc1);
   const double _t7 = my_piecewise3(_t6, 0, _hc0[0]*_hc1[0]);

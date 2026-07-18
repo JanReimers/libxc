@@ -621,29 +621,6 @@ GPU_DEVICE_FUNCTION static inline void f_amgb(const xc_func_type *p, double rs, 
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void amgb_ex6_z0(const xc_func_type *p, double rs, double *out) {
-
-
-  const double f = 0;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = 0;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = 0;
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = 0;
-  out[3] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs4 = 0;
-  out[4] = d4f_drs4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void f_amgb_z0(const xc_func_type *p, double rs, double *out) {
 
   const double _t1 = (rs * rs);
