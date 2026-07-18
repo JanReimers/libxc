@@ -55,19 +55,28 @@ endif()
 # Highest derivative order compiled into the library:
 #   0 = energy (exc) only, 1 = +vxc, 2 = +fxc, 3 = +kxc, 4 = +lxc.
 set(MAXORDER 2 CACHE STRING "Highest derivative order to build (0..4)")
-message(STATUS "MAXORDER: ${MAXORDER}")
-# Deprecated per-order switches, kept as aliases for one release: a truthy
-# -DDISABLE_<ORDER> caps MAXORDER at the order below it.
-foreach(_dep "VXC;0" "FXC;1" "KXC;2" "LXC;3")
+# Deprecated per-order switches, kept as aliases for one release. Pre-7.1 these
+# were the primary control and the built order was the highest one NOT disabled.
+# Reproduce that: if any truthy -DDISABLE_<ORDER> is given, derive MAXORDER from
+# the disabled orders (starting from the full order 4), overriding the default --
+# so e.g. -DDISABLE_LXC=ON gives 3, and -DDISABLE_KXC=OFF -DDISABLE_LXC=ON gives 3.
+set(_maxorder 4)
+set(_dep_used FALSE)
+foreach(_dep "LXC;3" "KXC;2" "FXC;1" "VXC;0")
   list(GET _dep 0 _o)
   list(GET _dep 1 _cap)
   if(DEFINED DISABLE_${_o} AND DISABLE_${_o})
-    message(DEPRECATION "DISABLE_${_o} is deprecated; use -DMAXORDER=${_cap}")
-    if(MAXORDER GREATER ${_cap})
-      set(MAXORDER ${_cap})
+    set(_dep_used TRUE)
+    if(_maxorder GREATER ${_cap})
+      set(_maxorder ${_cap})
     endif()
   endif()
 endforeach()
+if(_dep_used)
+  message(DEPRECATION "DISABLE_*XC are deprecated; use -DMAXORDER=${_maxorder}")
+  set(MAXORDER ${_maxorder})
+endif()
+message(STATUS "MAXORDER: ${MAXORDER}")
 if(MAXORDER LESS 1)
   add_compile_definitions(XC_DONT_COMPILE_VXC)
 endif()
