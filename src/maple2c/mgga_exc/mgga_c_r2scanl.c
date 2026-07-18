@@ -3112,152 +3112,6 @@ GPU_DEVICE_FUNCTION static inline void r2scan_y(const xc_func_type *p, double rs
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void r2scan_elsda1(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[21];
-  f_pw(p, rs, z, _hc0);
-
-  const double f = _hc0[0];
-  out[0] = f;
-  const double df_dz = _hc0[1];
-  out[1] = df_dz;
-#ifndef XC_DONT_COMPILE_VXC
-  const double d2f_dz2 = _hc0[2];
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d3f_dz3 = _hc0[3];
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d4f_dz4 = _hc0[4];
-  out[4] = d4f_dz4;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d5f_dz5 = _hc0[5];
-  out[5] = d5f_dz5;
-#endif
-  const double df_drs = _hc0[6];
-  out[6] = df_drs;
-#ifndef XC_DONT_COMPILE_VXC
-  const double d2f_drs_dz = _hc0[7];
-  out[7] = d2f_drs_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d3f_drs_dz2 = _hc0[8];
-  out[8] = d3f_drs_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d4f_drs_dz3 = _hc0[9];
-  out[9] = d4f_drs_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d5f_drs_dz4 = _hc0[10];
-  out[10] = d5f_drs_dz4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double d2f_drs2 = _hc0[11];
-  out[11] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d3f_drs2_dz = _hc0[12];
-  out[12] = d3f_drs2_dz;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d4f_drs2_dz2 = _hc0[13];
-  out[13] = d4f_drs2_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d5f_drs2_dz3 = _hc0[14];
-  out[14] = d5f_drs2_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d3f_drs3 = _hc0[15];
-  out[15] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d4f_drs3_dz = _hc0[16];
-  out[16] = d4f_drs3_dz;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d5f_drs3_dz2 = _hc0[17];
-  out[17] = d5f_drs3_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d4f_drs4 = _hc0[18];
-  out[18] = d4f_drs4;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d5f_drs4_dz = _hc0[19];
-  out[19] = d5f_drs4_dz;
-  const double d5f_drs5 = _hc0[20];
-  out[20] = d5f_drs5;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void r2scan_delsda1(const xc_func_type *p, double rs, double z, double *out) {
-
-  double _hc0[21];
-  r2scan_elsda1(p, rs, z, _hc0);
-
-  const double f = _hc0[6];
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = _hc0[7];
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _hc0[8];
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _hc0[9];
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = _hc0[10];
-  out[4] = d4f_dz4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _hc0[11];
-  out[5] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs_dz = _hc0[12];
-  out[6] = d2f_drs_dz;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs_dz2 = _hc0[13];
-  out[7] = d3f_drs_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs_dz3 = _hc0[14];
-  out[8] = d4f_drs_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = _hc0[15];
-  out[9] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs2_dz = _hc0[16];
-  out[10] = d3f_drs2_dz;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs2_dz2 = _hc0[17];
-  out[11] = d4f_drs2_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = _hc0[18];
-  out[12] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs3_dz = _hc0[19];
-  out[13] = d4f_drs3_dz;
-  const double d4f_drs4 = _hc0[20];
-  out[14] = d4f_drs4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void scan_Gc(const xc_func_type *p, double z, double *out) {
 
   double _hc0[6];
@@ -3486,6 +3340,152 @@ GPU_DEVICE_FUNCTION static inline void r2scan_delsda0(const xc_func_type *p, dou
 
   double _hc0[21];
   r2scan_elsda0(p, rs, z, _hc0);
+
+  const double f = _hc0[6];
+  out[0] = f;
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_dz = _hc0[7];
+  out[1] = df_dz;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_dz2 = _hc0[8];
+  out[2] = d2f_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_dz3 = _hc0[9];
+  out[3] = d3f_dz3;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_dz4 = _hc0[10];
+  out[4] = d4f_dz4;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double df_drs = _hc0[11];
+  out[5] = df_drs;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_drs_dz = _hc0[12];
+  out[6] = d2f_drs_dz;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_drs_dz2 = _hc0[13];
+  out[7] = d3f_drs_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_drs_dz3 = _hc0[14];
+  out[8] = d4f_drs_dz3;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d2f_drs2 = _hc0[15];
+  out[9] = d2f_drs2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_drs2_dz = _hc0[16];
+  out[10] = d3f_drs2_dz;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_drs2_dz2 = _hc0[17];
+  out[11] = d4f_drs2_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d3f_drs3 = _hc0[18];
+  out[12] = d3f_drs3;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d4f_drs3_dz = _hc0[19];
+  out[13] = d4f_drs3_dz;
+  const double d4f_drs4 = _hc0[20];
+  out[14] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void r2scan_elsda1(const xc_func_type *p, double rs, double z, double *out) {
+
+  double _hc0[21];
+  f_pw(p, rs, z, _hc0);
+
+  const double f = _hc0[0];
+  out[0] = f;
+  const double df_dz = _hc0[1];
+  out[1] = df_dz;
+#ifndef XC_DONT_COMPILE_VXC
+  const double d2f_dz2 = _hc0[2];
+  out[2] = d2f_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d3f_dz3 = _hc0[3];
+  out[3] = d3f_dz3;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d4f_dz4 = _hc0[4];
+  out[4] = d4f_dz4;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d5f_dz5 = _hc0[5];
+  out[5] = d5f_dz5;
+#endif
+  const double df_drs = _hc0[6];
+  out[6] = df_drs;
+#ifndef XC_DONT_COMPILE_VXC
+  const double d2f_drs_dz = _hc0[7];
+  out[7] = d2f_drs_dz;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d3f_drs_dz2 = _hc0[8];
+  out[8] = d3f_drs_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d4f_drs_dz3 = _hc0[9];
+  out[9] = d4f_drs_dz3;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d5f_drs_dz4 = _hc0[10];
+  out[10] = d5f_drs_dz4;
+#endif
+#ifndef XC_DONT_COMPILE_VXC
+  const double d2f_drs2 = _hc0[11];
+  out[11] = d2f_drs2;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d3f_drs2_dz = _hc0[12];
+  out[12] = d3f_drs2_dz;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d4f_drs2_dz2 = _hc0[13];
+  out[13] = d4f_drs2_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d5f_drs2_dz3 = _hc0[14];
+  out[14] = d5f_drs2_dz3;
+#endif
+#ifndef XC_DONT_COMPILE_FXC
+  const double d3f_drs3 = _hc0[15];
+  out[15] = d3f_drs3;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d4f_drs3_dz = _hc0[16];
+  out[16] = d4f_drs3_dz;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d5f_drs3_dz2 = _hc0[17];
+  out[17] = d5f_drs3_dz2;
+#endif
+#ifndef XC_DONT_COMPILE_KXC
+  const double d4f_drs4 = _hc0[18];
+  out[18] = d4f_drs4;
+#endif
+#ifndef XC_DONT_COMPILE_LXC
+  const double d5f_drs4_dz = _hc0[19];
+  out[19] = d5f_drs4_dz;
+  const double d5f_drs5 = _hc0[20];
+  out[20] = d5f_drs5;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void r2scan_delsda1(const xc_func_type *p, double rs, double z, double *out) {
+
+  double _hc0[21];
+  r2scan_elsda1(p, rs, z, _hc0);
 
   const double f = _hc0[6];
   out[0] = f;

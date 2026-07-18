@@ -850,29 +850,6 @@ GPU_DEVICE_FUNCTION static inline void one_minus_phi_z0(const xc_func_type *p, d
 #endif
 }
 
-GPU_DEVICE_FUNCTION static inline void opz_pow_n_m1_z0(const xc_func_type *p, double n, double *out) {
-
-
-  const double f = 0;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dn = 0;
-  out[1] = df_dn;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dn2 = 0;
-  out[2] = d2f_dn2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dn3 = 0;
-  out[3] = d3f_dn3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dn4 = 0;
-  out[4] = d4f_dn4;
-#endif
-}
-
 GPU_DEVICE_FUNCTION static inline void phi_z0(const xc_func_type *p, double malpha, double *out) {
 
 
