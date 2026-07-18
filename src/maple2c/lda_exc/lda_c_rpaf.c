@@ -1,6 +1,6 @@
 /*
   Generated from python/lda_exc/lda_c_rpaf.py via
-  python/libxc_codegen.py with Python 3.9.25, SymPy 1.14.0.
+  python/libxc_codegen.py with Python 3.14.6, SymPy 1.14.0.
   Do not edit -- regenerate via
   scripts/sympy2c/compile.py lda_c_rpaf
 */
@@ -269,7 +269,7 @@ GPU_DEVICE_FUNCTION static inline void cl(const xc_func_type *p, double z, doubl
   const double _t101 = _t41*_t6;
 #endif
 
-  const double f = _t9*(_hc2[0]*_t1 + my_piecewise3(_t3, 0, _t2*_t5) + my_piecewise3(_t7, 0, _t6*_t8) - 0.2e1*log(0.4e1) + 0.2e1);
+  const double f = _t9*(_hc2[0]*_t1 + my_piecewise3(_t3, 0, _t2*_t5) + my_piecewise3(_t7, 0, _t6*_t8) - log(0.4e1) + 0.2e1);
   out[0] = f;
 #ifndef XC_DONT_COMPILE_VXC
   const double df_dz = _t9*(_hc1[0]*_t11 + _hc1[1]*_t10 + _hc2[1]*_t1 + my_piecewise3(_t3, 0, _t13*_t16 + _t5) + my_piecewise3(_t7, 0, _t18*_t21 - _t8));
@@ -1667,7 +1667,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t9 = log1p(_t8);
   const double _t10 = (M_PI * M_PI);
   const double _t11 = (0.1e1 / (_t10));
-  const double _t12 = -0.2e1*log(0.4e1) - 0.2e1*M_LN2 + 0.4e1;
+  const double _t12 = -log(0.4e1) - 0.2e1*M_LN2 + 0.4e1;
   const double _t13 = 20.707872991228086*_t11*_t12 - 0.0073602199816681932*_t6 - 2.6145407301157939;
   const double _t14 = (POW_1_3(na) * POW_1_3(na));
   const double _t15 = (M_CBRTPI * M_CBRTPI);
@@ -1808,7 +1808,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t45 = _t9*(-_t39 - _t44) <= 0;
   const double _t46 = log(_t17*_t19);
   const double _t47 = _t43*_t46;
-  const double _t48 = _t36*_t37 + my_piecewise3(_t40, 0, _t42*_t9) + my_piecewise3(_t45, 0, _t47*_t9) - 0.2e1*log(0.4e1) + 0.2e1;
+  const double _t48 = _t36*_t37 + my_piecewise3(_t40, 0, _t42*_t9) + my_piecewise3(_t45, 0, _t47*_t9) - log(0.4e1) + 0.2e1;
   const double _t49 = (0.1e1 / (M_PI * M_PI));
   const double _t50 = (0.1e1 / 0.2e1)*_t49;
   const double _t51 = _t26*_t50;
