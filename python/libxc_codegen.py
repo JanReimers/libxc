@@ -2435,6 +2435,71 @@ def _specialize_unpol(spinmode, f_expr, nf, kmap, max_order):
     return f_expr, nf
 
 
+def _channel_grad_symbol(arg_syms):
+    """The sigma_ss argument of a spin-scaled meta-GGA/GGA channel (None for the
+    LDA channel, which carries no reduced gradient)."""
+    for a in arg_syms:
+        if getattr(a, "name", "") == "sigma_ss":
+            return a
+    return None
+
+
+def _has_fractional_ss(expr, ss):
+    """True if a half-integer (or other non-integer) power of sigma_ss appears
+    anywhere in `expr` -- i.e. the bare reduced gradient sqrt(sigma_ss) has not
+    folded. Integer powers (including 1/ss**k) are fine."""
+    return any(getattr(p, "base", None) == ss
+               and getattr(p.exp, "is_Rational", False) and p.exp.q != 1
+               for p in expr.atoms(sp.Pow))
+
+
+def _inline_grad_wrappers(expr, ss):
+    """Recursively inline every @helper application that carries a fractional
+    power of sigma_ss (the bare reduced gradient sqrt(sigma_ss)) in an argument.
+    A @helper already called with an argument free of fractional sigma_ss -- e.g.
+    b97_u(gamma, xs**2) with xs**2 = sigma_ss/n_s**k -- and special-function
+    applications (no `helper` attribute: Becke-Roussel, erfcx, ...) are left in
+    place, so only the opaque wrapper hiding the square is expanded."""
+    while True:
+        targets = [a for a in expr.atoms(sp.Function)
+                   if hasattr(type(a), "helper")
+                   and any(_has_fractional_ss(arg, ss) for arg in a.args)]
+        if not targets:
+            return expr
+        for app in targets:
+            h = type(app).helper
+            expr = expr.subs(app, h.expr.subs(dict(zip(h.args, app.args))))
+
+
+def _fold_channel_gradient(xbody, ss):
+    """Fold the spurious sqrt(sigma_ss) a squared-only exchange enhancement picks
+    up when it is hidden behind an opaque wrapper helper with a *linear* reduced-
+    gradient interface. This is the mixed-functional case: for a pure exchange
+    functional the channel calls the inner enhancement with the squared gradient
+    (mgga_p(xs) = s**2, rational in sigma_ss) directly, but for a mixed
+    hyb_mgga_xc (f = spin-scaled exchange + correlation) the exchange is wrapped
+    in a helper whose signature takes the linear xs, and the channel then
+    differentiates through xs = sqrt(sigma_ss) and reintroduces the 1/sigma**(k/2)
+    tail that traps at sigma_ss = 0.
+
+    For each such wrapper, inline its helper subtree and keep the inline only when
+    it actually removes the fractional sigma_ss dependence -- so a genuine sqrt-
+    of-gradient exchange (SCAN-type non-uniform scaling) keeps its opaque helpers
+    and its legitimate half-integer powers, and special-function helpers are never
+    touched."""
+    if ss is None:
+        return xbody
+    for app in list(xbody.atoms(sp.Function)):
+        if not hasattr(type(app), "helper"):
+            continue
+        if not any(_has_fractional_ss(a, ss) for a in app.args):
+            continue
+        inlined = _inline_grad_wrappers(app, ss)
+        if not _has_fractional_ss(inlined, ss):
+            xbody = xbody.subs(app, inlined)
+    return xbody
+
+
 def _build_xchan(arg_syms, xbody, kmap, max_order, params_struct=None):
     """Build the single-channel spin-scaled exchange/kinetic helper xchan(...)
     from its per-channel energy density `xbody` (n_s * f_x evaluated at z=1),
@@ -2450,6 +2515,13 @@ def _build_xchan(arg_syms, xbody, kmap, max_order, params_struct=None):
     n_s = arg_syms[0]
     xbody = my_piecewise3(sp.Le(n_s, p_a_dens_threshold), sp.S.Zero, xbody)
     xbody = _specialize_const_helpers(simplify_conditions(xbody))
+    # Fold any spurious sqrt(sigma_ss) hidden behind an opaque exchange wrapper
+    # (mixed hyb_mgga_xc), so the channel's sigma_ss derivatives stay
+    # cancellation-free and finite at sigma_ss = 0, matching the pure-exchange case.
+    ss = _channel_grad_symbol(arg_syms)
+    if ss is not None:
+        xbody = _specialize_const_helpers(simplify_conditions(
+            _fold_channel_gradient(xbody, ss)))
     if xbody == 0:
         return None
     xchan = Helper("xchan", list(arg_syms), xbody, max_order)
