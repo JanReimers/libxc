@@ -3324,6 +3324,13 @@
   "fock_n0": 50,
   "n0": 50
  },
+ "lda_c_rpaf": {
+  "band": "pathological",
+  "dim": 3,
+  "fock_band": "pathological",
+  "fock_n0": null,
+  "n0": null
+ },
  "lda_c_rpw92": {
   "band": "normal",
   "dim": 3,

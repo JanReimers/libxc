@@ -31,8 +31,12 @@ import atomic_convergence as ac  # noqa: E402
 import model_convergence as mc  # noqa: E402
 import fock_convergence as fc  # noqa: E402
 
-# Functionals that live on other branches / are not part of this tree.
-SKIP = {"lda_c_rpaf"}
+# Functionals excluded from the reference set entirely. Non-convergence is NOT
+# a reason to skip: functionals whose atomic quadrature never converges to
+# microhartree are written with conv=0 (the "pathological" band) and only
+# finiteness-checked by the test. This set is for functionals that cannot be
+# evaluated on the probe systems at all.
+SKIP = set()
 
 # Provenance line for the reference header, per dimensionality.
 PROBE = {
@@ -126,9 +130,18 @@ def main(only=None):
 
         classification[func] = entry
 
-    if not only:
-        with open(CLASS_JSON, "w") as fh:
-            json.dump(classification, fh, indent=1, sort_keys=True)
+    if only:
+        # Partial run: merge the recomputed entries into the existing
+        # classification so the metadata stays consistent with the full set.
+        try:
+            with open(CLASS_JSON) as fh:
+                merged = json.load(fh)
+        except (OSError, ValueError):
+            merged = {}
+        merged.update(classification)
+        classification = merged
+    with open(CLASS_JSON, "w") as fh:
+        json.dump(classification, fh, indent=1, sort_keys=True)
 
     print(f"wrote {n_written} functional reference files; "
           f"{n_fock} Fock-matrix bands; skipped {n_skipped}")
