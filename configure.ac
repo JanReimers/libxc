@@ -215,20 +215,26 @@ AC_ARG_ENABLE([maxorder],
 	        [highest derivative order to build: 0 exc, 1 vxc, 2 fxc, 3 kxc, 4 lxc (default 2)]),
 	      [maxorder=$enableval], [maxorder=2])
 
-# Deprecated per-order switches, kept as aliases for one release: each caps
-# maxorder at the order below it.
-AC_ARG_ENABLE([vxc], AS_HELP_STRING([--disable-vxc], [deprecated; use --enable-maxorder=0]),
-	      [AS_IF([test x"$enableval" = x"no"],
-	         [AC_MSG_WARN([--disable-vxc is deprecated; use --enable-maxorder=0]); maxorder=0])])
-AC_ARG_ENABLE([fxc], AS_HELP_STRING([--disable-fxc], [deprecated; use --enable-maxorder=1]),
-	      [AS_IF([test x"$enableval" = x"no"],
-	         [AC_MSG_WARN([--disable-fxc is deprecated; use --enable-maxorder=1]); AS_IF([test "$maxorder" -gt 1], [maxorder=1])])])
-AC_ARG_ENABLE([kxc], AS_HELP_STRING([--disable-kxc], [deprecated; use --enable-maxorder=2]),
-	      [AS_IF([test x"$enableval" = x"no"],
-	         [AC_MSG_WARN([--disable-kxc is deprecated; use --enable-maxorder=2]); AS_IF([test "$maxorder" -gt 2], [maxorder=2])])])
+# Deprecated per-order switches, kept as aliases for one release. Pre-7.1 the
+# built order was the highest one NOT disabled; reproduce that by deriving the
+# order from the disabled orders (from the full order 4) and overriding the
+# default, so --disable-lxc gives 3 (and --enable-kxc --disable-lxc gives 3).
+dep_used=no
+depmax=4
 AC_ARG_ENABLE([lxc], AS_HELP_STRING([--disable-lxc], [deprecated; use --enable-maxorder=3]),
 	      [AS_IF([test x"$enableval" = x"no"],
-	         [AC_MSG_WARN([--disable-lxc is deprecated; use --enable-maxorder=3]); AS_IF([test "$maxorder" -gt 3], [maxorder=3])])])
+	         [dep_used=yes; AS_IF([test "$depmax" -gt 3], [depmax=3])])])
+AC_ARG_ENABLE([kxc], AS_HELP_STRING([--disable-kxc], [deprecated; use --enable-maxorder=2]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [dep_used=yes; AS_IF([test "$depmax" -gt 2], [depmax=2])])])
+AC_ARG_ENABLE([fxc], AS_HELP_STRING([--disable-fxc], [deprecated; use --enable-maxorder=1]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [dep_used=yes; AS_IF([test "$depmax" -gt 1], [depmax=1])])])
+AC_ARG_ENABLE([vxc], AS_HELP_STRING([--disable-vxc], [deprecated; use --enable-maxorder=0]),
+	      [AS_IF([test x"$enableval" = x"no"],
+	         [dep_used=yes; depmax=0])])
+AS_IF([test "$dep_used" = "yes"],
+      [AC_MSG_WARN([--disable-*xc are deprecated; use --enable-maxorder=$depmax]); maxorder=$depmax])
 
 AS_CASE([$maxorder], [0|1|2|3|4], [],
         [AC_MSG_ERROR([--enable-maxorder must be an integer 0..4 (got '$maxorder')])])
