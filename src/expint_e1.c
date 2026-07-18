@@ -133,14 +133,19 @@ void xc_E1_scaled_jet(double z, int n, double *out)
   int k, m;
   if (z > 18.0) {
     for (k = 0; k <= n; k++) {
-      double ssum = 0.0, prev = HUGE_VAL, num = 1.0, term;
-      for (m = 1; m <= k; m++) num *= (double)m;          /* num = k! */
+      /* Sum the asymptotic series by advancing each term from the previous one
+         (ratio (m+k+1)/z), never forming pow(z, m+1+k) or the growing factorial
+         explicitly: for large z both overflow to +/-inf (raising FE_OVERFLOW,
+         which debug builds trap as SIGFPE) even though the term itself underflows
+         harmlessly to zero. term stays a small positive magnitude throughout. */
+      double ssum = 0.0, prev = HUGE_VAL, term = 1.0;
+      for (m = 1; m <= k; m++) term *= (double)m;         /* term = k! */
+      for (m = 0; m <= k; m++) term /= z;                 /* term = k!/z^(k+1) (the m=0 term) */
       for (m = 0; m < 60; m++) {
-        term = num / pow(z, m + 1 + k);
-        if (m & 1) term = -term;
-        if (fabs(term) > prev) break;                     /* optimal truncation */
-        ssum += term; prev = fabs(term);
-        num *= (double)(m + k + 1);
+        if (term > prev) break;                           /* optimal truncation */
+        ssum += (m & 1) ? -term : term;
+        prev = term;
+        term *= (double)(m + k + 1) / z;                  /* magnitude of the next term */
       }
       out[k] = (k & 1) ? -ssum : ssum;
     }
