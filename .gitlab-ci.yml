@@ -39,6 +39,57 @@ gcc:
       - make check
       - make install
 
+i386:
+    stage: build
+    # 32-bit (ILP32) build. Runs on ordinary x86-64 runners -- the image
+    # supplies a 32-bit userland, no emulation and no 32-bit hardware needed.
+    #
+    # This catches what an LP64-only matrix cannot: `size_t` and `long` are 4
+    # bytes here, so a literal of the wrong kind passed to an interface taking
+    # size_t is a compile error rather than something that happens to work.
+    # That is exactly how the Fortran example broke on i686 while all of the
+    # 64-bit jobs stayed green.
+    #
+    # Note that `uname -m` still reports x86_64 (the kernel is 64-bit, only the
+    # userland is 32-bit), so never gate anything here on it.
+    image: i386/debian:stable
+    script:
+      - time apt update -qq
+      - time apt install --no-install-recommends -y -qq autoconf automake make gcc gfortran libtool bzip2 python3 python3-pybtex python3-pytest python3-numpy python3-sympy
+      - autoreconf -i
+      - mkdir build/
+      - cd build/
+      - export CC=gcc
+      # No FP flags here on purpose: configure adds -msse2 -mfpmath=sse on
+      # 32-bit x86 by itself, and this job should exercise exactly what a user
+      # building on i686 gets. Without SSE2 the 387 unit keeps intermediates at
+      # 80 bits and the suite fails gga_x_hjs_pbe's v2sigma2 and
+      # mgga_x_2d_prhg07_prp10's v2rho2.
+      - export CFLAGS="-O3 -pipe -Wall"
+      - ../configure --prefix=$HOME --enable-shared
+      # Confirm we really are ILP32 before trusting anything this job says.
+      # Block scalar: the body must not be parsed as YAML (a bare `x : y`
+      # inside a plain scalar becomes a mapping, not a command).
+      - |
+        cat > ilp32.c <<'EOF'
+        #include <stdio.h>
+        #include <stddef.h>
+        int main(void) {
+          printf("sizeof(size_t)=%zu sizeof(void *)=%zu\n",
+                 sizeof(size_t), sizeof(void *));
+          if (sizeof(size_t) != 4) {
+            fprintf(stderr, "not an ILP32 build -- the image is wrong\n");
+            return 1;
+          }
+          return 0;
+        }
+        EOF
+        $CC $CFLAGS -o ilp32 ilp32.c
+        ./ilp32
+      - make -j$(nproc)
+      - make check
+      - make install
+
 well_behaved:
     stage: build
     script:

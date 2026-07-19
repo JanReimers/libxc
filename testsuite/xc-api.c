@@ -21,6 +21,7 @@
 #include <xc.h>
 #include <xc_funcs.h>
 
+#include "xc-nodialog.h"
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
@@ -132,6 +133,7 @@ static void test_all_functionals_have_info(void) {
 }
 
 int main(void) {
+  xc_test_no_dialogs();
   test_version();
   test_init_end();
   test_info_accessors();

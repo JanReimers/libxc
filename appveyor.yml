@@ -2,30 +2,66 @@ clone_depth: 1
 platform:
   - x64
 
+# AppVeyor covers the platforms GitLab CI cannot: MSVC and macOS. Linux is
+# tested far more thoroughly there (13 jobs, several toolchains, sanitizers),
+# so the Ubuntu images are not carried here -- and the two that were are long
+# out of support.
 image:
-  - Visual Studio 2017
   - Visual Studio 2019
   - Visual Studio 2022
-  - Ubuntu1604
-  - Ubuntu1804
   - macos
 
 configuration:
   - Debug
   - Release
 
+# Debug is where MSVC's runtime checks earn their keep, so keep it on the
+# current toolchain and build the rest Release-only.
+environment:
+  LIBXC_TESTING: "OFF"
+  # 64-bit interpreter, to match PLATFORM=x64.
+  PYTHON_ROOT: C:\Python312-x64
+
+matrix:
+  exclude:
+    - image: Visual Studio 2019
+      configuration: Debug
+    - image: macos
+      configuration: Debug
+
+for:
+  - matrix:
+      only:
+        - image: Visual Studio 2022
+    environment:
+      LIBXC_TESTING: "ON"
+
 install:
-  - cmd: choco install cmake -y
-    condition: APPVEYOR_BUILD_WORKER_IMAGE == "Visual Studio 2017"
-  - cmd: refreshenv
   - cmake --version
+  # The default `python` on PATH is the 32-bit install, which cannot load the
+  # x64 xc.dll -- ctypes reports "[WinError 193] %1 is not a valid Win32
+  # application". Put the 64-bit interpreter first so it matches PLATFORM.
+  - cmd: set PATH=%PYTHON_ROOT%;%PYTHON_ROOT%\Scripts;%PATH%
+  # No "%" anywhere in this snippet: cmd expands %...% as a variable, so a
+  # printf-style format string gets silently eaten before python sees it.
+  - cmd: python -c "import struct, sys; bits = struct.calcsize('P') * 8; print(sys.version, bits, 'bit'); sys.exit(0 if bits == 64 else 1)"
+  # BUILD_TESTING requires pytest at configure time -- CMakeLists raises a
+  # FATAL_ERROR if `python -m pytest --version` fails, so this is not optional
+  # for the images that enable it.
+  - cmd: python -m pip install --disable-pip-version-check -q pytest numpy
+  - cmd: python -m pytest --version
+  - cmd: python -c "import numpy; print('numpy', numpy.__version__)"
 
 before_build:
   - mkdir libxc_build && cd libxc_build
+  # Tests are enabled on the current toolchain only, so that a problem with
+  # the Windows test path cannot take out the whole matrix. Widen once this
+  # has proven itself.
   - cmd: cmake -A %PLATFORM%
           -DCMAKE_BUILD_TYPE=%CONFIGURATION%
           -DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=On
-          -DBUILD_TESTING=Off
+          -DBUILD_TESTING=%LIBXC_TESTING%
+          -DPYTHON_EXECUTABLE=%PYTHON_ROOT%\python.exe
           -DMAXORDER=2
           -DCMAKE_C_FLAGS="/wd4101 /wd4996"
           ..

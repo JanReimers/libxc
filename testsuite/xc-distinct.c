@@ -29,6 +29,7 @@
 #include <xc.h>
 #include <xc_funcs.h>
 
+#include "xc-nodialog.h"
 #define NP 16
 static const double P[NP][9] = {
  {0.5,0.3, 0.10,0.05,0.04, 0.2,0.1, 0.30,0.20},
@@ -100,6 +101,7 @@ static int cmp_fp(const void *a, const void *b) {
 }
 
 int main(void) {
+  xc_test_no_dialogs();
   int n = xc_number_of_functionals();
   int *list = (int *)malloc(n * sizeof(int));
   xc_available_functional_numbers(list);

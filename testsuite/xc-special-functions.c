@@ -31,6 +31,7 @@ double xc_erfcx(double x);
 
 #include "xc-special-functions-data.h"
 
+#include "xc-nodialog.h"
 static double eval(const char *n, double x) {
   if (!strcmp(n, "lambertw")) return LambertW(x);
   if (!strcmp(n, "dilog"))    return xc_dilogarithm(x);
@@ -50,6 +51,7 @@ static double eval(const char *n, double x) {
 }
 
 int main(void) {
+  xc_test_no_dialogs();
   const double tol = 1e-12;
   int i, n = (int)(sizeof(xc_sf_cases) / sizeof(xc_sf_cases[0])), nfail = 0;
   for (i = 0; i < n; i++) {

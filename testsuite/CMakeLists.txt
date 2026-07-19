@@ -17,8 +17,24 @@ add_test (NAME python-tests
   COMMAND ${PYTHON_EXECUTABLE} xc-run_pytest
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
-set_tests_properties(python-tests
-    PROPERTIES ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}:$ENV{PYTHONPATH};LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH};XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.22)
+  # ENVIRONMENT_MODIFICATION prepends rather than replaces, and uses the
+  # platform's own list separator -- ":" on Unix, ";" on Windows. It also lets
+  # us point at $<TARGET_FILE_DIR:xc>, which is the only way to name the
+  # library directory under a multi-config generator: Visual Studio puts the
+  # DLL in <build>/Debug, not <build>.
+  #
+  # PATH is what matters on Windows (LD_LIBRARY_PATH means nothing there):
+  # pylibxc looks for a module-local libxc.dll and then falls back to
+  # find_library("xc"), which searches PATH.
+  set_tests_properties(python-tests PROPERTIES
+    ENVIRONMENT_MODIFICATION
+      "PYTHONPATH=path_list_prepend:${PROJECT_SOURCE_DIR};LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;DYLD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>"
+    ENVIRONMENT "XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+else()
+  set_tests_properties(python-tests
+      PROPERTIES ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}:$ENV{PYTHONPATH};LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH};XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+endif()
 endif()
 
 # Host-side C unit tests: special-function accuracy + the public API.
@@ -35,7 +51,33 @@ if(NOT ENABLE_CUDA AND NOT ENABLE_HIP)
   add_test(NAME api COMMAND xc-api)
   add_test(NAME distinct COMMAND xc-distinct)
   if(BUILD_SHARED_LIBS)
-    set_tests_properties(special-functions api distinct
-      PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH}")
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.22)
+      set_tests_properties(special-functions api distinct PROPERTIES
+        ENVIRONMENT_MODIFICATION
+          "LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;DYLD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>")
+    else()
+      set_tests_properties(special-functions api distinct
+        PROPERTIES ENVIRONMENT "LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH}")
+    endif()
   endif()
+endif()
+
+# ctest's default timeout is 1500 s but the AppVeyor images report an
+# effectively infinite one (9999826 s), so a wedged test burns the whole CI
+# budget instead of failing. That is not hypothetical: a Debug MSVC build sat
+# in special-functions for 54 minutes, a test that takes 0.00 s on Linux --
+# on Windows an assertion or access violation in a Debug build raises a modal
+# error dialog, and with nobody to dismiss it the process simply waits.
+#
+# Bound every test. These are generous next to the real numbers (the python
+# suite is about a minute; the C tests are instantaneous) and only ever fire
+# on a hang.
+set(_xc_c_tests special-functions api distinct)
+foreach(_t IN LISTS _xc_c_tests)
+  if(TEST ${_t})
+    set_tests_properties(${_t} PROPERTIES TIMEOUT 300)
+  endif()
+endforeach()
+if(TEST python-tests)
+  set_tests_properties(python-tests PROPERTIES TIMEOUT 1800)
 endif()
