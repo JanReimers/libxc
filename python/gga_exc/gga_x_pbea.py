@@ -15,7 +15,6 @@ pbea_mu = Float('0.00361218645365094697')
 pbea_alpha = Float('0.52')
 
 # 1 - (1+X)^(-alpha) = -expm1(-alpha*log1p(X)); preserves precision
-
 # at small X where the direct form would cancel down to alpha*X.
 
 @helper

@@ -69,9 +69,7 @@ def gap_c1(rs, z, par):
     return - gap_C(rs, par) * gap_c3(rs, z, par)
 
 # after Equation (6): a = 30 is a parameter fixed by minimizing the
-
 # variance of the correlation energy error for the noble gas atoms He,
-
 # Ne, and Ar
 
 gap_par_a = Integer(30)

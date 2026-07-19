@@ -23,9 +23,7 @@ b2 = Float('2.39')
 # eq 25
 
 # log((rs/RS_FACTOR + b2)/(rs/RS_FACTOR)) = log(1 + b2*RS_FACTOR/rs);
-
 # routed through log1p so large rs (small b2*RS_FACTOR/rs) keeps
-
 # precision.
 
 def f(rs, zeta):

@@ -28,13 +28,9 @@ def ccalda_alpha(z, xt2, ts0, ts1):
     return (t_total(z, ts0, ts1) - xt2/Integer(8)) / K_FACTOR_C * Integer(2)**(Integer(2)/Integer(3))
 
 # equation 10. KEEP IN SYNC: ccalda_f_alpha and
-
 # ccalda_one_minus_f_alpha are paired -- algebraic identity
-
 # 1 - (1+c)*a/(1+c*a) = (1 - a)/(1 + c*a).
-
 # At alpha -> 1 the direct 1 - close-to-1 form cancels, so the
-
 # one_minus sibling routes through (1-a)/(1+c*a) instead.
 
 @helper

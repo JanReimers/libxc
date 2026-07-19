@@ -27,7 +27,7 @@ error_thr = Float('1e-13')
 @helper
 def check_asymptotics(f, fname, a):
     # Grid spacing
-    # TODO(mpl2py): ; da := 0.01
+    da = Float('0.01')
     # Maximum value of a
     amax = Integer(5)
     # First, we compare we find a point where to make the cutoff
@@ -38,14 +38,15 @@ def check_asymptotics(f, fname, a):
     Digits = double_digits
     # Error
     Digits = exact_digits
-    # TODO(mpl2py): #printf("Cutoff %e exact % e double % e error % e\n", acut, exact, doubleprec, err)
+    return #printf("Cutoff %e exact % e double % e error % e\n", acut, exact, doubleprec, err)
     return break_
     # TODO(mpl2py): end if
     # TODO(mpl2py): end do
     # Now we find the series expansion that has the same level of agreement
     # TODO(mpl2py): for expord from 4 to 1000 by 2 do f_series := a -> eval(throw_out_large_n(convert(series(f(b), b=infinity, expord+padding_order), polynom), expord), b=a)
+    return #printf("Expansion order %3d original % e asymptotic % e error % " # "e\n", expord, exact, ser, err)
     # Check if the expansion is accurate everywhere
-    # TODO(mpl2py): #printf("Expansion order %3d original % e asymptotic % e error % " # "e\n", expord, exact, ser, err); if (abs(err) < error_thr) then accurate := true
+    return accurate := true
     # Exact result
     # TODO(mpl2py): for aval from acut by da to amax do Digits := exact_digits
     lexact = evalf(f(aval))
@@ -53,7 +54,7 @@ def check_asymptotics(f, fname, a):
     Digits = double_digits
     lser = evalf(f_series(aval))
     # Error
-    # TODO(mpl2py): #printf("a= %e exact % e double % e error % e\n", aval, lexact, lser, lerr)
+    return #printf("a= %e exact % e double % e error % e\n", aval, lexact, lser, lerr)
     return accurate := false
     # TODO(mpl2py): break
     # TODO(mpl2py): end if
@@ -62,10 +63,8 @@ def check_asymptotics(f, fname, a):
     # TODO(mpl2py): end if
     # TODO(mpl2py): end if
     # TODO(mpl2py): end do
-    # TODO(mpl2py): printf("Suitable truncation
-    # TODO(mpl2py): \n")
-    # TODO(mpl2py): printf("%s := a -> enforce_smooth_lr(%s0, a, %.2f, %d)
-    # TODO(mpl2py): \n", fname, fname, acut, expord)
+    return \n")
+    return \n", fname, fname, acut, expord)
 
 # TODO(mpl2py): printf("attenuation_erf\n"):
 

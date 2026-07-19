@@ -31,7 +31,6 @@ def np53(rs, z):
     return n_spin(rs,z)**(Integer(5)/Integer(3))
 
 # First regularization: tau^u -> tau^u + tau_r.
-
 # tau_r gets scaled by 2^(2/3) due to the spin scaling.
 
 @helper

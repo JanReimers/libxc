@@ -27,7 +27,6 @@ def cs_thf(z, u, t):
 # Note that gamma = 1 - z^2
 
 # f_cs is an opaque helper taking the squared reduced gradient xt2 = xt^2 (t_vw
-
 # takes the square; see maple/util.mpl) so its vW term stays cancellation-free.
 
 @helper

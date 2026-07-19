@@ -45,9 +45,7 @@ include('tpss_x')
 # Equation (5)
 
 # Paper has tpss_f = 1 + kappa*(1 - a1) where a1 = kappa/(kappa + fx).
-
 # Inlined here as 1 + kappa*fx/(kappa + fx); algebraic identity, no
-
 # 1 - close-to-1 cancellation at small fx.
 
 @helper

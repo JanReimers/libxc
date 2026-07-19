@@ -27,23 +27,15 @@ def vt84f_f0_orig(s):
     return Integer(1) - params_a_mu*s**Integer(2)*exp(-params_a_alpha*s**Integer(2))/(Integer(1)+params_a_mu*s**Integer(2)) + (-xc_expm1(-params_a_alpha*s**Integer(4))) * (s**(-Integer(2)) - Integer(1)) + Integer(5)*s**Integer(2)/Integer(3)
 
 # The 1/s^2 factor would give 0*infinity at s = 0, so the Taylor
-
 # branch handles that limit; the rest of the function is well-
-
 # behaved.  Even-only series, so order 7 (degree-6 polynomial,
-
 # 3 nonzero coefficients) drops the 4th derivative truncation to
-
 # 8*7*6*5 * c_8 * sqrt(eps)^4 ~ O(1680) * eps^2 ~ 8e-29 below
-
 # XC_EPSILON * |actual 4th derivative ~ O(1)|.
 
 # series() (not taylor) through to_elementary: the s^(-2) factor is a
-
 # removable singularity that taylor() refuses, and the expression
-
 # carries the inert xc_expm1 wrapper -- to_elementary makes it native
-
 # so series() can expand it.
 
 @helper

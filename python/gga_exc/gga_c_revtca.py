@@ -40,13 +40,9 @@ def msinc(x):
 revtca_aa = pi*(Integer(9)*pi/Integer(4))**(Integer(1)/Integer(3))
 
 # 1 - z^4*(1 - msinc^2) = (1 - z^4) + z^4*msinc^2; the (1 - z^4)
-
 # factor is routed through one_minus_z_pow_n so the spin-boundary
-
 # cancellation is gone, and the residual `z^4*msinc^2` no longer
-
 # contains the catastrophic `1 - msinc^2` at small argument where
-
 # msinc -> 1.
 
 @helper

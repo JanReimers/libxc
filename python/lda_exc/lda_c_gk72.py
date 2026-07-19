@@ -18,9 +18,7 @@ def f_ls(rs, zeta):
     return Float('0.0311')*log(rs) - Float('0.048') + Float('0.009')*rs*log(rs) - Float('0.01')*rs
 
 # eq 22: note that the paper appears to have a wrong overall sign;
-
 # this expression leads to a continuous interpolation and agreement with
-
 # Fig. 1 of the paper. It also appears that Fig. 1 has been scaled by 10
 
 @helper

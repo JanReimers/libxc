@@ -51,11 +51,8 @@ def r2scan_x(p, ff):
     return (Cn*C2(ff)*exp(-p**Integer(2)/params_a_dp2**Integer(4))+MU_GE)*p
 
 # The enhancement factor as a function of the (regularized) iso-orbital
-
 # indicator.  Taking alpha as the argument lets a deorbitalized variant supply
-
 # the alpha its kinetic energy functional yields directly, rather than
-
 # reconstructing it from tau; see mgga_x_scanl.mpl.
 
 @helper

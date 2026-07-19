@@ -20,9 +20,7 @@ include('gga_x_hjs')
 hjs2_xi = Integer(1)/(exp(Integer(20)) - Integer(1))
 
 # (exp(-s) + xi)/(1 + xi) = 1 + expm1(-s)/(1 + xi); at small s this
-
 # would otherwise cancel down to -s/(1+xi). Routed through log1p so
-
 # the small-argument behaviour is exact.
 
 @helper

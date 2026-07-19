@@ -18,15 +18,10 @@ cab = Float('0.63')
 css = Float('0.96')
 
 # Equation 50, same-spin correlation.
-
 # Identity: 1 - 2*log1p(z/2)/z = (z - 2*log1p(z/2))/z
-
 # = 2*(z/2 - log1p(z/2))/z
-
 # = 2*xc_x_minus_log1p(z/2)/z,
-
 # so the Becke cancellation 1 - close-to-1 at small z (where
-
 # 2*log1p(z/2)/z -> 1) is gone.
 
 @helper
@@ -48,9 +43,7 @@ def b88_par(rs, z, xs0, xs1, ts0, ts1):
     )
 
 # Equation 49, opposite-spin correlation.
-
 # z - log1p(z) = xc_x_minus_log1p(z), Taylor branch for small z so
-
 # the catastrophic cancellation against the leading z is gone.
 
 @helper

@@ -40,7 +40,6 @@ def lypr_t7(rr, z, xt, xs0, xs1):
     )
 
 # This functional is very similar to gga_c_lyp. One adds the two erfc and
-
 # the extra term proportinal to eta
 
 @helper

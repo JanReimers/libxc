@@ -24,11 +24,8 @@ fd_beta = params_a_beta
 fd_csi = Integer(2)**(Integer(1)/Integer(3))
 
 # log(x + sqrt(x^2 + 1)) is the closed form for asinh(x); use the
-
 # xc_asinh wrapper so the codegen emits a direct asinh() call --
-
 # Maple's `arcsinh` would re-expand to the log+sqrt closed form
-
 # which reintroduces the log(close-to-1) cancellation at small x.
 
 @helper

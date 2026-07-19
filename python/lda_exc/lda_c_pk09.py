@@ -19,9 +19,7 @@ a_24_i = maple_list([-Float('113.693369789727190'), Float('24.00502151278711440'
 b_24_i = maple_list([-Float('109.74263493216910'), Float('16.2663129444242415'), Float('54.4034331373908366'), -Float('25.154009904187990'), Float('1.0')])
 
 # den_b vanishes at rs ~ 22.74 (the dilute tail), giving f_r a pole there;
-
 # screen the rational at that point. f_r is otherwise FP-stable across its whole
-
 # domain -- no cancellation, smooth at rs=0 -- so no Taylor branch is needed.
 
 DETOL = Float('0.1e-11')
@@ -45,9 +43,7 @@ c_25_i = maple_list([-Float('0.32481568604919886'), Float('1.180131465463191050'
 d_25_i = maple_list([-Float('0.57786103193239430'), Float('2.09708505883490736'), -Float('2.52188183586948180'), Float('1.0')])
 
 # den_d has no root in z in [-1,1] (nearest at z=1.037), so f_s has no pole and
-
 # needs no screen; the mild ~3-digit cancellation as z->1 leaves value and
-
 # derivatives accurate, so no Taylor branch either.
 
 @helper
@@ -131,9 +127,7 @@ def k_fs(rs, z):
     return ax*RS_FACTOR/rs * opz_pow_n(z,Integer(1)/Integer(3))
 
 # Floor the screening wave vectors at K_TOL (the Q functions have 1/k, 1/k^2
-
 # poles that blow up as k->0 in the dilute / strongly-polarized limit), as in
-
 # Proynov's reference code.
 
 K_TOL = Float('0.1e-10')

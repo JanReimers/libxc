@@ -17,13 +17,9 @@ wc_c = (Integer(146)/Integer(2025))*(Integer(4)/Integer(9)) - (Integer(73)/Integ
 wc_kappa = KAPPA_PBE
 
 # wc_f0_aux_m_kappa := wc_f0_aux - wc_kappa; wc_f0_aux is then
-
 # wc_kappa + wc_f0_aux_m_kappa. With this primitive, wc_f0 =
-
 # 1 + wc_kappa*(1 - wc_kappa/wc_f0_aux) collapses to
-
 # 1 + wc_kappa*wc_f0_aux_m_kappa/wc_f0_aux, which is cancellation-
-
 # free at small s where the direct form computes 1 - close-to-1.
 
 @helper

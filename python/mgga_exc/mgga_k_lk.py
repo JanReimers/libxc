@@ -24,13 +24,9 @@ def lk_delta(p, q):
     return Integer(8)/Integer(81)*q**Integer(2) - Integer(1)/Integer(9)*p*q + Integer(8)/Integer(243)*p**Integer(2)
 
 # Equation (15). Algebraic identity:
-
 # 1 - 1/(1 + a) = a/(1 + a)
-
 # so 2 - 1/(1+a) - 1/(1+b) = a/(1+a) + b/(1+b), which is
-
 # cancellation-free at small x1, x2 (where the original form
-
 # subtracts two close-to-1 quantities from 2).
 
 @helper
@@ -53,7 +49,6 @@ def lk_x2(p, q):
     return Integer(2)*(Integer(5)/Integer(27)*p)*lk_delta(p,q)/params_a_kappa + (Integer(5)/Integer(27)*p)**Integer(3)/params_a_kappa**Integer(2)
 
 # Full functional.  p = s^2 is fed directly (mgga_kinetic_p) so the sigma
-
 # derivatives are cancellation-free.
 
 @helper

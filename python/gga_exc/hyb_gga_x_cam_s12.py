@@ -25,15 +25,10 @@ def ityh_enhancement(xs):
     return s12g_f_inner(xs)
 
 # Algebraic identity:
-
 # 1 - alpha - beta*att_erf = (1 - alpha - beta) + beta*(1 - att_erf).
-
 # At high density (small attenuation argument) att_erf -> 1 and
-
 # the direct form computes 1 - alpha - beta*close-to-1, which
-
 # cancels down to beta*epsilon when alpha + beta = 1.  Routing
-
 # through ityh_one_minus_f_aa removes that cancellation.
 
 @helper

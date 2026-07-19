@@ -26,11 +26,8 @@ def task_gx(x):
     return m_one_minus_recexp(x**(Integer(1)/Integer(4))/params_a_task_c)
 
 # expand (not simplify) the Chebyshev sums: Maple 2025's simplify()
-
 # throws an internal "content/content" error on these during the
-
 # codegen derivative processing, while expand() produces the same
-
 # expanded polynomial without tripping it.
 
 @helper

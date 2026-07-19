@@ -31,9 +31,7 @@ def ml1_beta(z):
     return one_minus_z_pow_n(z, Integer(2))**(Integer(1)/Integer(3))/((Integer(1) + z)**(Integer(1)/Integer(3)) + (Integer(1) - z)**(Integer(1)/Integer(3)))
 
 # From the paper: "Note that the antiparailel-spin correlation length
-
 # diverges when the spin-polarization parameter tends to 1", which means
-
 # that Q diverges for a ferromagnetic density
 
 @helper
@@ -52,21 +50,15 @@ def ml1_Q(rs, z):
     )
 
 # screen for small spin densities to avoid divergences in the
-
 # potentials.  Note that beta is zero for any polarized density and
-
 # the whole expression for alpha*beta is symmetric in z.  Note also
-
 # that in the expression for Q one divides by k that is zero for
-
 # ferromagnetic densities.
 
 # there is a factor of 1/2 wrong in Eq. 31 as explained in the Erratum
 
 # With the formula below we can reproduce exactly the values of Table I.
-
 # Note that in the Erratum the authors afirm that all the results are correct,
-
 # and only the formulas had misspells.
 
 @helper

@@ -109,11 +109,8 @@ def f_eab(mu):
 # Equation (13)
 
 #
-
 # This is numerically suboptimal - the max function cuts off f_eab to
-
 # around 10^-6. This is too large. The other possibility that was used
-
 # before in the code was to put term to zero if mu > ei_xmax
 
 @helper

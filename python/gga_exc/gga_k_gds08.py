@@ -29,11 +29,8 @@ def gds08_base(p):
     return params_a_gamma + (params_a_lambda/Integer(8))*p/K_FACTOR_C
 
 # Ghiringhelli-Delle Site LDA correction.  This was previously a separate
-
 # auxiliary functional (lda_k_gds08_worker) combined at runtime through
-
 # xc_mix_init; it is a partial term with no standalone meaning, so it is
-
 # folded in here and the auxiliary functional retired.
 
 @helper

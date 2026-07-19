@@ -19,11 +19,8 @@ c = Float('0.150670')
 d = Float('11.02e-3')/RS_FACTOR
 
 # I added an m_abs() to this equation, as otherwise the f_num is
-
 # complex for negative values of z. Of course it is not clear at all
-
 # what was the original intential of Wilson, or if he even considered
-
 # this problem.
 
 @helper

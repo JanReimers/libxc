@@ -45,15 +45,10 @@ def ft98_q2_orig(q3):
     return Integer(1)/(q3 + (Integer(1) + q3**Integer(2))**(Integer(1)/Integer(2)))
 
 # handle small-|q| and very negative q regions separately.
-
 #
-
 # The small-q expansion is
-
 # 1 - q + 1/2 q^2 - 1/8 q^4 + ...
-
 #
-
 # which is accurate to epsilon when q ~ epsilon^(1/4)
 
 @helper
@@ -63,17 +58,11 @@ def ft98_q2term_smallq(q3):
 ft98_q2_cutoff_smallq = XC_EPSILON**(Integer(1)/Integer(4))
 
 # when q->-infty, there's danger for overflow.
-
 #
-
 # The expansion at -infty is
-
 #
-
 # -2q - 1/(2q) + 1/(8q^3) - ...
-
 #
-
 # which will be accurate when q < -epsilon^(-1/4)
 
 @helper
@@ -83,17 +72,11 @@ def ft98_q2term_minfty(q3):
 ft98_q2_cutoff_minfty = -XC_EPSILON**(-Integer(1)/Integer(4))
 
 # assemble the result. Linting the argument for the original argument
-
 # is tricky since the arguments have several branches:
-
 #
-
 # q <= minfty: ft98_q2term_minfty
-
 # minfty <= q <= -smallq: ft98_q2_orig
-
 # -smallq <= q <= +smallq: ft98_q2_smallq
-
 # smallq <= q: ft98_q2_orig
 
 @helper
@@ -127,9 +110,7 @@ def ft98_f0(xi, chi):
     return sqrt((Integer(1) + params_a_a*ft98_f1(xi)*xi + params_a_b*ft98_f2(xi, chi)*(xi-chi)**Integer(2))/(Integer(1) + Integer(36)*LDA_X_FACTOR**Integer(2)*params_a_b*xi))
 
 #
-
 # eq. 4: the xi variable is simply libxc's x^2
-
 # eq. 5: the chi variable is libxc's u variable
 
 @helper

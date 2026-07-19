@@ -41,9 +41,7 @@ def scan_eclda0(rs):
 scan_chi_infty = Float('0.12802585262625815')
 
 # scan_g_infty = 1/(1 + 4*chi*s^2)^(1/4); appears in the paper only
-
 # as `1 - scan_g_infty`, so we emit that form directly through
-
 # expm1/log1p for cancellation-free evaluation at small 4*chi*s^2.
 
 @helper
@@ -71,11 +69,8 @@ def scan_e0(rs, z, s):
 # parameters of f_alpha are baked above, before the $include's
 
 # As a function of the iso-orbital indicator, so that a deorbitalized variant
-
 # can supply the alpha its kinetic energy functional yields directly; see
-
 # mgga_c_scanl.mpl.  Named scan_c_f_a to avoid colliding with the exchange
-
 # kernel's scan_f_a, which arrives with the $include above.
 
 @helper

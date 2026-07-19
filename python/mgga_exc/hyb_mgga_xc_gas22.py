@@ -42,7 +42,6 @@ b97mv_gamma_ss = Float('0.46914023462026644')
 b97mv_par_ss = maple_list([ maple_list([ params_a_c_ss[Integer(1)], Integer(0), Integer(1)]), maple_list([ params_a_c_ss[Integer(2)], Integer(1), Integer(0)]), maple_list([ params_a_c_ss[Integer(3)], Integer(2), Integer(0)]), maple_list([ params_a_c_ss[Integer(4)], Integer(0), Integer(6)]), maple_list([ params_a_c_ss[Integer(5)], Integer(4), Integer(6)]) ])
 
 # the peculiarity of GAS22 is that it uses a slightly different expansion for
-
 # the anti-parallel part of the correlation in terms of xt and not of ux
 
 @helper

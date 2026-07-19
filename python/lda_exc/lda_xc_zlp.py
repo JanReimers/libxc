@@ -15,13 +15,9 @@ a0 = Float('0.93222')*RS_FACTOR
 kk = Float('9.47362e-3')*RS_FACTOR
 
 # 1 - kk*log1p(rs/kk)/rs = kk*(rs/kk - log1p(rs/kk))/rs
-
 # = kk*xc_x_minus_log1p(rs/kk)/rs,
-
 # cancellation-free at small rs (where the bracket -> 0 as
-
 # close-to-1 - 1).  At the typical density regime rs/kk is large
-
 # (kk ~ 6e-3, rs >~ 0.1), but the rewrite is cleaner regardless.
 
 def f(rs, zeta):

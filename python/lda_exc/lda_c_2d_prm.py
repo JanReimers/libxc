@@ -32,17 +32,11 @@ def beta(rs):
     return prm_q/(sqrt(pi)*rs)
 
 # phi_m1(rs) = phi(rs) - 1, written cancellation-free so it stays
-
 # precise as phi -> 1 (large beta). Then phi is derived from phi_m1
-
 # so the two can never drift out of sync if beta is overridden in a
-
 # derived functional. The extra "+1" can pick up a 1 - close-to-1
-
 # cancellation at small beta, where phi -> 0, but the resulting
-
 # precision (~16 - log10(beta) digits) is plenty for any sensible
-
 # density regime.
 
 @helper

@@ -25,9 +25,7 @@ def pc07_fab0(z):
     return exp(-params_a_pc07_a*params_a_pc07_b/z) * (Integer(1)+exp(-params_a_pc07_a/(params_a_pc07_a-z)))**params_a_pc07_b/(exp(-params_a_pc07_a/z) + exp(-params_a_pc07_a/(params_a_pc07_a-z)))**params_a_pc07_b
 
 # The function is ill-behaving at z=0 and z=a.
-
 # However, it also goes to 0 and 1 very quickly near these points.
-
 # pc07_fab0(params_a_pc07_a/40) is ~ 1.6e-17, which is smaller than machine epsilon.
 
 pc07_thr = Integer(1)/Integer(40)
@@ -67,9 +65,7 @@ def pc07_GE4_M(x, u):
     return pc07_GE4(x, u)/pc07_S(x, u)
 
 # GE4 - f_W with the leading gradient term removed analytically:
-
 # 5*p/27 - 5*p/3 = -40*p/27, so the difference is a polynomial with no
-
 # cancellation against f_W.
 
 @helper
@@ -77,55 +73,30 @@ def pc07_B(x, u):
     return Integer(1) - Integer(40)*mgga_p(x)/Integer(27) + Integer(20)*mgga_q(u)/Integer(9)
 
 # Equation (17), split so that the part of the KED which exceeds the von
-
 # Weizsaecker limit is available on its own.
-
 #
-
 # K_FACTOR_C*pc07_f_W(x) is identically x^2/8, the reduced tau_W that
-
 # mgga_alpha subtracts back off.  A functional deorbitalized with this KED
-
 # therefore has
-
 #
-
 # alpha = (K_FACTOR_C*pc07_f(x,u) - x^2/8)/K_FACTOR_C = pc07_alpha(x, u)
-
 #
-
 # exactly.  Exposing pc07_alpha lets such a functional take it directly,
-
 # instead of assembling tau and subtracting tau_W from it again -- a
-
 # cancellation that costs ~log10(tau/alpha) digits, growing without bound in
-
 # the density tail where tau converges onto tau_W.  It also makes alpha >= 0
-
 # by construction, since pc07_fab vanishes below its lower cutoff.
-
 #
-
 # Written directly, GE4_M - f_W is a difference of two large, nearly equal
-
 # numbers: GE4_M approaches f_W from above as p grows, so the tail loses
-
 # ~log10(f_W/z) digits.  Multiplying through by the conjugate GE4 + f_W*S
-
 # moves the subtraction into
-
 #
-
 # GE4^2 - f_W^2*S^2 = Delta^2*(1 + 2*f_W)/(1 + f_W)^2
-
 # + 2*Delta*B + B^2 + 2*f_W*(Delta + B),   B = GE4 - f_W - Delta,
-
 #
-
 # where the leading Delta^2 terms have been combined analytically
-
 # (1 - f_W^2/(1+f_W)^2 = (1 + 2*f_W)/(1 + f_W)^2) and nothing large is
-
 # subtracted.  This holds full precision into the deep tail.
 
 @helper

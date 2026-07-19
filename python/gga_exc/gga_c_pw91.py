@@ -42,7 +42,6 @@ def H0(rs, z, t):
     )
 
 # Pade parametrized form of C-xc found in
-
 # M Rasolt & DJW Geldart, Phys. Rev. B 34, 1325 (1986)
 
 RS_a = maple_list([Float('2.568'), Float('23.266'), Float('0.007389')])

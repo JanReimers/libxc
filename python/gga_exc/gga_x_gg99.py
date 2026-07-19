@@ -29,7 +29,6 @@ gg99_a = Integer(3)**(Integer(1)/Integer(4))/(Integer(2)*sqrt(Integer(2))*pi**(I
 gg99_b = Integer(4)*sqrt(Integer(3))*pi**Integer(3)
 
 # Equation 22 in the paper, i.e.
-
 # the solution of x = 2*Pi*sinh(r)/(3*cosh(r))^(1/3)
 
 @helper
@@ -43,7 +42,6 @@ def gg99_r_branch2(x):
     return xc_asinh(sqrt(x**Integer(3)*(Integer(3)/gg99_b)*cos(atan(sqrt(Integer(1)/(gg99_b**Integer(2))*x**Integer(6)-Integer(1)))/Integer(3))))
 
 # Glue the pieces together. The min and max are required
-
 # to avoid float exceptions
 
 @helper
@@ -56,19 +54,12 @@ def gg99_r(x):
     )
 
 # Equation 21.  The numerator
-
 # Pi^2 - 12 r log1p(exp(-2r)) + 12 dilog(-exp(-2r))
-
 # collapses to 0 at r = 0 (both constants are pi^2: dilog(-1) =
-
 # -pi^2/12).  Taylor expansion at r = 0 starts with 12*log(2)*r, so
-
 # the direct form loses ~ log10(pi^2/(12*log(2)*r)) digits of
-
 # precision.  Use a Taylor branch for r < 1/4 (where the series
-
 # converges and order 16 gives 4th-derivative ULP) and the direct
-
 # form otherwise.
 
 @helper

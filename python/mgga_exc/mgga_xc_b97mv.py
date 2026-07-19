@@ -40,11 +40,8 @@ include('lda_x')
 include('b97mv')
 
 # Exchange: the B97-type enhancement of the per-spin LDA exchange, routed
-
 # through the shared spin-scaled mgga_exchange wrapper (was hand-rolled as
-
 # b97mv_f_aux). The enhancement uses the reduced gradient and tau, not the
-
 # laplacian, so the u argument is unused.
 
 @helper

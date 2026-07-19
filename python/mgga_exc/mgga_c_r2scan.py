@@ -124,13 +124,10 @@ def r2scan_y(rs, z, t):
     return mbeta(rs)*t**Integer(2)/(mgamma*w1(rs, z))
 
 # Equation (S31). r2scan_g = 1/(1 + 4Y)^(1/4) appears only as
-
 # `1 - r2scan_g`, so we go straight to that form below.
 
 # Equation (S29). The factor (1 - r2scan_g) = 1 - (1 + 4Y)^(-1/4)
-
 # is routed through expm1/log1p so the small-Y limit doesn't lose
-
 # precision in `1 - close-to-1`.
 
 @helper
@@ -154,11 +151,8 @@ def r2scan_ec0(rs, z, s):
     return scan_e0(rs, z, s)
 
 # and the functional itself.  r2scan_c_f_a takes the iso-orbital indicator, so
-
 # that a deorbitalized variant can pass the alpha its kinetic energy functional
-
 # yields directly; see mgga_c_r2scanl.mpl.  Named to avoid colliding with the
-
 # exchange kernel's r2scan_f_a.
 
 @helper

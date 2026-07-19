@@ -35,31 +35,18 @@ def alpha(t, rs):
     return Integer(2) - (g[Integer(1)] + g[Integer(2)]*rs)/(Integer(1) + g[Integer(3)]*rs)*exp(-t*(l[Integer(1)] + l[Integer(2)]*t*sqrt(rs)))
 
 # Generalised f_zeta with parametric malpha exponent; routed through
-
 # opz_pow_n_m1 so the (1+small)^malpha + (1-small)^malpha - 2
-
 # cancellation around z = 0 is exact.
-
 # KEEP IN SYNC: phi and one_minus_phi.  Algebraic identity:
-
 # (1+z)^a = 2^a*(1 + opz_pow_n_m1((z-1)/2, a))
-
 # (1-z)^a = 2^a*(1 + opz_pow_n_m1((-z-1)/2, a))
-
 # so
-
 # 1 - phi(a, z) = (2^a - (1+z)^a - (1-z)^a)/(2^a - 2)
-
 # = -2^a*(1 + opz_pow_n_m1((z-1)/2, a) + opz_pow_n_m1((-z-1)/2, a))
-
 # /(2^a - 2).
-
 # The halved-argument opz_pow_n_m1 helpers route through xc_expm1/
-
 # xc_log1p with the (1+z)/2 -> 0 (i.e. z -> -1) and (1-z)/2 -> 0
-
 # (i.e. z -> +1) limits cancellation-free, fixing the iso-spin
-
 # 1 - close-to-1 cancellation in the direct phi form.
 
 @helper

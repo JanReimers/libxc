@@ -31,7 +31,6 @@ def hjs_fH(s):
     return sum((params_a_a[i]*s**(Integer(1)+i)) for i in range(Integer(1), (Integer(6)) + Integer(1)))/(Integer(1) + sum((params_a_b[i]*s**i) for i in range(Integer(1), (Integer(9)) + Integer(1))))
 
 # The m_max functions are necessary as in some cases the arguments of the
-
 # sqrt become negative
 
 @helper
@@ -47,21 +46,13 @@ def hjs_lambda(s):
     return hjs_DD + hjs_zeta(s)
 
 # KEEP IN SYNC: hjs_chi and hjs_one_minus_chi.  Conjugate rationalization
-
 # 1 - nu/sqrt(lambda + nu^2) = (sqrt(lambda + nu^2) - nu)/sqrt(lambda + nu^2)
-
 # = lambda/((sqrt(lambda + nu^2) + nu)*sqrt(lambda + nu^2)),
-
 # cancellation-free at nu -> infinity (low density) where chi -> 1
-
 # and the direct 1 - close-to-1 form loses precision.  The
-
 # polynomial factors below in hjs_f1 also share (1-chi)^k structure:
-
 # 2 - 3*chi + chi^3  = (1-chi)^2*(2+chi)
-
 # 8 - 15*chi + 10*chi^3 - 3*chi^5 = (1-chi)^3*(8 + 9*chi + 3*chi^2)
-
 # so factor them through hjs_one_minus_chi as well.
 
 @helper
@@ -80,9 +71,7 @@ def hjs_fF(rs, z, s):
     return Integer(1) - s**Integer(2)/(Integer(27)*hjs_CC*(Integer(1) + s**Integer(2)/Integer(4))) - hjs_zeta(s)/(Integer(2)*hjs_CC)
 
 # sqrt(zeta) - sqrt(eta) = (zeta - eta)/(sqrt(zeta) + sqrt(eta)),
-
 # cancellation-free at large s where eta - zeta = AA (constant) gets
-
 # swamped by the absolute magnitudes.
 
 @helper
@@ -95,21 +84,13 @@ def hjs_fG(rs, z, s):
     )
 
 # In hjs_f1:
-
 # - sqrt(zeta + nu^2) - sqrt(eta + nu^2)  ->  (zeta - eta)/(sum)
-
 # - log((nu + sqrt(zeta+nu^2))/(nu + sqrt(lambda+nu^2)))  ->
-
 # xc_log1p((sqrt(zeta+nu^2) - sqrt(lambda+nu^2))/(nu + sqrt(lambda+nu^2)))
-
 # with the sqrt subtraction in turn rationalized to
-
 # (zeta - lambda)/(sum).
-
 # The log-of-close-to-1 cancels at large nu (high density) where
-
 # sqrt(zeta + nu^2) and sqrt(lambda + nu^2) both approach nu, so
-
 # the ratio approaches 1.  Same idea for the eta log.
 
 @helper
