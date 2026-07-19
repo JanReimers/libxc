@@ -2211,6 +2211,133 @@ def _numeric_clean_postdiff(expr):
                         lambda m: sp.powsimp(m))
 
 
+# --------------------------------------------------------------------------
+# Conditional helper calls
+# --------------------------------------------------------------------------
+#
+# A helper written as `my_piecewise3(c, A(clamp(x)), B(clamp(x)))` -- the
+# standard two-regime form, where each branch's argument is clamped into its
+# own valid domain so neither can produce a NaN that the select would then
+# have to swallow -- consolidates into *two* unconditional calls plus a
+# ternary that throws one result away. That is exactly the right shape for
+# the symbolic layer and for AD, but in the emitted C it means every grid
+# point pays for both regimes.
+#
+# For cheap helpers that is the better trade anyway: a branch costs more in
+# missed prediction and blocked vectorization than a handful of flops. But
+# when a branch is a long series expansion -- gga_x_wpbeh's term2345_series
+# runs to a couple of thousand lines -- evaluating the unselected side
+# dominates the kernel. So: work out, per consolidated call, the piecewise
+# context its results are actually read under, and if that context is a
+# single branch and the helper is expensive, guard the call with a real `if`.
+#
+# The array is zero-initialized so the unselected slots are well-defined
+# reads rather than indeterminate ones; the select discards them either way.
+
+_HELPER_COST_CACHE = {}
+
+# Flop-count above which skipping an unselected branch beats the branch
+# itself. Well clear of the small clamps/screens (opz_pow_n, z_thr, ...)
+# that make up the bulk of the helper calls in a typical kernel.
+_GUARD_COST_MIN = 200
+
+# Cap on how many distinct branch contexts we track per temporary before
+# giving up on it and calling it unconditional. Keeps the propagation
+# linear; a temp read under more than a handful of contexts is not one we
+# could have guarded anyway.
+_MAX_CTXS = 8
+
+
+def _helper_cost(helper, kmap):
+    """Rough flop count of one consolidated call to `helper`, charging
+    nested helper calls at their own transitive cost. Used only to decide
+    whether skipping the call is worth a branch, so the accounting is
+    deliberately crude -- each distinct nested helper is charged once."""
+    key = id(helper)
+    cached = _HELPER_COST_CACHE.get(key)
+    if cached is not None:
+        return cached
+    _HELPER_COST_CACHE[key] = 0          # cycle guard
+    total, nested = 0, {}
+    for mi in _helper_slots(helper, kmap):
+        e = helper._derivs[mi]
+        total += sp.count_ops(e)
+        for sub in sp.preorder_traversal(e):
+            if isinstance(sub, sp.Function) and hasattr(type(sub), "helper"):
+                nested.setdefault(id(type(sub).helper), type(sub).helper)
+    for h in nested.values():
+        if h is not helper and id(h) in kmap:
+            total += _helper_cost(h, kmap)
+    _HELPER_COST_CACHE[key] = total
+    return total
+
+
+def _use_contexts(roots, repl):
+    """Map every symbol read by `roots` (plus, transitively, by the CSE
+    temporaries they reach) to the set of piecewise branch contexts it is
+    read under.
+
+    A context is a frozenset of (condition, taken) pairs; the empty
+    frozenset means "read unconditionally". `repl` must be in CSE order
+    (a temp's definition only references earlier temps), so walking it in
+    reverse guarantees every use of a temp is recorded before its own
+    definition is expanded."""
+    TOP = frozenset()
+    ctxs = {}
+
+    def walk(expr, ctx):
+        stack = [(expr, ctx)]
+        while stack:
+            e, c = stack.pop()
+            if e.is_Symbol:
+                ctxs.setdefault(e, set()).add(c)
+                continue
+            f = e.func
+            if f is my_piecewise3:
+                cond, t, o = e.args
+                stack.append((cond, c))
+                stack.append((t, c | {(cond, True)}))
+                stack.append((o, c | {(cond, False)}))
+                continue
+            if f is my_piecewise5:
+                c1, t1, c2, t2, o = e.args
+                stack.append((c1, c))
+                stack.append((t1, c | {(c1, True)}))
+                stack.append((c2, c | {(c1, False)}))
+                stack.append((t2, c | {(c1, False), (c2, True)}))
+                stack.append((o, c | {(c1, False), (c2, False)}))
+                continue
+            stack.extend((a, c) for a in e.args)
+
+    for r in roots:
+        walk(r, TOP)
+    for sym, sub in reversed(repl):
+        seen = ctxs.get(sym)
+        if not seen:
+            continue                     # temp is dead
+        if TOP in seen or len(seen) > _MAX_CTXS:
+            seen = {TOP}
+            ctxs[sym] = seen
+        for c in seen:
+            walk(sub, c)
+    return ctxs
+
+
+def _call_guard(arr, size, ctxs):
+    """The single branch context every slot of consolidated call `arr` is
+    read under, or None if the slots are read unconditionally, under more
+    than one context, or not at all."""
+    seen = set()
+    for slot in range(size):
+        s = ctxs.get(sp.Symbol(f"{arr}_{slot}"))
+        if s:
+            seen |= s
+    if len(seen) != 1:
+        return None
+    (ctx,) = seen
+    return ctx or None
+
+
 def _emit_with_helpers(exprs, printer, kmap, return_records=False):
     """CSE `exprs` (which may contain helper applications) and return
     (lines, strs): C body lines declaring the CSE temporaries and the
@@ -2255,6 +2382,11 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
         return {s for s in e.free_symbols
                 if s in temp_names or s.name.startswith("_hc")}
 
+    # Branch context each consolidated call's results are read under. The
+    # arguments are roots too (a call may feed another call's arguments, and
+    # those reads are not under the consumer's select).
+    ctxs = _use_contexts(list(red_body) + list(red_args), repl)
+
     lines = []
     records = []        # (chunk_lines, defines, uses) parallel to `lines`
     done = set()
@@ -2265,12 +2397,34 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
         while calls_left:
             arr, helper, rargs = calls_left[0]
             need = set().union(*(deps(a) for a in rargs)) if rargs else set()
+            size = len(_helper_slots(helper, kmap))
+            guard = None
+            if _helper_cost(helper, kmap) >= _GUARD_COST_MIN:
+                guard = _call_guard(arr, size, ctxs)
+            if guard is not None:
+                gneed = need | set().union(*(deps(c) for c, _ in guard))
+                if gneed <= done:
+                    need = gneed
+                elif need <= done:
+                    # The condition is not ready but the call is. Guarding is
+                    # only ever an optimization, so drop it rather than stall
+                    # the schedule (or deadlock it, if the condition can only
+                    # become ready after this call).
+                    guard = None
+                else:
+                    need = gneed
             if not need <= done:
                 break
-            size = len(_helper_slots(helper, kmap))
             argc = ", ".join(["p"] + [printer.doprint(a) for a in rargs])
-            chunk = [f"  double {arr}[{size}];",
-                     f"  {helper.name}({argc}, {arr});"]
+            if guard is None:
+                chunk = [f"  double {arr}[{size}];",
+                         f"  {helper.name}({argc}, {arr});"]
+            else:
+                cond = " && ".join(
+                    printer.doprint(c) if taken else f"!({printer.doprint(c)})"
+                    for c, taken in sorted(guard, key=lambda p: str(p[0])))
+                chunk = [f"  double {arr}[{size}] = {{0.}};",
+                         f"  if({cond}) {helper.name}({argc}, {arr});"]
             lines += chunk
             defs = {sp.Symbol(f"{arr}_{s}") for s in range(size)}
             records.append((chunk, defs, set(need)))
@@ -2340,6 +2494,10 @@ def _reset_specialized():
     # recycled id and silently inherit the previous functional's used-formals
     # set -- which _zero_out_dead_helper_calls turns into wrong derivatives.
     _DEEP_USED_CACHE.clear()
+    # Same id-recycling hazard as _DEEP_USED_CACHE: a new Helper landing on a
+    # freed id would inherit the previous functional's cost and be guarded (or
+    # not) on the strength of an unrelated expression.
+    _HELPER_COST_CACHE.clear()
 
 
 def _const_tag(v):
