@@ -1673,15 +1673,23 @@ def _toposort_helpers(helpers):
     defined later. A depth-first post-order over the call graph fixes
     this; it preserves the input order wherever that is already valid."""
     hset = set(helpers)
+    # `atoms()` hands back a set, whose iteration order varies between runs.
+    # Visiting a helper's callees in that order shuffles mutually independent
+    # siblings (p86vwn's Q_vwn / f1_vwn / f2_vwn / f3_vwn / fx_vwn have no
+    # edges between them, so every permutation is a valid topological order),
+    # and the generated C then differs run to run for no reason. Rank the
+    # callees by position in the input list instead: deterministic, and it
+    # keeps the input order wherever that is already a valid order.
+    rank = {id(h): i for i, h in enumerate(helpers)}
 
     def deps(h):
-        seen = []
+        seen = {}
         for a in h.expr.atoms(sp.Function):
             cls = type(a)
             sub = getattr(cls, "helper", None)
-            if sub in hset and sub is not h and sub not in seen:
-                seen.append(sub)
-        return seen
+            if sub in hset and sub is not h:
+                seen[id(sub)] = sub
+        return [seen[k] for k in sorted(seen, key=lambda i: rank[i])]
 
     ordered, done, active = [], set(), set()
 
@@ -2727,7 +2735,10 @@ def _fold_channel_gradient(xbody, ss):
     fractional sigma_ss -- otherwise the wrapper is left untouched."""
     if ss is None:
         return xbody
-    for app in list(xbody.atoms(sp.Function)):
+    # Sorted for the same reason as the helper toposort: this loop *creates*
+    # p-form helpers, and creation order is emission order, so iterating the
+    # raw atoms() set would shuffle them between runs.
+    for app in sorted(xbody.atoms(sp.Function), key=sp.default_sort_key):
         if not hasattr(type(app), "helper"):
             continue
         gslot = next((j for j, a in enumerate(app.args)
