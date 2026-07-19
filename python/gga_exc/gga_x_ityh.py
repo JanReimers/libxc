@@ -19,11 +19,8 @@ def ityh_enhancement(xs):
     return b88_f(xs)
 
 # KEEP IN SYNC: ityh_attenuation and ityh_one_minus_attenuation are
-
 # the SR/LR halves of the same kernel.  If a consumer overrides
-
 # ityh_attenuation it must also override ityh_one_minus_attenuation
-
 # with the matching one_minus_* primitive.
 
 @helper

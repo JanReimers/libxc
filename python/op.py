@@ -18,9 +18,7 @@ op_b1 = Float('1.1284')
 op_b2 = Float('0.3183')
 
 # This wrapper is to avoid overflows in the OP functionals. The
-
 # energy is not affected, since the value is only changed for
-
 # densities that are screened away.
 
 @helper

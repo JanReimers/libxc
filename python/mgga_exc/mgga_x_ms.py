@@ -41,17 +41,11 @@ def ms_fa(a):
     return ms_fa_raw(m_max(-ms_amax, m_min(a, ms_amax)))
 
 # KEEP IN SYNC: ms_f0 and ms_f0_delta share the same kappa/MU_GE
-
 # structure.  Algebraic identity (with A = MU_GE*p):
-
 # f0(p, c) - f0(p, 0)
-
 # = kappa*[(A + c)/(kappa + A + c) - A/(kappa + A)]
-
 # = kappa^2*c / [(kappa + A + c)*(kappa + A)];
-
 # the direct difference cancels at large p where both f0 values
-
 # saturate to 1 + kappa.  If either piece is retuned, update both.
 
 @helper

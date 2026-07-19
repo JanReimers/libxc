@@ -30,7 +30,6 @@ def js18_G(x, t):
     )
 
 # not to run into problems with erfs and exp; floor precision-relatively
-
 # (cf. wpbeh's aux4) rather than with a hardcoded 1e-10
 
 @helper

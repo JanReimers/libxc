@@ -19,9 +19,7 @@ kcisk_gcnst = Integer(20)/(Integer(3)*pi*(Integer(6)*pi**Integer(2))**(Integer(1
 # Eqs. (27)
 
 # There was a "bug" in the reference implementation of Stefan Kurth. The
-
 # f_pw was calculated for an unpolarized density instead of a polarized one.
-
 # Here, we follow the original code.
 
 @helper
@@ -35,7 +33,6 @@ def kcisk_gamma1(rs):
 # Eq. (19) and (22)
 
 # There seems to be a misspel in Eq. (22) regarding the "1 +". This follows the
-
 # reference implementation of Stefan Kurth
 
 @helper

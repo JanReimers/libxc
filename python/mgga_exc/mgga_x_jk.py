@@ -24,7 +24,6 @@ def y(x, u):
     return x**Integer(2) - u
 
 # equation 24. The paper's "gBecke(x) = b88_f(x) - 1" is just
-
 # b88_f_m1(x); use it directly without the (1 + tiny) - 1 cancellation.
 
 @helper

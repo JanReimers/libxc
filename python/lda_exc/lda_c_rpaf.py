@@ -35,15 +35,10 @@ def c0(z):
     return -Float('0.1423') + Float('0.0036')*z**Integer(2) + Float('0.1971')*(chi(z)-Integer(2)) - Float('0.0326')*(chi(z)**Integer(2)-Integer(4)) - Float('0.0177')*(chi(z)**Integer(3)-Integer(8))
 
 # chip(z)^3 = 1+z and chim(z)^3 = 1-z, so the two log terms are
-
 # (1+-z)*log(chi+-(z)/chi(z)); each is a bounded x*log(x)-type quantity whose
-
 # limit is 0 at full polarization (z -> +-1), where chim/chip vanishes and the
-
 # bare log diverges. Guard those two branches so they return the finite limit
-
 # instead of 0*log(0) = NaN; my_piecewise3 is lazy, so the log is never
-
 # evaluated in the excluded branch.
 
 @helper
@@ -63,21 +58,13 @@ def b2(z):
     return Float('54.55') + Float('149.46')*(chi(z)-Integer(2)) - Float('2070.06')*(log(chi(z))/chi(z)-log(Integer(2))/Integer(2))
 
 # b0(z) is the closed form fixed by the rs -> 0 constraints (Benites, Rosado &
-
 # Manousakis, Phys. Rev. B 110, 195151 (2024), Eqs. (43)-(44) -> Eq. (48)).
-
 # Its denominator 2*log(b2) - 1.75*log(a2) vanishes wherever b2(z) = a2(z)^(7/8),
-
 # and the independently fitted a2(z), b2(z) (Eqs. (56)-(57)) cross that curve at
-
 # z = 0.510437 and z = 0.998640. The numerator does not vanish there, so b0 --
-
 # and hence a0 and epsilon_r -- have genuine, non-removable poles at those two
-
 # polarizations, with b0 changing sign in between. This is a property of the
-
 # published fit, reproduced faithfully here; it makes spin-polarized energies
-
 # grid-dependent (non-convergent under radial quadrature) near those zeta.
 
 @helper

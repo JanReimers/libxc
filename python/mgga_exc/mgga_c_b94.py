@@ -49,7 +49,6 @@ def b94_par(rs, z, xs0, xs1, us0, us1, ts0, ts1):
     )
 
 # Equation 8, opposite-spin correlation.
-
 # z - log1p(z) = xc_x_minus_log1p(z), Taylor branch at small z.
 
 @helper

@@ -49,11 +49,8 @@ def A(rs, z, t):
     return mbeta(rs, t)/(mgamma*xc_expm1(-f_pw(rs, z)/(mgamma*mphi(z)**Integer(3))))
 
 # Helpers for equation (7)
-
 #
-
 # This is the factor in the numerator of the second term, once you
-
 # pull in the t^2 factor in front of the fraction
 
 @helper
@@ -73,17 +70,11 @@ def fH(rs, z, t):
     return mgamma*mphi(z)**Integer(3)*xc_log1p(f2(rs, z, t))
 
 # The gradient correction f_pbe - f_pw, as a function of the full
-
 # GGA argument list.  Exposed as a named helper so consumers that
-
 # need the gradient part alone (e.g. mgga_c_m08, which interpolates
-
 # the pieces of PBE correlation with tau-dependent weights) can take
-
 # it directly instead of forming f_pbe - f_pw, which catastrophically
-
 # cancels when the gradient correction is small.  f_pbe is derived
-
 # from it so the two stay single-source.
 
 @helper

@@ -48,25 +48,15 @@ coach_gamma_ss = Float('0.01')
 coach_gamma_os = Float('0.006')
 
 # SCAN non-uniform-scaling-correction (NUSC) factor on exchange,
-
 # g_x(s) = 1 - exp(-a1 s^(-1/2)) with a1 = 13.815 and s = xs (eq. 33).
-
 # This multiplies the SR-LDA exchange enhancement to enforce the
-
 # non-uniform density-scaling constraint; it suppresses exchange in the
-
 # large-gradient (low-density) tails.  Uses the guarded, cancellation-
-
 # free m_one_minus_recexp (1 - exp(-1/x)) with x = sqrt(xs)/a1, so
-
 # 1/x = a1/sqrt(xs).  The outer sqrt gives dx/dxs = 1/(2 a1 sqrt(xs)) ->
-
 # infinity at xs = 0 (empty channel at full polarization), leaking
-
 # 0*infinity into fxc.  mgga_exchange_erf fixes the LDA-base spin scaling
-
 # but not this enhancement-side singularity, so floor xs at xc_reduced_floor
-
 # here (verified: dropping it reintroduces the full-polarization fxc NaN).
 
 @helper
@@ -74,29 +64,18 @@ def coach_nusc(xs):
     return m_one_minus_recexp(sqrt(m_max(xs, xc_reduced_floor))/Float('13.815'))
 
 # iso-orbital indicator beta = (tau - tau_W)/(tau + tau_UEG).  libxc
-
 # uses the tau = (1/2) sum |grad phi|^2 convention, so in the reduced
-
 # variables of work_mgga (ts = tau_sigma/rho_sigma^(5/3)) we have
-
 # tau_W/rho_sigma^(5/3) = xs^2/8 and tau_UEG/rho_sigma^(5/3) =
-
 # K_FACTOR_C.  (The paper's eqs. 16-17 use the factor-of-two larger
-
 # tau = sum |grad phi|^2 convention, but beta is invariant since the
-
 # factor cancels between numerator and denominator.)  With the work_mgga
-
 # sigma clamp xs^2 <= 8 ts this keeps beta in [0, 1) and hence
-
 # v = 2 beta - 1 in [-1, 1), where the Legendre expansion is well
-
 # behaved.
 
 # coach_beta/coach_v take the SQUARED reduced gradient xs2 = xs^2, so the
-
 # opaque fitting helpers below are rational in sigma (see maple/util.mpl
-
 # b97_u, t_vw): the sigma-derivatives never chain through sqrt(sigma).
 
 @helper
@@ -108,15 +87,10 @@ def coach_v(xs2, ts):
     return Integer(2)*coach_beta(xs2, ts) - Integer(1)
 
 # SCAN alpha = 1 (revised-PBE-like) correlation energy per particle.
-
 # H1 = gamma phi^3 log(1 + w1 (1 - g(A t^2))), g = (1 + 4 A t^2)^(-1/4),
-
 # w1 = exp(-eps_c^LSDA/(gamma phi^3)) - 1, A = beta(rs)/(gamma w1).
-
 # A, tt, mphi, mgamma, f_pw come from the include chain; the gradient
-
 # enters through the SCAN reduced gradient inside tt(rs, z, xt).  The
-
 # 1 - g and w1 terms are written through expm1/log1p.
 
 @helper
@@ -160,7 +134,6 @@ def coach_g_lv(mgamma, cc, n, xs2, ts):
     return sum((cc[i][Integer(1)]*legendre(cc[i][Integer(2)], coach_v(xs2, ts))*b97_u(mgamma, xs2)**cc[i][Integer(3)]) for i in range(Integer(1), (n) + Integer(1)))
 
 # opposite-spin reduced gradient u_ab from s_ab^2 = (s_a^2 + s_b^2)/2;
-
 # takes the SQUARED per-spin reduced gradients xs02 = xs0^2, xs12 = xs1^2
 
 @helper
@@ -168,41 +141,23 @@ def coach_uos(xs02, xs12):
     return coach_gamma_os*(xs02 + xs12)/Integer(2)/(Integer(1) + coach_gamma_os*(xs02 + xs12)/Integer(2))
 
 # opposite-spin kinetic variable w = (t_ab - 1)/(t_ab + 1),
-
 # t_ab = (t_a + t_b)/2, t_sigma = tau_sigma^UEG/tau_sigma = K/ts (the
-
 # ratio is convention-independent).  This coincides with wB97M-V's wx_os.
-
 #
-
 # wos is bounded in [-1, 1], but the naive rational form
-
 # (K*(ts0+ts1) - 2*ts0*ts1)/(K*(ts0+ts1) + 2*ts0*ts1)
-
 # has numerator and denominator that both scale as ts0*ts1.  When the
-
 # Legendre polynomials P(n, wos) raise this to a power, the code
-
 # generator distributes the exponent over the quotient, computing the
-
 # numerator and denominator powers separately; for a large reduced tau
-
 # (ts ~ 1e26, e.g. a tiny density with a huge kinetic energy density)
-
 # ts0*ts1 ~ 1e52 and its high powers overflow the double range, giving
-
 # inf/inf = NaN even though wos itself is ~ -1.
-
 #
-
 # Rewrite it via the per-spin bounded quantities
-
 # p_i = ts_i/(K + ts_i)   in [0, 1),
-
 # w_i = (K - ts_i)/(K + ts_i) in (-1, 1],
-
 # so that wos = (p0*w1 + p1*w0)/(p0 + p1), with the base of every power
-
 # now O(1).  Algebraically identical, but overflow-free.
 
 @helper
@@ -224,7 +179,6 @@ def coach_g_os(cc, n, ts0, ts1, xs02, xs12):
     )
 
 # ----- exchange: short-range LDA exchange (spin-scaled via mgga_exchange_erf)
-
 # times the B97-type g_x and the NUSC factor -----
 
 @helper
@@ -238,13 +192,9 @@ def coach_fx(rs, z, xs0, xs1, ts0, ts1):
 # ----- same-spin correlation: Stoll parallel base, SCC factor 2 beta -----
 
 # Screen each per-spin term as a whole.  gga_stoll_par screens itself, but the
-
 # 2 beta and g_lv factors multiply it from outside; at an empty spin channel
-
 # their reduced-gradient derivatives diverge, so the screened product is 0*NaN
-
 # in fxc.  Wrapping the full term in the density screen masks the empty channel,
-
 # exactly as mgga_exchange does for the coach_fx exchange term.
 
 @helper

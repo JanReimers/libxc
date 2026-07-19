@@ -70,15 +70,10 @@ def lak_e0(rs, z, s):
     return (lak_eclda0(rs) + lak_H0(rs, s))*lak_Gc(z)
 
 # SI eq 19; the expression is ill-behaved for alpha->0 i.e. alpha tilde -> infinity.
-
 # Series at infinity is 1 - 4/(pi^2 x) + 16/(3 pi^4 x^3) - 64/(5 pi^6 x^5) + ...
-
 # (odd 1/x powers only).  Order 6 (terms up to 1/x^5) gives 4th
-
 # derivative truncation 7*6*5*4 * c_7 / x_c^11 ~ O(840) * eps^11
-
 # at x_c = 1/eps -- absurdly below XC_EPSILON * |actual 4th
-
 # derivative ~ eps^5|, plenty of margin.
 
 @helper
@@ -140,19 +135,13 @@ def lak_w1(rs, z):
     return xc_expm1(-f_pw(rs, z)/(lak_gamma*mphi(z)**Integer(3)))
 
 # SI eq 37; lak_g1p = (m_max(1 + 4At^2, eps))^(-1/4) only ever appears
-
 # as `1 - lak_g1p`, so we go straight to that form via expm1/log1p.
-
 # lak_g1m is kept because its consumer still needs `(1 - lak_g1m)` as
-
 # a separate quantity (the clamp regime can drive it large/negative
-
 # in a way that doesn't fit the expm1 pattern cleanly).
 
 # SI eq 38; lak_g2 = 1/(1 + X^2) only appears as `1 - lak_g2`, so we
-
 # write that as X^2/(1 + X^2) directly -- algebraic identity, no
-
 # cancellation.
 
 # SI eq 39

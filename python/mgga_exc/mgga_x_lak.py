@@ -33,13 +33,9 @@ lak_anum = Integer(5)
 # SI eq 2
 
 # SI eq 4. lak_one_minus_gx (= m_recexp) is the cancellation-free
-
 # 1 - gx form, used in lak_hx_ge4 below.  lak_gx uses the matching
-
 # m_one_minus_recexp so gx itself is cancellation-free at large s
-
 # (where gx -> 0).  m_one_minus_recexp and m_recexp share the same
-
 # guard/clamp and are exact complements, so the two cannot drift.
 
 @helper
@@ -51,15 +47,10 @@ def lak_gx(s):
     return m_one_minus_recexp(sqrt(s)/lak_bx)
 
 # SI eq 5. This term has poor behavior around a=0, so we have to do
-
 # a series expansion.  Odd-only series in a (terms 1, a, a^3, a^5,
-
 # ...), so order 6 (degree-5 polynomial) suffices for 4th
-
 # derivative ULP at the XC_EPSILON cutoff: truncation 4th deriv
-
 # is 7*6*5*4 * c_7 * eps^3 ~ O(840) * eps^3 ~ 8e-46, far below
-
 # XC_EPSILON * |actual 4th derivative ~ O(1)|.
 
 # SI eq 6
@@ -85,7 +76,6 @@ def lak_fx(a):
 # SI eq 8
 
 # SI eq 9; uses lak_one_minus_gx so the 1 - close-to-1 cancellation
-
 # at large s (where lak_gx -> 1) is gone.
 
 @helper

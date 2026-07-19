@@ -39,17 +39,11 @@ def tm_y(x):
     return (Integer(2)*params_a_lambda - Integer(1))**Integer(2) * tm_p(x)
 
 # This is tm_f0(x)^2 - 1 from eq. 15 in the paper, with
-
 # tm_f0 = (1 + (700/27)*y + beta*y^2)^(1/10) so that
-
 # tm_f0^2 - 1 = (1 + (700/27)*y + beta*y^2)^(1/5) - 1.
-
 # Routed through expm1(log1p(.)/5) so the (1+epsilon)^(1/5) - 1
-
 # cancellation at small x is exact -- the direct form computes
-
 # 1 - close-to-1.  tm_f0 itself isn't used in mbr (only mbr_Q
-
 # needs the squared-m1 quantity), so we keep just the helper.
 
 @helper
@@ -63,15 +57,12 @@ def mbr_D(ts, xs):
     return Integer(2)*ts - Integer(1)/Integer(4) * (Integer(2)*params_a_lambda - Integer(1))**Integer(2) * xs**Integer(2)
 
 # k_\sigma is not defined in the paper, but Subrata Jana
-
 # said on GitLab that k_\sigma = (6\pi^2\rho_\sigma)^{1/3}
 
 k_sigma = (Integer(6)*pi**Integer(2))**(Integer(1)/Integer(3))
 
 # Equation 18. Note that there's a typo in the paper: since Becke's
-
 # tau is two times the kinetic energy density, there should be a factor
-
 # of two in front of tau uniform as well.
 
 @helper

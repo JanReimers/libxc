@@ -21,9 +21,7 @@ bpccac_malpha = Integer(1)
 bpccac_mbeta = Integer(19)
 
 # The non-spin-polarized x is used in Equation (3), while the spin-polarized
-
 # x_sigma was used in the original implementation of the functional.
-
 # The implementation below uses x_sigma.
 
 @helper

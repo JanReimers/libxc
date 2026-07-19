@@ -50,21 +50,13 @@ def w20_cx(z):
 # eq 8
 
 # eqs 9 and 11 only differ by the f_i - c_j(z) term.
-
 # Algebraic identity:
-
 # 1 - (-expm1(-y)) = 1 + expm1(-y) = exp(-y),
-
 # so collecting the exp(-2 b0/a0) terms gives
-
 # exp(-2 b0/a0) * exp(-(rs/100)^2) - 2*(-expm1(-(rs/100)^2))*cfterm/a0
-
 # = exp(-2 b0/a0 - (rs/100)^2) - ...
-
 # which removes the partial cancellation between the leading
-
 # exp(-2 b0/a0) and the same term hidden inside the second piece
-
 # at large rs (where -expm1 -> 1).
 
 @helper

@@ -46,17 +46,11 @@ def br89_cQ(Q):
     )
 
 # Algebraic identity:
-
 # 1 - exp(-x)*(1 + x/2) = -x/2 + (1 + x/2)*(1 - exp(-x)),
-
 # so (1 - exp(-x)*(1+x/2))/x = (1 + x/2)*(-xc_expm1(-x))/x - 1/2.
-
 # The original form computes 1 - close-to-1 at small x; the
-
 # rewritten form is the sum of two O(1) pieces with no
-
 # catastrophic cancellation, while reproducing the same large-x
-
 # limit (-> 1/x).
 
 @helper

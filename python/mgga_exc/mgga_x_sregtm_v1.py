@@ -28,9 +28,7 @@ def sregtm_zrev(a, p):
     return (Integer(5)*p + Float('0.5'))/(Integer(5)*p + Integer(3)*m_max(a, Integer(0)) + Float('0.5'))
 
 # v1-sregTM: z_rev enters only the DME/SC switch w; F_x^SC keeps the
-
 # ordinary z (= tm_tratio), paralleling regTM's use of z' in w and z in
-
 # the SC term.  Reuse regTM's cancellation-safe w / (1-w) pair.
 
 @helper

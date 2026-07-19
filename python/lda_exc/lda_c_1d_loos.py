@@ -31,9 +31,7 @@ c2 = Integer(5)*eps0 + eps1/kappa
 c3 = eps1
 
 # (sqrt(1 + X) - 1)/X = 1/(sqrt(1 + X) + 1) via conjugate
-
 # multiplication; cancellation-free at small X (where the original
-
 # would lose precision computing sqrt(close-to-1) - 1).
 
 @helper

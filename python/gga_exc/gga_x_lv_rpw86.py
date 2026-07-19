@@ -20,19 +20,12 @@ lv_beta = Float('1.15')
 lv_muLV = Float('0.8491')/Integer(9)
 
 # lv_f0 = lv_A + lv_B*pw86_f0.  lv_A and lv_B are bounded rationals, but
-
 # at a near-empty spin channel the reduced gradient s -> infinity
-
 # (s ~ 1e10), and the s^6 denominators' high derivatives overflow
-
 # (v2rho2 -> inf) even though the values are fine.  They are rational
-
 # (poles at |s| = (1/lv_alpha)^(1/6) ~ 1.9), so their large-s expansion
-
 # converges; switch to it above a cutoff (pw86_f0 itself stays finite and
-
 # is left direct).  enforce_smooth_lr clamps both branches so neither is
-
 # evaluated in its diverging region.
 
 @helper

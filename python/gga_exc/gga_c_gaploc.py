@@ -26,7 +26,6 @@ def gaploc_alpha(t):
 # override definition of gap_G
 
 # The pre-factor is completely different from the one in
-
 # Equation (7). I used the "gfac" from the original code.
 
 @helper

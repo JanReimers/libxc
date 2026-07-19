@@ -35,11 +35,8 @@ def lm_d(z):
     return sqrt(opz_pow_n(z, Integer(5)/Integer(3)) + opz_pow_n(-z, Integer(5)/Integer(3)))/sqrt(Integer(2))
 
 # F parameter, see after eqn (2.25) in Hu-Langreth; this yields
-
 # 0.26181 which is rounds to 0.262 given by Langreth and Mehl. Hu and
-
 # Langreth say the external parameter f = 0.15 for comparison with LM,
-
 # but that f = 0.17 is preferable
 
 lm_F = Integer(2)*sqrt(Integer(3))*params_a_lm_f / (Integer(2)*(Integer(3)/pi)**(Integer(1)/Integer(6)))

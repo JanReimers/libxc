@@ -33,11 +33,8 @@ params_a_c_ss = maple_list([Float('0.2606'), -Float('0.9608'), Float('0.9023')])
 params_a_c_ab = maple_list([Float('1.2033'), -Float('2.2717'), Float('0.9596')])
 
 # 1 - (t - x^2/8 - u/4)/K = (K - t + x^2/8 + u/4)/K.  At the uniform-
-
 # gas limit t -> K (x = u = 0) the K - t residual is a direct
-
 # subtraction (exact by Sterbenz near the limit), avoiding the
-
 # 1 - close-to-1 cancellation of the original form.
 
 @helper

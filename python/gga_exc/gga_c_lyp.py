@@ -41,19 +41,12 @@ def lyp_t1(rr, z):
     return -one_minus_z_pow_n(z, Integer(2))/(Integer(1) + params_a_d*rr)
 
 # The gradient terms enter only through the SQUARE of the reduced gradient, so
-
 # the helpers take xt^2/xs0^2/xs1^2 rather than xt/xs0/xs1. The square is
-
 # rational in sigma (sqrt(sigma) folds), so differentiating the opaque helper
-
 # with respect to sigma stays cancellation-free; passing the bare reduced
-
 # gradient routes the chain rule through d(sqrt(sigma)), whose 1/sigma terms
-
 # cancel only in exact arithmetic and lose all precision at a small gradient --
-
 # catastrophically here, where LYP is linear in sigma and v2sigma2 is exactly
-
 # zero.
 
 @helper

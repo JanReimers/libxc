@@ -27,9 +27,7 @@ def msb_beta(x, t):
     return mgga_alpha(x, t)*K_FACTOR_C/(t + K_FACTOR_C)
 
 # eq (14) in the supplement is f(2*beta) with the same shape as ms_fa,
-
 # so reuse the shared ms_fa (which also carries the magnitude clamp)
-
 # instead of duplicating it.
 
 # Use ms_f0_delta for the cancellation-free f0(p, c) - f0(p, 0).

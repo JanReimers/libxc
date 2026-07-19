@@ -31,9 +31,7 @@ def zvpbeint_nu(rs, z, t):
     return t*mphi(z)*(Integer(3)/rs)**(Integer(1)/Integer(6))
 
 # we write (z^2)^(omega/2) instead of z^omega in order to
-
 # avoid the use of m_abs(z). Max is required not to get float
-
 # exceptions for z->0
 
 @helper

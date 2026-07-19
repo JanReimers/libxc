@@ -17,9 +17,7 @@ include('lda_c_pw')
 alpha = (Integer(4)/(Integer(9)*pi))**(Integer(1)/Integer(3))
 
 # Eq. (46) of Phys. Rev. A 73, 032506 (2006)
-
 # I am not sure if this is the on-top pair correlation functional
-
 # intended by the authors
 
 g0_C = Float('0.08193')
@@ -35,7 +33,6 @@ g0_aHD = -alpha*(pi**Integer(2) + Integer(6)*log(Integer(2)) - Integer(3))/(Inte
 g0_B = -Integer(2)*g0_aHD - g0_dd
 
 # KEEP IN SYNC: pmgb_g0, its polynomial part pmgb_g0_poly, and the
-
 # pmgb_g0_m_half helper below.  pmgb_g0_poly has no constant term.
 
 @helper
@@ -47,7 +44,6 @@ def pmgb_g0(rs):
     return (Integer(1) + pmgb_g0_poly(rs))*exp(-g0_dd*rs)/Integer(2)
 
 # g0(rs) - 1/2, cancellation-free at small rs (high density) via
-
 # (1+Q)*exp(-d*rs) - 1 = Q + (1+Q)*expm1(-d*rs).
 
 @helper
@@ -58,13 +54,9 @@ def pmgb_g0_m_half(rs):
     )
 
 # text between eqs (23) and (24).
-
 # pmgb_gc0 = g0(rs) - (1-z^2)/2 = (g0(rs) - 1/2) + z^2/2
-
 #          = pmgb_g0_m_half(rs) + z^2/2,
-
 # which fixes both the rs -> 0 cancellation (g0 -> 1/2) and is exact
-
 # at z -> 0.
 
 @helper
@@ -88,21 +80,13 @@ pmgb_Q_d = Float('3.44851')
 pmgb_Q_b = pmgb_Q_d - Integer(3)*pi*alpha/(Integer(4)*log(Integer(2)) - Integer(4))
 
 # Algebraic identity:
-
 # log(num/den) = log1p((num - den)/den).
-
 # At small x both num and den approach 1, so log(num/den) is the
-
 # catastrophic log-of-close-to-1.  The matching `1 + pmgb_Q_a*x`
-
 # terms cancel exactly in num - den; the subtraction is written
-
 # symbolically against pmgb_Q_num/_den helpers so the polynomials
-
 # stay single-source -- Maple simplifies before codegen, so the
-
 # emitted C is still cancellation-free and any future retuning of
-
 # num/den flows through automatically.
 
 @helper

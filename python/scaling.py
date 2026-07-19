@@ -16,7 +16,6 @@ def s_scaling_0(s):
     return s
 
 # original scaling of Heyd, eq (16) in J. Chem. Phys. 120, 7274
-
 # (2004), doi:10.1063/1.1668634
 
 strans = Float('8.3')
@@ -35,7 +34,6 @@ def s_scaling_1(s):
     )
 
 # first version of the scaling by TM Henderson, apparently used by Gaussian.
-
 # eq (8) in J. Chem. Phys. 131, 044108 (2009); doi:10.1063/1.3185673
 
 @helper
@@ -48,7 +46,6 @@ def s_scaling_2(s):
     )
 
 # second version of the scaling by TM Henderson,
-
 # eq (9) in J. Chem. Phys. 131, 044108 (2009); doi:10.1063/1.3185673
 
 @helper

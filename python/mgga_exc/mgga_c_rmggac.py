@@ -27,15 +27,10 @@ def rmggac_g(alpha, s):
     return (Integer(1) + rmggac_gamma1)*alpha/(rmggac_gamma1 + alpha + rmggac_gamma2*s**Integer(2))
 
 # Algebraic identity:
-
 # 1 - 3 g^3/(1 + g^3 + g^6)
-
 # = (1 + g^3 + g^6 - 3 g^3)/(1 + g^3 + g^6)
-
 # = (1 - g^3)^2/(1 + g^3 + g^6),
-
 # which is cancellation-free at g = 1 where f2 -> 1 and the direct
-
 # 1 - close-to-1 form loses precision.
 
 @helper

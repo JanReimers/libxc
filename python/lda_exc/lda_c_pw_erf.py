@@ -41,21 +41,13 @@ lda_c_pw_erf_d = Float('3.44851')
 lda_c_pw_erf_bc = lda_c_pw_erf_d - Integer(3)*pi*lda_c_pw_erf_alpha/(Integer(4)*log(Integer(2))-Integer(4))
 
 # eq. (22).  Algebraic identity:
-
 # log(num/den) = log(1 + (num - den)/den) = log1p((num - den)/den).
-
 # At small x both num and den approach 1, so log(num/den) is the
-
 # catastrophic log-of-close-to-1.  The matching `1 + ac*x` terms
-
 # cancel exactly in num - den; the subtraction is written
-
 # symbolically against the lda_c_pw_erf_Q_num/_den helpers so the
-
 # polynomials stay single-source -- Maple simplifies before codegen,
-
 # so the emitted C is still cancellation-free and any future
-
 # retuning of num/den flows through automatically.
 
 @helper
@@ -86,15 +78,10 @@ def lda_c_pw_erf_g1(rs):
     return Integer(2)**(Integer(5)/Integer(3))*(Integer(1)-Float('0.02267')*rs)/(Integer(5)*lda_c_pw_erf_alpha**Integer(2)*rs**Integer(2)*(Integer(1)+Float('0.4319')*rs+Float('0.04')*rs**Integer(2)))
 
 # g(0,rs,zeta) below eq.(23).
-
 # KEEP IN SYNC: g0, its polynomial part g0_poly, and g0c.
-
 # g0 = 1/2*(1 + g0_poly)*exp(-d*rs) with g0_poly having no constant
-
 # term, so g0c = g0 - 1/2 cancels to O(rs) at small rs (high
-
 # density).  Identity (1+Q)*exp(-d*rs) - 1 = Q + (1+Q)*expm1(-d*rs)
-
 # gives the cancellation-free form below.
 
 @helper

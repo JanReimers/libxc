@@ -15,17 +15,11 @@ htbs_s1 = Float('0.6')
 htbs_s2 = Float('2.6')
 
 # The equations to solve in order to obtain the coeficients cc are
-
 # G(s1) = 0
-
 # G(s2) = 1
-
 # G'(s1) = 0
-
 # G'(s2) = 0
-
 # G''(s1) = 0
-
 # G''(s2) = 0
 
 htbs_cc0 = htbs_s1**Integer(3)*(htbs_s1**Integer(2) - Integer(5)*htbs_s1*htbs_s2 + Integer(10)*htbs_s2**Integer(2))/(htbs_s1 - htbs_s2)**Integer(5)

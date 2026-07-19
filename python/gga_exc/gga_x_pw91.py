@@ -44,17 +44,11 @@ def pw91_den(s):
     return Integer(1) + s*params_a_a*xc_asinh(params_a_b*s) + params_a_f*s**params_a_expo
 
 # pw91_f = 1 + pw91_num/pw91_den = (pw91_den + pw91_num)/pw91_den. The
-
 # +params_a_f*s^expo in the denominator and -params_a_f*s^expo in the numerator
-
 # cancel analytically, so forming the combined numerator directly is a
-
 # mathematically identical but cancellation-free arrangement. The 1 + num/den
-
 # form loses all precision at large s, where num/den -> -1 and the true
-
 # enhancement is a tiny positive number (e.g. the gga_c_op_pw91 N-atom tail,
-
 # where the huge 1/pw91_f amplifies the lost digits into a ~2500x error).
 
 @helper

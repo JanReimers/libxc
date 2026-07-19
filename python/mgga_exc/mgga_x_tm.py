@@ -32,25 +32,15 @@ def tm_f0(x):
     return (Integer(1) + Integer(10)*(Integer(70)*tm_y(x)/Integer(27)) + tm_beta*tm_y(x)**Integer(2))**(Integer(1)/Integer(10))
 
 # after Equation (9).  Algebraic identity (let c = tm_lambda^2 -
-
 # tm_lambda + 1/2):
-
 # 1 - (t - 3c*(t - K - x^2/72))/K
-
 # = 1 - t/K + 3c*t/K - 3c - 3c*x^2/(72 K)
-
 # = (1 - 3c)*(1 - t/K) - 3c*x^2/(72 K)
-
 # = (1 - 3c)*(K - t)/K - 3c*x^2/(72 K).
-
 # At the uniform-gas limit t -> K the residual K - t is computed as
-
 # a direct subtraction (exact by Sterbenz for t within a factor 2 of
-
 # K), so (K - t)/K is relative-accurate -- unlike both the original
-
 # 1 - close-to-1 form and the intermediate 1 - t/K form, which round
-
 # t/K to ~1 and lose the low bits of the small residual.
 
 @helper
@@ -87,23 +77,14 @@ def tm_fx_SC(x, t):
     )
 
 # Equation 10 and below.
-
 # KEEP IN SYNC: tm_w and tm_one_minus_w must stay paired.
-
 # Algebraic identity (with r = tm_tratio):
-
 # 1 - r^2*(1+3r)/(1+r^3)^2
-
 # = (1 + r^3)^2 - r^2*(1 + 3r)) / (1 + r^3)^2
-
 # = (1 - r^2 - r^3 + r^6) / (1 + r^3)^2
-
 # = (1 - r)*(1 + r - r^3 - r^4 - r^5) / (1 + r^3)^2.
-
 # The factored form is cancellation-free at r -> 1 (iso-orbital limit),
-
 # where tm_w in fact slightly overshoots 1 so the direct form
-
 # 1 - close-to-1 loses several digits in the small residual.
 
 @helper

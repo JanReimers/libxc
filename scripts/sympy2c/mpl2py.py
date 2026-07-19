@@ -845,6 +845,11 @@ def translate(mpl_text):
 
   lines = rest.splitlines()
   i, n = 0, len(lines)
+  # index just past the last comment consumed, so that comment lines that
+  # were adjacent in the Maple source stay in ONE chunk. Chunks are
+  # blank-line separated when the module is assembled, and a comment block
+  # must not come out double spaced.
+  last_comment_end = -1
   while i < n:
     line = lines[i]
     stripped = line.strip()
@@ -898,8 +903,13 @@ def translate(mpl_text):
 
     # ---- Maple '#' line comment (already valid Python) ----------------
     if stripped.startswith("#"):
-      (defs if seen_def else preamble).append(stripped)
+      target = defs if seen_def else preamble
+      if i == last_comment_end and target and target[-1].startswith("#"):
+        target[-1] += "\n" + stripped
+      else:
+        target.append(stripped)
       i += 1
+      last_comment_end = i
       continue
 
     # ---- (* comment *), possibly spanning several lines ----------------
@@ -911,9 +921,10 @@ def translate(mpl_text):
       i += 1
       inner = re.sub(r'^\s*\(\*', '', buf).replace("*)", "")
       target = defs if seen_def else preamble
-      for ln in inner.splitlines():
-        s = ln.strip()
-        target.append("# " + s if s else "#")
+      target.append("\n".join("# " + s if s else "#"
+                              for s in (ln.strip()
+                                        for ln in inner.splitlines())))
+      last_comment_end = i
       continue
 
     # ---- $include "foo.mpl" --------------------------------------------

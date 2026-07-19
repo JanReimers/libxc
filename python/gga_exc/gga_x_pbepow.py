@@ -16,13 +16,11 @@ pbepow_kappa = KAPPA_PBE
 pbepow_mu = Float('0.2195149727645171')
 
 # pbepow_m has to be written in float format otherwise the code is converted to C
-
 # in a numerically unstable way
 
 pbepow_m = Float('100.0')
 
 # The geometrical series 1 + pbepow_kappa/pbepow_m * add(pbepow_yy(X2S*s)^i, i=1..pbepow_m)
-
 # is summed analytically and simplified
 
 @helper

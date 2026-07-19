@@ -25,11 +25,8 @@ def q2d_rs2D(rs, xt):
     return rs2D_factor*rs*sqrt(X2S*xt)/RS_FACTOR
 
 # KEEP IN SYNC: q2d_fac and q2d_one_minus_fac partition unity.
-
 # 1 - t^4*(1+t^2)/(dd + t^6) = (dd - t^4)/(dd + t^6), algebraically
-
 # equivalent and cancellation-free as q2d_fac -> 1 at moderate-to-
-
 # large t (where the direct form computes 1 - close-to-1).
 
 @helper

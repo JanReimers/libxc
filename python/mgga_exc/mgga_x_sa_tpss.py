@@ -43,11 +43,8 @@ def tpss_kappa(x, t):
 include('tpss_x')
 
 # Paper has sa_f = 1 + kappa*(1 - a1) where a1 = kappa/(kappa + fx).
-
 # Inlined as 1 + kappa*fx/(kappa + fx); algebraic identity,
-
 # cancellation-free at small fx where the direct form computes
-
 # 1 - close-to-1. (sa_a1 is dropped -- it had no other consumers.)
 
 @helper

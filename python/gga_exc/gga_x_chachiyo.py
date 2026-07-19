@@ -17,9 +17,7 @@ def chachiyo_x(x):
     return Integer(2)/Integer(9) * (pi/Integer(3))**(Integer(1)/Integer(3)) * (Integer(2)**(-Integer(1)/Integer(3)) * x)
 
 # equation 1.  log(x + 1) routed through xc_log1p so the small-x
-
 # limit -- where the log is itself O(x) and used in both numerator
-
 # and denominator -- doesn't lose precision in the log evaluation.
 
 @helper

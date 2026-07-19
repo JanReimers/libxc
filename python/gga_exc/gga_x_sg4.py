@@ -21,23 +21,14 @@ sg4_k2 = -sg4_mu2**Integer(2)/sg4_nu_MGE4
 sg4_k1 = Float('0.804') - sg4_k2
 
 # Algebraic identities (with A = mu1*s^2/k1):
-
 # (1 - A)/(1 - A^5) = 1/(1 + A + A^2 + A^3 + A^4)     [cyclotomic]
-
 # then
-
 # k1 + k2 - k1/(1+A+...+A^4) - k2/(1 + mu2*s^2/k2)
-
 # = k1*(A + A^2 + A^3 + A^4)/(1+A+A^2+A^3+A^4)
-
 # + mu2*s^2/(1 + mu2*s^2/k2)
-
 # = mu1*s^2*(1 + A + A^2 + A^3)/(1 + A + A^2 + A^3 + A^4)
-
 # + mu2*s^2/(1 + mu2*s^2/k2).
-
 # Both pieces are O(s^2) at small s, so the rewrite removes the
-
 # 1 + k1 + k2 - close-to-(k1+k2) cancellation of the direct form.
 
 @helper

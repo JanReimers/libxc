@@ -57,7 +57,6 @@ def scan_f_alpha(a):
     )
 
 # 1 - k1/(k1 + x) = x/(k1 + x); algebraic identity, cancellation-
-
 # free at small x where the direct form computes 1 - close-to-1.
 
 @helper
@@ -88,13 +87,9 @@ def scan_gx(x):
 scan_h0x = Float('1.174')
 
 # The enhancement factor as a function of the iso-orbital indicator alpha.
-
 # Taking alpha as the argument (rather than tau) lets a deorbitalized variant
-
 # supply an alpha that its kinetic-energy functional yields directly, without
-
 # the round trip through tau and the cancellation against tau_W that it
-
 # entails.  scan_f recovers the orbital-dependent form.
 
 @helper

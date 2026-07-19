@@ -22,7 +22,6 @@ def th_f0(p, u, t):
     return -Integer(27)*pi/(Integer(10)*t) * (Integer(1) + Integer(7)*(p/X2S**Integer(2))/(Integer(108)*t))
 
 # Since we write this as an enhancement functional, we need to divide
-
 # out the LDA prefactor. The paper also defines tau without one half
 
 @helper

@@ -26,23 +26,14 @@ def csk_z(p, q):
 # Equation (22)
 
 #
-
 # I(z) contains exp(-1/|z|^a), numerically challenging for small |z|; we
-
 # truncate near z=0 (I -> 1) and for large -z (I -> 0, the step function).
-
 # What enters the energy is the PRODUCT z*I(z).  In the exp branch I(z) ~
-
 # 1/|z| is tiny, so forming z*(tiny) destroys all accuracy in the 2nd
-
 # derivative at large |z| (the near-empty channel).  We instead evaluate the
-
 # product directly in the algebraically-identical, cancellation-free form
-
 # z*I(z) = -(-expm1(-u)*|z|^a)^(1/a),   u = 1/|z|^a,
-
 # whose base -expm1(-u)/u -> 1 as |z| -> infinity, so no small-times-large
-
 # cancellation occurs.
 
 @helper
@@ -68,7 +59,6 @@ def csk_f0(p, q, z):
     return Integer(1) + Integer(5)*p/Integer(3) + csk_zI(z)
 
 # p = mgga_p(xs) = s^2 is fed directly (mgga_kinetic_p) so the sigma
-
 # derivatives are cancellation-free
 
 @helper

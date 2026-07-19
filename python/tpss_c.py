@@ -28,11 +28,8 @@ def tpss_C00(cc, z):
 # Equation 34
 
 # The series expansion of C0 for z -> +- 1 goes as C + D*(1+-z)^(2/3) + O(1+-z)
-
 # whose first derivative seems to diverge for ferromagnetic densities, leading
-
 # to severe numerical instabilities. I can not correct for the bad design of
-
 # the functional, and this is the possible solution that I found
 
 @helper
@@ -54,13 +51,9 @@ def tpss_aux(z, xt, ts0, ts1):
     return m_min(xt**Integer(2)/(Integer(8)*t_total(z, ts0, ts1)), Integer(1))
 
 # Max of two GGA-correlation values, taking the two RESULTS as scalar params.
-
 # Keeping the f_gga > f_gga comparison on va/vb inside this helper (rather than
-
 # as a kernel piecewise condition over two large inlined f_gga bodies) avoids
-
 # inlining f_gga into a condition -- which otherwise explodes simplify_conditions'
-
 # cancel (987 -> 1.17M ops) and bloats the generated C.
 
 @helper
@@ -80,7 +73,6 @@ def tpss_par_s1(f_gga, rs, z, xt, xs0, xs1):
 # Second line of Equation 25
 
 # The screening of the density is important in order to stabilize this functional
-
 # for ferromagnetic densities
 
 @helper
