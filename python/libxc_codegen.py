@@ -1712,9 +1712,81 @@ def _helper_slots(helper, kmap):
     """Ordered multi-indices a helper exposes -- value first, then every
     partial up to the order the dependency fixpoint (kmap) found it is
     needed at. The helper emission and every call site index `out`
-    through this list, so they agree on slot numbers."""
-    return [mi for mi in sorted(helper._derivs)
+    through this list, so they agree on slot numbers.
+
+    Sorted by TOTAL order first, so the slots needed at order k are exactly
+    the first `_slot_prefixes()[k]` entries. Sorting by the multi-index
+    alone (the plain tuple order) interleaves the orders -- for a five-
+    argument helper the two order-1 slots land at indices 1 and 70 -- which
+    makes the array impossible to truncate: an exc-only kernel would still
+    have to declare all 126 doubles to reach slot 0."""
+    return [mi for mi in sorted(helper._derivs, key=lambda mi: (sum(mi), mi))
             if sum(mi) <= kmap[id(helper)]]
+
+
+def _helper_variant(name):
+    """C expression naming the `_KMAX`-order variant of helper `name`.
+
+    Helpers are order-graded exactly like the kernel: one body in the file,
+    re-included once per order with _KMAX set, so each order gets a variant
+    that computes and stores only its own slots. The body is textual and
+    shared, so a call site cannot spell the order literally -- it pastes
+    _KMAX in."""
+    return f"XC_CAT({name}_k, _KMAX)"
+
+
+# Per-top-level-order helper-order maps, set for the functional being
+# compiled. _slot_dim needs them to size a consolidated call's array, and the
+# family emitters do not thread them through.
+_GUARD_KMAPS = None
+
+
+def _slot_dim(helper, kmap):
+    """C array bound for a consolidated call to `helper`.
+
+    Sized by how many slots the callee WRITES at each order, which is
+    `_helper_slots(helper, guard_kmaps[k])` -- not by how many slots have
+    total derivative order <= k. Those differ: the dependency fixpoint can
+    need a helper one order above the top-level order that consumes it (the
+    chain rule through its arguments), so e.g. f_zeta writes its 4th
+    derivative in the _KMAX=3 variant. Sizing by total order made every such
+    array short by a slot and smashed the caller's stack.
+
+    Both sets are prefixes of the (sum, mi)-sorted slot list, so the written
+    set stays contiguous from 0 either way.
+
+    A conditional chain of integer literals is an integer constant
+    expression, so this stays a plain array -- not a VLA -- and folds at
+    compile time."""
+    full = len(_helper_slots(helper, kmap))
+    if not _GUARD_KMAPS:
+        return str(full)
+
+    def _written_at(order):
+        # The variant compiled at _KMAX=order writes every slot guarded at an
+        # order <= it, and _emit_helper_c guards a slot at the LOWEST order
+        # that reaches it. So the live cap is the running maximum over all
+        # orders up to this one, not this order's map alone -- the per-order
+        # maps are not required to be monotone.
+        # A helper missing from a map is one synthesized during kernel
+        # emission (a z=const specialization), registered into the maps
+        # afterwards as `setdefault(id(spec), t)`. Default to `t` to match,
+        # rather than to the full jet -- that overshot and left the array
+        # bigger than anything the callee writes.
+        cap = max((_GUARD_KMAPS[t].get(id(helper), t)
+                   for t in _GUARD_KMAPS if t <= order), default=-1)
+        if cap < 0:
+            return 1        # not reached at this order; the call is not
+                            # compiled here, but the array still needs a bound
+        return max(1, min(sum(1 for mi in helper._derivs if sum(mi) <= cap),
+                          full))
+
+    orders = sorted(_GUARD_KMAPS)
+    sizes = {k: _written_at(k) for k in orders}
+    if sizes[orders[0]] == sizes[orders[-1]]:
+        return str(sizes[orders[-1]])
+    chain = "".join(f"(_KMAX) >= {k} ? {sizes[k]} : " for k in orders[:0:-1])
+    return chain + str(sizes[orders[0]])
 
 
 def _consolidate_helpers(exprs, kmap):
@@ -2405,7 +2477,9 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
         while calls_left:
             arr, helper, rargs = calls_left[0]
             need = set().union(*(deps(a) for a in rargs)) if rargs else set()
-            size = len(_helper_slots(helper, kmap))
+            hslots = _helper_slots(helper, kmap)
+            size = len(hslots)
+            dim = _slot_dim(helper, kmap)
             guard = None
             if _helper_cost(helper, kmap) >= _GUARD_COST_MIN:
                 guard = _call_guard(arr, size, ctxs)
@@ -2425,14 +2499,15 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
                 break
             argc = ", ".join(["p"] + [printer.doprint(a) for a in rargs])
             if guard is None:
-                chunk = [f"  double {arr}[{size}];",
-                         f"  {helper.name}({argc}, {arr});"]
+                chunk = [f"  double {arr}[{dim}];",
+                         f"  {_helper_variant(helper.name)}({argc}, {arr});"]
             else:
                 cond = " && ".join(
                     printer.doprint(c) if taken else f"!({printer.doprint(c)})"
                     for c, taken in sorted(guard, key=lambda p: str(p[0])))
-                chunk = [f"  double {arr}[{size}] = {{0.}};",
-                         f"  if({cond}) {helper.name}({argc}, {arr});"]
+                chunk = [f"  double {arr}[{dim}] = {{0.}};",
+                         f"  if({cond}) {_helper_variant(helper.name)}"
+                         f"({argc}, {arr});"]
             lines += chunk
             defs = {sp.Symbol(f"{arr}_{s}") for s in range(size)}
             records.append((chunk, defs, set(need)))
@@ -2459,13 +2534,14 @@ def _emit_with_helpers(exprs, printer, kmap, return_records=False):
 
 
 def _coalesce_guards(lines):
-    """Merge consecutive '#ifndef X ... #endif' blocks that share the same guard
-    X into a single block, dropping the redundant '#endif'/'#ifndef X' pairs the
+    """Merge consecutive '#if X ... #endif' blocks that share the same guard X
+    into a single block, dropping the redundant '#endif'/'#if X' pairs the
     per-statement order guards emit (cuts the helper boilerplate ~3x)."""
+    _open = ("#if ", "#ifndef ")
     out = []
     for ln in lines:
         s = ln.strip()
-        if s.startswith("#ifndef ") and out and out[-1].strip() == "#endif":
+        if s.startswith(_open) and out and out[-1].strip() == "#endif":
             # The guard the trailing #endif closes. Blocks may already span
             # several statements (after a prior merge), so scan back to the
             # matching #ifndef tracking depth.
@@ -2474,7 +2550,7 @@ def _coalesce_guards(lines):
                 t = out[j].strip()
                 if t == "#endif":
                     depth += 1
-                elif t.startswith("#ifndef "):
+                elif t.startswith(_open):
                     depth -= 1
                     if depth == 0:
                         break
@@ -2848,8 +2924,11 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
         cons += [rec_order[j] for s in defs for j in rec_users.get(s, ())]
         rec_order[k] = min(cons) if cons else 0
 
+    # Order guards mirror the kernel's: the helper body is included once per
+    # order with _KMAX set, so a slot needed only from order k up compiles
+    # only into the variants that evaluate order k.
     def guard(order):
-        return None if order == 0 else f"XC_DONT_COMPILE_{ORDER_NAMES[order]}"
+        return None if order == 0 else f"_KMAX >= {order}"
 
     arg_list = ", ".join(
         ["const xc_func_type *p"]
@@ -2863,7 +2942,7 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     for k, (chunk, _defs, _uses) in enumerate(records):
         g = guard(rec_order[k])
         if g:
-            body.append(f"#ifndef {g}")
+            body.append(f"#if {g}")
         body += chunk
         if g:
             body.append("#endif")
@@ -2871,12 +2950,13 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     for i, mi in enumerate(slots):
         g = guard(slot_order[mi])
         if g:
-            body.append(f"#ifndef {g}")
+            body.append(f"#if {g}")
         body.append(f"  const double {names[i]} = {strs[i]};")
         body.append(f"  out[{slot_index[mi]}] = {names[i]};")
         if g:
             body.append("#endif")
-    out = [f"GPU_DEVICE_FUNCTION static inline void {h.name}({arg_list}) {{"]
+    out = [f"GPU_DEVICE_FUNCTION static inline void "
+           f"{_helper_variant(h.name)}({arg_list}) {{"]
     # Emit the params extraction whenever the helper has a params struct: param
     # references reach the rendered C through routes the body text doesn't
     # expose (the `params,` arg form, post-emission REPLACE rules), so gating on
@@ -2897,6 +2977,23 @@ class _Graded:
     def __init__(self, stanza, template):
         self.stanza = stanza
         self.template = template
+
+
+def _helper_stanza(name, guard, max_order, min_order=0):
+    """Re-include the helper body once per order.
+
+    Keyed on order alone, not (order, spin): helpers are spin-independent,
+    so reusing the kernel's stanza would define each variant twice."""
+    lines = []
+    for T in range(min_order, max_order + 1):
+        lines += [f"#ifndef XC_DONT_COMPILE_{ORDER_NAMES[T]}",
+                  f"#define _KMAX {T}",
+                  f"#define {guard}",
+                  f'#include "{name}.c"',
+                  f"#undef {guard}",
+                  "#undef _KMAX",
+                  "#endif"]
+    return "\n".join(lines)
 
 
 def _selfinclude_stanza(name, max_order, min_order=0):
@@ -3844,6 +3941,8 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     guard_kmaps = {order: _helper_order_map(helper_pool, order)
                    for order in range(max_order + 1)}
     kmap = guard_kmaps[max_order]
+    global _GUARD_KMAPS
+    _GUARD_KMAPS = guard_kmaps
 
     # Drop helpers unreachable from f: dead code pulled in by include(), or an
     # eagerly-built library helper the functional never calls (e.g. lda_x_spin in
@@ -3916,8 +4015,6 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     out.append(f"#define maple2c_order {mc_order}")
     out.append(f"#define MAPLE2C_FLAGS ({have_flags})")
     out.append("")
-    out.append("/* ---- helpers ---- */")
-    out.append("")
     # Final uniform pass: any emitted helper whose body references params_a_*
     # needs the `params` declaration. Covers helpers synthesized outside the
     # per-functional collection (split _rest, z=const specializations, xchan).
@@ -3936,7 +4033,8 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     _emitted = [_emit_helper_c(h, printer, kmap, guard_kmaps)
                 for h in (library_helpers + per_functional_helpers
                           + list(_SPECIALIZED_ORDER))]
-    _name_re = re.compile(r"\bvoid\s+([A-Za-z_]\w*)\s*\(")
+    _name_re = re.compile(r"\bvoid\s+(?:XC_CAT\(\s*)?([A-Za-z_]\w*?)_k\s*,"
+                          r"\s*_KMAX\s*\)\s*\(")
     _named = []
     for _ct in _emitted:
         _m = _name_re.search(_ct)
@@ -3944,7 +4042,9 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
     _by_name = {nm: ct for nm, ct in _named if nm}
 
     def _calls(text, nm):
-        return re.search(r"\b" + re.escape(nm) + r"\s*\(", text) is not None
+        # call sites read XC_CAT(<nm>_k, _KMAX)(...)
+        return re.search(r"\b" + re.escape(nm) + r"_k\s*,\s*_KMAX\s*\)",
+                         text) is not None
 
     _reach = set()
     _frontier = [nm for nm in _by_name if _calls(_kernel_text, nm)]
@@ -3955,19 +4055,33 @@ def _compile_module_inner(mod, output_path, max_order, spin_density,
         _reach.add(nm)
         _frontier += [o for o in _by_name
                       if o not in _reach and _calls(_by_name[nm], o)]
-    for nm, ct in _named:
-        if nm is None or nm in _reach:
-            out.append(ct)
-    out.append("/* ---- top-level dispatch ---- */")
-    out.append("")
-    if _graded:
+    _live_helpers = [ct for nm, ct in _named if nm is None or nm in _reach]
+    if not _graded:
+        out += _live_helpers
+        out.append("/* ---- top-level dispatch ---- */")
+        out.append("")
+        out.extend(bodies)
+    else:
+        # Helpers are order-graded like the kernel: one body in the file,
+        # re-included once per order. Each variant computes and stores only
+        # the slots that order needs, so an exc-only call neither evaluates
+        # nor reserves space for higher-order derivatives.
+        _helper_guard = f"_{name.upper()}_HELPER_BODIES"
+        out.append("/* ---- top-level dispatch ---- */")
+        out.append("")
         out.append(f"#define {_body_guard}")
+        out.append(_helper_stanza(_GEN_NAME, _helper_guard, mc_order,
+                                  min_order=1 if type_str.endswith("_vxc")
+                                  else 0))
         out.append(bodies.stanza)
+        out.append(f"#elif defined({_helper_guard})")
+        out.append("")
+        out.append("/* ---- helpers (one graded body -> <name>_k<order>) ---- */")
+        out.append("")
+        out += _live_helpers
         out.append("#else  /* re-inclusion: one graded body -> func_<order>_<spin> */")
         out.append(bodies.template)
         out.append("#endif")
-    else:
-        out.extend(bodies)
 
     c_text = "\n".join(out)
 

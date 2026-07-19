@@ -93,6 +93,33 @@
 #define DLL_LOCAL
 #endif
 
+/* Token paste through one level of expansion, so XC_CAT(f_k, _KMAX) yields
+   f_k2 rather than f_k_KMAX. Used by the generated code to name the
+   per-order variant of a helper. */
+#define XC_CAT_(a, b) a ## b
+#define XC_CAT(a, b) XC_CAT_(a, b)
+
+/* Highest derivative order this build compiles, as a number.
+
+   The configuration takes a single --enable-maxorder / -DMAXORDER and
+   expands it into the four XC_DONT_COMPILE_* booleans below; recover the
+   number so generated code can compare against it directly (the helper jet
+   arrays size themselves this way). Derived rather than defined by the
+   build systems so that hand-defining the booleans keeps working. */
+#ifndef XC_MAXORDER
+#  if   defined(XC_DONT_COMPILE_VXC)
+#    define XC_MAXORDER 0
+#  elif defined(XC_DONT_COMPILE_FXC)
+#    define XC_MAXORDER 1
+#  elif defined(XC_DONT_COMPILE_KXC)
+#    define XC_MAXORDER 2
+#  elif defined(XC_DONT_COMPILE_LXC)
+#    define XC_MAXORDER 3
+#  else
+#    define XC_MAXORDER 4
+#  endif
+#endif
+
 /* This takes care of disabling specific derivatives from the info structures */
 #define XC_FLAGS_I_HAVE_EXC XC_FLAGS_HAVE_EXC
 
