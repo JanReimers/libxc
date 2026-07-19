@@ -38,7 +38,7 @@ xc_distinct_SOURCES = xc-distinct.c
 xc_distinct_LDADD = -L../src/ -lxc -lm
 xc_distinct_CPPFLAGS = -I$(srcdir)/../src/ -I$(top_builddir)/src
 
-dist_noinst_DATA = CMakeLists.txt $(srcdir)/df_repo/*.data $(srcdir)/regression/*/*.py $(srcdir)/xc-special-functions-data.h $(srcdir)/atomic/*.py $(srcdir)/atomic/koga_hf_data.json $(srcdir)/atomic/references/*.dat $(srcdir)/atomic/references/convergence.json $(srcdir)/test_codegen_determinism.py
+dist_noinst_DATA = CMakeLists.txt $(srcdir)/df_repo/*.data $(srcdir)/regression/*/*.py $(srcdir)/xc-special-functions-data.h $(srcdir)/atomic/*.py $(srcdir)/atomic/koga_hf_data.json $(srcdir)/atomic/references/*.dat $(srcdir)/atomic/references/convergence.json $(srcdir)/test_codegen_determinism.py $(srcdir)/test_math_utilities.py
 
 # Delete temporary working directories from testsuite runs, if they are older than MINTIME (in minutes)
 MINTIME=600
