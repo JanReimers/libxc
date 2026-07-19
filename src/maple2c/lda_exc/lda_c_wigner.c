@@ -9,12 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
 /* ---- top-level dispatch ---- */
 
 #define _LDA_C_WIGNER_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _LDA_C_WIGNER_HELPER_BODIES
+#include "lda_c_wigner.c"
+#undef _LDA_C_WIGNER_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _LDA_C_WIGNER_HELPER_BODIES
+#include "lda_c_wigner.c"
+#undef _LDA_C_WIGNER_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _LDA_C_WIGNER_HELPER_BODIES
+#include "lda_c_wigner.c"
+#undef _LDA_C_WIGNER_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _LDA_C_WIGNER_HELPER_BODIES
+#include "lda_c_wigner.c"
+#undef _LDA_C_WIGNER_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _LDA_C_WIGNER_HELPER_BODIES
+#include "lda_c_wigner.c"
+#undef _LDA_C_WIGNER_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -22,8 +52,6 @@
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -31,8 +59,7 @@
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -41,7 +68,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -50,7 +77,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -59,7 +86,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -68,7 +95,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -77,7 +104,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -86,7 +113,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -95,7 +122,7 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -104,6 +131,10 @@
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_LDA_C_WIGNER_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)

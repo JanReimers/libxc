@@ -9,314 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
-GPU_DEVICE_FUNCTION static inline void f_ls(const xc_func_type *p, double rs, double zeta, double *out) {
-
-  const double _t1 = log(rs);
-  const double _t2 = 0.0089999999999999993*_t1;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = (0.1e1 / (rs));
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = (0.1e1 / (rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t5 = (0.1e1 / (rs * rs * rs));
-#endif
-
-  const double f = 0.031099999999999999*_t1 + _t2*rs - 0.01*rs - 0.048000000000000001;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dzeta = 0;
-  out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dzeta2 = 0;
-  out[2] = d2f_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dzeta3 = 0;
-  out[3] = d3f_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dzeta4 = 0;
-  out[4] = d4f_dzeta4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _t2 + 0.031099999999999999*_t3 - 0.0010000000000000009;
-  out[5] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs_dzeta = 0;
-  out[6] = d2f_drs_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs_dzeta2 = 0;
-  out[7] = d3f_drs_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs_dzeta3 = 0;
-  out[8] = d4f_drs_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = 0.0089999999999999993*_t3 - 0.031099999999999999*_t4;
-  out[9] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs2_dzeta = 0;
-  out[10] = d3f_drs2_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs2_dzeta2 = 0;
-  out[11] = d4f_drs2_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -0.0089999999999999993*_t4 + 0.062199999999999998*_t5;
-  out[12] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs3_dzeta = 0;
-  out[13] = d4f_drs3_dzeta;
-  const double d4f_drs4 = 0.017999999999999999*_t5 - 0.18659999999999999/(rs * rs * rs * rs);
-  out[14] = d4f_drs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void f_ms(const xc_func_type *p, double rs, double zeta, double *out) {
-
-
-  const double f = 0.01898*log(rs) - 0.061559999999999997;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dzeta = 0;
-  out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dzeta2 = 0;
-  out[2] = d2f_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dzeta3 = 0;
-  out[3] = d3f_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dzeta4 = 0;
-  out[4] = d4f_dzeta4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = 0.01898/rs;
-  out[5] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs_dzeta = 0;
-  out[6] = d2f_drs_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs_dzeta2 = 0;
-  out[7] = d3f_drs_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs_dzeta3 = 0;
-  out[8] = d4f_drs_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = -0.01898/(rs * rs);
-  out[9] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs2_dzeta = 0;
-  out[10] = d3f_drs2_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs2_dzeta2 = 0;
-  out[11] = d4f_drs2_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = 0.037960000000000001/(rs * rs * rs);
-  out[12] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs3_dzeta = 0;
-  out[13] = d4f_drs3_dzeta;
-  const double d4f_drs4 = -0.11388000000000001/(rs * rs * rs * rs);
-  out[14] = d4f_drs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void f_hs(const xc_func_type *p, double rs, double zeta, double *out) {
-
-  const double _t1 = pow(rs, -0.5e1 / 0.2e1);
-  const double _t2 = (0.1e1 / (rs * rs));
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = pow(rs, -0.7e1 / 0.2e1);
-  const double _t4 = (0.1e1 / (rs * rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t5 = pow(rs, -0.9e1 / 0.2e1);
-  const double _t6 = (0.1e1 / (rs * rs * rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t7 = pow(rs, -0.11e2 / 0.2e1);
-  const double _t8 = pow(rs, -0.5e1);
-#endif
-
-  const double f = -0.40000000000000002*_t1 - 1.47*_t2 - 0.438/rs + 1.325/pow(rs, 0.3e1 / 0.2e1);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dzeta = 0;
-  out[1] = df_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dzeta2 = 0;
-  out[2] = d2f_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dzeta3 = 0;
-  out[3] = d3f_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dzeta4 = 0;
-  out[4] = d4f_dzeta4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = -1.9874999999999998*_t1 + 0.438*_t2 + 1.0*_t3 + 2.9399999999999999*_t4;
-  out[5] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs_dzeta = 0;
-  out[6] = d2f_drs_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs_dzeta2 = 0;
-  out[7] = d3f_drs_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs_dzeta3 = 0;
-  out[8] = d4f_drs_dzeta3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = 4.96875*_t3 - 0.876*_t4 - 3.5*_t5 - 8.8200000000000003*_t6;
-  out[9] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs2_dzeta = 0;
-  out[10] = d3f_drs2_dzeta;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs2_dzeta2 = 0;
-  out[11] = d4f_drs2_dzeta2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -17.390625*_t5 + 2.6280000000000001*_t6 + 15.75*_t7 + 35.280000000000001*_t8;
-  out[12] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs3_dzeta = 0;
-  out[13] = d4f_drs3_dzeta;
-  const double d4f_drs4 = 78.2578125*_t7 - 10.512*_t8 - 176.40000000000001/pow(rs, 0.6e1) - 86.625/pow(rs, 0.13e2 / 0.2e1);
-  out[14] = d4f_drs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void f_ls_zeta0(const xc_func_type *p, double rs, double *out) {
-
-  const double _t1 = log(rs);
-  const double _t2 = 0.0089999999999999993*_t1;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = (0.1e1 / (rs));
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = (0.1e1 / (rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t5 = (0.1e1 / (rs * rs * rs));
-#endif
-
-  const double f = 0.031099999999999999*_t1 + _t2*rs - 0.01*rs - 0.048000000000000001;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = _t2 + 0.031099999999999999*_t3 - 0.0010000000000000009;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = 0.0089999999999999993*_t3 - 0.031099999999999999*_t4;
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -0.0089999999999999993*_t4 + 0.062199999999999998*_t5;
-  out[3] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs4 = 0.017999999999999999*_t5 - 0.18659999999999999/(rs * rs * rs * rs);
-  out[4] = d4f_drs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void f_ms_zeta0(const xc_func_type *p, double rs, double *out) {
-
-
-  const double f = 0.01898*log(rs) - 0.061559999999999997;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = 0.01898/rs;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = -0.01898/(rs * rs);
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = 0.037960000000000001/(rs * rs * rs);
-  out[3] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs4 = -0.11388000000000001/(rs * rs * rs * rs);
-  out[4] = d4f_drs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double rs, double *out) {
-
-  const double _t1 = pow(rs, -0.5e1 / 0.2e1);
-  const double _t2 = (0.1e1 / (rs * rs));
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = pow(rs, -0.7e1 / 0.2e1);
-  const double _t4 = (0.1e1 / (rs * rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t5 = pow(rs, -0.9e1 / 0.2e1);
-  const double _t6 = (0.1e1 / (rs * rs * rs * rs));
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t7 = pow(rs, -0.11e2 / 0.2e1);
-  const double _t8 = pow(rs, -0.5e1);
-#endif
-
-  const double f = -0.40000000000000002*_t1 - 1.47*_t2 - 0.438/rs + 1.325/pow(rs, 0.3e1 / 0.2e1);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = -1.9874999999999998*_t1 + 0.438*_t2 + 1.0*_t3 + 2.9399999999999999*_t4;
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = 4.96875*_t3 - 0.876*_t4 - 3.5*_t5 - 8.8200000000000003*_t6;
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -17.390625*_t5 + 2.6280000000000001*_t6 + 15.75*_t7 + 35.280000000000001*_t8;
-  out[3] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs4 = 78.2578125*_t7 - 10.512*_t8 - 176.40000000000001/pow(rs, 0.6e1) - 86.625/pow(rs, 0.13e2 / 0.2e1);
-  out[4] = d4f_drs4;
-#endif
-}
-
 /* ---- top-level dispatch ---- */
 
 #define _LDA_C_GK72_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _LDA_C_GK72_HELPER_BODIES
+#include "lda_c_gk72.c"
+#undef _LDA_C_GK72_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _LDA_C_GK72_HELPER_BODIES
+#include "lda_c_gk72.c"
+#undef _LDA_C_GK72_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _LDA_C_GK72_HELPER_BODIES
+#include "lda_c_gk72.c"
+#undef _LDA_C_GK72_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _LDA_C_GK72_HELPER_BODIES
+#include "lda_c_gk72.c"
+#undef _LDA_C_GK72_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _LDA_C_GK72_HELPER_BODIES
+#include "lda_c_gk72.c"
+#undef _LDA_C_GK72_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -324,8 +52,6 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -333,8 +59,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -343,7 +68,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -352,7 +77,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -361,7 +86,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -370,7 +95,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -379,7 +104,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -388,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -397,7 +122,7 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -406,6 +131,258 @@ GPU_DEVICE_FUNCTION static inline void f_hs_zeta0(const xc_func_type *p, double 
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_LDA_C_GK72_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_ls_k, _KMAX)(const xc_func_type *p, double rs, double zeta, double *out) {
+
+  const double _t1 = log(rs);
+  const double _t2 = 0.0089999999999999993*_t1;
+#if _KMAX >= 1
+  const double _t3 = (0.1e1 / (rs));
+#endif
+#if _KMAX >= 2
+  const double _t4 = (0.1e1 / (rs * rs));
+#endif
+#if _KMAX >= 3
+  const double _t5 = (0.1e1 / (rs * rs * rs));
+#endif
+
+  const double f = 0.031099999999999999*_t1 + _t2*rs - 0.01*rs - 0.048000000000000001;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dzeta = 0;
+  out[1] = df_dzeta;
+  const double df_drs = _t2 + 0.031099999999999999*_t3 - 0.0010000000000000009;
+  out[2] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_dzeta2 = 0;
+  out[3] = d2f_dzeta2;
+  const double d2f_drs_dzeta = 0;
+  out[4] = d2f_drs_dzeta;
+  const double d2f_drs2 = 0.0089999999999999993*_t3 - 0.031099999999999999*_t4;
+  out[5] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dzeta3 = 0;
+  out[6] = d3f_dzeta3;
+  const double d3f_drs_dzeta2 = 0;
+  out[7] = d3f_drs_dzeta2;
+  const double d3f_drs2_dzeta = 0;
+  out[8] = d3f_drs2_dzeta;
+  const double d3f_drs3 = -0.0089999999999999993*_t4 + 0.062199999999999998*_t5;
+  out[9] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dzeta4 = 0;
+  out[10] = d4f_dzeta4;
+  const double d4f_drs_dzeta3 = 0;
+  out[11] = d4f_drs_dzeta3;
+  const double d4f_drs2_dzeta2 = 0;
+  out[12] = d4f_drs2_dzeta2;
+  const double d4f_drs3_dzeta = 0;
+  out[13] = d4f_drs3_dzeta;
+  const double d4f_drs4 = 0.017999999999999999*_t5 - 0.18659999999999999/(rs * rs * rs * rs);
+  out[14] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_ms_k, _KMAX)(const xc_func_type *p, double rs, double zeta, double *out) {
+
+
+  const double f = 0.01898*log(rs) - 0.061559999999999997;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dzeta = 0;
+  out[1] = df_dzeta;
+  const double df_drs = 0.01898/rs;
+  out[2] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_dzeta2 = 0;
+  out[3] = d2f_dzeta2;
+  const double d2f_drs_dzeta = 0;
+  out[4] = d2f_drs_dzeta;
+  const double d2f_drs2 = -0.01898/(rs * rs);
+  out[5] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dzeta3 = 0;
+  out[6] = d3f_dzeta3;
+  const double d3f_drs_dzeta2 = 0;
+  out[7] = d3f_drs_dzeta2;
+  const double d3f_drs2_dzeta = 0;
+  out[8] = d3f_drs2_dzeta;
+  const double d3f_drs3 = 0.037960000000000001/(rs * rs * rs);
+  out[9] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dzeta4 = 0;
+  out[10] = d4f_dzeta4;
+  const double d4f_drs_dzeta3 = 0;
+  out[11] = d4f_drs_dzeta3;
+  const double d4f_drs2_dzeta2 = 0;
+  out[12] = d4f_drs2_dzeta2;
+  const double d4f_drs3_dzeta = 0;
+  out[13] = d4f_drs3_dzeta;
+  const double d4f_drs4 = -0.11388000000000001/(rs * rs * rs * rs);
+  out[14] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_hs_k, _KMAX)(const xc_func_type *p, double rs, double zeta, double *out) {
+
+  const double _t1 = pow(rs, -0.5e1 / 0.2e1);
+  const double _t2 = (0.1e1 / (rs * rs));
+#if _KMAX >= 1
+  const double _t3 = pow(rs, -0.7e1 / 0.2e1);
+  const double _t4 = (0.1e1 / (rs * rs * rs));
+#endif
+#if _KMAX >= 2
+  const double _t5 = pow(rs, -0.9e1 / 0.2e1);
+  const double _t6 = (0.1e1 / (rs * rs * rs * rs));
+#endif
+#if _KMAX >= 3
+  const double _t7 = pow(rs, -0.11e2 / 0.2e1);
+  const double _t8 = pow(rs, -0.5e1);
+#endif
+
+  const double f = -0.40000000000000002*_t1 - 1.47*_t2 - 0.438/rs + 1.325/pow(rs, 0.3e1 / 0.2e1);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dzeta = 0;
+  out[1] = df_dzeta;
+  const double df_drs = -1.9874999999999998*_t1 + 0.438*_t2 + 1.0*_t3 + 2.9399999999999999*_t4;
+  out[2] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_dzeta2 = 0;
+  out[3] = d2f_dzeta2;
+  const double d2f_drs_dzeta = 0;
+  out[4] = d2f_drs_dzeta;
+  const double d2f_drs2 = 4.96875*_t3 - 0.876*_t4 - 3.5*_t5 - 8.8200000000000003*_t6;
+  out[5] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dzeta3 = 0;
+  out[6] = d3f_dzeta3;
+  const double d3f_drs_dzeta2 = 0;
+  out[7] = d3f_drs_dzeta2;
+  const double d3f_drs2_dzeta = 0;
+  out[8] = d3f_drs2_dzeta;
+  const double d3f_drs3 = -17.390625*_t5 + 2.6280000000000001*_t6 + 15.75*_t7 + 35.280000000000001*_t8;
+  out[9] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dzeta4 = 0;
+  out[10] = d4f_dzeta4;
+  const double d4f_drs_dzeta3 = 0;
+  out[11] = d4f_drs_dzeta3;
+  const double d4f_drs2_dzeta2 = 0;
+  out[12] = d4f_drs2_dzeta2;
+  const double d4f_drs3_dzeta = 0;
+  out[13] = d4f_drs3_dzeta;
+  const double d4f_drs4 = 78.2578125*_t7 - 10.512*_t8 - 176.40000000000001/pow(rs, 0.6e1) - 86.625/pow(rs, 0.13e2 / 0.2e1);
+  out[14] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_ls_zeta0_k, _KMAX)(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = log(rs);
+  const double _t2 = 0.0089999999999999993*_t1;
+#if _KMAX >= 1
+  const double _t3 = (0.1e1 / (rs));
+#endif
+#if _KMAX >= 2
+  const double _t4 = (0.1e1 / (rs * rs));
+#endif
+#if _KMAX >= 3
+  const double _t5 = (0.1e1 / (rs * rs * rs));
+#endif
+
+  const double f = 0.031099999999999999*_t1 + _t2*rs - 0.01*rs - 0.048000000000000001;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_drs = _t2 + 0.031099999999999999*_t3 - 0.0010000000000000009;
+  out[1] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_drs2 = 0.0089999999999999993*_t3 - 0.031099999999999999*_t4;
+  out[2] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_drs3 = -0.0089999999999999993*_t4 + 0.062199999999999998*_t5;
+  out[3] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_drs4 = 0.017999999999999999*_t5 - 0.18659999999999999/(rs * rs * rs * rs);
+  out[4] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_ms_zeta0_k, _KMAX)(const xc_func_type *p, double rs, double *out) {
+
+
+  const double f = 0.01898*log(rs) - 0.061559999999999997;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_drs = 0.01898/rs;
+  out[1] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_drs2 = -0.01898/(rs * rs);
+  out[2] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_drs3 = 0.037960000000000001/(rs * rs * rs);
+  out[3] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_drs4 = -0.11388000000000001/(rs * rs * rs * rs);
+  out[4] = d4f_drs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(f_hs_zeta0_k, _KMAX)(const xc_func_type *p, double rs, double *out) {
+
+  const double _t1 = pow(rs, -0.5e1 / 0.2e1);
+  const double _t2 = (0.1e1 / (rs * rs));
+#if _KMAX >= 1
+  const double _t3 = pow(rs, -0.7e1 / 0.2e1);
+  const double _t4 = (0.1e1 / (rs * rs * rs));
+#endif
+#if _KMAX >= 2
+  const double _t5 = pow(rs, -0.9e1 / 0.2e1);
+  const double _t6 = (0.1e1 / (rs * rs * rs * rs));
+#endif
+#if _KMAX >= 3
+  const double _t7 = pow(rs, -0.11e2 / 0.2e1);
+  const double _t8 = pow(rs, -0.5e1);
+#endif
+
+  const double f = -0.40000000000000002*_t1 - 1.47*_t2 - 0.438/rs + 1.325/pow(rs, 0.3e1 / 0.2e1);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_drs = -1.9874999999999998*_t1 + 0.438*_t2 + 1.0*_t3 + 2.9399999999999999*_t4;
+  out[1] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_drs2 = 4.96875*_t3 - 0.876*_t4 - 3.5*_t5 - 8.8200000000000003*_t6;
+  out[2] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_drs3 = -17.390625*_t5 + 2.6280000000000001*_t6 + 15.75*_t7 + 35.280000000000001*_t8;
+  out[3] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_drs4 = 78.2578125*_t7 - 10.512*_t8 - 176.40000000000001/pow(rs, 0.6e1) - 86.625/pow(rs, 0.13e2 / 0.2e1);
+  out[4] = d4f_drs4;
+#endif
+}
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
@@ -423,12 +400,12 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t8 = _t2*_t4;
   const double _t9 = 1.0*_t5*(0.5*_t1 - 0.69999999999999996*_t8) < 0;
   const double _t10 = _t6*(_t1 - 0.20e2*_t8) < 0;
-  double _hc0[5];
-  f_ls_zeta0(p, _t7, _hc0);
-  double _hc1[5];
-  f_ms_zeta0(p, _t7, _hc1);
-  double _hc2[5];
-  f_hs_zeta0(p, _t7, _hc2);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(f_ls_zeta0_k, _KMAX)(p, _t7, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(f_ms_zeta0_k, _KMAX)(p, _t7, _hc1);
+  double _hc2[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(f_hs_zeta0_k, _KMAX)(p, _t7, _hc2);
   const double _t11 = my_piecewise5(_t9, _hc0[0], _t10, _hc1[0], _hc2[0]);
   const double zk = _t11;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
@@ -491,12 +468,12 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t9 = _t2*_t5;
   const double _t10 = 1.0*_t6*(0.5*_t1 - 0.69999999999999996*_t9) < 0;
   const double _t11 = _t7*(_t1 - 0.20e2*_t9) < 0;
-  double _hc0[15];
-  f_ls(p, _t8, 0, _hc0);
-  double _hc1[15];
-  f_ms(p, _t8, 0, _hc1);
-  double _hc2[15];
-  f_hs(p, _t8, 0, _hc2);
+  double _hc0[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(f_ls_k, _KMAX)(p, _t8, 0, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(f_ms_k, _KMAX)(p, _t8, 0, _hc1);
+  double _hc2[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(f_hs_k, _KMAX)(p, _t8, 0, _hc2);
   const double _t12 = my_piecewise5(_t10, _hc0[0], _t11, _hc1[0], _hc2[0]);
   const double zk = _t12;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
@@ -504,8 +481,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t13 = _t1*_t3;
   const double _t15 = (0.1e1 / 0.6e1)/(_t4 * POW_1_3(_t4));
   const double _t16 = _t13*_t15;
-  const double _t14 = _hc0[5]*_t13;
-  const double _t17 = my_piecewise5(_t10, -_t14*_t15, _t11, -_hc1[5]*_t16, -_hc2[5]*_t16);
+  const double _t14 = _hc0[2]*_t13;
+  const double _t17 = my_piecewise5(_t10, -_t14*_t15, _t11, -_hc1[2]*_t16, -_hc2[2]*_t16);
   const double _t18 = _t12 + _t17*_t4;
   const double dF_dna = _t18;
   const double dF_dnb = _t18;
@@ -519,8 +496,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t23 = (0.1e1 / 0.36e2)/(_t4 * _t4 * POW_1_3(_t4) * POW_1_3(_t4));
   const double _t24 = _t13*_t20;
   const double _t25 = _t21*_t23;
-  const double _t22 = _hc0[9]*_t21;
-  const double _t26 = my_piecewise5(_t10, _t14*_t20 + _t22*_t23, _t11, _hc1[5]*_t24 + _hc1[9]*_t25, _hc2[5]*_t24 + _hc2[9]*_t25);
+  const double _t22 = _hc0[5]*_t21;
+  const double _t26 = my_piecewise5(_t10, _t14*_t20 + _t22*_t23, _t11, _hc1[2]*_t24 + _hc1[5]*_t25, _hc2[2]*_t24 + _hc2[5]*_t25);
   const double _t27 = 0.2e1*_t17 + _t26*_t4;
   const double d2F_dna2 = _t27;
   const double d2F_dna_dnb = _t27;
@@ -534,10 +511,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t29 = (0.2e1 / 0.27e2)/(_t4 * _t4 * _t4 * POW_1_3(_t4) * POW_1_3(_t4));
   const double _t31 = _t13*_t28;
   const double _t32 = _t21*_t29;
-  const double _t30 = _hc0[12]*_t25 + _hc0[9]*_t24;
-  const double _t33 = _hc1[12]*_t25 + _hc1[9]*_t24;
-  const double _t34 = _hc2[12]*_t25 + _hc2[9]*_t24;
-  const double _t35 = my_piecewise5(_t10, -_t14*_t28 - _t16*_t30 - _t22*_t29, _t11, -_hc1[5]*_t31 - _hc1[9]*_t32 - _t16*_t33, -_hc2[5]*_t31 - _hc2[9]*_t32 - _t16*_t34);
+  const double _t30 = _hc0[5]*_t24 + _hc0[9]*_t25;
+  const double _t33 = _hc1[5]*_t24 + _hc1[9]*_t25;
+  const double _t34 = _hc2[5]*_t24 + _hc2[9]*_t25;
+  const double _t35 = my_piecewise5(_t10, -_t14*_t28 - _t16*_t30 - _t22*_t29, _t11, -_hc1[2]*_t31 - _hc1[5]*_t32 - _t16*_t33, -_hc2[2]*_t31 - _hc2[5]*_t32 - _t16*_t34);
   const double _t36 = 0.3e1*_t26 + _t35*_t4;
   const double d3F_dna3 = _t36;
   const double d3F_dna2_dnb = _t36;
@@ -554,7 +531,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t39 = (0.2e1 / 0.3e1)*_t13*_t19;
   const double _t40 = _t13*_t37;
   const double _t41 = _t21*_t38;
-  const double _t42 = 0.4e1*_t35 + _t4*my_piecewise5(_t10, _t14*_t37 - _t16*(-_hc0[12]*_t32 - _hc0[9]*_t31 - _t16*(_hc0[12]*_t24 + _hc0[14]*_t25)) + _t22*_t38 + _t30*_t39, _t11, _hc1[5]*_t40 + _hc1[9]*_t41 - _t16*(-_hc1[12]*_t32 - _hc1[9]*_t31 - _t16*(_hc1[12]*_t24 + _hc1[14]*_t25)) + _t33*_t39, _hc2[5]*_t40 + _hc2[9]*_t41 - _t16*(-_hc2[12]*_t32 - _hc2[9]*_t31 - _t16*(_hc2[12]*_t24 + _hc2[14]*_t25)) + _t34*_t39);
+  const double _t42 = 0.4e1*_t35 + _t4*my_piecewise5(_t10, _t14*_t37 - _t16*(-_hc0[5]*_t31 - _hc0[9]*_t32 - _t16*(_hc0[14]*_t25 + _hc0[9]*_t24)) + _t22*_t38 + _t30*_t39, _t11, _hc1[2]*_t40 + _hc1[5]*_t41 - _t16*(-_hc1[5]*_t31 - _hc1[9]*_t32 - _t16*(_hc1[14]*_t25 + _hc1[9]*_t24)) + _t33*_t39, _hc2[2]*_t40 + _hc2[5]*_t41 - _t16*(-_hc2[5]*_t31 - _hc2[9]*_t32 - _t16*(_hc2[14]*_t25 + _hc2[9]*_t24)) + _t34*_t39);
   const double d4F_dna4 = _t42;
   const double d4F_dna3_dnb = _t42;
   const double d4F_dna2_dnb2 = _t42;

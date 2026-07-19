@@ -9,96 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
-GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
-#endif
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _t4;
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _t4;
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = _t4;
-  out[4] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho_ep, double *out) {
-  const lda_c_epc17_params *params = (const lda_c_epc17_params *)(p->params);
-
-  const double _t1 = sqrt(rho_ep);
-  const double _t2 = -_t1*params->b + params->a + params->c*rho_ep;
-  const double _t3 = (0.1e1 / (_t2));
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t4 = (0.1e1 / (_t2 * _t2));
-  const double _t5 = (0.1e1 / (_t1));
-  const double _t6 = _t5*params->b;
-  const double _t7 = (0.1e1 / 0.2e1)*_t6;
-  const double _t8 = _t7 - params->c;
-  const double _t9 = _t4*_t8;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t10 = _t6 - 0.2e1*params->c;
-  const double _t11 = (0.1e1 / (_t2 * _t2 * _t2));
-  const double _t12 = _t11*_t8;
-  const double _t13 = _t10*_t12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t14 = pow(rho_ep, -0.3e1 / 0.2e1);
-  const double _t15 = _t4*params->b;
-  const double _t16 = _t10*_t11;
-  const double _t17 = (0.1e1 / (_t2 * _t2 * _t2 * _t2));
-  const double _t18 = (0.3e1 / 0.2e1)*_t6 - 0.3e1*params->c;
-  const double _t19 = _t17*_t18*_t8;
-  const double _t20 = _t10*_t19;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double _t21 = _t14*params->b;
-  const double _t22 = _t10*_t8;
-  const double _t23 = (0.3e1 / 0.4e1)*_t17*_t6;
-#endif
-
-  const double f = -_t3*rho_ep;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drho_ep = -_t3 - _t9*rho_ep;
-  out[1] = df_drho_ep;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drho_ep2 = -_t13*rho_ep + (0.1e1 / 0.4e1)*_t4*_t5*params->b - 0.2e1*_t9;
-  out[2] = d2f_drho_ep2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drho_ep3 = _t12*_t7 - 0.3e1*_t13 + (0.3e1 / 0.8e1)*_t14*_t15 + _t16*_t7 - _t20*rho_ep;
-  out[3] = d3f_drho_ep3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drho_ep4 = _t10*_t18*_t23 - 0.3e1 / 0.8e1*_t11*((params->b) * (params->b))/(rho_ep * rho_ep) + (0.5e1 / 0.4e1)*_t12*_t21 - 0.9e1 / 0.16e2*_t15/pow(rho_ep, 0.5e1 / 0.2e1) + (0.7e1 / 0.8e1)*_t16*_t21 - _t18*_t22*rho_ep*(0.2e1*_t6 - 0.4e1*params->c)/pow(_t2, 0.5e1) + _t19*_t6 - 0.4e1*_t20 + _t22*_t23;
-  out[4] = d4f_drho_ep4;
-#endif
-}
-
 /* ---- top-level dispatch ---- */
 
 #define _LDA_C_EPC17_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _LDA_C_EPC17_HELPER_BODIES
+#include "lda_c_epc17.c"
+#undef _LDA_C_EPC17_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _LDA_C_EPC17_HELPER_BODIES
+#include "lda_c_epc17.c"
+#undef _LDA_C_EPC17_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _LDA_C_EPC17_HELPER_BODIES
+#include "lda_c_epc17.c"
+#undef _LDA_C_EPC17_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _LDA_C_EPC17_HELPER_BODIES
+#include "lda_c_epc17.c"
+#undef _LDA_C_EPC17_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _LDA_C_EPC17_HELPER_BODIES
+#include "lda_c_epc17.c"
+#undef _LDA_C_EPC17_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -106,8 +52,6 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -115,8 +59,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -125,7 +68,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -134,7 +77,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -143,7 +86,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -152,7 +95,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -161,7 +104,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -170,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -179,7 +122,7 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -188,6 +131,94 @@ GPU_DEVICE_FUNCTION static inline void epc17_E(const xc_func_type *p, double rho
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_LDA_C_EPC17_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(z_thr_k, _KMAX)(const xc_func_type *p, double z, double *out) {
+
+  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
+  const double _t2 = p->zeta_threshold - 0.1e1;
+  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
+#if _KMAX >= 2
+  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
+#endif
+
+  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
+  out[1] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dz2 = _t4;
+  out[2] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dz3 = _t4;
+  out[3] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dz4 = _t4;
+  out[4] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(epc17_E_k, _KMAX)(const xc_func_type *p, double rho_ep, double *out) {
+  const lda_c_epc17_params *params = (const lda_c_epc17_params *)(p->params);
+
+  const double _t1 = sqrt(rho_ep);
+  const double _t2 = -_t1*params->b + params->a + params->c*rho_ep;
+  const double _t3 = (0.1e1 / (_t2));
+#if _KMAX >= 1
+  const double _t4 = (0.1e1 / (_t2 * _t2));
+  const double _t5 = (0.1e1 / (_t1));
+  const double _t6 = _t5*params->b;
+  const double _t7 = (0.1e1 / 0.2e1)*_t6;
+  const double _t8 = _t7 - params->c;
+  const double _t9 = _t4*_t8;
+#endif
+#if _KMAX >= 2
+  const double _t10 = _t6 - 0.2e1*params->c;
+  const double _t11 = (0.1e1 / (_t2 * _t2 * _t2));
+  const double _t12 = _t11*_t8;
+  const double _t13 = _t10*_t12;
+#endif
+#if _KMAX >= 3
+  const double _t14 = pow(rho_ep, -0.3e1 / 0.2e1);
+  const double _t15 = _t4*params->b;
+  const double _t16 = _t10*_t11;
+  const double _t17 = (0.1e1 / (_t2 * _t2 * _t2 * _t2));
+  const double _t18 = (0.3e1 / 0.2e1)*_t6 - 0.3e1*params->c;
+  const double _t19 = _t17*_t18*_t8;
+  const double _t20 = _t10*_t19;
+#endif
+#if _KMAX >= 4
+  const double _t21 = _t14*params->b;
+  const double _t22 = _t10*_t8;
+  const double _t23 = (0.3e1 / 0.4e1)*_t17*_t6;
+#endif
+
+  const double f = -_t3*rho_ep;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_drho_ep = -_t3 - _t9*rho_ep;
+  out[1] = df_drho_ep;
+#endif
+#if _KMAX >= 2
+  const double d2f_drho_ep2 = -_t13*rho_ep + (0.1e1 / 0.4e1)*_t4*_t5*params->b - 0.2e1*_t9;
+  out[2] = d2f_drho_ep2;
+#endif
+#if _KMAX >= 3
+  const double d3f_drho_ep3 = _t12*_t7 - 0.3e1*_t13 + (0.3e1 / 0.8e1)*_t14*_t15 + _t16*_t7 - _t20*rho_ep;
+  out[3] = d3f_drho_ep3;
+#endif
+#if _KMAX >= 4
+  const double d4f_drho_ep4 = _t10*_t18*_t23 - 0.3e1 / 0.8e1*_t11*((params->b) * (params->b))/(rho_ep * rho_ep) + (0.5e1 / 0.4e1)*_t12*_t21 - 0.9e1 / 0.16e2*_t15/pow(rho_ep, 0.5e1 / 0.2e1) + (0.7e1 / 0.8e1)*_t16*_t21 - _t18*_t22*rho_ep*(0.2e1*_t6 - 0.4e1*params->c)/pow(_t2, 0.5e1) + _t19*_t6 - 0.4e1*_t20 + _t22*_t23;
+  out[4] = d4f_drho_ep4;
+#endif
+}
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
@@ -201,8 +232,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t1 = (na * na);
   const double _t2 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
   const double _t3 = (0.1e1 / (na));
-  double _hc0[5];
-  epc17_E(p, (0.1e1 / 0.4e1)*_t1, _hc0);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1] = {0.};
+  if(!(_t2)) XC_CAT(epc17_E_k, _KMAX)(p, (0.1e1 / 0.4e1)*_t1, _hc0);
   const double _t4 = my_piecewise3(_t2, 0, _hc0[0]*_t3);
   const double zk = _t4;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
@@ -239,16 +270,16 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t4 = _t1*_t3;
   const double _t5 = (_t2 * _t2);
   const double _t10 = na <= p->dens_threshold && nb <= p->dens_threshold;
-  double _hc0[5];
-  z_thr(p, _t4, _hc0);
-  double _hc1[5];
-  z_thr(p, -_t4, _hc1);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _t4, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, -_t4, _hc1);
   const double _t6 = _hc0[0] + 0.1e1;
   const double _t7 = _hc1[0] + 0.1e1;
   const double _t8 = _t6*_t7;
   const double _t9 = (0.1e1 / 0.4e1)*_t8;
-  double _hc2[5];
-  epc17_E(p, _t5*_t9, _hc2);
+  double _hc2[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1] = {0.};
+  if(!(_t10)) XC_CAT(epc17_E_k, _KMAX)(p, _t5*_t9, _hc2);
   const double _t11 = my_piecewise3(_t10, 0, _hc2[0]*_t3);
   const double zk = _t11;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
