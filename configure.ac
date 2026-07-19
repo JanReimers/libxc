@@ -158,6 +158,31 @@ AM_CONDITIONAL([HAVE_HIP], [test x"${enable_hip}" = x"yes"])
 # Checks for programs.
 AC_PROG_CC
 
+# 32-bit x86 defaults to 387 math, which keeps intermediates in 80-bit
+# registers and rounds them on spill, so results depend on register allocation
+# rather than on the arithmetic: on i686 the regression suite misses
+# gga_x_hjs_pbe's v2sigma2 by 2x its tolerance and mgga_x_2d_prhg07_prp10's
+# v2rho2 by 2000x. Ask for SSE2 instead, which is what every 64-bit target
+# already uses. (-fexcess-precision=standard fixes the semantics without
+# requiring SSE2, but makes GCC pathological on the larger generated kernels --
+# gga_x_wpbeh.c alone did not finish compiling in 46 minutes.)
+#
+# The cost is a Pentium 4 / Athlon 64 baseline on 32-bit x86 only; x86-64
+# already implies SSE2 and other architectures are untouched.
+AC_CANONICAL_HOST
+AS_CASE([$host_cpu],
+  [i?86], [
+    AC_MSG_CHECKING([whether $CC accepts -msse2 -mfpmath=sse])
+    acx_save_cflags="${CFLAGS}"
+    CFLAGS="${CFLAGS} -msse2 -mfpmath=sse"
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[double x = 1.0; return x == 0.0;]])],
+      [AC_MSG_RESULT([yes])
+       AC_MSG_NOTICE([32-bit x86: using SSE2 math instead of 387])],
+      [AC_MSG_RESULT([no])
+       CFLAGS="${acx_save_cflags}"
+       AC_MSG_WARN([32-bit x86 without SSE2: x87 excess precision will make some second derivatives disagree with the reference values])])
+  ])
+
 #we may need to set the linker for the cuda case, so pass that to automake
 if test x"$CCLD" = x ; then
    CCLD=$CC

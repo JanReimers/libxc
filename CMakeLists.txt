@@ -234,6 +234,37 @@ elseif(ENABLE_HIP)
 else()
   set_target_properties(xc PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 endif()
+# 32-bit x86 defaults to 387 math, which keeps intermediates in 80-bit
+# registers and rounds them on spill. Results then depend on register
+# allocation rather than on the arithmetic: on i686 the regression suite misses
+# gga_x_hjs_pbe's v2sigma2 by 2x its tolerance and mgga_x_2d_prhg07_prp10's
+# v2rho2 by 2000x. Since the library's premise is accuracy to floating-point
+# precision whatever the compiler, ask for SSE2 instead, which is what every
+# 64-bit target already uses.
+#
+# -fexcess-precision=standard would fix the semantics without requiring SSE2,
+# but it makes GCC pathological on the larger generated kernels: gga_x_wpbeh.c
+# alone did not finish compiling in 46 minutes, against roughly 5 for the whole
+# library otherwise.
+#
+# The cost is a Pentium 4 / Athlon 64 baseline on 32-bit x86 only. Nothing else
+# is touched: x86-64 already implies SSE2, and other architectures never take
+# this branch.
+if(CMAKE_SIZEOF_VOID_P EQUAL 4
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"
+   AND (CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang"))
+  include(CheckCCompilerFlag)
+  check_c_compiler_flag("-msse2 -mfpmath=sse" XC_HAVE_SSE_MATH)
+  if(XC_HAVE_SSE_MATH)
+    target_compile_options(xc PRIVATE -msse2 -mfpmath=sse)
+    message(STATUS "32-bit x86: using SSE2 math (-msse2 -mfpmath=sse) instead of 387")
+  else()
+    message(WARNING
+      "32-bit x86 without SSE2 support: x87 excess precision will make some "
+      "second derivatives disagree with the reference values.")
+  endif()
+endif()
+
 target_link_libraries(xc PUBLIC ${STANDARD_MATH_LIBRARY})
 set_target_properties(xc PROPERTIES POSITION_INDEPENDENT_CODE ${BUILD_FPIC}
   SOVERSION ${${PROJECT_NAME}_SOMAJOR})
