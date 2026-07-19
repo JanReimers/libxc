@@ -2874,12 +2874,9 @@ def _emit_helper_c(h, printer, kmap, guard_kmaps=None):
     A single CSE is kept over all slots (full cross-order sharing). When
     `guard_kmaps` is given (one helper-order map per top-level derivative
     order), each declaration and each out[] write is wrapped in
-    `#ifndef XC_DONT_COMPILE_<order>` at the *lowest* order that consumes
-    it, so disabled higher orders drop their code while shared temps are
-    still computed once. This relies on the order macros nesting:
-    disabling order k defines XC_DONT_COMPILE for k and every higher
-    order, so a temp guarded at its lowest consumer order is present
-    whenever any consumer is compiled."""
+    `#if _KMAX >= <order>` at the *lowest* order that consumes it, so a
+    lower-order variant drops the code it does not need while shared temps
+    are still computed once."""
     argnames = [a.name for a in h.args]
     vname = "f" if "f" not in argnames else "fval"
     slots = _helper_slots(h, kmap)
@@ -2986,13 +2983,14 @@ def _helper_stanza(name, guard, max_order, min_order=0):
     so reusing the kernel's stanza would define each variant twice."""
     lines = []
     for T in range(min_order, max_order + 1):
-        lines += [f"#ifndef XC_DONT_COMPILE_{ORDER_NAMES[T]}",
-                  f"#define _KMAX {T}",
-                  f"#define {guard}",
-                  f'#include "{name}.c"',
-                  f"#undef {guard}",
-                  "#undef _KMAX",
-                  "#endif"]
+        # order 0 needs no guard: XC_MAXORDER is 0..4, so `>= 0` is
+        # vacuous. (A _vxc functional starts at 1, where it is not.)
+        _g = [f"#if XC_MAXORDER >= {T}"] if T else []
+        lines += _g + [f"#define _KMAX {T}",
+                       f"#define {guard}",
+                       f'#include "{name}.c"',
+                       f"#undef {guard}",
+                       "#undef _KMAX"] + (["#endif"] if T else [])
     return "\n".join(lines)
 
 
@@ -3000,13 +2998,14 @@ def _selfinclude_stanza(name, max_order, min_order=0):
     lines = []
     for T in range(min_order, max_order + 1):
         for spin in ("unpol", "pol"):
-            lines += [f"#ifndef XC_DONT_COMPILE_{ORDER_NAMES[T]}",
-                      f"#define _KMAX {T}",
-                      f"#define _SPIN_UNPOL {1 if spin == 'unpol' else 0}",
-                      f"#define FUNC_NAME func_{ORDER_NAMES[T].lower()}_{spin}",
-                      f'#include "{name}.c"',
-                      "#undef _KMAX", "#undef _SPIN_UNPOL", "#undef FUNC_NAME",
-                      "#endif"]
+            _g = [f"#if XC_MAXORDER >= {T}"] if T else []
+            lines += _g + [
+                f"#define _KMAX {T}",
+                f"#define _SPIN_UNPOL {1 if spin == 'unpol' else 0}",
+                f"#define FUNC_NAME func_{ORDER_NAMES[T].lower()}_{spin}",
+                f'#include "{name}.c"',
+                "#undef _KMAX", "#undef _SPIN_UNPOL", "#undef FUNC_NAME",
+            ] + (["#endif"] if T else [])
     return "\n".join(lines)
 
 
