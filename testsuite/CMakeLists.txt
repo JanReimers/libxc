@@ -17,8 +17,24 @@ add_test (NAME python-tests
   COMMAND ${PYTHON_EXECUTABLE} xc-run_pytest
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
-set_tests_properties(python-tests
-    PROPERTIES ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}:$ENV{PYTHONPATH};LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH};XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.22)
+  # ENVIRONMENT_MODIFICATION prepends rather than replaces, and uses the
+  # platform's own list separator -- ":" on Unix, ";" on Windows. It also lets
+  # us point at $<TARGET_FILE_DIR:xc>, which is the only way to name the
+  # library directory under a multi-config generator: Visual Studio puts the
+  # DLL in <build>/Debug, not <build>.
+  #
+  # PATH is what matters on Windows (LD_LIBRARY_PATH means nothing there):
+  # pylibxc looks for a module-local libxc.dll and then falls back to
+  # find_library("xc"), which searches PATH.
+  set_tests_properties(python-tests PROPERTIES
+    ENVIRONMENT_MODIFICATION
+      "PYTHONPATH=path_list_prepend:${PROJECT_SOURCE_DIR};LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;DYLD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>;PATH=path_list_prepend:$<TARGET_FILE_DIR:xc>"
+    ENVIRONMENT "XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+else()
+  set_tests_properties(python-tests
+      PROPERTIES ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}:$ENV{PYTHONPATH};LD_LIBRARY_PATH=${PROJECT_BINARY_DIR}:$ENV{LD_LIBRARY_PATH};XC_TEST_FLAGS=${XC_TEST_FLAGS}")
+endif()
 endif()
 
 # Host-side C unit tests: special-function accuracy + the public API.

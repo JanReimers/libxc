@@ -12,6 +12,7 @@ than an assertion about any particular pass, so it also catches sources of
 nondeterminism that have not been found yet.
 """
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -24,11 +25,16 @@ _COMPILE = os.path.join(_ROOT, "scripts", "sympy2c", "compile.py")
 _SYMPY2C = os.path.join(_ROOT, "scripts", "sympy2c")
 _PYTHON = os.path.join(_ROOT, "python")
 
-# The generator lives in the source tree, not in an install or a dist
-# tarball; skip rather than fail where it is absent.
+# The generator lives in the source tree, not in an install or a dist tarball,
+# and it needs SymPy. Skip rather than fail where either is absent: running the
+# generator is a developer activity, and a build that only compiles and tests
+# the library has no reason to carry SymPy (the Windows CI images do not).
+_HAVE_GENERATOR = os.path.exists(_COMPILE) and os.path.isdir(_PYTHON)
+_HAVE_SYMPY = importlib.util.find_spec("sympy") is not None
+
 pytestmark = pytest.mark.skipif(
-    not (os.path.exists(_COMPILE) and os.path.isdir(_PYTHON)),
-    reason="code generator not present (not a source tree)")
+    not (_HAVE_GENERATOR and _HAVE_SYMPY),
+    reason="code generator unavailable (not a source tree, or SymPy missing)")
 
 
 # Helper emission order does not depend on the derivative order requested,
