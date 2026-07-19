@@ -77,18 +77,7 @@ if(_dep_used)
   set(MAXORDER ${_maxorder})
 endif()
 message(STATUS "MAXORDER: ${MAXORDER}")
-if(MAXORDER LESS 1)
-  add_compile_definitions(XC_DONT_COMPILE_VXC)
-endif()
-if(MAXORDER LESS 2)
-  add_compile_definitions(XC_DONT_COMPILE_FXC)
-endif()
-if(MAXORDER LESS 3)
-  add_compile_definitions(XC_DONT_COMPILE_KXC)
-endif()
-if(MAXORDER LESS 4)
-  add_compile_definitions(XC_DONT_COMPILE_LXC)
-endif()
+add_compile_definitions(XC_MAXORDER=${MAXORDER})
 option_with_print(DISABLE_FHC "Disable enforcement of Fermi hole curvature?" OFF)
 option_with_print(XC_CHECK_NUMERICS "Check functional outputs for NaN/Inf and (where supported) trap FPEs during evaluation" OFF)
 option_with_print(XC_PROFILING "Enable additional profiling code" OFF)
@@ -178,8 +167,8 @@ string(REGEX MATCHALL "[a-z_0-9][a-z_0-9]*\\.c" raw_sources_list "${_sources_mk}
 set(src_prefix "src/")
 string(REGEX REPLACE "([^;]+)" "${src_prefix}\\1" sources_list "${raw_sources_list}")
 
-# Derivative-order compile gating is driven by MAXORDER (global
-# XC_DONT_COMPILE_* definitions set above).
+# Derivative-order compile gating is driven by MAXORDER (the global
+# XC_MAXORDER definition set above).
 if(NOT DISABLE_FHC)
   add_compile_definitions(XC_ENFORCE_FERMI_HOLE_CURVATURE)
 endif()

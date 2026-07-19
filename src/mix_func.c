@@ -172,7 +172,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
       sum_var(zk);
     }
 
- #ifndef XC_DONT_COMPILE_VXC
+ #if XC_MAXORDER >= 1
     if(vrho != NULL) {
       sum_var(vrho);
 
@@ -190,7 +190,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
       }
     }
 
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
     if(v2rho2 != NULL){
       sum_var(v2rho2);
 
@@ -216,7 +216,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
       }
     }
 
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
     if(v3rho3 != NULL){
       sum_var(v3rho3);
 
@@ -252,7 +252,7 @@ xc_mix_func(const xc_func_type *func, size_t np,
       }
     }
 
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
     if(v4rho4 != NULL){
       sum_var(v4rho4);
 
@@ -357,7 +357,7 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
     libxc_memset_flags(*zk, 0, dim->zk*np*sizeof(double), flags);
   }
 
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
   if(do_vrho){
     *vrho = (double *) libxc_malloc_flags(sizeof(double)*np*dim->vrho, flags);
     libxc_memset_flags(*vrho,   0, dim->vrho  *np*sizeof(double), flags);
@@ -373,7 +373,7 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
     }
   }
 
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
   if(do_v2rho2){
     *v2rho2 = (double *) libxc_malloc_flags(sizeof(double)*np*dim->v2rho2, flags);
      libxc_memset_flags(*v2rho2,     0, dim->v2rho2     *np*sizeof(double), flags);
@@ -401,7 +401,7 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
     }
   }
 
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
   if(do_v3rho3){
     *v3rho3      = (double *) libxc_malloc_flags(sizeof(double)*np*dim->v3rho3, flags);
     libxc_memset_flags(*v3rho3,        0, dim->v3rho3       *np*sizeof(double), flags);
@@ -449,7 +449,7 @@ xc_mgga_vars_allocate_all_flags(int family, size_t np, const xc_dimensions *dim,
     }
   }
 
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
   if(do_v4rho4){
     *v4rho4            = (double *) libxc_malloc_flags(sizeof(double)*np*dim->v4rho4, flags);
     libxc_memset_flags(*v4rho4,         0, dim->v4rho4        *np*sizeof(double), flags);
@@ -546,18 +546,18 @@ xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,
 #define safe_free(pt, flags) do { if(pt != NULL) libxc_free_flags(pt, flags); } while (0)
   /* deallocate internal buffers */
   safe_free(zk, flags);
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
   safe_free(vrho, flags);
   safe_free(vsigma, flags);
   safe_free(vlapl, flags);
   safe_free(vtau, flags);
 
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
   safe_free(v2rho2, flags); safe_free(v2rhosigma, flags); safe_free(v2rholapl, flags); safe_free(v2rhotau, flags);
   safe_free(v2sigma2, flags); safe_free(v2sigmalapl, flags); safe_free(v2sigmatau, flags);
   safe_free(v2lapl2, flags); safe_free(v2lapltau, flags); safe_free(v2tau2, flags);
 
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
   safe_free(v3rho3, flags); safe_free(v3rho2sigma, flags); safe_free(v3rho2lapl, flags); safe_free(v3rho2tau, flags);
   safe_free(v3rhosigma2, flags); safe_free(v3rhosigmalapl, flags); safe_free(v3rhosigmatau, flags);
   safe_free(v3rholapl2, flags); safe_free(v3rholapltau, flags); safe_free(v3rhotau2, flags);
@@ -565,7 +565,7 @@ xc_mgga_vars_free_all_flags(double *zk MGGA_OUT_PARAMS_NO_EXC(XC_COMMA double *,
   safe_free(v3sigmalapl2, flags); safe_free(v3sigmalapltau, flags); safe_free(v3sigmatau2, flags);
   safe_free(v3lapl3, flags); safe_free(v3lapl2tau, flags); safe_free(v3lapltau2, flags); safe_free(v3tau3, flags);
 
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
   safe_free(v4rho4, flags); safe_free(v4rho3sigma, flags); safe_free(v4rho3lapl, flags); safe_free(v4rho3tau, flags);
   safe_free(v4rho2sigma2, flags); safe_free(v4rho2sigmalapl, flags); safe_free(v4rho2sigmatau, flags);
   safe_free(v4rho2lapl2, flags); safe_free(v4rho2lapltau, flags); safe_free(v4rho2tau2, flags);

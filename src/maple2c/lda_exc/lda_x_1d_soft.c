@@ -9,104 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
-GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
-#endif
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _t4;
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _t4;
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = _t4;
-  out[4] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void x1d_inter(const xc_func_type *p, double x, double *out) {
-
-  const double _t1 = xc_bessel_K0( x);
-  const double _t2 = 2.0*_t1;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = xc_bessel_K1( x);
-  const double _t4 = 2.0*_t3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t5 = (0.1e1 / (x));
-  const double _t6 = _t2 + _t4*_t5;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t7 = (0.1e1 / (x * x));
-  const double _t8 = -_t1 - _t3*_t5;
-#endif
-
-  const double f = _t2;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dx = -_t4;
-  out[1] = df_dx;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dx2 = _t6;
-  out[2] = d2f_dx2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dx3 = -_t4*_t7 - _t4 + 2.0*_t5*_t8;
-  out[3] = d3f_dx3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dx4 = 4.0*_t3/(x * x * x) + 2.0*_t5*(_t3*_t7 + _t3 - _t5*_t8) + _t6 - 4.0*_t7*_t8;
-  out[4] = d4f_dx4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, double *out) {
-  const lda_x_1d_exponential_params *params = (const lda_x_1d_exponential_params *)(p->params);
-
-  const double _t1 = M_PI*params->beta;
-  const double _t2 = (0.1e1 / 0.2e1)*_t1;
-
-  const double f = _t2/rs;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_drs = -_t2/(rs * rs);
-  out[1] = df_drs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_drs2 = _t1/(rs * rs * rs);
-  out[2] = d2f_drs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_drs3 = -0.3e1*_t1/(rs * rs * rs * rs);
-  out[3] = d3f_drs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_drs4 = 0.12e2*_t1/pow(rs, 0.5e1);
-  out[4] = d4f_drs4;
-#endif
-}
-
 /* ---- top-level dispatch ---- */
 
 #define _LDA_X_1D_SOFT_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _LDA_X_1D_SOFT_HELPER_BODIES
+#include "lda_x_1d_soft.c"
+#undef _LDA_X_1D_SOFT_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _LDA_X_1D_SOFT_HELPER_BODIES
+#include "lda_x_1d_soft.c"
+#undef _LDA_X_1D_SOFT_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _LDA_X_1D_SOFT_HELPER_BODIES
+#include "lda_x_1d_soft.c"
+#undef _LDA_X_1D_SOFT_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _LDA_X_1D_SOFT_HELPER_BODIES
+#include "lda_x_1d_soft.c"
+#undef _LDA_X_1D_SOFT_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _LDA_X_1D_SOFT_HELPER_BODIES
+#include "lda_x_1d_soft.c"
+#undef _LDA_X_1D_SOFT_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -114,8 +52,6 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -123,8 +59,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -133,7 +68,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -142,7 +77,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -151,7 +86,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -160,7 +95,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -169,7 +104,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -178,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -187,7 +122,7 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -196,6 +131,102 @@ GPU_DEVICE_FUNCTION static inline void x1d_R(const xc_func_type *p, double rs, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_LDA_X_1D_SOFT_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(z_thr_k, _KMAX)(const xc_func_type *p, double z, double *out) {
+
+  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
+  const double _t2 = p->zeta_threshold - 0.1e1;
+  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
+#if _KMAX >= 2
+  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
+#endif
+
+  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
+  out[1] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dz2 = _t4;
+  out[2] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dz3 = _t4;
+  out[3] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dz4 = _t4;
+  out[4] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(x1d_inter_k, _KMAX)(const xc_func_type *p, double x, double *out) {
+
+  const double _t1 = xc_bessel_K0( x);
+  const double _t2 = 2.0*_t1;
+#if _KMAX >= 1
+  const double _t3 = xc_bessel_K1( x);
+  const double _t4 = 2.0*_t3;
+#endif
+#if _KMAX >= 2
+  const double _t5 = (0.1e1 / (x));
+  const double _t6 = _t2 + _t4*_t5;
+#endif
+#if _KMAX >= 3
+  const double _t7 = (0.1e1 / (x * x));
+  const double _t8 = -_t1 - _t3*_t5;
+#endif
+
+  const double f = _t2;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dx = -_t4;
+  out[1] = df_dx;
+#endif
+#if _KMAX >= 2
+  const double d2f_dx2 = _t6;
+  out[2] = d2f_dx2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dx3 = -_t4*_t7 - _t4 + 2.0*_t5*_t8;
+  out[3] = d3f_dx3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dx4 = 4.0*_t3/(x * x * x) + 2.0*_t5*(_t3*_t7 + _t3 - _t5*_t8) + _t6 - 4.0*_t7*_t8;
+  out[4] = d4f_dx4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(x1d_R_k, _KMAX)(const xc_func_type *p, double rs, double *out) {
+  const lda_x_1d_exponential_params *params = (const lda_x_1d_exponential_params *)(p->params);
+
+  const double _t1 = M_PI*params->beta;
+  const double _t2 = (0.1e1 / 0.2e1)*_t1;
+
+  const double f = _t2/rs;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_drs = -_t2/(rs * rs);
+  out[1] = df_drs;
+#endif
+#if _KMAX >= 2
+  const double d2f_drs2 = _t1/(rs * rs * rs);
+  out[2] = d2f_drs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_drs3 = -0.3e1*_t1/(rs * rs * rs * rs);
+  out[3] = d3f_drs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_drs4 = 0.12e2*_t1/pow(rs, 0.5e1);
+  out[4] = d4f_drs4;
+#endif
+}
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params *out)
@@ -206,8 +237,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _SPIN_UNPOL
   const double na = rho[0];
 
-  double _hc0[5];
-  x1d_R(p, (0.1e1 / 0.2e1)/na, _hc0);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(x1d_R_k, _KMAX)(p, (0.1e1 / 0.2e1)/na, _hc0);
   const double _t1 = 0.1e1 <= p->zeta_threshold || (0.1e1 / 0.2e1)*na <= p->dens_threshold;
   const double _t2 = xc_integrate(func2, NULL, 0.0, _hc0[0]);
   const double _t3 = (0.1e1 / ((_hc0[0])));
@@ -228,8 +259,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 0] += dF_dna;
 #endif
 #if _KMAX >= 2
-  double _hc1[5];
-  x1d_inter(p, _hc0[0], _hc1);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(x1d_inter_k, _KMAX)(p, _hc0[0], _hc1);
   const double _t14 = (0.1e1 / (na * na * na * na));
   const double _t15 = _t10*_t9;
   const double _t16 = _hc0[2]*_t15;
@@ -286,12 +317,12 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t14 = 0.25/(M_PI*params->beta);
   const double _t15 = 0.2e1*nb;
   const double _t16 = nb <= p->dens_threshold || _t15*_t2 <= p->zeta_threshold;
-  double _hc0[5];
-  x1d_R(p, (0.1e1 / 0.2e1)*_t2, _hc0);
-  double _hc1[5];
-  z_thr(p, _t4, _hc1);
-  double _hc2[5];
-  z_thr(p, -_t4, _hc2);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(x1d_R_k, _KMAX)(p, (0.1e1 / 0.2e1)*_t2, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _t4, _hc1);
+  double _hc2[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, -_t4, _hc2);
   const double _t5 = _hc1[0] + 0.1e1;
   const double _t6 = _hc0[0]*_t5;
   const double _t7 = _hc2[0] + 0.1e1;
@@ -369,10 +400,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t79 = _t25*_t65;
   const double _t82 = _t35*_t49 + _t48;
   const double _t84 = _t26*_t44;
-  double _hc3[5];
-  x1d_inter(p, _t6, _hc3);
-  double _hc4[5];
-  x1d_inter(p, _t8, _hc4);
+  double _hc3[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(x1d_inter_k, _KMAX)(p, _t6, _hc3);
+  double _hc4[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(x1d_inter_k, _KMAX)(p, _t8, _hc4);
   const double _t45 = _hc1[1]*_hc3[0];
   const double _t52 = _t45*_t51;
   const double _t62 = my_piecewise3(_t10, 0, _t14*((0.1e1 / 0.2e1)*_hc0[1]*_hc3[0]*_t12*_t21*_t5*_t50 - _t27*_t42 - _t43*_t44 - _t52 - _t61));

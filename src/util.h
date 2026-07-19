@@ -93,28 +93,63 @@
 #define DLL_LOCAL
 #endif
 
+/* Token paste through one level of expansion, so XC_CAT(f_k, _KMAX) yields
+   f_k2 rather than f_k_KMAX. Used by the generated code to name the
+   per-order variant of a helper. */
+#define XC_CAT_(a, b) a ## b
+#define XC_CAT(a, b) XC_CAT_(a, b)
+
+/* Highest derivative order this build compiles, as a number. Set by the
+   configuration from --enable-maxorder / -DMAXORDER; this is the single
+   knob the library tests against.
+
+   XC_DONT_COMPILE_<ORDER> is the deprecated spelling. It is no longer used
+   internally, but a hand-passed -DXC_DONT_COMPILE_FXC still lowers the
+   ceiling here so downstream builds that set it keep working. Delete this
+   block once that compatibility is no longer wanted. */
+#ifndef XC_MAXORDER
+#  define XC_MAXORDER 4
+#endif
+
+#if   defined(XC_DONT_COMPILE_VXC)
+#  define XC_MAXORDER_DEPRECATED_CAP 0
+#elif defined(XC_DONT_COMPILE_FXC)
+#  define XC_MAXORDER_DEPRECATED_CAP 1
+#elif defined(XC_DONT_COMPILE_KXC)
+#  define XC_MAXORDER_DEPRECATED_CAP 2
+#elif defined(XC_DONT_COMPILE_LXC)
+#  define XC_MAXORDER_DEPRECATED_CAP 3
+#else
+#  define XC_MAXORDER_DEPRECATED_CAP 4
+#endif
+
+#if XC_MAXORDER_DEPRECATED_CAP < XC_MAXORDER
+#  undef XC_MAXORDER
+#  define XC_MAXORDER XC_MAXORDER_DEPRECATED_CAP
+#endif
+
 /* This takes care of disabling specific derivatives from the info structures */
 #define XC_FLAGS_I_HAVE_EXC XC_FLAGS_HAVE_EXC
 
-#ifdef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER < 1
 # define XC_FLAGS_I_HAVE_VXC 0
 #else
 # define XC_FLAGS_I_HAVE_VXC XC_FLAGS_HAVE_VXC
 #endif
 
-#ifdef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER < 2
 # define XC_FLAGS_I_HAVE_FXC 0
 #else
 # define XC_FLAGS_I_HAVE_FXC XC_FLAGS_HAVE_FXC
 #endif
 
-#ifdef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER < 3
 # define XC_FLAGS_I_HAVE_KXC 0
 #else
 # define XC_FLAGS_I_HAVE_KXC XC_FLAGS_HAVE_KXC
 #endif
 
-#ifdef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER < 4
 # define XC_FLAGS_I_HAVE_LXC 0
 #else
 # define XC_FLAGS_I_HAVE_LXC XC_FLAGS_HAVE_LXC

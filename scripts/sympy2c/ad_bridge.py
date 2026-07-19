@@ -286,10 +286,7 @@ from itertools import combinations_with_replacement as _cwr
 _LDA_FIELD = {0: "zk", 1: "vrho", 2: "v2rho2", 3: "v3rho3", 4: "v4rho4"}
 _ORD = ["exc", "vxc", "fxc", "kxc", "lxc"]
 # Per-order compile guard, used by the order-graded kernel-tail emitters below
-# to wrap each (order, spin) self-#include in `#ifndef XC_DONT_COMPILE_<ORDER>`.
-_GUARD = {0: "XC_DONT_COMPILE_EXC", 1: "XC_DONT_COMPILE_VXC",
-          2: "XC_DONT_COMPILE_FXC", 3: "XC_DONT_COMPILE_KXC",
-          4: "XC_DONT_COMPILE_LXC"}
+# to wrap each (order, spin) self-#include in `#if XC_MAXORDER >= <order>`.
 
 def _emit_kernel_tail_graded(d, named, leaf_names, pr, pstruct, max_order):
     """Order-graded kernel-tail emitter.
@@ -496,7 +493,7 @@ def generate_lda(name, max_order):
           f"#define {guard}"]
     for T in range(max_order + 1):
         for spin in ("unpol", "pol"):
-            fp += [f"#ifndef {_GUARD[T]}",
+            fp += [f"#if XC_MAXORDER >= {T}",
                    f"#define _KMAX {T}",
                    f"#define _SPIN_UNPOL {1 if spin == 'unpol' else 0}",
                    f"#define FUNC_NAME func_{_ORD[T]}_{spin}",
@@ -606,7 +603,7 @@ def generate_gga(name, max_order):
           f"#define {guard}"]
     for T in range(max_order + 1):
         for spin in ("unpol", "pol"):
-            fp += [f"#ifndef {_GUARD[T]}",
+            fp += [f"#if XC_MAXORDER >= {T}",
                    f"#define _KMAX {T}",
                    f"#define _SPIN_UNPOL {1 if spin == 'unpol' else 0}",
                    f"#define FUNC_NAME func_{_ORD[T]}_{spin}",
@@ -738,7 +735,7 @@ def generate_mgga(name, max_order):
           f"#define {guard}"]
     for T in range(max_order + 1):
         for spin in ("unpol", "pol"):
-            fp += [f"#ifndef {_GUARD[T]}",
+            fp += [f"#if XC_MAXORDER >= {T}",
                    f"#define _KMAX {T}",
                    f"#define _SPIN_UNPOL {1 if spin == 'unpol' else 0}",
                    f"#define FUNC_NAME func_{_ORD[T]}_{spin}",

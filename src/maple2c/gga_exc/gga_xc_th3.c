@@ -9,547 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
-GPU_DEVICE_FUNCTION static inline void opz_pow_n_4_3(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1;
-  const double _t2 = _t1 <= p->zeta_threshold;
-
-  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = my_piecewise3(_t2, 0, (0.4e1 / 0.9e1)/(POW_1_3(_t1) * POW_1_3(_t1)));
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = my_piecewise3(_t2, 0, -(0.8e1 / 0.27e2)/(_t1 * POW_1_3(_t1) * POW_1_3(_t1)));
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = my_piecewise3(_t2, 0, (0.40e2 / 0.81e2)/(_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1)));
-  out[4] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void XX(const xc_func_type *p, double z, double xs, double *out) {
-
-  double _hc0[5];
-  opz_pow_n_4_3(p, z, _hc0);
-  const double _t1 = (0.1e1 / 0.4e1)*(POW_1_3(0.2e1) * POW_1_3(0.2e1));
-  const double _t2 = _hc0[0]*_t1;
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t3 = _hc0[1]*_t1;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = _hc0[2]*_t1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t5 = _hc0[3]*_t1;
-#endif
-
-  const double f = _t2*xs;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs = _t2;
-  out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs2 = 0;
-  out[2] = d2f_dxs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs3 = 0;
-  out[3] = d3f_dxs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs4 = 0;
-  out[4] = d4f_dxs4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = _t3*xs;
-  out[5] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz_dxs = _t3;
-  out[6] = d2f_dz_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxs2 = 0;
-  out[7] = d3f_dz_dxs2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxs3 = 0;
-  out[8] = d4f_dz_dxs3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _t4*xs;
-  out[9] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz2_dxs = _t4;
-  out[10] = d3f_dz2_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz2_dxs2 = 0;
-  out[11] = d4f_dz2_dxs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _t5*xs;
-  out[12] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz3_dxs = _t5;
-  out[13] = d4f_dz3_dxs;
-  const double d4f_dz4 = _hc0[4]*_t1*xs;
-  out[14] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void YY(const xc_func_type *p, double z, double xt, double xs0, double xs1, double *out) {
-
-  double _hc0[15];
-  XX(p, z, xs0, _hc0);
-  double _hc1[15];
-  XX(p, -z, xs1, _hc1);
-#ifndef XC_DONT_COMPILE_VXC
-  const double _t1 = 0.4e1*_hc1[0];
-  const double _t2 = 0.4e1*_hc0[0];
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t3 = 0.4e1*_hc1[1];
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t4 = 0.8e1*_hc1[6];
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t5 = 0.4e1*_hc0[1];
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double _t6 = 0.8e1*_hc0[6];
-  const double _t7 = 0.12e2*_hc0[5];
-  const double _t8 = 0.12e2*_hc1[5];
-#endif
-
-  const double f = 0.2e1*((_hc0[0]) * (_hc0[0])) + 0.2e1*((_hc1[0]) * (_hc1[0])) - (xt * xt);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs1 = _hc1[1]*_t1;
-  out[1] = df_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs12 = 0.4e1*((_hc1[1]) * (_hc1[1]));
-  out[2] = d2f_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs13 = 0;
-  out[3] = d3f_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs14 = 0;
-  out[4] = d4f_dxs14;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs0 = _hc0[1]*_t2;
-  out[5] = df_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs0_dxs1 = 0;
-  out[6] = d2f_dxs0_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs0_dxs12 = 0;
-  out[7] = d3f_dxs0_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs0_dxs13 = 0;
-  out[8] = d4f_dxs0_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs02 = 0.4e1*((_hc0[1]) * (_hc0[1]));
-  out[9] = d2f_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs02_dxs1 = 0;
-  out[10] = d3f_dxs02_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs02_dxs12 = 0;
-  out[11] = d4f_dxs02_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs03 = 0;
-  out[12] = d3f_dxs03;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs03_dxs1 = 0;
-  out[13] = d4f_dxs03_dxs1;
-  const double d4f_dxs04 = 0;
-  out[14] = d4f_dxs04;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxt = -0.2e1*xt;
-  out[15] = df_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt_dxs1 = 0;
-  out[16] = d2f_dxt_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs12 = 0;
-  out[17] = d3f_dxt_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs13 = 0;
-  out[18] = d4f_dxt_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt_dxs0 = 0;
-  out[19] = d2f_dxt_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs0_dxs1 = 0;
-  out[20] = d3f_dxt_dxs0_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs0_dxs12 = 0;
-  out[21] = d4f_dxt_dxs0_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs02 = 0;
-  out[22] = d3f_dxt_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs02_dxs1 = 0;
-  out[23] = d4f_dxt_dxs02_dxs1;
-  const double d4f_dxt_dxs03 = 0;
-  out[24] = d4f_dxt_dxs03;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt2 = -0.2e1;
-  out[25] = d2f_dxt2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt2_dxs1 = 0;
-  out[26] = d3f_dxt2_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt2_dxs12 = 0;
-  out[27] = d4f_dxt2_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt2_dxs0 = 0;
-  out[28] = d3f_dxt2_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt2_dxs0_dxs1 = 0;
-  out[29] = d4f_dxt2_dxs0_dxs1;
-  const double d4f_dxt2_dxs02 = 0;
-  out[30] = d4f_dxt2_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt3 = 0;
-  out[31] = d3f_dxt3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt3_dxs1 = 0;
-  out[32] = d4f_dxt3_dxs1;
-  const double d4f_dxt3_dxs0 = 0;
-  out[33] = d4f_dxt3_dxs0;
-  const double d4f_dxt4 = 0;
-  out[34] = d4f_dxt4;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = _hc0[5]*_t2 - _hc1[5]*_t1;
-  out[35] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz_dxs1 = -_hc1[5]*_t3 - _hc1[6]*_t1;
-  out[36] = d2f_dz_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxs12 = -_hc1[1]*_t4;
-  out[37] = d3f_dz_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxs13 = 0;
-  out[38] = d4f_dz_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz_dxs0 = _hc0[5]*_t5 + _hc0[6]*_t2;
-  out[39] = d2f_dz_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxs0_dxs1 = 0;
-  out[40] = d3f_dz_dxs0_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxs0_dxs12 = 0;
-  out[41] = d4f_dz_dxs0_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxs02 = _hc0[1]*_t6;
-  out[42] = d3f_dz_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxs02_dxs1 = 0;
-  out[43] = d4f_dz_dxs02_dxs1;
-  const double d4f_dz_dxs03 = 0;
-  out[44] = d4f_dz_dxs03;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz_dxt = 0;
-  out[45] = d2f_dz_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxt_dxs1 = 0;
-  out[46] = d3f_dz_dxt_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxt_dxs12 = 0;
-  out[47] = d4f_dz_dxt_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxt_dxs0 = 0;
-  out[48] = d3f_dz_dxt_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxt_dxs0_dxs1 = 0;
-  out[49] = d4f_dz_dxt_dxs0_dxs1;
-  const double d4f_dz_dxt_dxs02 = 0;
-  out[50] = d4f_dz_dxt_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz_dxt2 = 0;
-  out[51] = d3f_dz_dxt2;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz_dxt2_dxs1 = 0;
-  out[52] = d4f_dz_dxt2_dxs1;
-  const double d4f_dz_dxt2_dxs0 = 0;
-  out[53] = d4f_dz_dxt2_dxs0;
-  const double d4f_dz_dxt3 = 0;
-  out[54] = d4f_dz_dxt3;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = 0.4e1*((_hc0[5]) * (_hc0[5])) + _hc0[9]*_t2 + 0.4e1*((_hc1[5]) * (_hc1[5])) + _hc1[9]*_t1;
-  out[55] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz2_dxs1 = _hc1[10]*_t1 + _hc1[5]*_t4 + _hc1[9]*_t3;
-  out[56] = d3f_dz2_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz2_dxs12 = 0.8e1*_hc1[1]*_hc1[10] + 0.8e1*((_hc1[6]) * (_hc1[6]));
-  out[57] = d4f_dz2_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz2_dxs0 = _hc0[10]*_t2 + _hc0[5]*_t6 + _hc0[9]*_t5;
-  out[58] = d3f_dz2_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz2_dxs0_dxs1 = 0;
-  out[59] = d4f_dz2_dxs0_dxs1;
-  const double d4f_dz2_dxs02 = 0.8e1*_hc0[1]*_hc0[10] + 0.8e1*((_hc0[6]) * (_hc0[6]));
-  out[60] = d4f_dz2_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz2_dxt = 0;
-  out[61] = d3f_dz2_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz2_dxt_dxs1 = 0;
-  out[62] = d4f_dz2_dxt_dxs1;
-  const double d4f_dz2_dxt_dxs0 = 0;
-  out[63] = d4f_dz2_dxt_dxs0;
-  const double d4f_dz2_dxt2 = 0;
-  out[64] = d4f_dz2_dxt2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _hc0[12]*_t2 + _hc0[9]*_t7 - _hc1[12]*_t1 - _hc1[9]*_t8;
-  out[65] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz3_dxs1 = -_hc1[10]*_t8 - _hc1[12]*_t3 - _hc1[13]*_t1 - 0.12e2*_hc1[6]*_hc1[9];
-  out[66] = d4f_dz3_dxs1;
-  const double d4f_dz3_dxs0 = _hc0[10]*_t7 + _hc0[12]*_t5 + _hc0[13]*_t2 + 0.12e2*_hc0[6]*_hc0[9];
-  out[67] = d4f_dz3_dxs0;
-  const double d4f_dz3_dxt = 0;
-  out[68] = d4f_dz3_dxt;
-  const double d4f_dz4 = 0.16e2*_hc0[12]*_hc0[5] + _hc0[14]*_t2 + 0.12e2*((_hc0[9]) * (_hc0[9])) + 0.16e2*_hc1[12]*_hc1[5] + _hc1[14]*_t1 + 0.12e2*((_hc1[9]) * (_hc1[9]));
-  out[69] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void XX_z0(const xc_func_type *p, double xs, double *out) {
-
-  const double _t1 = (0.1e1 / 0.4e1)*(POW_1_3(0.2e1) * POW_1_3(0.2e1));
-
-  const double f = _t1*xs;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs = _t1;
-  out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs2 = 0;
-  out[2] = d2f_dxs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs3 = 0;
-  out[3] = d3f_dxs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs4 = 0;
-  out[4] = d4f_dxs4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, double xs0, double xs1, double *out) {
-
-  double _hc0[5];
-  XX_z0(p, xs0, _hc0);
-  double _hc1[5];
-  XX_z0(p, xs1, _hc1);
-
-  const double f = 0.2e1*((_hc0[0]) * (_hc0[0])) + 0.2e1*((_hc1[0]) * (_hc1[0])) - (xt * xt);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs1 = 0.4e1*_hc1[0]*_hc1[1];
-  out[1] = df_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs12 = 0.4e1*((_hc1[1]) * (_hc1[1]));
-  out[2] = d2f_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs13 = 0;
-  out[3] = d3f_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs14 = 0;
-  out[4] = d4f_dxs14;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs0 = 0.4e1*_hc0[0]*_hc0[1];
-  out[5] = df_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs0_dxs1 = 0;
-  out[6] = d2f_dxs0_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs0_dxs12 = 0;
-  out[7] = d3f_dxs0_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs0_dxs13 = 0;
-  out[8] = d4f_dxs0_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs02 = 0.4e1*((_hc0[1]) * (_hc0[1]));
-  out[9] = d2f_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs02_dxs1 = 0;
-  out[10] = d3f_dxs02_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs02_dxs12 = 0;
-  out[11] = d4f_dxs02_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs03 = 0;
-  out[12] = d3f_dxs03;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs03_dxs1 = 0;
-  out[13] = d4f_dxs03_dxs1;
-  const double d4f_dxs04 = 0;
-  out[14] = d4f_dxs04;
-#endif
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxt = -0.2e1*xt;
-  out[15] = df_dxt;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt_dxs1 = 0;
-  out[16] = d2f_dxt_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs12 = 0;
-  out[17] = d3f_dxt_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs13 = 0;
-  out[18] = d4f_dxt_dxs13;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt_dxs0 = 0;
-  out[19] = d2f_dxt_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs0_dxs1 = 0;
-  out[20] = d3f_dxt_dxs0_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs0_dxs12 = 0;
-  out[21] = d4f_dxt_dxs0_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt_dxs02 = 0;
-  out[22] = d3f_dxt_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt_dxs02_dxs1 = 0;
-  out[23] = d4f_dxt_dxs02_dxs1;
-  const double d4f_dxt_dxs03 = 0;
-  out[24] = d4f_dxt_dxs03;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxt2 = -0.2e1;
-  out[25] = d2f_dxt2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt2_dxs1 = 0;
-  out[26] = d3f_dxt2_dxs1;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt2_dxs12 = 0;
-  out[27] = d4f_dxt2_dxs12;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt2_dxs0 = 0;
-  out[28] = d3f_dxt2_dxs0;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt2_dxs0_dxs1 = 0;
-  out[29] = d4f_dxt2_dxs0_dxs1;
-  const double d4f_dxt2_dxs02 = 0;
-  out[30] = d4f_dxt2_dxs02;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxt3 = 0;
-  out[31] = d3f_dxt3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxt3_dxs1 = 0;
-  out[32] = d4f_dxt3_dxs1;
-  const double d4f_dxt3_dxs0 = 0;
-  out[33] = d4f_dxt3_dxs0;
-  const double d4f_dxt4 = 0;
-  out[34] = d4f_dxt4;
-#endif
-}
-
 /* ---- top-level dispatch ---- */
 
 #define _GGA_XC_TH3_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _GGA_XC_TH3_HELPER_BODIES
+#include "gga_xc_th3.c"
+#undef _GGA_XC_TH3_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _GGA_XC_TH3_HELPER_BODIES
+#include "gga_xc_th3.c"
+#undef _GGA_XC_TH3_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _GGA_XC_TH3_HELPER_BODIES
+#include "gga_xc_th3.c"
+#undef _GGA_XC_TH3_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _GGA_XC_TH3_HELPER_BODIES
+#include "gga_xc_th3.c"
+#undef _GGA_XC_TH3_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _GGA_XC_TH3_HELPER_BODIES
+#include "gga_xc_th3.c"
+#undef _GGA_XC_TH3_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -557,8 +52,6 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -566,8 +59,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -576,7 +68,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -585,7 +77,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -594,7 +86,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -603,7 +95,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -612,7 +104,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -621,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -630,7 +122,7 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -639,6 +131,373 @@ GPU_DEVICE_FUNCTION static inline void YY_z0(const xc_func_type *p, double xt, d
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_GGA_XC_TH3_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(opz_pow_n_4_3_k, _KMAX)(const xc_func_type *p, double z, double *out) {
+
+  const double _t1 = z + 0.1e1;
+  const double _t2 = _t1 <= p->zeta_threshold;
+
+  const double f = my_piecewise3(_t2, ((p->zeta_threshold) * POW_1_3(p->zeta_threshold)), (_t1 * POW_1_3(_t1)));
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dz = my_piecewise3(_t2, 0, (0.4e1 / 0.3e1)*POW_1_3(_t1));
+  out[1] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dz2 = my_piecewise3(_t2, 0, (0.4e1 / 0.9e1)/(POW_1_3(_t1) * POW_1_3(_t1)));
+  out[2] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dz3 = my_piecewise3(_t2, 0, -(0.8e1 / 0.27e2)/(_t1 * POW_1_3(_t1) * POW_1_3(_t1)));
+  out[3] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dz4 = my_piecewise3(_t2, 0, (0.40e2 / 0.81e2)/(_t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1)));
+  out[4] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(XX_k, _KMAX)(const xc_func_type *p, double z, double xs, double *out) {
+
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(opz_pow_n_4_3_k, _KMAX)(p, z, _hc0);
+  const double _t1 = (0.1e1 / 0.4e1)*(POW_1_3(0.2e1) * POW_1_3(0.2e1));
+  const double _t2 = _hc0[0]*_t1;
+#if _KMAX >= 1
+  const double _t3 = _hc0[1]*_t1;
+#endif
+#if _KMAX >= 2
+  const double _t4 = _hc0[2]*_t1;
+#endif
+#if _KMAX >= 3
+  const double _t5 = _hc0[3]*_t1;
+#endif
+
+  const double f = _t2*xs;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dxs = _t2;
+  out[1] = df_dxs;
+  const double df_dz = _t3*xs;
+  out[2] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dxs2 = 0;
+  out[3] = d2f_dxs2;
+  const double d2f_dz_dxs = _t3;
+  out[4] = d2f_dz_dxs;
+  const double d2f_dz2 = _t4*xs;
+  out[5] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dxs3 = 0;
+  out[6] = d3f_dxs3;
+  const double d3f_dz_dxs2 = 0;
+  out[7] = d3f_dz_dxs2;
+  const double d3f_dz2_dxs = _t4;
+  out[8] = d3f_dz2_dxs;
+  const double d3f_dz3 = _t5*xs;
+  out[9] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dxs4 = 0;
+  out[10] = d4f_dxs4;
+  const double d4f_dz_dxs3 = 0;
+  out[11] = d4f_dz_dxs3;
+  const double d4f_dz2_dxs2 = 0;
+  out[12] = d4f_dz2_dxs2;
+  const double d4f_dz3_dxs = _t5;
+  out[13] = d4f_dz3_dxs;
+  const double d4f_dz4 = _hc0[4]*_t1*xs;
+  out[14] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(YY_k, _KMAX)(const xc_func_type *p, double z, double xt, double xs0, double xs1, double *out) {
+
+  double _hc0[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, z, xs0, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, -z, xs1, _hc1);
+#if _KMAX >= 1
+  const double _t1 = 0.4e1*_hc1[0];
+  const double _t2 = 0.4e1*_hc0[0];
+#endif
+#if _KMAX >= 2
+  const double _t3 = 0.4e1*_hc1[1];
+  const double _t4 = 0.4e1*_hc0[1];
+#endif
+#if _KMAX >= 3
+  const double _t5 = 0.8e1*_hc1[4];
+  const double _t6 = 0.8e1*_hc0[4];
+  const double _t7 = 0.12e2*_hc0[2];
+  const double _t8 = 0.12e2*_hc1[2];
+#endif
+
+  const double f = 0.2e1*((_hc0[0]) * (_hc0[0])) + 0.2e1*((_hc1[0]) * (_hc1[0])) - (xt * xt);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dxs1 = _hc1[1]*_t1;
+  out[1] = df_dxs1;
+  const double df_dxs0 = _hc0[1]*_t2;
+  out[2] = df_dxs0;
+  const double df_dxt = -0.2e1*xt;
+  out[3] = df_dxt;
+  const double df_dz = _hc0[2]*_t2 - _hc1[2]*_t1;
+  out[4] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dxs12 = 0.4e1*((_hc1[1]) * (_hc1[1]));
+  out[5] = d2f_dxs12;
+  const double d2f_dxs0_dxs1 = 0;
+  out[6] = d2f_dxs0_dxs1;
+  const double d2f_dxs02 = 0.4e1*((_hc0[1]) * (_hc0[1]));
+  out[7] = d2f_dxs02;
+  const double d2f_dxt_dxs1 = 0;
+  out[8] = d2f_dxt_dxs1;
+  const double d2f_dxt_dxs0 = 0;
+  out[9] = d2f_dxt_dxs0;
+  const double d2f_dxt2 = -0.2e1;
+  out[10] = d2f_dxt2;
+  const double d2f_dz_dxs1 = -_hc1[2]*_t3 - _hc1[4]*_t1;
+  out[11] = d2f_dz_dxs1;
+  const double d2f_dz_dxs0 = _hc0[2]*_t4 + _hc0[4]*_t2;
+  out[12] = d2f_dz_dxs0;
+  const double d2f_dz_dxt = 0;
+  out[13] = d2f_dz_dxt;
+  const double d2f_dz2 = 0.4e1*((_hc0[2]) * (_hc0[2])) + _hc0[5]*_t2 + 0.4e1*((_hc1[2]) * (_hc1[2])) + _hc1[5]*_t1;
+  out[14] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dxs13 = 0;
+  out[15] = d3f_dxs13;
+  const double d3f_dxs0_dxs12 = 0;
+  out[16] = d3f_dxs0_dxs12;
+  const double d3f_dxs02_dxs1 = 0;
+  out[17] = d3f_dxs02_dxs1;
+  const double d3f_dxs03 = 0;
+  out[18] = d3f_dxs03;
+  const double d3f_dxt_dxs12 = 0;
+  out[19] = d3f_dxt_dxs12;
+  const double d3f_dxt_dxs0_dxs1 = 0;
+  out[20] = d3f_dxt_dxs0_dxs1;
+  const double d3f_dxt_dxs02 = 0;
+  out[21] = d3f_dxt_dxs02;
+  const double d3f_dxt2_dxs1 = 0;
+  out[22] = d3f_dxt2_dxs1;
+  const double d3f_dxt2_dxs0 = 0;
+  out[23] = d3f_dxt2_dxs0;
+  const double d3f_dxt3 = 0;
+  out[24] = d3f_dxt3;
+  const double d3f_dz_dxs12 = -_hc1[1]*_t5;
+  out[25] = d3f_dz_dxs12;
+  const double d3f_dz_dxs0_dxs1 = 0;
+  out[26] = d3f_dz_dxs0_dxs1;
+  const double d3f_dz_dxs02 = _hc0[1]*_t6;
+  out[27] = d3f_dz_dxs02;
+  const double d3f_dz_dxt_dxs1 = 0;
+  out[28] = d3f_dz_dxt_dxs1;
+  const double d3f_dz_dxt_dxs0 = 0;
+  out[29] = d3f_dz_dxt_dxs0;
+  const double d3f_dz_dxt2 = 0;
+  out[30] = d3f_dz_dxt2;
+  const double d3f_dz2_dxs1 = _hc1[2]*_t5 + _hc1[5]*_t3 + _hc1[8]*_t1;
+  out[31] = d3f_dz2_dxs1;
+  const double d3f_dz2_dxs0 = _hc0[2]*_t6 + _hc0[5]*_t4 + _hc0[8]*_t2;
+  out[32] = d3f_dz2_dxs0;
+  const double d3f_dz2_dxt = 0;
+  out[33] = d3f_dz2_dxt;
+  const double d3f_dz3 = _hc0[5]*_t7 + _hc0[9]*_t2 - _hc1[5]*_t8 - _hc1[9]*_t1;
+  out[34] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dxs14 = 0;
+  out[35] = d4f_dxs14;
+  const double d4f_dxs0_dxs13 = 0;
+  out[36] = d4f_dxs0_dxs13;
+  const double d4f_dxs02_dxs12 = 0;
+  out[37] = d4f_dxs02_dxs12;
+  const double d4f_dxs03_dxs1 = 0;
+  out[38] = d4f_dxs03_dxs1;
+  const double d4f_dxs04 = 0;
+  out[39] = d4f_dxs04;
+  const double d4f_dxt_dxs13 = 0;
+  out[40] = d4f_dxt_dxs13;
+  const double d4f_dxt_dxs0_dxs12 = 0;
+  out[41] = d4f_dxt_dxs0_dxs12;
+  const double d4f_dxt_dxs02_dxs1 = 0;
+  out[42] = d4f_dxt_dxs02_dxs1;
+  const double d4f_dxt_dxs03 = 0;
+  out[43] = d4f_dxt_dxs03;
+  const double d4f_dxt2_dxs12 = 0;
+  out[44] = d4f_dxt2_dxs12;
+  const double d4f_dxt2_dxs0_dxs1 = 0;
+  out[45] = d4f_dxt2_dxs0_dxs1;
+  const double d4f_dxt2_dxs02 = 0;
+  out[46] = d4f_dxt2_dxs02;
+  const double d4f_dxt3_dxs1 = 0;
+  out[47] = d4f_dxt3_dxs1;
+  const double d4f_dxt3_dxs0 = 0;
+  out[48] = d4f_dxt3_dxs0;
+  const double d4f_dxt4 = 0;
+  out[49] = d4f_dxt4;
+  const double d4f_dz_dxs13 = 0;
+  out[50] = d4f_dz_dxs13;
+  const double d4f_dz_dxs0_dxs12 = 0;
+  out[51] = d4f_dz_dxs0_dxs12;
+  const double d4f_dz_dxs02_dxs1 = 0;
+  out[52] = d4f_dz_dxs02_dxs1;
+  const double d4f_dz_dxs03 = 0;
+  out[53] = d4f_dz_dxs03;
+  const double d4f_dz_dxt_dxs12 = 0;
+  out[54] = d4f_dz_dxt_dxs12;
+  const double d4f_dz_dxt_dxs0_dxs1 = 0;
+  out[55] = d4f_dz_dxt_dxs0_dxs1;
+  const double d4f_dz_dxt_dxs02 = 0;
+  out[56] = d4f_dz_dxt_dxs02;
+  const double d4f_dz_dxt2_dxs1 = 0;
+  out[57] = d4f_dz_dxt2_dxs1;
+  const double d4f_dz_dxt2_dxs0 = 0;
+  out[58] = d4f_dz_dxt2_dxs0;
+  const double d4f_dz_dxt3 = 0;
+  out[59] = d4f_dz_dxt3;
+  const double d4f_dz2_dxs12 = 0.8e1*_hc1[1]*_hc1[8] + 0.8e1*((_hc1[4]) * (_hc1[4]));
+  out[60] = d4f_dz2_dxs12;
+  const double d4f_dz2_dxs0_dxs1 = 0;
+  out[61] = d4f_dz2_dxs0_dxs1;
+  const double d4f_dz2_dxs02 = 0.8e1*_hc0[1]*_hc0[8] + 0.8e1*((_hc0[4]) * (_hc0[4]));
+  out[62] = d4f_dz2_dxs02;
+  const double d4f_dz2_dxt_dxs1 = 0;
+  out[63] = d4f_dz2_dxt_dxs1;
+  const double d4f_dz2_dxt_dxs0 = 0;
+  out[64] = d4f_dz2_dxt_dxs0;
+  const double d4f_dz2_dxt2 = 0;
+  out[65] = d4f_dz2_dxt2;
+  const double d4f_dz3_dxs1 = -_hc1[13]*_t1 - 0.12e2*_hc1[4]*_hc1[5] - _hc1[8]*_t8 - _hc1[9]*_t3;
+  out[66] = d4f_dz3_dxs1;
+  const double d4f_dz3_dxs0 = _hc0[13]*_t2 + 0.12e2*_hc0[4]*_hc0[5] + _hc0[8]*_t7 + _hc0[9]*_t4;
+  out[67] = d4f_dz3_dxs0;
+  const double d4f_dz3_dxt = 0;
+  out[68] = d4f_dz3_dxt;
+  const double d4f_dz4 = _hc0[14]*_t2 + 0.16e2*_hc0[2]*_hc0[9] + 0.12e2*((_hc0[5]) * (_hc0[5])) + _hc1[14]*_t1 + 0.16e2*_hc1[2]*_hc1[9] + 0.12e2*((_hc1[5]) * (_hc1[5]));
+  out[69] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(XX_z0_k, _KMAX)(const xc_func_type *p, double xs, double *out) {
+
+  const double _t1 = (0.1e1 / 0.4e1)*(POW_1_3(0.2e1) * POW_1_3(0.2e1));
+
+  const double f = _t1*xs;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dxs = _t1;
+  out[1] = df_dxs;
+#endif
+#if _KMAX >= 2
+  const double d2f_dxs2 = 0;
+  out[2] = d2f_dxs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dxs3 = 0;
+  out[3] = d3f_dxs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dxs4 = 0;
+  out[4] = d4f_dxs4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(YY_z0_k, _KMAX)(const xc_func_type *p, double xt, double xs0, double xs1, double *out) {
+
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(XX_z0_k, _KMAX)(p, xs0, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(XX_z0_k, _KMAX)(p, xs1, _hc1);
+
+  const double f = 0.2e1*((_hc0[0]) * (_hc0[0])) + 0.2e1*((_hc1[0]) * (_hc1[0])) - (xt * xt);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dxs1 = 0.4e1*_hc1[0]*_hc1[1];
+  out[1] = df_dxs1;
+  const double df_dxs0 = 0.4e1*_hc0[0]*_hc0[1];
+  out[2] = df_dxs0;
+  const double df_dxt = -0.2e1*xt;
+  out[3] = df_dxt;
+#endif
+#if _KMAX >= 2
+  const double d2f_dxs12 = 0.4e1*((_hc1[1]) * (_hc1[1]));
+  out[4] = d2f_dxs12;
+  const double d2f_dxs0_dxs1 = 0;
+  out[5] = d2f_dxs0_dxs1;
+  const double d2f_dxs02 = 0.4e1*((_hc0[1]) * (_hc0[1]));
+  out[6] = d2f_dxs02;
+  const double d2f_dxt_dxs1 = 0;
+  out[7] = d2f_dxt_dxs1;
+  const double d2f_dxt_dxs0 = 0;
+  out[8] = d2f_dxt_dxs0;
+  const double d2f_dxt2 = -0.2e1;
+  out[9] = d2f_dxt2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dxs13 = 0;
+  out[10] = d3f_dxs13;
+  const double d3f_dxs0_dxs12 = 0;
+  out[11] = d3f_dxs0_dxs12;
+  const double d3f_dxs02_dxs1 = 0;
+  out[12] = d3f_dxs02_dxs1;
+  const double d3f_dxs03 = 0;
+  out[13] = d3f_dxs03;
+  const double d3f_dxt_dxs12 = 0;
+  out[14] = d3f_dxt_dxs12;
+  const double d3f_dxt_dxs0_dxs1 = 0;
+  out[15] = d3f_dxt_dxs0_dxs1;
+  const double d3f_dxt_dxs02 = 0;
+  out[16] = d3f_dxt_dxs02;
+  const double d3f_dxt2_dxs1 = 0;
+  out[17] = d3f_dxt2_dxs1;
+  const double d3f_dxt2_dxs0 = 0;
+  out[18] = d3f_dxt2_dxs0;
+  const double d3f_dxt3 = 0;
+  out[19] = d3f_dxt3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dxs14 = 0;
+  out[20] = d4f_dxs14;
+  const double d4f_dxs0_dxs13 = 0;
+  out[21] = d4f_dxs0_dxs13;
+  const double d4f_dxs02_dxs12 = 0;
+  out[22] = d4f_dxs02_dxs12;
+  const double d4f_dxs03_dxs1 = 0;
+  out[23] = d4f_dxs03_dxs1;
+  const double d4f_dxs04 = 0;
+  out[24] = d4f_dxs04;
+  const double d4f_dxt_dxs13 = 0;
+  out[25] = d4f_dxt_dxs13;
+  const double d4f_dxt_dxs0_dxs12 = 0;
+  out[26] = d4f_dxt_dxs0_dxs12;
+  const double d4f_dxt_dxs02_dxs1 = 0;
+  out[27] = d4f_dxt_dxs02_dxs1;
+  const double d4f_dxt_dxs03 = 0;
+  out[28] = d4f_dxt_dxs03;
+  const double d4f_dxt2_dxs12 = 0;
+  out[29] = d4f_dxt2_dxs12;
+  const double d4f_dxt2_dxs0_dxs1 = 0;
+  out[30] = d4f_dxt2_dxs0_dxs1;
+  const double d4f_dxt2_dxs02 = 0;
+  out[31] = d4f_dxt2_dxs02;
+  const double d4f_dxt3_dxs1 = 0;
+  out[32] = d4f_dxt3_dxs1;
+  const double d4f_dxt3_dxs0 = 0;
+  out[33] = d4f_dxt3_dxs0;
+  const double d4f_dxt4 = 0;
+  out[34] = d4f_dxt4;
+#endif
+}
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
@@ -678,10 +537,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t31 = _t1*_t13;
   const double _t33 = _t31*params->omega[11];
   const double _t36 = pow(0.2e1, 0.7e1 / 0.12e2)*params->omega[4];
-  double _hc0[5];
-  XX_z0(p, _t6, _hc0);
-  double _hc1[35];
-  YY_z0(p, _t5, _t6, _t6, _hc1);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(XX_z0_k, _KMAX)(p, _t6, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
+  XC_CAT(YY_z0_k, _KMAX)(p, _t5, _t6, _t6, _hc1);
   const double _t8 = _hc1[0]*params->omega[13];
   const double _t23 = ((_hc0[0]) * (_hc0[0]));
   const double _t24 = _t23*params->omega[10];
@@ -735,14 +594,14 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t95 = _t43*_t74;
   const double _t97 = (0.1e1 / 0.2e1)*_t4;
   const double _t98 = _t85*_t97;
-  double _hc2[35];
-  YY_z0(p, _t5, 0, 0, _hc2);
-  double _hc3[35];
-  YY_z0(p, 0, 0, _t6, _hc3);
-  double _hc4[35];
-  YY_z0(p, 0, _t6, 0, _hc4);
-  double _hc5[5];
-  XX_z0(p, 0, _hc5);
+  double _hc2[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
+  XC_CAT(YY_z0_k, _KMAX)(p, _t5, 0, 0, _hc2);
+  double _hc3[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
+  XC_CAT(YY_z0_k, _KMAX)(p, 0, 0, _t6, _hc3);
+  double _hc4[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
+  XC_CAT(YY_z0_k, _KMAX)(p, 0, _t6, 0, _hc4);
+  double _hc5[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(XX_z0_k, _KMAX)(p, 0, _hc5);
   const double _t48 = _hc0[0]*params->omega[7];
   const double _t50 = _hc1[0]*params->omega[11];
   const double _t51 = _hc0[0]*_t36;
@@ -754,15 +613,15 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t71 = _t34*params->omega[9];
   const double _t72 = _t52*_t71;
   const double _t73 = _t52*_t67;
-  const double _t76 = _hc2[15]*_t2;
+  const double _t76 = _hc2[3]*_t2;
   const double _t79 = _hc3[1]*_t1;
-  const double _t81 = _hc4[5]*_t1;
+  const double _t81 = _hc4[2]*_t1;
   const double _t82 = -_t76*_t78 - _t79*_t80 - _t80*_t81;
   const double _t86 = _hc5[1]*_t85;
   const double _t87 = (0.1e1 / 0.4e1)*_t86;
   const double _t93 = _t39*_t69;
   const double _t94 = _t25*_t86;
-  const double _t96 = _hc2[15]*_t85;
+  const double _t96 = _hc2[3]*_t85;
   const double _t99 = _t79*_t98 + _t81*_t98 + _t96*_t97;
   const double _t100 = _t99*params->omega[13];
   const double dF_dna = _t11*_t40 + _t15*_t42 + (0.2e1 / 0.3e1)*_t19*_t43 + (0.7e1 / 0.12e2)*_t22*_t44 + _t24*na + _t30*_t47 + _t32*_t49 + _t33*_t82 + _t35*_t42 + _t37*_t47 + _t38*_t49 + _t47*_t48 + _t49*_t50 + (0.17e2 / 0.24e2)*_t51*pow(na, 0.5e1 / 0.12e2) - _t53*_t56 - _t53*_t59 - _t53*_t62 - _t53*_t65 - 0.4e1 / 0.3e1*_t54*_t72 - _t66*_t67*_t70 - _t73*_t75 + _t8*na + _t82*_t83 + _t82*_t84 + 1.0225305054051679*pow(na, 0.083333333333333259)*params->omega[18];
@@ -812,8 +671,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t169 = _t1*_t166;
   const double _t173 = (0.1e1 / 0.4e1)*_t4;
   const double _t174 = _t166*_t173;
-  double _hc6[35];
-  YY_z0(p, 0, 0, 0, _hc6);
+  double _hc6[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
+  XC_CAT(YY_z0_k, _KMAX)(p, 0, 0, 0, _hc6);
   const double _t103 = _t26*_t48;
   const double _t108 = ((_hc5[1]) * (_hc5[1]));
   const double _t109 = _t108*params->omega[8];
@@ -826,9 +685,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t126 = _t123*_t125;
   const double _t128 = _t52*_t64;
   const double _t129 = _hc0[0]*_t69;
-  const double _t138 = _hc6[25]*_t137;
-  const double _t141 = _hc3[2]*_t18;
-  const double _t143 = _hc4[9]*_t18;
+  const double _t138 = _hc6[9]*_t137;
+  const double _t141 = _hc3[4]*_t18;
+  const double _t143 = _hc4[6]*_t18;
   const double _t145 = _t116*_t138 + _t140*_t76 + _t141*_t142 + _t142*_t143 + _t144*_t79 + _t144*_t81;
   const double _t146 = _t145*params->omega[13];
   const double _t147 = _t109/_t9;
@@ -839,15 +698,15 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t153 = _t54*_t71;
   const double _t154 = _hc0[0]*_t86;
   const double _t155 = _t99*params->omega[12];
-  const double _t160 = _hc3[2]*_t159;
-  const double _t161 = _hc4[9]*_t159;
-  const double _t164 = -_hc6[25]*_t158 - _t160 - _t161 - _t162*_t96 - _t163*_t79 - _t163*_t81;
+  const double _t160 = _hc3[4]*_t159;
+  const double _t161 = _hc4[6]*_t159;
+  const double _t164 = -_hc6[9]*_t158 - _t160 - _t161 - _t162*_t96 - _t163*_t79 - _t163*_t81;
   const double _t167 = _hc5[1]*_t166;
   const double _t168 = (0.1e1 / 0.8e1)*_t167;
   const double _t170 = (0.1e1 / 0.4e1)*_hc0[0];
   const double _t171 = _t41*_t71;
-  const double _t172 = _hc2[15]*_t166;
-  const double _t175 = (0.1e1 / 0.4e1)*_hc3[2]*_t117*_t165*_t18 + (0.1e1 / 0.4e1)*_hc4[9]*_t117*_t165*_t18 + (0.1e1 / 0.4e1)*_hc6[25]*_t117*_t165 - _t172*_t173 - _t174*_t79 - _t174*_t81;
+  const double _t172 = _hc2[3]*_t166;
+  const double _t175 = (0.1e1 / 0.4e1)*_hc3[4]*_t117*_t165*_t18 + (0.1e1 / 0.4e1)*_hc4[6]*_t117*_t165*_t18 + (0.1e1 / 0.4e1)*_hc6[9]*_t117*_t165 - _t172*_t173 - _t174*_t79 - _t174*_t81;
   const double d2F_dna2 = _t10*_t146 + _t101*_t11 + _t102*_t15 + _t102*_t35 + _t103*_t105 + _t106*_t30 + _t106*_t37 + _t107*_t32 + _t107*_t38 + _t107*_t50 + (0.32e2 / 0.9e1)*_t110*gaa - 0.8e1 / 0.9e1*_t111*_t112 - 0.16e2 / 0.9e1*_t111*_t72 - _t115*_t53 + _t116*_t120 + _t116*_t126 - 0.4e1 / 0.9e1*_t121*_t122 - 0.1e1 / 0.3e1*_t127*_t128 - 0.20e2 / 0.9e1*_t129*_t6 - _t130*_t73 + _t132*_t82 + _t134*_t82 + (0.5e1 / 0.3e1)*_t136*_t82 + _t145*_t33 + _t145*_t84 + (0.2e1 / 0.9e1)*_t19*_t57 + (0.7e1 / 0.72e2)*_t22*_t60 + _t24 + (0.85e2 / 0.288e3)*_t51/pow(na, 0.7e1 / 0.12e2) + _t8 + 0.085210875450430587*pow(na, -0.91666666666666674)*params->omega[18];
   const double d2F_dna_dgaa = _t100*na - _t114*_t149 - 0.4e1 / 0.3e1*_t147 - _t148*_t150 + _t151*_t56 + (0.1e1 / 0.3e1)*_t152*_t92 + _t153*_t87 + (0.1e1 / 0.6e1)*_t154*_t75 + _t155*_t47 + _t156*_t99 + _t164*_t33 + _t164*_t83 + _t164*_t84 + (0.1e1 / 0.12e2)*_t59*_t86 + (0.1e1 / 0.24e2)*_t62*_t86 + (0.1e1 / 0.48e2)*_t65*_t86;
   const double d2F_dgaa2 = (0.1e1 / 0.2e1)*_t1*_t12*_t175*params->omega[11] + (0.1e1 / 0.4e1)*_t108*_t165*_t18*_t57*params->omega[10] + (0.1e1 / 0.4e1)*_t108*_t165*_t21*_t60*params->omega[9] + (0.1e1 / 0.2e1)*_t108*_t165*_t7*params->omega[8] - _t167*_t170*_t95 - 0.1e1 / 0.4e1*_t167*_t171 - _t168*_t88 - _t168*_t89 - _t168*_t90 - _t168*_t91 - _t169*_t170*_t93 + (0.1e1 / 0.2e1)*_t175*_t26*_t27*params->omega[12] + (0.1e1 / 0.2e1)*_t175*_t9*params->omega[13];
@@ -881,113 +740,114 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t211 = _t1*_t163;
   const double _t216 = (0.1e1 / 0.6e1)*_t165;
   const double _t222 = _t1*_t174;
-  const double _t224 = (0.1e1 / 0.4e1)*_t117;
-  const double _t227 = (0.1e1 / (gaa * gaa));
-  const double _t228 = pow(gaa, -0.5e1 / 0.2e1);
-  const double _t235 = (0.3e1 / 0.8e1)*_t227;
-  const double _t237 = (0.3e1 / 0.8e1)*_t4;
-  const double _t238 = _t228*_t237;
-  const double _t239 = _t224*_t227;
-  const double _t240 = _t1*_t98;
+  const double _t223 = (0.1e1 / 0.4e1)*_t117;
+  const double _t224 = _t165*_t18*_t223;
+  const double _t228 = (0.1e1 / (gaa * gaa));
+  const double _t229 = pow(gaa, -0.5e1 / 0.2e1);
+  const double _t236 = (0.3e1 / 0.8e1)*_t228;
+  const double _t238 = (0.3e1 / 0.8e1)*_t4;
+  const double _t239 = _t229*_t238;
+  const double _t240 = _t223*_t228;
+  const double _t241 = _t1*_t98;
   const double _t182 = _t109/(na * na * na * na);
   const double _t185 = _t119*_t184;
   const double _t187 = _t125*_t186;
-  const double _t190 = _hc6[25]*_t189;
-  const double _t197 = _hc3[2]*_t196 + _hc3[3]*_t195;
-  const double _t199 = _hc4[12]*_t195 + _hc4[9]*_t196;
+  const double _t190 = _hc6[9]*_t189;
+  const double _t197 = _hc3[10]*_t195 + _hc3[4]*_t196;
+  const double _t199 = _hc4[13]*_t195 + _hc4[6]*_t196;
   const double _t200 = -_t141*_t193 - _t143*_t193 - 0.112e3 / 0.9e1*_t190*gaa - _t192*_t76 - _t194*_t79 - _t194*_t81 - _t197*_t198 - _t198*_t199;
   const double _t201 = _t55*_t86;
   const double _t203 = _t61*_t86;
   const double _t204 = _t64*_t86;
   const double _t205 = _t135*_t99;
   const double _t206 = (0.5e1 / 0.3e1)*_t164;
-  const double _t210 = _hc4[12]*_t159;
-  const double _t212 = -_hc4[9]*_t211 - _t210;
-  const double _t213 = _hc3[3]*_t159;
-  const double _t214 = -_hc3[2]*_t211 - _t213;
+  const double _t210 = _hc3[10]*_t159;
+  const double _t212 = -_hc3[4]*_t211 - _t210;
+  const double _t213 = _hc4[13]*_t159;
+  const double _t214 = -_hc4[6]*_t211 - _t213;
   const double _t215 = (0.10e2 / 0.3e1)*_t138 + _t141*_t207 + _t143*_t207 - _t198*_t212 - _t198*_t214 + _t208*_t96 + _t209*_t79 + _t209*_t81;
   const double _t217 = _hc0[0]*_t167;
   const double _t218 = _t114*_t119;
   const double _t219 = _t108*_t150;
   const double _t220 = _t175*params->omega[13];
   const double _t221 = _t175*params->omega[12];
-  const double _t223 = -_hc3[2]*_t222 + (0.1e1 / 0.4e1)*_hc3[3]*_t117*_t165*_t18;
-  const double _t225 = _hc4[12]*_t165*_t18*_t224 - _hc4[9]*_t222;
-  const double _t226 = (0.1e1 / 0.3e1)*_hc2[15]*_t166*_t77 + (0.1e1 / 0.3e1)*_hc3[1]*_t1*_t166*_t77 + (0.1e1 / 0.3e1)*_hc4[5]*_t1*_t166*_t77 - 0.1e1 / 0.3e1*_hc6[25]*_t157*_t165 - _t160*_t165 - _t161*_t165 - _t198*_t223 - _t198*_t225;
-  const double _t229 = _hc5[1]*_t228;
-  const double _t230 = (0.3e1 / 0.16e2)*_t229;
-  const double _t231 = (0.3e1 / 0.8e1)*_t229;
-  const double _t232 = _hc0[0]*_t1;
-  const double _t233 = _hc0[0]*_t95;
-  const double _t234 = _t119*_t18;
-  const double _t236 = _hc2[15]*_t228;
-  const double _t241 = -0.3e1 / 0.8e1*_hc6[25]*_t117*_t227 - _t141*_t239 - _t143*_t239 + _t223*_t240 + _t225*_t240 + _t236*_t237 + _t238*_t79 + _t238*_t81;
+  const double _t225 = _hc3[10]*_t224 - _hc3[4]*_t222;
+  const double _t226 = _hc4[13]*_t224 - _hc4[6]*_t222;
+  const double _t227 = (0.1e1 / 0.3e1)*_hc2[3]*_t166*_t77 + (0.1e1 / 0.3e1)*_hc3[1]*_t1*_t166*_t77 + (0.1e1 / 0.3e1)*_hc4[2]*_t1*_t166*_t77 - 0.1e1 / 0.3e1*_hc6[9]*_t157*_t165 - _t160*_t165 - _t161*_t165 - _t198*_t225 - _t198*_t226;
+  const double _t230 = _hc5[1]*_t229;
+  const double _t231 = (0.3e1 / 0.16e2)*_t230;
+  const double _t232 = (0.3e1 / 0.8e1)*_t230;
+  const double _t233 = _hc0[0]*_t1;
+  const double _t234 = _hc0[0]*_t95;
+  const double _t235 = _t119*_t18;
+  const double _t237 = _hc2[3]*_t229;
+  const double _t242 = -0.3e1 / 0.8e1*_hc6[9]*_t117*_t228 - _t141*_t240 - _t143*_t240 + _t225*_t241 + _t226*_t241 + _t237*_t238 + _t239*_t79 + _t239*_t81;
   const double d3F_dna3 = (0.8e1 / 0.27e2)*_hc0[0]*_hc5[1]*_t1*_t2*_t77*params->omega[10] + (0.20e2 / 0.27e2)*_hc0[0]*_hc5[1]*_t117*_t18*_t2*params->omega[8] + (0.17e2 / 0.27e2)*_hc0[0]*_hc5[1]*_t14*_t183*_t2*params->omega[9] + (0.10e2 / 0.27e2)*_hc5[1]*_t117*_t18*_t2*params->omega[6] + (0.17e2 / 0.54e2)*_hc5[1]*_t123*_t2*_t21*params->omega[5] + (0.17e2 / 0.54e2)*_hc5[1]*_t14*_t183*_t2*params->omega[7] + (0.53e2 / 0.216e3)*_hc5[1]*_t188*_t2*_t63*params->omega[4] + (0.1e1 / 0.2e1)*_t1*_t12*_t200*params->omega[11] + (0.5e1 / 0.2e1)*_t1*_t145*_t39*params->omega[11] + (0.5e1 / 0.3e1)*_t1*_t68*_t82*params->omega[11] - _t103*_t179 + (0.55e2 / 0.24e2)*_t104*_t26*_t82*params->omega[12] - _t11*_t176 - 0.4e1 / 0.27e2*_t113*_t19 - _t116*_t185 - 0.35e2 / 0.432e3*_t121*_t22 + (0.11e2 / 0.4e1)*_t145*_t26*_t45*params->omega[12] + 0.3e1*_t145*na*params->omega[13] - _t15*_t177 - _t177*_t35 - _t180*_t30 - _t180*_t37 - _t181*_t32 - _t181*_t38 - _t181*_t50 - 0.64e2 / 0.9e1*_t182*gaa - 0.8e1 / 0.3e1*_t187*gaa + (0.1e1 / 0.2e1)*_t200*_t26*_t27*params->omega[12] + (0.1e1 / 0.2e1)*_t200*_t9*params->omega[13] - 0.595e3 / 0.3456e4*_t51/pow(na, 0.19e2 / 0.12e2) + 0.3e1*_t82*params->omega[13] - 0.078109969162894713*pow(na, -1.9166666666666667)*params->omega[18];
   const double d3F_dna2_dgaa = _t100 + _t101*_t205 + _t106*_t155 + (0.20e2 / 0.9e1)*_t110 - _t111*_t151*_t71 - 0.1e1 / 0.18e2*_t115*_t86 + _t118*_t149 - 0.5e1 / 0.144e3*_t121*_t203 + (0.8e1 / 0.9e1)*_t126 - 0.11e2 / 0.576e3*_t127*_t204 - 0.1e1 / 0.9e1*_t129*_t4*_t92 - 0.1e1 / 0.9e1*_t130*_t154 + _t132*_t164 + _t134*_t164 + _t136*_t206 - _t201*_t202 + _t215*_t33 + _t215*_t83 + _t215*_t84;
-  const double d3F_dna_dgaa2 = _t147*_t216 - 0.1e1 / 0.6e1*_t152*_t169 - _t153*_t168 + _t156*_t175 + (0.1e1 / 0.8e1)*_t165*_t219 - 0.1e1 / 0.16e2*_t167*_t56 - 0.1e1 / 0.24e2*_t167*_t59 - 0.1e1 / 0.48e2*_t167*_t62 - 0.1e1 / 0.96e2*_t167*_t65 + _t216*_t218 - 0.1e1 / 0.12e2*_t217*_t75 + _t220*na + _t221*_t47 + _t226*_t33 + _t226*_t83 + _t226*_t84;
-  const double d3F_dgaa3 = -0.3e1 / 0.4e1*_t109*_t227*_t7 - _t125*_t235*_t60 + _t171*_t231 + _t230*_t88 + _t230*_t89 + _t230*_t90 + _t230*_t91 + _t231*_t232*_t39*params->omega[10] + _t231*_t233 - _t234*_t235*_t57 + _t241*_t33 + _t241*_t83 + _t241*_t84;
+  const double d3F_dna_dgaa2 = _t147*_t216 - 0.1e1 / 0.6e1*_t152*_t169 - _t153*_t168 + _t156*_t175 + (0.1e1 / 0.8e1)*_t165*_t219 - 0.1e1 / 0.16e2*_t167*_t56 - 0.1e1 / 0.24e2*_t167*_t59 - 0.1e1 / 0.48e2*_t167*_t62 - 0.1e1 / 0.96e2*_t167*_t65 + _t216*_t218 - 0.1e1 / 0.12e2*_t217*_t75 + _t220*na + _t221*_t47 + _t227*_t33 + _t227*_t83 + _t227*_t84;
+  const double d3F_dgaa3 = -0.3e1 / 0.4e1*_t109*_t228*_t7 - _t125*_t236*_t60 + _t171*_t232 + _t231*_t88 + _t231*_t89 + _t231*_t90 + _t231*_t91 + _t232*_t233*_t39*params->omega[10] + _t232*_t234 - _t235*_t236*_t57 + _t242*_t33 + _t242*_t83 + _t242*_t84;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
   if(out->v3rho2sigma != NULL) out->v3rho2sigma[ip*p->dim.v3rho2sigma + 0] += d3F_dna2_dgaa;
   if(out->v3rhosigma2 != NULL) out->v3rhosigma2[ip*p->dim.v3rhosigma2 + 0] += d3F_dna_dgaa2;
   if(out->v3sigma3 != NULL) out->v3sigma3[ip*p->dim.v3sigma3 + 0] += d3F_dgaa3;
 #endif
 #if _KMAX >= 4
-  const double _t242 = (0.20e2 / 0.81e2)*_t77;
-  const double _t243 = (0.9e1 / 0.32e2)*_t183;
-  const double _t244 = (0.385e3 / 0.2592e4)/pow(na, 0.13e2 / 0.6e1);
-  const double _t245 = _t244*_t26;
-  const double _t246 = _t1*_t242;
-  const double _t247 = pow(na, -0.7e1 / 0.2e1);
-  const double _t248 = _t139*_t66;
-  const double _t250 = _t26*params->omega[12];
-  const double _t251 = _t135*_t68;
-  const double _t252 = gaa/(na * na * na * na * na * na * POW_1_3(na) * POW_1_3(na));
-  const double _t253 = (0.3640e4 / 0.81e2)/(na * na * na * na * na * POW_1_3(na));
-  const double _t254 = (0.1120e4 / 0.27e2)*_t252;
-  const double _t255 = _t2*_t253;
-  const double _t256 = (0.28e2 / 0.3e1)*_t248;
-  const double _t257 = _t18*_t193;
-  const double _t258 = _t1*_t194;
-  const double _t261 = _t77*_t92;
-  const double _t262 = 0.3e1*params->omega[13];
-  const double _t263 = (0.28e2 / 0.3e1)*_t189;
-  const double _t264 = (0.140e3 / 0.27e2)*_t191;
-  const double _t265 = _t264*_t85;
-  const double _t266 = _t18*_t207;
-  const double _t267 = _t1*_t209;
-  const double _t269 = _t169*_t4;
-  const double _t270 = (0.7e1 / 0.9e1)*_t139;
-  const double _t271 = _t166*_t270;
-  const double _t272 = _t78*_t92;
-  const double _t276 = (0.1e1 / 0.4e1)*_t227;
-  const double _t277 = (0.1e1 / 0.2e1)*_t77;
-  const double _t278 = _t228*_t277;
-  const double _t279 = 0.2e1*_t261;
-  const double _t280 = _t1*_t238;
-  const double _t281 = _t18*_t239;
-  const double _t285 = (0.1e1 / (gaa * gaa * gaa));
-  const double _t286 = pow(gaa, -0.7e1 / 0.2e1);
-  const double _t288 = (0.15e2 / 0.16e2)*_t286;
-  const double _t290 = _t288*_t4;
-  const double _t291 = (0.3e1 / 0.4e1)*_t269;
-  const double _t249 = _hc0[0]*params->omega[8];
-  const double _t259 = (0.6832e4 / 0.81e2)*_hc6[25]*_t252 + _t141*_t254 + _t143*_t254 + _t197*_t256 - _t198*(-_hc3[2]*_t258 - _hc3[3]*_t257 - _t198*(_hc3[3]*_t196 + _hc3[4]*_t195)) - _t198*(-_hc4[12]*_t257 - _hc4[9]*_t258 - _t198*(_hc4[12]*_t196 + _hc4[14]*_t195)) + _t199*_t256 + _t253*_t76 + _t255*_t79 + _t255*_t81;
-  const double _t260 = _t118*_t86;
-  const double _t268 = (0.56e2 / 0.9e1)*_t1*_t139*_t2*_t212 + (0.56e2 / 0.9e1)*_t1*_t139*_t2*_t214 - _t141*_t263 - _t143*_t263 - 0.476e3 / 0.27e2*_t190 - _t197*_t211 - _t198*(_hc3[2]*_t267 + _hc3[3]*_t266 - _t198*(-_hc3[3]*_t211 - _hc3[4]*_t159)) - _t198*(_hc4[12]*_t266 + _hc4[9]*_t267 - _t198*(-_hc4[12]*_t211 - _hc4[14]*_t159)) - _t199*_t211 - _t264*_t96 - _t265*_t79 - _t265*_t81;
-  const double _t273 = -_hc3[3]*_t222 + (0.1e1 / 0.4e1)*_hc3[4]*_t117*_t165*_t18;
-  const double _t274 = -_hc4[12]*_t222 + (0.1e1 / 0.4e1)*_hc4[14]*_t117*_t165*_t18;
-  const double _t275 = (0.10e2 / 0.9e1)*_hc3[2]*_t137*_t165*_t18 + (0.10e2 / 0.9e1)*_hc4[9]*_t137*_t165*_t18 + (0.7e1 / 0.9e1)*_hc6[25]*_t137*_t165 + (0.28e2 / 0.9e1)*_t1*_t139*_t2*_t223 + (0.28e2 / 0.9e1)*_t1*_t139*_t2*_t225 - _t172*_t270 - _t198*((0.1e1 / 0.3e1)*_hc3[2]*_t1*_t166*_t77 - _t165*_t213 - _t198*_t273) - _t198*((0.1e1 / 0.3e1)*_hc4[9]*_t1*_t166*_t77 - _t165*_t210 - _t198*_t274) - _t212*_t272 - _t214*_t272 - _t271*_t79 - _t271*_t81;
-  const double _t282 = _hc3[2]*_t280 - _hc3[3]*_t281 + _t240*_t273;
-  const double _t283 = -_hc4[12]*_t281 + _hc4[9]*_t280 + _t240*_t274;
-  const double _t284 = (0.1e1 / 0.2e1)*_hc3[2]*_t157*_t18*_t227 + (0.1e1 / 0.2e1)*_hc4[9]*_t157*_t18*_t227 + (0.1e1 / 0.2e1)*_hc6[25]*_t157*_t227 - _t198*_t282 - _t198*_t283 - _t223*_t279 - _t225*_t279 - _t236*_t277 - _t278*_t79 - _t278*_t81;
-  const double _t287 = (0.15e2 / 0.32e2)*_hc5[1]*_t286;
-  const double _t289 = _hc5[1]*_t288;
-  const double _t292 = -_hc2[15]*_t290 + (0.9e1 / 0.16e2)*_hc3[2]*_t117*_t18*_t285 + (0.9e1 / 0.16e2)*_hc4[9]*_t117*_t18*_t285 + (0.15e2 / 0.16e2)*_hc6[25]*_t117*_t285 + (0.1e1 / 0.2e1)*_t1*_t282*_t4*_t85 + (0.1e1 / 0.2e1)*_t1*_t283*_t4*_t85 - _t223*_t291 - _t225*_t291 - _t290*_t79 - _t290*_t81;
-  const double d4F_dna4 = _t103*_t244 + (0.55e2 / 0.12e2)*_t104*_t145*_t250 + (0.2144e4 / 0.81e2)*_t109*gaa/pow(na, 0.5e1) + _t11*_t242 - 0.50e2 / 0.81e2*_t112*_t247 + (0.20e2 / 0.81e2)*_t117*_t19 - 0.52e2 / 0.81e2*_t122*_t186 + (0.385e3 / 0.2592e4)*_t123*_t22 + (0.760e3 / 0.81e2)*_t125*gaa/pow(na, 0.29e2 / 0.6e1) - 0.35e2 / 0.72e2*_t128/pow(na, 0.47e2 / 0.12e2) - 0.56e2 / 0.81e2*_t129*_t248 + 0.4e1*_t131*_t200 + (0.11e2 / 0.3e1)*_t133*_t200 - 0.20e2 / 0.27e2*_t135*_t4*_t82 + (0.10e2 / 0.3e1)*_t136*_t200 + (0.496e3 / 0.81e2)*_t137*_t234*gaa + (0.10e2 / 0.3e1)*_t145*_t251 + 0.6e1*_t146 + _t15*_t243 - 0.55e2 / 0.108e3*_t178*_t26*_t82*params->omega[12] - 0.40e2 / 0.27e2*_t184*_t249*_t52 - 0.20e2 / 0.27e2*_t184*_t52*params->omega[6] + _t243*_t35 + _t245*_t30 + _t245*_t37 + _t246*_t32 + _t246*_t38 + _t246*_t50 - 0.100e3 / 0.81e2*_t247*_t72 + _t259*_t33 + _t259*_t83 + _t259*_t84 + (0.11305e5 / 0.41472e5)*_t51/pow(na, 0.31e2 / 0.12e2) + 0.14971077422888154*pow(na, -2.916666666666667)*params->omega[18];
-  const double d4F_dna3_dgaa = (0.55e2 / 0.24e2)*_t104*_t164*_t250 + (0.55e2 / 0.864e3)*_t123*_t203 + (0.4e1 / 0.27e2)*_t129*_t261 + (0.11e2 / 0.4e1)*_t133*_t215 + (0.5e1 / 0.2e1)*_t136*_t215 - _t155*_t180 + _t164*_t262 - _t176*_t205 - 0.172e3 / 0.27e2*_t182 + (0.3e1 / 0.32e2)*_t183*_t201 + (0.3e1 / 0.16e2)*_t183*_t71*_t86 - 0.44e2 / 0.27e2*_t185 - 0.127e3 / 0.54e2*_t187 + (0.253e3 / 0.6912e4)*_t188*_t204 + _t206*_t251 + _t215*_t262*na + (0.5e1 / 0.27e2)*_t249*_t260 + (0.5e1 / 0.54e2)*_t260*params->omega[6] + _t268*_t33 + _t268*_t83 + _t268*_t84;
-  const double d4F_dna2_dgaa2 = _t101*_t135*_t175 + _t106*_t221 - 0.1e1 / 0.9e1*_t110*_t165 + (0.1e1 / 0.32e2)*_t111*_t167*_t55 + (0.1e1 / 0.36e2)*_t115*_t167 - 0.1e1 / 0.18e2*_t120*_t165 + (0.5e1 / 0.288e3)*_t121*_t167*_t61 - 0.1e1 / 0.16e2*_t126*_t165 + (0.11e2 / 0.1152e4)*_t127*_t167*_t64 + (0.1e1 / 0.18e2)*_t129*_t269 + (0.1e1 / 0.18e2)*_t130*_t217 + _t132*_t226 + _t134*_t226 + (0.5e1 / 0.3e1)*_t136*_t226 + _t167*_t202*_t71 + _t220 + _t275*_t33 + _t275*_t83 + _t275*_t84;
-  const double d4F_dna_dgaa3 = (0.1e1 / 0.8e1)*_hc0[0]*_t229*_t75 + _t1*_t170*_t229*_t68*params->omega[10] + _t131*_t241 - _t147*_t276 + _t153*_t230 + _t156*_t241 - _t218*_t276 - 0.3e1 / 0.16e2*_t219*_t227 + (0.3e1 / 0.32e2)*_t229*_t56 + (0.1e1 / 0.16e2)*_t229*_t59 + (0.1e1 / 0.32e2)*_t229*_t62 + (0.1e1 / 0.64e2)*_t229*_t65 + _t241*_t47*params->omega[12] + _t284*_t33 + _t284*_t83 + _t284*_t84;
-  const double d4F_dgaa4 = (0.1e1 / 0.2e1)*_t1*_t12*_t292*params->omega[11] + (0.15e2 / 0.16e2)*_t108*_t18*_t285*_t57*params->omega[10] + (0.15e2 / 0.16e2)*_t108*_t21*_t285*_t60*params->omega[9] + (0.15e2 / 0.8e1)*_t108*_t285*_t7*params->omega[8] - _t171*_t289 - _t232*_t288*_t93 - _t233*_t289 + (0.1e1 / 0.2e1)*_t26*_t27*_t292*params->omega[12] - _t287*_t88 - _t287*_t89 - _t287*_t90 - _t287*_t91 + (0.1e1 / 0.2e1)*_t292*_t9*params->omega[13];
+  const double _t243 = (0.20e2 / 0.81e2)*_t77;
+  const double _t244 = (0.9e1 / 0.32e2)*_t183;
+  const double _t245 = (0.385e3 / 0.2592e4)/pow(na, 0.13e2 / 0.6e1);
+  const double _t246 = _t245*_t26;
+  const double _t247 = _t1*_t243;
+  const double _t248 = pow(na, -0.7e1 / 0.2e1);
+  const double _t249 = _t139*_t66;
+  const double _t251 = _t26*params->omega[12];
+  const double _t252 = _t135*_t68;
+  const double _t253 = gaa/(na * na * na * na * na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t254 = (0.3640e4 / 0.81e2)/(na * na * na * na * na * POW_1_3(na));
+  const double _t255 = (0.1120e4 / 0.27e2)*_t253;
+  const double _t256 = _t2*_t254;
+  const double _t257 = (0.28e2 / 0.3e1)*_t249;
+  const double _t258 = _t18*_t193;
+  const double _t259 = _t1*_t194;
+  const double _t262 = _t77*_t92;
+  const double _t263 = 0.3e1*params->omega[13];
+  const double _t264 = (0.28e2 / 0.3e1)*_t189;
+  const double _t265 = (0.140e3 / 0.27e2)*_t191;
+  const double _t266 = _t265*_t85;
+  const double _t267 = _t18*_t207;
+  const double _t268 = _t1*_t209;
+  const double _t270 = _t169*_t4;
+  const double _t271 = (0.7e1 / 0.9e1)*_t139;
+  const double _t272 = _t166*_t271;
+  const double _t273 = _t78*_t92;
+  const double _t277 = (0.1e1 / 0.4e1)*_t228;
+  const double _t278 = (0.1e1 / 0.2e1)*_t77;
+  const double _t279 = _t229*_t278;
+  const double _t280 = 0.2e1*_t262;
+  const double _t281 = _t1*_t239;
+  const double _t282 = _t18*_t240;
+  const double _t286 = (0.1e1 / (gaa * gaa * gaa));
+  const double _t287 = pow(gaa, -0.7e1 / 0.2e1);
+  const double _t289 = (0.15e2 / 0.16e2)*_t287;
+  const double _t291 = _t289*_t4;
+  const double _t292 = (0.3e1 / 0.4e1)*_t270;
+  const double _t250 = _hc0[0]*params->omega[8];
+  const double _t260 = (0.6832e4 / 0.81e2)*_hc6[9]*_t253 + _t141*_t255 + _t143*_t255 + _t197*_t257 - _t198*(-_hc3[10]*_t258 - _hc3[4]*_t259 - _t198*(_hc3[10]*_t196 + _hc3[20]*_t195)) - _t198*(-_hc4[13]*_t258 - _hc4[6]*_t259 - _t198*(_hc4[13]*_t196 + _hc4[24]*_t195)) + _t199*_t257 + _t254*_t76 + _t256*_t79 + _t256*_t81;
+  const double _t261 = _t118*_t86;
+  const double _t269 = (0.56e2 / 0.9e1)*_t1*_t139*_t2*_t212 + (0.56e2 / 0.9e1)*_t1*_t139*_t2*_t214 - _t141*_t264 - _t143*_t264 - 0.476e3 / 0.27e2*_t190 - _t197*_t211 - _t198*(_hc3[10]*_t267 + _hc3[4]*_t268 - _t198*(-_hc3[10]*_t211 - _hc3[20]*_t159)) - _t198*(_hc4[13]*_t267 + _hc4[6]*_t268 - _t198*(-_hc4[13]*_t211 - _hc4[24]*_t159)) - _t199*_t211 - _t265*_t96 - _t266*_t79 - _t266*_t81;
+  const double _t274 = -_hc3[10]*_t222 + (0.1e1 / 0.4e1)*_hc3[20]*_t117*_t165*_t18;
+  const double _t275 = -_hc4[13]*_t222 + (0.1e1 / 0.4e1)*_hc4[24]*_t117*_t165*_t18;
+  const double _t276 = (0.10e2 / 0.9e1)*_hc3[4]*_t137*_t165*_t18 + (0.10e2 / 0.9e1)*_hc4[6]*_t137*_t165*_t18 + (0.7e1 / 0.9e1)*_hc6[9]*_t137*_t165 + (0.28e2 / 0.9e1)*_t1*_t139*_t2*_t225 + (0.28e2 / 0.9e1)*_t1*_t139*_t2*_t226 - _t172*_t271 - _t198*((0.1e1 / 0.3e1)*_hc3[4]*_t1*_t166*_t77 - _t165*_t210 - _t198*_t274) - _t198*((0.1e1 / 0.3e1)*_hc4[6]*_t1*_t166*_t77 - _t165*_t213 - _t198*_t275) - _t212*_t273 - _t214*_t273 - _t272*_t79 - _t272*_t81;
+  const double _t283 = -_hc3[10]*_t282 + _hc3[4]*_t281 + _t241*_t274;
+  const double _t284 = -_hc4[13]*_t282 + _hc4[6]*_t281 + _t241*_t275;
+  const double _t285 = (0.1e1 / 0.2e1)*_hc3[4]*_t157*_t18*_t228 + (0.1e1 / 0.2e1)*_hc4[6]*_t157*_t18*_t228 + (0.1e1 / 0.2e1)*_hc6[9]*_t157*_t228 - _t198*_t283 - _t198*_t284 - _t225*_t280 - _t226*_t280 - _t237*_t278 - _t279*_t79 - _t279*_t81;
+  const double _t288 = (0.15e2 / 0.32e2)*_hc5[1]*_t287;
+  const double _t290 = _hc5[1]*_t289;
+  const double _t293 = -_hc2[3]*_t291 + (0.9e1 / 0.16e2)*_hc3[4]*_t117*_t18*_t286 + (0.9e1 / 0.16e2)*_hc4[6]*_t117*_t18*_t286 + (0.15e2 / 0.16e2)*_hc6[9]*_t117*_t286 + (0.1e1 / 0.2e1)*_t1*_t283*_t4*_t85 + (0.1e1 / 0.2e1)*_t1*_t284*_t4*_t85 - _t225*_t292 - _t226*_t292 - _t291*_t79 - _t291*_t81;
+  const double d4F_dna4 = _t103*_t245 + (0.55e2 / 0.12e2)*_t104*_t145*_t251 + (0.2144e4 / 0.81e2)*_t109*gaa/pow(na, 0.5e1) + _t11*_t243 - 0.50e2 / 0.81e2*_t112*_t248 + (0.20e2 / 0.81e2)*_t117*_t19 - 0.52e2 / 0.81e2*_t122*_t186 + (0.385e3 / 0.2592e4)*_t123*_t22 + (0.760e3 / 0.81e2)*_t125*gaa/pow(na, 0.29e2 / 0.6e1) - 0.35e2 / 0.72e2*_t128/pow(na, 0.47e2 / 0.12e2) - 0.56e2 / 0.81e2*_t129*_t249 + 0.4e1*_t131*_t200 + (0.11e2 / 0.3e1)*_t133*_t200 - 0.20e2 / 0.27e2*_t135*_t4*_t82 + (0.10e2 / 0.3e1)*_t136*_t200 + (0.496e3 / 0.81e2)*_t137*_t235*gaa + (0.10e2 / 0.3e1)*_t145*_t252 + 0.6e1*_t146 + _t15*_t244 - 0.55e2 / 0.108e3*_t178*_t26*_t82*params->omega[12] - 0.40e2 / 0.27e2*_t184*_t250*_t52 - 0.20e2 / 0.27e2*_t184*_t52*params->omega[6] + _t244*_t35 + _t246*_t30 + _t246*_t37 + _t247*_t32 + _t247*_t38 + _t247*_t50 - 0.100e3 / 0.81e2*_t248*_t72 + _t260*_t33 + _t260*_t83 + _t260*_t84 + (0.11305e5 / 0.41472e5)*_t51/pow(na, 0.31e2 / 0.12e2) + 0.14971077422888154*pow(na, -2.916666666666667)*params->omega[18];
+  const double d4F_dna3_dgaa = (0.55e2 / 0.24e2)*_t104*_t164*_t251 + (0.55e2 / 0.864e3)*_t123*_t203 + (0.4e1 / 0.27e2)*_t129*_t262 + (0.11e2 / 0.4e1)*_t133*_t215 + (0.5e1 / 0.2e1)*_t136*_t215 - _t155*_t180 + _t164*_t263 - _t176*_t205 - 0.172e3 / 0.27e2*_t182 + (0.3e1 / 0.32e2)*_t183*_t201 + (0.3e1 / 0.16e2)*_t183*_t71*_t86 - 0.44e2 / 0.27e2*_t185 - 0.127e3 / 0.54e2*_t187 + (0.253e3 / 0.6912e4)*_t188*_t204 + _t206*_t252 + _t215*_t263*na + (0.5e1 / 0.27e2)*_t250*_t261 + (0.5e1 / 0.54e2)*_t261*params->omega[6] + _t269*_t33 + _t269*_t83 + _t269*_t84;
+  const double d4F_dna2_dgaa2 = _t101*_t135*_t175 + _t106*_t221 - 0.1e1 / 0.9e1*_t110*_t165 + (0.1e1 / 0.32e2)*_t111*_t167*_t55 + (0.1e1 / 0.36e2)*_t115*_t167 - 0.1e1 / 0.18e2*_t120*_t165 + (0.5e1 / 0.288e3)*_t121*_t167*_t61 - 0.1e1 / 0.16e2*_t126*_t165 + (0.11e2 / 0.1152e4)*_t127*_t167*_t64 + (0.1e1 / 0.18e2)*_t129*_t270 + (0.1e1 / 0.18e2)*_t130*_t217 + _t132*_t227 + _t134*_t227 + (0.5e1 / 0.3e1)*_t136*_t227 + _t167*_t202*_t71 + _t220 + _t276*_t33 + _t276*_t83 + _t276*_t84;
+  const double d4F_dna_dgaa3 = (0.1e1 / 0.8e1)*_hc0[0]*_t230*_t75 + _t1*_t170*_t230*_t68*params->omega[10] + _t131*_t242 - _t147*_t277 + _t153*_t231 + _t156*_t242 - _t218*_t277 - 0.3e1 / 0.16e2*_t219*_t228 + (0.3e1 / 0.32e2)*_t230*_t56 + (0.1e1 / 0.16e2)*_t230*_t59 + (0.1e1 / 0.32e2)*_t230*_t62 + (0.1e1 / 0.64e2)*_t230*_t65 + _t242*_t47*params->omega[12] + _t285*_t33 + _t285*_t83 + _t285*_t84;
+  const double d4F_dgaa4 = (0.1e1 / 0.2e1)*_t1*_t12*_t293*params->omega[11] + (0.15e2 / 0.16e2)*_t108*_t18*_t286*_t57*params->omega[10] + (0.15e2 / 0.16e2)*_t108*_t21*_t286*_t60*params->omega[9] + (0.15e2 / 0.8e1)*_t108*_t286*_t7*params->omega[8] - _t171*_t290 - _t233*_t289*_t93 - _t234*_t290 + (0.1e1 / 0.2e1)*_t26*_t27*_t293*params->omega[12] - _t288*_t88 - _t288*_t89 - _t288*_t90 - _t288*_t91 + (0.1e1 / 0.2e1)*_t293*_t9*params->omega[13];
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
   if(out->v4rho3sigma != NULL) out->v4rho3sigma[ip*p->dim.v4rho3sigma + 0] += d4F_dna3_dgaa;
   if(out->v4rho2sigma2 != NULL) out->v4rho2sigma2[ip*p->dim.v4rho2sigma2 + 0] += d4F_dna2_dgaa2;
@@ -1051,12 +911,12 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t53 = _t21*params->omega[15];
   const double _t54 = _t24*params->omega[16];
   const double _t55 = _t27*params->omega[17];
-  double _hc0[70];
-  YY(p, _t4, _t8, _t12, _t16, _hc0);
-  double _hc1[15];
-  XX(p, _t4, _t12, _hc1);
-  double _hc2[15];
-  XX(p, _t17, _t16, _hc2);
+  double _hc0[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, _t4, _t8, _t12, _t16, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, _t4, _t12, _hc1);
+  double _hc2[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, _t17, _t16, _hc2);
   const double _t37 = _hc1[0] + _hc2[0];
   const double _t38 = (0.1e1 / 0.2e1)*_t37;
   const double _t43 = ((_hc1[0]) * (_hc1[0])) + ((_hc2[0]) * (_hc2[0]));
@@ -1131,28 +991,28 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t168 = (0.1e1 / (_t13));
   const double _t169 = _t15*_t168;
   const double _t173 = (0.1e1 / 0.2e1)*_t169;
-  double _hc3[70];
-  YY(p, _t4, 0, _t12, _t16, _hc3);
-  double _hc4[70];
-  YY(p, _t4, 0, _t12, 0, _hc4);
-  double _hc5[70];
-  YY(p, 0, _t8, 0, 0, _hc5);
-  double _hc6[15];
-  XX(p, _t4, 0, _hc6);
-  double _hc7[70];
-  YY(p, _t4, 0, 0, _t16, _hc7);
-  double _hc8[15];
-  XX(p, _t17, 0, _hc8);
-  const double _t67 = _hc4[5]*_t66;
-  const double _t68 = _hc5[15]/(_t2 * _t2 * POW_1_3(_t2));
+  double _hc3[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, _t4, 0, _t12, _t16, _hc3);
+  double _hc4[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, _t4, 0, _t12, 0, _hc4);
+  double _hc5[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, 0, _t8, 0, 0, _hc5);
+  double _hc6[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, _t4, 0, _hc6);
+  double _hc7[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, _t4, 0, 0, _t16, _hc7);
+  double _hc8[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
+  XC_CAT(XX_k, _KMAX)(p, _t17, 0, _hc8);
+  const double _t67 = _hc4[2]*_t66;
+  const double _t68 = _hc5[3]/(_t2 * _t2 * POW_1_3(_t2));
   const double _t69 = (0.4e1 / 0.3e1)*_t68;
   const double _t70 = _t69*_t7;
-  const double _t75 = _hc3[35]*_t74 - _t65*_t67 - _t70;
-  const double _t76 = _hc2[5]*_t73;
+  const double _t75 = _hc3[4]*_t74 - _t65*_t67 - _t70;
+  const double _t76 = _hc2[2]*_t73;
   const double _t77 = 0.2e1*_hc2[0];
   const double _t78 = _hc6[1]*_t66;
   const double _t80 = -_t78*_t79;
-  const double _t81 = _hc1[5]*_t74;
+  const double _t81 = _hc1[2]*_t74;
   const double _t82 = _t80 + 0.2e1*_t81;
   const double _t83 = _hc1[0]*_t82 + _t76*_t77;
   const double _t84 = _t83*params->omega[10];
@@ -1170,11 +1030,11 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t103 = _t43*params->omega[9];
   const double _t105 = (0.17e2 / 0.24e2)*_t37;
   const double _t126 = _hc7[1]*_t125;
-  const double _t129 = _hc3[35]*_t128 - _t124*_t126 - _t70;
-  const double _t130 = _hc1[5]*_t128;
+  const double _t129 = _hc3[4]*_t128 - _t124*_t126 - _t70;
+  const double _t130 = _hc1[2]*_t128;
   const double _t131 = 0.2e1*_hc1[0];
   const double _t132 = _hc8[1]*_t125;
-  const double _t134 = _hc2[5]*_t127;
+  const double _t134 = _hc2[2]*_t127;
   const double _t135 = -_t132*_t133 + 0.2e1*_t134;
   const double _t136 = _hc2[0]*_t135 + _t130*_t131;
   const double _t137 = _t136*params->omega[10];
@@ -1187,10 +1047,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t158 = _hc1[0]*_t155;
   const double _t160 = _hc6[1]*_t159;
   const double _t161 = _hc1[0]*_t160;
-  const double _t163 = _hc5[15]*_t5;
+  const double _t163 = _hc5[3]*_t5;
   const double _t164 = (0.1e1 / 0.2e1)*_t163;
   const double _t165 = _t162*_t164;
-  const double _t166 = _hc4[5]*_t159 + _t165;
+  const double _t166 = _hc4[2]*_t159 + _t165;
   const double _t167 = _t162*_t163;
   const double _t170 = _hc8[1]*_t169;
   const double _t171 = (0.1e1 / 0.4e1)*_t170;
@@ -1383,25 +1243,25 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t492 = _t15*_t491;
   const double _t497 = (0.1e1 / (gbb));
   const double _t498 = (0.1e1 / (nb * nb * POW_1_3(nb) * POW_1_3(nb)));
-  double _hc9[70];
-  YY(p, 0, 0, 0, 0, _hc9);
-  const double _t190 = _hc4[39]*_t189;
-  const double _t191 = _hc3[55]*_t74 - _t190;
-  const double _t192 = _hc4[39]*_t74 - _hc4[9]*_t189;
-  const double _t197 = _hc9[25]*_t196;
-  const double _t198 = _hc5[15]*_t7;
+  double _hc9[(_KMAX) >= 4 ? 70 : (_KMAX) >= 3 ? 35 : (_KMAX) >= 2 ? 15 : (_KMAX) >= 1 ? 5 : 1];
+  XC_CAT(YY_k, _KMAX)(p, 0, 0, 0, 0, _hc9);
+  const double _t190 = _hc4[12]*_t189;
+  const double _t191 = _hc3[14]*_t74 - _t190;
+  const double _t192 = _hc4[12]*_t74 - _hc4[7]*_t189;
+  const double _t197 = _hc9[10]*_t196;
+  const double _t198 = _hc5[3]*_t7;
   const double _t201 = (0.16e2 / 0.9e1)*_t197*_t6 + _t198*_t200;
-  const double _t202 = _hc3[35]*_t188 + _hc4[5]*_t195 - _t189*_t192 + _t191*_t74 + _t201;
-  const double _t204 = _hc2[5]*_t203;
-  const double _t206 = _hc2[9]*_t205;
-  const double _t207 = ((_hc2[5]) * (_hc2[5]));
+  const double _t202 = _hc3[4]*_t188 + _hc4[2]*_t195 - _t189*_t192 + _t191*_t74 + _t201;
+  const double _t204 = _hc2[2]*_t203;
+  const double _t206 = _hc2[5]*_t205;
+  const double _t207 = ((_hc2[2]) * (_hc2[2]));
   const double _t208 = 0.2e1*_t207;
   const double _t210 = _hc6[1]*_t209;
-  const double _t211 = _hc1[5]*_t188;
-  const double _t213 = _hc6[6]*_t212;
-  const double _t214 = _hc6[6]*_t189;
+  const double _t211 = _hc1[2]*_t188;
+  const double _t213 = _hc6[4]*_t212;
+  const double _t214 = _hc6[4]*_t189;
   const double _t215 = -_t214;
-  const double _t216 = _hc1[9]*_t74;
+  const double _t216 = _hc1[5]*_t74;
   const double _t217 = _t215 + _t216;
   const double _t218 = _t217*_t74;
   const double _t219 = _t210 + 0.2e1*_t211 - _t213*_t74 + 0.2e1*_t218;
@@ -1425,21 +1285,21 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t247 = _t37*params->omega[4];
   const double _t248 = (0.85e2 / 0.288e3)*_t247;
   const double _t283 = _hc0[0]*_t273 + _t274 + _t275 + _t276 + _t277 + _t282 + _t44;
-  const double _t285 = _hc3[55]*_t128 - _hc7[36]*_t284;
-  const double _t286 = _hc3[35]*_t187 - _t128*_t190 + _t201 + _t285*_t74;
-  const double _t288 = _hc2[0]*_hc2[5];
-  const double _t289 = _hc8[6]*_t284;
-  const double _t290 = _hc2[9]*_t127;
+  const double _t285 = _hc3[14]*_t128 - _hc7[11]*_t284;
+  const double _t286 = _hc3[4]*_t187 - _t128*_t190 + _t201 + _t285*_t74;
+  const double _t288 = _hc2[0]*_hc2[2];
+  const double _t289 = _hc8[4]*_t284;
+  const double _t290 = _hc2[5]*_t127;
   const double _t291 = -_t289 + _t290;
   const double _t292 = _t291*_t73;
   const double _t293 = 0.2e1*_t138;
-  const double _t294 = _hc1[5]*_t287;
+  const double _t294 = _hc1[2]*_t287;
   const double _t295 = _t128*_t216;
   const double _t296 = -_t128*_t213 + _t294 + 0.2e1*_t295;
   const double _t297 = _hc1[0]*_t296 + _t130*_t82 - _t287*_t288 + _t292*_t77 + _t293*_t76;
   const double _t298 = _t297*params->omega[10];
-  const double _t299 = _hc2[5]*_t187;
-  const double _t300 = _hc1[5]*_t187 - _t128*_t214 + _t295;
+  const double _t299 = _hc2[2]*_t187;
+  const double _t300 = _hc1[2]*_t187 - _t128*_t214 + _t295;
   const double _t301 = _t292 - _t299 + _t300;
   const double _t302 = (0.1e1 / 0.2e1)*_t301;
   const double _t303 = (0.1e1 / 0.2e1)*_t297;
@@ -1449,14 +1309,14 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t309 = _t136*params->omega[8];
   const double _t312 = _t139*params->omega[7];
   const double _t313 = _t136*params->omega[9];
-  const double _t340 = -_hc7[2]*_t284 + _hc7[36]*_t128;
-  const double _t344 = _hc3[35]*_t339 + _hc7[1]*_t343 + _t128*_t285 + _t201 - _t284*_t340;
-  const double _t345 = _hc1[5]*_t339;
-  const double _t347 = _hc1[9]*_t346;
-  const double _t348 = ((_hc1[5]) * (_hc1[5]));
+  const double _t340 = _hc7[11]*_t128 - _hc7[5]*_t284;
+  const double _t344 = _hc3[4]*_t339 + _hc7[1]*_t343 + _t128*_t285 + _t201 - _t284*_t340;
+  const double _t345 = _hc1[2]*_t339;
+  const double _t347 = _hc1[5]*_t346;
+  const double _t348 = ((_hc1[2]) * (_hc1[2]));
   const double _t349 = 0.2e1*_t348;
-  const double _t352 = _hc2[5]*_t351;
-  const double _t354 = _hc8[6]*_t353;
+  const double _t352 = _hc2[2]*_t351;
+  const double _t354 = _hc8[4]*_t353;
   const double _t355 = _t127*_t291;
   const double _t356 = _hc8[1]*_t350 - _t127*_t354 + 0.2e1*_t352 + 0.2e1*_t355;
   const double _t357 = _hc2[0]*_t356 + _t131*_t345 + _t131*_t347 + _t135*_t138 + _t346*_t349;
@@ -1470,34 +1330,34 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t384 = _t177*_t375;
   const double _t385 = _hc1[0]*params->omega[10];
   const double _t386 = _t183*_t385;
-  const double _t392 = (0.1e1 / 0.2e1)*_hc6[6]*_t11*_t153*_t74 - _t391*_t78;
+  const double _t392 = (0.1e1 / 0.2e1)*_hc6[4]*_t11*_t153*_t74 - _t391*_t78;
   const double _t393 = (0.1e1 / 0.2e1)*_t392;
-  const double _t396 = _hc4[9]*_t395;
-  const double _t398 = _hc9[25]*_t397;
+  const double _t396 = _hc4[7]*_t395;
+  const double _t398 = _hc9[10]*_t397;
   const double _t399 = (0.2e1 / 0.3e1)*_t398;
   const double _t400 = (0.2e1 / 0.3e1)*_t68;
   const double _t401 = _t162*_t400 + _t399;
-  const double _t402 = (0.1e1 / 0.2e1)*_hc4[39]*_t11*_t153*_t74 - _t391*_t67 - _t396 - _t401;
+  const double _t402 = (0.1e1 / 0.2e1)*_hc4[12]*_t11*_t153*_t74 - _t391*_t67 - _t396 - _t401;
   const double _t404 = _t403*_t78;
-  const double _t405 = _hc6[6]*_t11*_t153*_t74 - _t404;
+  const double _t405 = _hc6[4]*_t11*_t153*_t74 - _t404;
   const double _t406 = _hc1[0]*_t405 + _t160*_t82;
   const double _t407 = _t406*params->omega[10];
   const double _t408 = (0.1e1 / 0.2e1)*_t406;
   const double _t409 = (0.4e1 / 0.3e1)*_t398;
   const double _t410 = -_t162*_t69 - _t409;
   const double _t411 = _t28*_t410 + _t32*_t410 + _t36*_t410;
-  const double _t419 = _hc8[6]*_t73;
+  const double _t419 = _hc8[4]*_t73;
   const double _t420 = _t169*_t419;
   const double _t421 = (0.1e1 / 0.4e1)*_t420;
-  const double _t422 = (0.1e1 / 0.2e1)*_hc7[36]*_t15*_t168*_t74 - _t401;
+  const double _t422 = (0.1e1 / 0.2e1)*_hc7[11]*_t15*_t168*_t74 - _t401;
   const double _t423 = _hc2[0]*_t169;
   const double _t424 = _t170*_t76 + _t419*_t423;
   const double _t425 = _t424*params->omega[10];
   const double _t426 = (0.1e1 / 0.2e1)*_t424;
-  const double _t436 = _hc6[6]*_t154;
+  const double _t436 = _hc6[4]*_t154;
   const double _t437 = _t128*_t436;
   const double _t438 = (0.1e1 / 0.4e1)*_t437;
-  const double _t439 = (0.1e1 / 0.2e1)*_hc4[39]*_t11*_t128*_t153 - _t401;
+  const double _t439 = (0.1e1 / 0.2e1)*_hc4[12]*_t11*_t128*_t153 - _t401;
   const double _t440 = _hc1[0]*_t436;
   const double _t441 = _t128*_t440 + _t130*_t155;
   const double _t442 = _t441*params->omega[10];
@@ -1507,11 +1367,11 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t449 = _t335*_t444;
   const double _t450 = _hc2[0]*params->omega[10];
   const double _t451 = _t338*_t450;
-  const double _t453 = (0.1e1 / 0.2e1)*_hc8[6]*_t127*_t15*_t168 - _t132*_t452;
+  const double _t453 = (0.1e1 / 0.2e1)*_hc8[4]*_t127*_t15*_t168 - _t132*_t452;
   const double _t454 = (0.1e1 / 0.2e1)*_t453;
-  const double _t457 = _hc7[2]*_t456;
-  const double _t458 = (0.1e1 / 0.2e1)*_hc7[36]*_t128*_t15*_t168 - _t126*_t452 - _t401 - _t457;
-  const double _t460 = _hc8[6]*_t127*_t15*_t168 - _t132*_t459;
+  const double _t457 = _hc7[5]*_t456;
+  const double _t458 = (0.1e1 / 0.2e1)*_hc7[11]*_t128*_t15*_t168 - _t126*_t452 - _t401 - _t457;
+  const double _t460 = _hc8[4]*_t127*_t15*_t168 - _t132*_t459;
   const double _t461 = _hc2[0]*_t460 + _t135*_t174;
   const double _t462 = _t461*params->omega[10];
   const double _t463 = (0.1e1 / 0.2e1)*_t461;
@@ -1521,12 +1381,12 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t472 = _t35*_t385;
   const double _t473 = _hc1[0]*_t471;
   const double _t474 = ((_hc6[1]) * (_hc6[1]));
-  const double _t477 = _hc4[5]*_t11;
+  const double _t477 = _hc4[2]*_t11;
   const double _t479 = _t163*_t478;
-  const double _t482 = -0.1e1 / 0.4e1*_hc9[25]*_t480*_t481 + (0.1e1 / 0.4e1)*_t479;
-  const double _t483 = (0.1e1 / 0.4e1)*_hc4[9]*_t475*_t476 - _t469*_t477 - _t482;
+  const double _t482 = -0.1e1 / 0.4e1*_hc9[10]*_t480*_t481 + (0.1e1 / 0.4e1)*_t479;
+  const double _t483 = (0.1e1 / 0.4e1)*_hc4[7]*_t475*_t476 - _t469*_t477 - _t482;
   const double _t484 = _t164*_t478;
-  const double _t485 = (0.1e1 / 0.2e1)*_hc9[25]*_t480*_t481 - _t484;
+  const double _t485 = (0.1e1 / 0.2e1)*_hc9[10]*_t480*_t481 - _t484;
   const double _t486 = -_t482;
   const double _t489 = _hc8[1]*_t488;
   const double _t490 = (0.1e1 / 0.8e1)*_t489;
@@ -1535,7 +1395,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t495 = _hc2[0]*_t493;
   const double _t496 = ((_hc8[1]) * (_hc8[1]));
   const double _t499 = _hc7[1]*_t15;
-  const double _t500 = (0.1e1 / 0.4e1)*_hc7[2]*_t497*_t498 - _t482 - _t491*_t499;
+  const double _t500 = (0.1e1 / 0.4e1)*_hc7[5]*_t497*_t498 - _t482 - _t491*_t499;
   const double d2F_dna2 = _t102*_t245 + _t103*_t245 - _t107*_t252 - _t107*_t253 - _t107*_t254 - _t107*_t255 + 0.3e1*_t108*_t109 + (0.7e1 / 0.3e1)*_t108*_t114 + (0.8e1 / 0.3e1)*_t108*_t270 - _t109*_t250 + _t113*_t272 + _t177*_t178 + _t177*_t230 + _t179*_t180 + _t179*_t267 + _t181*_t182 + _t181*_t269 + _t183*_t184 + _t183*_t236 + _t185*pow(na, -0.91666666666666674) + _t202*_t28 + _t202*_t32 + _t202*_t36 + _t221*_t45 + _t224*_t39 + _t224*_t40 + _t224*_t41 + _t224*_t42 + _t225*_t47 + _t225*_t48 + _t226*_t227 + _t228*_t86 + _t231*_t93 + _t232*_t93 + _t233*_t96 + _t233*_t97 + _t234*_t235 + _t235*_t271 + _t237*_t75 + _t238*_t239 + _t238*_t240 + _t241*_t86 + _t242*_t244 + _t246*_t248 - _t257*_t258 - 0.16e2 / 0.3e1*_t261 - 0.14e2 / 0.3e1*_t264 + _t265*_t266 + _t283 + _t84*_t89;
   const double d2F_dna_dnb = _t101*_t312 + _t101*_t313 + _t106*_t227 - _t107*_t319 - _t107*_t320 - _t107*_t321 - _t107*_t322 + (0.7e1 / 0.6e1)*_t108*_t152 + _t109*_t329 + (0.7e1 / 0.6e1)*_t114*_t150 + _t129*_t310 + _t137*na + _t139*_t305 + _t139*_t314 + _t143*_t234 + _t143*_t271 + _t144*_t231 + _t144*_t232 + _t147*_t239 + _t147*_t240 - _t149*_t319 - _t149*_t320 - _t149*_t321 - _t149*_t322 + _t151*_t330 - _t235*_t323 - 0.8e1 / 0.3e1*_t261 - 0.7e1 / 0.3e1*_t264 + _t270*_t331 - _t274 - _t275 - _t276 - _t277 + _t28*_t286 + _t282 + _t286*_t32 + _t286*_t36 + _t298*_t45 + _t302*_t39 + _t302*_t40 + _t302*_t41 + _t302*_t42 + _t303*_t47 + _t303*_t48 + _t304*_t89 + _t306*_t86 + _t307*_t93 + _t308*_t95 + _t309*_t95 + _t311*_t75 + _t315*_t86 - _t316*_t317 - _t317*_t318 - _t323*_t324 - 0.8e1 / 0.3e1*_t326 - 0.7e1 / 0.3e1*_t328 + _t332*_t333 + _t334*_t93 + _t84*nb;
   const double d2F_dnb2 = _t102*_t370 + _t103*_t370 + _t106*_t137 + _t113*_t374 + _t129*_t366 + _t139*_t364 + _t139*_t368 + _t143*_t308 + _t143*_t309 - _t149*_t252 - _t149*_t253 - _t149*_t254 - _t149*_t255 + 0.3e1*_t150*_t151 + (0.7e1 / 0.3e1)*_t150*_t152 + (0.8e1 / 0.3e1)*_t150*_t332 - _t151*_t250 + _t178*_t335 + _t180*_t336 + _t182*_t337 + _t184*_t338 + _t185*pow(nb, -0.91666666666666674) + _t230*_t335 + _t236*_t338 + _t244*_t369 + _t248*_t371 - _t258*_t372 + _t266*_t373 + _t267*_t336 + _t269*_t337 + _t28*_t344 + _t283 + _t304*_t363 + _t307*_t324 + _t312*_t367 + _t313*_t367 + _t32*_t344 + _t324*_t334 - 0.16e2 / 0.3e1*_t326 - 0.14e2 / 0.3e1*_t328 + _t344*_t36 + _t358*_t45 + _t361*_t39 + _t361*_t40 + _t361*_t41 + _t361*_t42 + _t362*_t47 + _t362*_t48 + _t365*_t96 + _t365*_t97;
@@ -1548,8 +1408,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d2F_dgaa2 = (0.1e1 / 0.4e1)*_t27*_t474*_t475*_t476*params->omega[8] + _t27*_t483*params->omega[11] + (0.1e1 / 0.4e1)*_t31*_t474*_t475*_t476*params->omega[9] + _t31*_t483*params->omega[12] + (0.1e1 / 0.4e1)*_t35*_t474*_t475*_t476*params->omega[10] + _t35*_t483*params->omega[13] - _t40*_t468 - _t41*_t468 - _t42*_t468 - _t464*_t467 - _t47*_t473 - _t471*_t472 - _t473*_t48;
   const double d2F_dgaa_dgab = _t28*_t485 + _t32*_t485 + _t36*_t485;
   const double d2F_dgaa_dgbb = _t28*_t486 + _t32*_t486 + _t36*_t486;
-  const double d2F_dgab2 = _hc9[25]*_t27*_t480*_t481*params->omega[11] + _hc9[25]*_t31*_t480*_t481*params->omega[12] + _hc9[25]*_t35*_t480*_t481*params->omega[13] - _t28*_t479 - _t32*_t479 - _t36*_t479;
-  const double d2F_dgab_dgbb = (0.1e1 / 0.2e1)*_hc9[25]*_t27*_t480*_t481*params->omega[11] + (0.1e1 / 0.2e1)*_hc9[25]*_t31*_t480*_t481*params->omega[12] + (0.1e1 / 0.2e1)*_hc9[25]*_t35*_t480*_t481*params->omega[13] - _t28*_t484 - _t32*_t484 - _t36*_t484;
+  const double d2F_dgab2 = _hc9[10]*_t27*_t480*_t481*params->omega[11] + _hc9[10]*_t31*_t480*_t481*params->omega[12] + _hc9[10]*_t35*_t480*_t481*params->omega[13] - _t28*_t479 - _t32*_t479 - _t36*_t479;
+  const double d2F_dgab_dgbb = (0.1e1 / 0.2e1)*_hc9[10]*_t27*_t480*_t481*params->omega[11] + (0.1e1 / 0.2e1)*_hc9[10]*_t31*_t480*_t481*params->omega[12] + (0.1e1 / 0.2e1)*_hc9[10]*_t35*_t480*_t481*params->omega[13] - _t28*_t484 - _t32*_t484 - _t36*_t484;
   const double d2F_dgbb2 = (0.1e1 / 0.4e1)*_t27*_t496*_t497*_t498*params->omega[8] + _t27*_t500*params->omega[11] + (0.1e1 / 0.4e1)*_t31*_t496*_t497*_t498*params->omega[9] + _t31*_t500*params->omega[12] + (0.1e1 / 0.4e1)*_t35*_t496*_t497*_t498*params->omega[10] + _t35*_t500*params->omega[13] - _t40*_t490 - _t41*_t490 - _t42*_t490 - _t464*_t489 - _t47*_t495 - _t48*_t495 - _t493*_t494;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 1] += d2F_dna_dnb;
@@ -1592,7 +1452,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t545 = (0.560e3 / 0.27e2)*_t522;
   const double _t547 = (0.112e3 / 0.9e1)*_t194;
   const double _t549 = 0.4e1*_t188;
-  const double _t550 = (_t74 * _t74);
+  const double _t551 = (_t74 * _t74);
   const double _t567 = 0.3e1*na;
   const double _t568 = 0.5e1*params->omega[11];
   const double _t569 = _t568*_t60;
@@ -1778,93 +1638,93 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t900 = _t128*_t159;
   const double _t908 = _t116*_t169;
   const double _t910 = _t125*_t452;
-  const double _t935 = _t363*params->omega[13];
-  const double _t936 = _t143*params->omega[8];
-  const double _t937 = _t324*params->omega[11];
-  const double _t938 = _t374*params->omega[11];
-  const double _t939 = _t367*params->omega[9];
-  const double _t940 = _t144*params->omega[6];
-  const double _t941 = _t365*params->omega[8];
-  const double _t942 = _t147*params->omega[7];
-  const double _t943 = _t370*params->omega[9];
-  const double _t944 = (0.14e2 / 0.9e1)/(nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb));
-  const double _t948 = _t168*_t341;
-  const double _t949 = (0.14e2 / 0.9e1)*_t948;
-  const double _t951 = (0.28e2 / 0.9e1)*_t948;
-  const double _t952 = _t125*_t459;
-  const double _t960 = _t764*_t861;
-  const double _t963 = pow(nb, -0.23e2 / 0.12e2);
-  const double _t964 = _t868*_t963;
-  const double _t966 = (0.17e2 / 0.96e2)*params->omega[4];
-  const double _t967 = _t376*_t966;
-  const double _t968 = _t181*_t861;
-  const double _t969 = (0.5e1 / 0.24e2)*params->omega[6];
-  const double _t971 = (0.11e2 / 0.48e2)*params->omega[7];
-  const double _t973 = (0.5e1 / 0.12e2)*params->omega[8];
-  const double _t975 = (0.11e2 / 0.24e2)*params->omega[9];
-  const double _t977 = (0.1e1 / (_t33));
-  const double _t979 = (0.1e1 / 0.2e1)*params->omega[10];
-  const double _t980 = (0.1e1 / 0.3e1)*_t465;
-  const double _t984 = _t475*_t476;
-  const double _t988 = (0.1e1 / 0.2e1)*_t466;
-  const double _t1001 = (0.11e2 / 0.12e2)*_t99;
-  const double _t1002 = _t95*params->omega[11];
-  const double _t1003 = (0.1e1 / 0.2e1)*_t488;
-  const double _t1008 = _t497*_t498;
-  const double _t1030 = (0.11e2 / 0.12e2)*_t146;
-  const double _t1031 = _t144*params->omega[11];
-  const double _t1033 = _t445*_t966;
-  const double _t1034 = _t337*_t861;
-  const double _t1037 = (0.1e1 / (_t34));
-  const double _t1039 = (0.1e1 / 0.3e1)*_t487;
-  const double _t1047 = (0.3e1 / 0.16e2)*_t39;
-  const double _t1048 = pow(gaa, -0.5e1 / 0.2e1);
-  const double _t1049 = _t1048*_t11;
-  const double _t1052 = (0.3e1 / 0.8e1)*_t1048;
-  const double _t1053 = _t1052*_t11;
-  const double _t1056 = (0.3e1 / 0.8e1)*_t35*params->omega[10];
-  const double _t1057 = (0.1e1 / (gaa * gaa));
-  const double _t1061 = (0.1e1 / 0.4e1)*_t476;
-  const double _t1062 = pow(_t6, -0.5e1 / 0.2e1);
-  const double _t1064 = (0.1e1 / (_t6 * _t6));
-  const double _t1078 = pow(gbb, -0.5e1 / 0.2e1);
-  const double _t1079 = _t1078*_t15;
-  const double _t1082 = (0.3e1 / 0.8e1)*_t1078;
-  const double _t1083 = _t1082*_t15;
-  const double _t1086 = (0.1e1 / (gbb * gbb));
-  const double _t1090 = (0.1e1 / 0.4e1)*_t498;
-  const double _t514 = _hc4[39]*_t195;
-  const double _t515 = _hc4[42]*_t189;
-  const double _t516 = _hc4[58]*_t74 - _t515;
-  const double _t517 = _hc4[58]*_t189;
-  const double _t518 = _hc3[65]*_t74 - _t517;
-  const double _t519 = _hc3[55]*_t188 - _t189*_t516 + _t514 + _t518*_t74;
-  const double _t524 = _hc4[39]*_t188;
-  const double _t525 = -_hc4[12]*_t189 + _hc4[42]*_t74;
-  const double _t526 = _hc4[9]*_t195 - _t189*_t525 + _t516*_t74 + _t524;
+  const double _t934 = _t363*params->omega[13];
+  const double _t935 = _t143*params->omega[8];
+  const double _t936 = _t324*params->omega[11];
+  const double _t937 = _t374*params->omega[11];
+  const double _t938 = _t367*params->omega[9];
+  const double _t939 = _t144*params->omega[6];
+  const double _t940 = _t365*params->omega[8];
+  const double _t941 = _t147*params->omega[7];
+  const double _t942 = _t370*params->omega[9];
+  const double _t943 = (0.14e2 / 0.9e1)/(nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb));
+  const double _t947 = _t168*_t341;
+  const double _t948 = (0.14e2 / 0.9e1)*_t947;
+  const double _t950 = (0.28e2 / 0.9e1)*_t947;
+  const double _t951 = _t125*_t459;
+  const double _t959 = _t764*_t861;
+  const double _t962 = pow(nb, -0.23e2 / 0.12e2);
+  const double _t963 = _t868*_t962;
+  const double _t965 = (0.17e2 / 0.96e2)*params->omega[4];
+  const double _t966 = _t376*_t965;
+  const double _t967 = _t181*_t861;
+  const double _t968 = (0.5e1 / 0.24e2)*params->omega[6];
+  const double _t970 = (0.11e2 / 0.48e2)*params->omega[7];
+  const double _t972 = (0.5e1 / 0.12e2)*params->omega[8];
+  const double _t974 = (0.11e2 / 0.24e2)*params->omega[9];
+  const double _t976 = (0.1e1 / (_t33));
+  const double _t978 = (0.1e1 / 0.2e1)*params->omega[10];
+  const double _t979 = (0.1e1 / 0.3e1)*_t465;
+  const double _t983 = _t475*_t476;
+  const double _t987 = (0.1e1 / 0.2e1)*_t466;
+  const double _t1000 = (0.11e2 / 0.12e2)*_t99;
+  const double _t1001 = _t95*params->omega[11];
+  const double _t1002 = (0.1e1 / 0.2e1)*_t488;
+  const double _t1007 = _t497*_t498;
+  const double _t1029 = (0.11e2 / 0.12e2)*_t146;
+  const double _t1030 = _t144*params->omega[11];
+  const double _t1032 = _t445*_t965;
+  const double _t1033 = _t337*_t861;
+  const double _t1036 = (0.1e1 / (_t34));
+  const double _t1038 = (0.1e1 / 0.3e1)*_t487;
+  const double _t1046 = (0.3e1 / 0.16e2)*_t39;
+  const double _t1047 = pow(gaa, -0.5e1 / 0.2e1);
+  const double _t1048 = _t1047*_t11;
+  const double _t1051 = (0.3e1 / 0.8e1)*_t1047;
+  const double _t1052 = _t1051*_t11;
+  const double _t1055 = (0.3e1 / 0.8e1)*_t35*params->omega[10];
+  const double _t1056 = (0.1e1 / (gaa * gaa));
+  const double _t1060 = (0.1e1 / 0.4e1)*_t476;
+  const double _t1061 = pow(_t6, -0.5e1 / 0.2e1);
+  const double _t1063 = (0.1e1 / (_t6 * _t6));
+  const double _t1077 = pow(gbb, -0.5e1 / 0.2e1);
+  const double _t1078 = _t1077*_t15;
+  const double _t1081 = (0.3e1 / 0.8e1)*_t1077;
+  const double _t1082 = _t1081*_t15;
+  const double _t1085 = (0.1e1 / (gbb * gbb));
+  const double _t1089 = (0.1e1 / 0.4e1)*_t498;
+  const double _t514 = _hc4[12]*_t195;
+  const double _t515 = _hc4[27]*_t189;
+  const double _t516 = _hc4[32]*_t74 - _t515;
+  const double _t517 = _hc4[32]*_t189;
+  const double _t518 = _hc3[34]*_t74 - _t517;
+  const double _t519 = _hc3[14]*_t188 - _t189*_t516 + _t514 + _t518*_t74;
+  const double _t524 = _hc4[12]*_t188;
+  const double _t525 = -_hc4[18]*_t189 + _hc4[27]*_t74;
+  const double _t526 = _hc4[7]*_t195 - _t189*_t525 + _t516*_t74 + _t524;
   const double _t529 = _t198*_t528;
-  const double _t530 = _hc9[25]/(_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2));
+  const double _t530 = _hc9[10]/(_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2));
   const double _t531 = (0.112e3 / 0.9e1)*_t530*_t6;
   const double _t532 = -_t529 - _t531;
-  const double _t533 = _hc3[35]*_t513 - _hc4[5]*_t523 - _t189*_t526 + _t191*_t520 + _t192*_t209 + _t519*_t74 + _t532;
-  const double _t534 = _hc2[5]*_t512;
-  const double _t536 = _hc2[12]*_t535;
-  const double _t537 = 0.6e1*_hc2[5];
-  const double _t538 = _hc2[9]*_t535;
-  const double _t540 = _hc2[9]*_t73;
+  const double _t533 = _hc3[4]*_t513 - _hc4[2]*_t523 - _t189*_t526 + _t191*_t520 + _t192*_t209 + _t519*_t74 + _t532;
+  const double _t534 = _hc2[2]*_t512;
+  const double _t536 = _hc2[9]*_t535;
+  const double _t537 = 0.6e1*_hc2[2];
+  const double _t538 = _hc2[5]*_t535;
+  const double _t540 = _hc2[5]*_t73;
   const double _t541 = _t539*_t540;
   const double _t542 = _t203*_t540;
   const double _t543 = _t208*_t73;
   const double _t544 = 0.2e1*_t85;
-  const double _t546 = _hc1[5]*_t513;
-  const double _t548 = _hc6[6]*_t74;
-  const double _t551 = _hc6[6]*_t188;
-  const double _t552 = _hc6[10]*_t550 + _t551;
-  const double _t553 = _hc6[6]*_t195;
-  const double _t554 = _hc1[9]*_t188;
-  const double _t555 = _hc6[10]*_t74;
-  const double _t556 = _hc6[10]*_t189;
-  const double _t557 = _hc1[12]*_t74;
+  const double _t546 = _hc1[2]*_t513;
+  const double _t548 = _hc6[4]*_t74;
+  const double _t550 = _hc6[4]*_t188;
+  const double _t552 = _hc6[8]*_t551 + _t550;
+  const double _t553 = _hc6[4]*_t195;
+  const double _t554 = _hc1[5]*_t188;
+  const double _t555 = _hc6[8]*_t74;
+  const double _t556 = _hc6[8]*_t189;
+  const double _t557 = _hc1[9]*_t74;
   const double _t558 = -_t556 + _t557;
   const double _t559 = -_t189*_t555 + _t553 + _t554 + _t558*_t74;
   const double _t560 = _t559*_t74;
@@ -1883,29 +1743,29 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t591 = (0.9e1 / 0.4e1)*_t223;
   const double _t597 = _t223*params->omega[7];
   const double _t598 = _t220*params->omega[9];
-  const double _t642 = _hc3[65]*_t128 - _hc7[56]*_t284;
-  const double _t643 = _hc3[55]*_t187 - _t128*_t517 + _t642*_t74;
-  const double _t644 = _hc4[58]*_t128*_t74;
-  const double _t645 = _hc4[39]*_t187 - _t128*_t515 + _t644;
-  const double _t646 = _hc3[35]*_t641 + _t128*_t514 + _t187*_t191 + _t188*_t285 - _t189*_t645 + _t532 + _t643*_t74;
-  const double _t647 = _hc2[5]*_t640;
+  const double _t642 = _hc3[34]*_t128 - _hc7[31]*_t284;
+  const double _t643 = _hc3[14]*_t187 - _t128*_t517 + _t642*_t74;
+  const double _t644 = _hc4[32]*_t128*_t74;
+  const double _t645 = _hc4[12]*_t187 - _t128*_t515 + _t644;
+  const double _t646 = _hc3[4]*_t641 + _t128*_t514 + _t187*_t191 + _t188*_t285 - _t189*_t645 + _t532 + _t643*_t74;
+  const double _t647 = _hc2[2]*_t640;
   const double _t650 = _hc2[0]*_t540;
   const double _t651 = _t207*_t73;
   const double _t652 = _t203*_t291;
-  const double _t653 = _hc8[10]*_t284;
-  const double _t654 = _hc2[12]*_t127 - _t653;
+  const double _t653 = _hc8[8]*_t284;
+  const double _t654 = _hc2[9]*_t127 - _t653;
   const double _t655 = _t205*_t654;
   const double _t656 = 0.2e1*_t290 - _t354;
   const double _t657 = _t205*_t656;
-  const double _t658 = 0.2e1*_hc2[5];
-  const double _t659 = _hc1[5]*_t641;
-  const double _t660 = _hc6[6]*_t128;
+  const double _t658 = 0.2e1*_hc2[2];
+  const double _t659 = _hc1[2]*_t641;
+  const double _t660 = _hc6[4]*_t128;
   const double _t661 = _t128*_t554;
-  const double _t663 = _hc6[10]*_t662;
-  const double _t664 = _hc6[6]*_t187 + _t663;
+  const double _t663 = _hc6[8]*_t662;
+  const double _t664 = _hc6[4]*_t187 + _t663;
   const double _t665 = _t128*_t556;
   const double _t666 = _t128*_t557;
-  const double _t667 = _hc1[9]*_t187 - _t665 + _t666;
+  const double _t667 = _hc1[5]*_t187 - _t665 + _t666;
   const double _t668 = _t667*_t74;
   const double _t669 = _t209*_t660 - _t212*_t664 + _t217*_t287 + 0.2e1*_t659 + 0.2e1*_t661 + 0.2e1*_t668;
   const double _t670 = _hc1[0]*_t669 + _t130*_t219 + _t204*_t293 + _t206*_t293 + _t296*_t85 + _t300*_t82 + _t647*_t77 - _t649*_t650 - _t649*_t651 + _t652*_t77 + _t655*_t77 + _t657*_t658;
@@ -1920,36 +1780,36 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t684 = _t286*params->omega[11];
   const double _t685 = _t301*params->omega[7];
   const double _t686 = _t297*params->omega[9];
-  const double _t710 = _hc4[39]*_t339;
-  const double _t711 = _hc4[58]*_t346;
+  const double _t710 = _hc4[12]*_t339;
+  const double _t711 = _hc4[32]*_t346;
   const double _t712 = _t710 + _t711;
-  const double _t713 = -_hc7[37]*_t284 + _hc7[56]*_t128;
-  const double _t714 = _hc3[55]*_t339 + _hc7[36]*_t343 + _t128*_t642 - _t284*_t713;
-  const double _t715 = -_hc3[35]*_t117 - _hc3[35]*_t511 + 0.4e1*_t1*_t116*_t285 - _t189*_t712 - _t529 - _t531 + _t714*_t74;
+  const double _t713 = -_hc7[25]*_t284 + _hc7[31]*_t128;
+  const double _t714 = _hc3[14]*_t339 + _hc7[11]*_t343 + _t128*_t642 - _t284*_t713;
+  const double _t715 = -_hc3[4]*_t117 - _hc3[4]*_t511 + 0.4e1*_t1*_t116*_t285 - _t189*_t712 - _t529 - _t531 + _t714*_t74;
   const double _t717 = _hc2[0]*_t291;
-  const double _t718 = 0.8e1*_hc2[5];
+  const double _t718 = 0.8e1*_hc2[2];
   const double _t720 = _t138*_t719;
-  const double _t723 = 0.2e1*_hc1[5];
+  const double _t723 = 0.2e1*_hc1[2];
   const double _t724 = _t722*_t723 + _t80;
   const double _t725 = 0.4e1*_t138;
   const double _t726 = 0.2e1*_t130;
-  const double _t727 = _hc2[9]*_t351;
+  const double _t727 = _hc2[5]*_t351;
   const double _t728 = _t127*_t654;
-  const double _t729 = _hc8[6]*_t343 - _t127*_t653 + _t727 + _t728;
+  const double _t729 = _hc8[4]*_t343 - _t127*_t653 + _t727 + _t728;
   const double _t730 = _t729*_t73;
   const double _t731 = 0.2e1*_t359;
-  const double _t732 = _hc6[10]*_t346;
-  const double _t733 = 0.2e1*_hc1[12]*_t346*_t722 - _hc1[5]*_t251 - _hc1[5]*_t716 + 0.8e1*_hc1[9]*_t1*_t116*_t128 + 0.2e1*_hc1[9]*_t339*_t74 - _t212*_t732 - _t213*_t339;
+  const double _t732 = _hc6[8]*_t346;
+  const double _t733 = -_hc1[2]*_t251 - _hc1[2]*_t716 + 0.8e1*_hc1[5]*_t1*_t116*_t128 + 0.2e1*_hc1[5]*_t339*_t74 + 0.2e1*_hc1[9]*_t346*_t722 - _t212*_t732 - _t213*_t339;
   const double _t734 = _hc1[0]*_t733 + _t251*_t288 + _t288*_t716 + _t292*_t725 + _t296*_t726 + _t345*_t82 + _t347*_t724 - _t649*_t717 - _t718*_t720 + _t730*_t77 + _t731*_t76;
-  const double _t735 = _hc1[5]*_t117;
-  const double _t736 = _hc2[5]*_t117;
-  const double _t737 = _hc1[5]*_t511;
-  const double _t738 = _hc2[5]*_t511;
+  const double _t735 = _hc1[2]*_t117;
+  const double _t736 = _hc2[2]*_t117;
+  const double _t737 = _hc1[2]*_t511;
+  const double _t738 = _hc2[2]*_t511;
   const double _t739 = _t214*_t339;
   const double _t740 = _t346*_t556;
-  const double _t741 = _hc1[9]*_t128;
+  const double _t741 = _hc1[5]*_t128;
   const double _t743 = _t287*_t291;
-  const double _t744 = _hc1[12]*_t742 + _t216*_t339 + _t287*_t741 + _t730 - _t735 + _t736 - _t737 + _t738 - _t739 - _t740 - _t743;
+  const double _t744 = _hc1[9]*_t742 + _t216*_t339 + _t287*_t741 + _t730 - _t735 + _t736 - _t737 + _t738 - _t739 - _t740 - _t743;
   const double _t745 = (0.1e1 / 0.2e1)*_t744;
   const double _t746 = (0.1e1 / 0.2e1)*_t734;
   const double _t750 = _t360*params->omega[6];
@@ -1957,45 +1817,45 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t752 = _t360*params->omega[7];
   const double _t753 = _t357*params->omega[9];
   const double _t769 = 0.2e1*_t285;
-  const double _t773 = _hc7[36]*_t339;
-  const double _t774 = -_hc7[3]*_t284 + _hc7[37]*_t128;
-  const double _t775 = _hc7[2]*_t343 + _t128*_t713 - _t284*_t774 + _t773;
-  const double _t776 = _hc3[35]*_t768 - _hc7[1]*_t772 + _t128*_t714 - _t284*_t775 + _t339*_t769 + _t340*_t350 + _t532;
-  const double _t777 = _hc1[5]*_t768;
-  const double _t779 = _hc1[12]*_t778;
-  const double _t780 = 0.6e1*_hc1[5];
-  const double _t781 = _hc1[9]*_t778;
+  const double _t773 = _hc7[11]*_t339;
+  const double _t774 = -_hc7[15]*_t284 + _hc7[25]*_t128;
+  const double _t775 = _hc7[5]*_t343 + _t128*_t713 - _t284*_t774 + _t773;
+  const double _t776 = _hc3[4]*_t768 - _hc7[1]*_t772 + _t128*_t714 - _t284*_t775 + _t339*_t769 + _t340*_t350 + _t532;
+  const double _t777 = _hc1[2]*_t768;
+  const double _t779 = _hc1[9]*_t778;
+  const double _t780 = 0.6e1*_hc1[2];
+  const double _t781 = _hc1[5]*_t778;
   const double _t782 = _t339*_t741;
   const double _t785 = _t741*_t784;
   const double _t786 = _t128*_t349;
-  const double _t787 = _hc2[5]*_t767;
-  const double _t788 = _hc8[6]*_t127;
+  const double _t787 = _hc2[2]*_t767;
+  const double _t788 = _hc8[4]*_t127;
   const double _t789 = _t291*_t351;
-  const double _t791 = _hc8[6]*_t351;
-  const double _t792 = _hc8[10]*_t790 + _t791;
+  const double _t791 = _hc8[4]*_t351;
+  const double _t792 = _hc8[8]*_t790 + _t791;
   const double _t793 = _t127*_t729;
   const double _t794 = -0.560e3 / 0.27e2*_hc8[1]*_t771 + (0.112e3 / 0.9e1)*_t342*_t788 - _t353*_t792 + 0.2e1*_t787 + 0.4e1*_t789 + 0.2e1*_t793;
   const double _t795 = _hc2[0]*_t794 + _t131*_t777 + _t131*_t779 + _t131*_t782 + _t131*_t785 + _t135*_t359 + _t293*_t356 + _t339*_t786 + _t780*_t781 + _t784*_t786;
-  const double _t796 = _hc8[6]*_t350;
+  const double _t796 = _hc8[4]*_t350;
   const double _t797 = -_hc8[1]*_t772 + _t127*_t796 - _t284*_t792 + _t787 + 0.2e1*_t789 + _t793;
   const double _t798 = _t777 + _t779 + _t782 + _t785 + _t797;
   const double _t799 = (0.1e1 / 0.2e1)*_t798;
   const double _t800 = (0.1e1 / 0.2e1)*_t795;
-  const double _t830 = _hc4[42]*_t395;
-  const double _t832 = _hc4[39]*_t831;
-  const double _t833 = (0.1e1 / 0.2e1)*_hc4[58]*_t11*_t153*_t74 - _t830 - _t832;
-  const double _t835 = _hc4[9]*_t834;
-  const double _t836 = _hc4[12]*_t395;
-  const double _t837 = (0.1e1 / 0.2e1)*_hc4[42]*_t11*_t153*_t74 - _hc4[9]*_t831 - _t836;
-  const double _t840 = _hc5[15]*_t162;
+  const double _t830 = _hc4[27]*_t395;
+  const double _t832 = _hc4[12]*_t831;
+  const double _t833 = (0.1e1 / 0.2e1)*_hc4[32]*_t11*_t153*_t74 - _t830 - _t832;
+  const double _t835 = _hc4[7]*_t834;
+  const double _t836 = _hc4[18]*_t395;
+  const double _t837 = (0.1e1 / 0.2e1)*_hc4[27]*_t11*_t153*_t74 - _hc4[7]*_t831 - _t836;
+  const double _t840 = _hc5[3]*_t162;
   const double _t842 = (0.10e2 / 0.3e1)*_t197 + _t840*_t841;
-  const double _t843 = _hc4[5]*_t839 + _t159*_t524 - _t189*_t837 - _t192*_t831 + _t74*_t833 + _t835 + _t842;
-  const double _t846 = _hc6[6]*_t831;
-  const double _t847 = _t159*_t555 - _t846;
+  const double _t843 = _hc4[2]*_t839 + _t159*_t524 - _t189*_t837 - _t192*_t831 + _t74*_t833 + _t835 + _t842;
+  const double _t846 = _hc6[4]*_t831;
+  const double _t847 = (0.1e1 / 0.2e1)*_hc6[8]*_t11*_t153*_t74 - _t846;
   const double _t848 = _t74*_t847;
-  const double _t849 = _hc6[1]*_t844 + _t154*_t551 - _t548*_t845 + 0.2e1*_t848;
+  const double _t849 = _hc6[1]*_t844 + _t154*_t550 - _t548*_t845 + 0.2e1*_t848;
   const double _t850 = _hc1[0]*_t849 + _t160*_t219 + _t392*_t82 + _t405*_t85;
-  const double _t851 = _hc6[1]*_t839 + _t159*_t551 - _t74*_t846 + _t848;
+  const double _t851 = _hc6[1]*_t839 + _t159*_t550 - _t74*_t846 + _t848;
   const double _t852 = (0.1e1 / 0.2e1)*_t851;
   const double _t853 = (0.1e1 / 0.2e1)*_t850;
   const double _t855 = _t392*params->omega[6];
@@ -2006,13 +1866,13 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t873 = (0.20e2 / 0.3e1)*_t197 + _t200*_t840;
   const double _t874 = _t28*_t873 + _t32*_t873 + _t36*_t873;
   const double _t875 = _t167*_t273 + _t874;
-  const double _t876 = _hc7[36]*_t173;
-  const double _t877 = _hc7[56]*_t173;
-  const double _t878 = _t188*_t876 + _t550*_t877 + _t842;
-  const double _t879 = _hc8[6]*_t203;
-  const double _t880 = _hc8[10]*_t205;
+  const double _t876 = _hc7[11]*_t173;
+  const double _t877 = _hc7[31]*_t173;
+  const double _t878 = _t188*_t876 + _t551*_t877 + _t842;
+  const double _t879 = _hc8[4]*_t203;
+  const double _t880 = _hc8[8]*_t205;
   const double _t881 = _t205*_t658;
-  const double _t882 = _hc8[6]*_t169;
+  const double _t882 = _hc8[4]*_t169;
   const double _t883 = _t170*_t204 + _t170*_t206 + _t423*_t879 + _t423*_t880 + _t881*_t882;
   const double _t884 = _t173*_t879 + _t173*_t880;
   const double _t885 = (0.1e1 / 0.2e1)*_t884;
@@ -2023,142 +1883,141 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t894 = _t1*_t893 - _t128*_t846 + _t159*_t663;
   const double _t895 = (0.1e1 / 0.2e1)*_t894;
   const double _t896 = _t128*_t830;
-  const double _t898 = _hc4[39]*_t897;
+  const double _t898 = _hc4[12]*_t897;
   const double _t899 = _t1*_t898 - _t128*_t832 + _t159*_t644 + _t842 - _t896;
-  const double _t901 = _hc6[6]*_t900;
+  const double _t901 = _hc6[4]*_t900;
   const double _t902 = _t154*_t663 + _t187*_t436 - _t660*_t845;
   const double _t903 = _hc1[0]*_t902 + _t130*_t405 + _t160*_t296 + _t82*_t901;
   const double _t904 = (0.1e1 / 0.2e1)*_t903;
   const double _t905 = _t168*_t419;
   const double _t906 = _t453*params->omega[6];
   const double _t907 = _t453*params->omega[7];
-  const double _t909 = _hc8[6]*_t908;
-  const double _t911 = _hc8[6]*_t910;
-  const double _t912 = _hc8[10]*_t127;
-  const double _t913 = _t173*_t912 - _t911;
-  const double _t914 = -_t1*_t909 + _t73*_t913;
-  const double _t915 = (0.1e1 / 0.2e1)*_t914;
-  const double _t916 = _hc7[37]*_t456;
-  const double _t917 = -_hc7[36]*_t910 + (0.1e1 / 0.2e1)*_hc7[56]*_t128*_t15*_t168 - _t916;
-  const double _t918 = _hc7[36]*_t908;
-  const double _t919 = _t1*_t918 + _t74*_t917 + _t842;
-  const double _t920 = _hc8[6]*_t423;
-  const double _t921 = _t138*_t169;
-  const double _t922 = _t73*_t913;
-  const double _t923 = 0.2e1*_t453;
-  const double _t924 = _t170*_t292 - _t170*_t299 - _t187*_t920 + _t419*_t921 + _t76*_t923 + _t77*_t922;
-  const double _t925 = (0.1e1 / 0.2e1)*_t924;
-  const double _t926 = _t159*_t710 + _t159*_t711 + _t842;
-  const double _t927 = _hc1[0]*_t154;
-  const double _t928 = _t155*_t345 + _t155*_t347 + _t339*_t440 + _t346*_t436*_t723 + _t732*_t927;
-  const double _t929 = _hc6[6]*_t339;
-  const double _t930 = _t159*_t929;
-  const double _t931 = _t159*_t732;
-  const double _t932 = _t930 + _t931;
-  const double _t933 = (0.1e1 / 0.2e1)*_t932;
-  const double _t934 = (0.1e1 / 0.2e1)*_t928;
-  const double _t945 = _hc7[2]*_t944;
-  const double _t946 = _hc7[3]*_t456;
-  const double _t947 = -_hc7[2]*_t910 + (0.1e1 / 0.2e1)*_hc7[37]*_t128*_t15*_t168 - _t946;
-  const double _t950 = _hc7[1]*_t949 + _t128*_t917 + _t173*_t773 - _t284*_t947 - _t340*_t910 + _t842 + _t945;
-  const double _t953 = _hc8[6]*_t952;
-  const double _t954 = _t127*_t913;
-  const double _t955 = _hc8[1]*_t951 - _t127*_t953 + _t169*_t791 + 0.2e1*_t954;
-  const double _t956 = _hc2[0]*_t955 + _t135*_t453 + _t138*_t460 + _t174*_t356;
-  const double _t957 = _hc8[1]*_t949 - _t127*_t911 + _t173*_t791 + _t954;
-  const double _t958 = (0.1e1 / 0.2e1)*_t957;
-  const double _t959 = (0.1e1 / 0.2e1)*_t956;
-  const double _t961 = _t444*_t765;
-  const double _t962 = _t444*_t766;
-  const double _t965 = _hc6[1]*_t465;
-  const double _t970 = _t179*_t965;
-  const double _t972 = _t177*_t965;
-  const double _t974 = _hc1[0]*_t973;
-  const double _t976 = _hc1[0]*_t975;
-  const double _t978 = _t474*_t475;
-  const double _t981 = -_t470*_t548 + _t78*_t980;
-  const double _t982 = (0.1e1 / 0.2e1)*_t981;
-  const double _t983 = -_hc4[39]*_t470 + (0.1e1 / 0.4e1)*_hc4[42]*_t475*_t476;
-  const double _t985 = (0.1e1 / 0.4e1)*_hc4[12]*_t984 - _hc4[9]*_t470;
-  const double _t986 = -0.1e1 / 0.3e1*_t398*_t481 + (0.1e1 / 0.3e1)*_t478*_t68;
-  const double _t987 = -_t189*_t985 - _t396*_t475 + _t67*_t980 + _t74*_t983 + _t986;
-  const double _t989 = (0.2e1 / 0.3e1)*_t465*_t78 - _t548*_t988;
-  const double _t990 = _hc1[0]*_t989 + _t155*_t405 - _t471*_t82;
-  const double _t991 = (0.1e1 / 0.2e1)*_t990;
-  const double _t992 = -_t399*_t481 + _t400*_t478;
-  const double _t993 = _t28*_t992 + _t32*_t992 + _t36*_t992;
-  const double _t994 = _t28*_t986 + _t32*_t986 + _t36*_t986;
-  const double _t995 = _hc9[25]*_t480;
-  const double _t996 = _t481*_t995;
-  const double _t997 = -_t409*_t481 + _t478*_t69;
-  const double _t998 = _t28*_t997 + _t32*_t997 + _t36*_t997;
-  const double _t999 = _t996*params->omega[13];
-  const double _t1000 = _t479*params->omega[13];
-  const double _t1004 = _hc2[0]*_t1003;
-  const double _t1005 = _hc8[1]*_t412;
-  const double _t1006 = _t489*_t60;
-  const double _t1007 = _t489*_t98;
-  const double _t1009 = _t1008*_t496;
-  const double _t1010 = _hc2[0]*_t973;
-  const double _t1011 = _hc2[0]*_t975;
-  const double _t1012 = _t419*_t488;
-  const double _t1013 = (0.1e1 / 0.8e1)*_t1012;
-  const double _t1014 = -_hc7[36]*_t492 + (0.1e1 / 0.4e1)*_hc7[37]*_t497*_t498;
-  const double _t1015 = _t1014*_t74 + _t986;
-  const double _t1016 = _hc8[1]*_t1003;
-  const double _t1017 = _hc8[1]*_hc8[6]*_t497*_t498*_t73 - _t1004*_t419 - _t1016*_t76;
-  const double _t1018 = (0.1e1 / 0.2e1)*_t1017;
-  const double _t1019 = _hc1[0]*_t988;
-  const double _t1020 = _hc6[1]*_t427;
-  const double _t1021 = _t122*_t467;
-  const double _t1022 = _t145*_t467;
-  const double _t1023 = _t474*_t984;
-  const double _t1024 = _t466*_t660;
-  const double _t1025 = (0.1e1 / 0.8e1)*_t1024;
-  const double _t1026 = _t128*_t983 + _t986;
-  const double _t1027 = _hc6[1]*_t988;
-  const double _t1028 = _hc6[1]*_hc6[6]*_t128*_t475*_t476 - _t1019*_t660 - _t1027*_t130;
-  const double _t1029 = (0.1e1 / 0.2e1)*_t1028;
-  const double _t1032 = _hc8[1]*_t487;
-  const double _t1035 = _t1032*_t336;
-  const double _t1036 = _t1032*_t335;
-  const double _t1038 = _t496*_t497;
-  const double _t1040 = _t1039*_t132 - _t492*_t788;
-  const double _t1041 = (0.1e1 / 0.2e1)*_t1040;
-  const double _t1042 = -_hc7[2]*_t492 + (0.1e1 / 0.4e1)*_hc7[3]*_t497*_t498;
-  const double _t1043 = _t1014*_t128 + _t1039*_t126 - _t1042*_t284 - _t457*_t497 + _t986;
-  const double _t1044 = -_t1003*_t788 + (0.2e1 / 0.3e1)*_t132*_t487;
-  const double _t1045 = _hc2[0]*_t1044 - _t135*_t493 + _t170*_t460;
-  const double _t1046 = (0.1e1 / 0.2e1)*_t1045;
-  const double _t1050 = _hc6[1]*_t1049;
-  const double _t1051 = (0.3e1 / 0.16e2)*_t1050;
-  const double _t1054 = _hc6[1]*_t1053;
-  const double _t1055 = _hc1[0]*_t1054;
-  const double _t1058 = _t1057*_t474;
-  const double _t1059 = _t1058*_t476;
-  const double _t1060 = (0.3e1 / 0.8e1)*_t1059;
-  const double _t1063 = _t1062*_t163;
-  const double _t1065 = _t1064*_t995;
-  const double _t1066 = (0.3e1 / 0.8e1)*_t1063 - 0.3e1 / 0.8e1*_t1065;
-  const double _t1067 = -_hc4[9]*_t1057*_t1061 + _t1052*_t477 + _t1066 + _t159*_t985;
-  const double _t1068 = (0.3e1 / 0.4e1)*_t1063;
-  const double _t1069 = (0.3e1 / 0.4e1)*_t1065;
-  const double _t1070 = _t1068 - _t1069;
-  const double _t1071 = _t1070*_t28 + _t1070*_t32 + _t1070*_t36;
-  const double _t1072 = _t1066*_t28 + _t1066*_t32 + _t1066*_t36;
-  const double _t1073 = (0.3e1 / 0.2e1)*_t1063;
-  const double _t1074 = (0.3e1 / 0.2e1)*_t1065;
-  const double _t1075 = _t1073 - _t1074;
-  const double _t1076 = 0.3e1*_t1063;
-  const double _t1077 = 0.3e1*_t1065;
-  const double _t1080 = _hc8[1]*_t1079;
-  const double _t1081 = (0.3e1 / 0.16e2)*_t1080;
-  const double _t1084 = _hc8[1]*_t1083;
-  const double _t1085 = _hc2[0]*_t1084;
-  const double _t1087 = _t1086*_t496;
-  const double _t1088 = _t1087*_t498;
-  const double _t1089 = (0.3e1 / 0.8e1)*_t1088;
-  const double _t1091 = -_hc7[2]*_t1086*_t1090 + _t1042*_t173 + _t1066 + _t1082*_t499;
+  const double _t909 = _hc8[4]*_t908;
+  const double _t911 = _hc8[4]*_t910;
+  const double _t912 = (0.1e1 / 0.2e1)*_hc8[8]*_t127*_t15*_t168 - _t911;
+  const double _t913 = -_t1*_t909 + _t73*_t912;
+  const double _t914 = (0.1e1 / 0.2e1)*_t913;
+  const double _t915 = _hc7[25]*_t456;
+  const double _t916 = -_hc7[11]*_t910 + (0.1e1 / 0.2e1)*_hc7[31]*_t128*_t15*_t168 - _t915;
+  const double _t917 = _hc7[11]*_t908;
+  const double _t918 = _t1*_t917 + _t74*_t916 + _t842;
+  const double _t919 = _hc8[4]*_t423;
+  const double _t920 = _t138*_t169;
+  const double _t921 = _t73*_t912;
+  const double _t922 = 0.2e1*_t453;
+  const double _t923 = _t170*_t292 - _t170*_t299 - _t187*_t919 + _t419*_t920 + _t76*_t922 + _t77*_t921;
+  const double _t924 = (0.1e1 / 0.2e1)*_t923;
+  const double _t925 = _t159*_t710 + _t159*_t711 + _t842;
+  const double _t926 = _hc1[0]*_t154;
+  const double _t927 = _t155*_t345 + _t155*_t347 + _t339*_t440 + _t346*_t436*_t723 + _t732*_t926;
+  const double _t928 = _hc6[4]*_t339;
+  const double _t929 = _t159*_t928;
+  const double _t930 = _t159*_t732;
+  const double _t931 = _t929 + _t930;
+  const double _t932 = (0.1e1 / 0.2e1)*_t931;
+  const double _t933 = (0.1e1 / 0.2e1)*_t927;
+  const double _t944 = _hc7[5]*_t943;
+  const double _t945 = _hc7[15]*_t456;
+  const double _t946 = (0.1e1 / 0.2e1)*_hc7[25]*_t128*_t15*_t168 - _hc7[5]*_t910 - _t945;
+  const double _t949 = _hc7[1]*_t948 + _t128*_t916 + _t173*_t773 - _t284*_t946 - _t340*_t910 + _t842 + _t944;
+  const double _t952 = _hc8[4]*_t951;
+  const double _t953 = _t127*_t912;
+  const double _t954 = _hc8[1]*_t950 - _t127*_t952 + _t169*_t791 + 0.2e1*_t953;
+  const double _t955 = _hc2[0]*_t954 + _t135*_t453 + _t138*_t460 + _t174*_t356;
+  const double _t956 = _hc8[1]*_t948 - _t127*_t911 + _t173*_t791 + _t953;
+  const double _t957 = (0.1e1 / 0.2e1)*_t956;
+  const double _t958 = (0.1e1 / 0.2e1)*_t955;
+  const double _t960 = _t444*_t765;
+  const double _t961 = _t444*_t766;
+  const double _t964 = _hc6[1]*_t465;
+  const double _t969 = _t179*_t964;
+  const double _t971 = _t177*_t964;
+  const double _t973 = _hc1[0]*_t972;
+  const double _t975 = _hc1[0]*_t974;
+  const double _t977 = _t474*_t475;
+  const double _t980 = -_t470*_t548 + _t78*_t979;
+  const double _t981 = (0.1e1 / 0.2e1)*_t980;
+  const double _t982 = -_hc4[12]*_t470 + (0.1e1 / 0.4e1)*_hc4[27]*_t475*_t476;
+  const double _t984 = (0.1e1 / 0.4e1)*_hc4[18]*_t983 - _hc4[7]*_t470;
+  const double _t985 = -0.1e1 / 0.3e1*_t398*_t481 + (0.1e1 / 0.3e1)*_t478*_t68;
+  const double _t986 = -_t189*_t984 - _t396*_t475 + _t67*_t979 + _t74*_t982 + _t985;
+  const double _t988 = (0.2e1 / 0.3e1)*_t465*_t78 - _t548*_t987;
+  const double _t989 = _hc1[0]*_t988 + _t155*_t405 - _t471*_t82;
+  const double _t990 = (0.1e1 / 0.2e1)*_t989;
+  const double _t991 = -_t399*_t481 + _t400*_t478;
+  const double _t992 = _t28*_t991 + _t32*_t991 + _t36*_t991;
+  const double _t993 = _t28*_t985 + _t32*_t985 + _t36*_t985;
+  const double _t994 = _hc9[10]*_t480;
+  const double _t995 = _t481*_t994;
+  const double _t996 = -_t409*_t481 + _t478*_t69;
+  const double _t997 = _t28*_t996 + _t32*_t996 + _t36*_t996;
+  const double _t998 = _t995*params->omega[13];
+  const double _t999 = _t479*params->omega[13];
+  const double _t1003 = _hc2[0]*_t1002;
+  const double _t1004 = _hc8[1]*_t412;
+  const double _t1005 = _t489*_t60;
+  const double _t1006 = _t489*_t98;
+  const double _t1008 = _t1007*_t496;
+  const double _t1009 = _hc2[0]*_t972;
+  const double _t1010 = _hc2[0]*_t974;
+  const double _t1011 = _t419*_t488;
+  const double _t1012 = (0.1e1 / 0.8e1)*_t1011;
+  const double _t1013 = -_hc7[11]*_t492 + (0.1e1 / 0.4e1)*_hc7[25]*_t497*_t498;
+  const double _t1014 = _t1013*_t74 + _t985;
+  const double _t1015 = _hc8[1]*_t1002;
+  const double _t1016 = _hc8[1]*_hc8[4]*_t497*_t498*_t73 - _t1003*_t419 - _t1015*_t76;
+  const double _t1017 = (0.1e1 / 0.2e1)*_t1016;
+  const double _t1018 = _hc1[0]*_t987;
+  const double _t1019 = _hc6[1]*_t427;
+  const double _t1020 = _t122*_t467;
+  const double _t1021 = _t145*_t467;
+  const double _t1022 = _t474*_t983;
+  const double _t1023 = _t466*_t660;
+  const double _t1024 = (0.1e1 / 0.8e1)*_t1023;
+  const double _t1025 = _t128*_t982 + _t985;
+  const double _t1026 = _hc6[1]*_t987;
+  const double _t1027 = _hc6[1]*_hc6[4]*_t128*_t475*_t476 - _t1018*_t660 - _t1026*_t130;
+  const double _t1028 = (0.1e1 / 0.2e1)*_t1027;
+  const double _t1031 = _hc8[1]*_t487;
+  const double _t1034 = _t1031*_t336;
+  const double _t1035 = _t1031*_t335;
+  const double _t1037 = _t496*_t497;
+  const double _t1039 = _t1038*_t132 - _t492*_t788;
+  const double _t1040 = (0.1e1 / 0.2e1)*_t1039;
+  const double _t1041 = (0.1e1 / 0.4e1)*_hc7[15]*_t1007 - _hc7[5]*_t492;
+  const double _t1042 = _t1013*_t128 + _t1038*_t126 - _t1041*_t284 - _t457*_t497 + _t985;
+  const double _t1043 = -_t1002*_t788 + (0.2e1 / 0.3e1)*_t132*_t487;
+  const double _t1044 = _hc2[0]*_t1043 - _t135*_t493 + _t170*_t460;
+  const double _t1045 = (0.1e1 / 0.2e1)*_t1044;
+  const double _t1049 = _hc6[1]*_t1048;
+  const double _t1050 = (0.3e1 / 0.16e2)*_t1049;
+  const double _t1053 = _hc6[1]*_t1052;
+  const double _t1054 = _hc1[0]*_t1053;
+  const double _t1057 = _t1056*_t474;
+  const double _t1058 = _t1057*_t476;
+  const double _t1059 = (0.3e1 / 0.8e1)*_t1058;
+  const double _t1062 = _t1061*_t163;
+  const double _t1064 = _t1063*_t994;
+  const double _t1065 = (0.3e1 / 0.8e1)*_t1062 - 0.3e1 / 0.8e1*_t1064;
+  const double _t1066 = -_hc4[7]*_t1056*_t1060 + _t1051*_t477 + _t1065 + _t159*_t984;
+  const double _t1067 = (0.3e1 / 0.4e1)*_t1062;
+  const double _t1068 = (0.3e1 / 0.4e1)*_t1064;
+  const double _t1069 = _t1067 - _t1068;
+  const double _t1070 = _t1069*_t28 + _t1069*_t32 + _t1069*_t36;
+  const double _t1071 = _t1065*_t28 + _t1065*_t32 + _t1065*_t36;
+  const double _t1072 = (0.3e1 / 0.2e1)*_t1062;
+  const double _t1073 = (0.3e1 / 0.2e1)*_t1064;
+  const double _t1074 = _t1072 - _t1073;
+  const double _t1075 = 0.3e1*_t1062;
+  const double _t1076 = 0.3e1*_t1064;
+  const double _t1079 = _hc8[1]*_t1078;
+  const double _t1080 = (0.3e1 / 0.16e2)*_t1079;
+  const double _t1083 = _hc8[1]*_t1082;
+  const double _t1084 = _hc2[0]*_t1083;
+  const double _t1086 = _t1085*_t496;
+  const double _t1087 = _t1086*_t498;
+  const double _t1088 = (0.3e1 / 0.8e1)*_t1087;
+  const double _t1090 = -_hc7[5]*_t1085*_t1089 + _t1041*_t173 + _t1065 + _t1081*_t499;
   const double d3F_dna3 = -_t102*_t583 - _t103*_t583 + (0.9e1 / 0.4e1)*_t108*_t265 + (0.7e1 / 0.12e2)*_t108*_t633 - _t11*_t504 - _t11*_t584 - _t113*_t622 + _t157*_t562 - _t183*_t621 + _t202*_t569 + _t202*_t571 + _t202*_t595 + _t221*_t567 + _t223*_t599 + _t231*_t590 + _t232*_t590 + _t234*_t594 + _t239*_t602 + _t240*_t602 + _t270*_t617 + _t271*_t594 + _t28*_t533 + _t32*_t533 + _t333*_t632 + _t36*_t533 + _t39*_t565 + _t40*_t565 + _t41*_t565 + _t42*_t565 + _t47*_t566 + _t48*_t566 + _t501*_t75 - _t502*_t503 - _t502*_t620 - _t505*_t506 - _t505*_t627 - _t507*_t508 - _t507*_t586 - _t509*pow(na, -1.9166666666666667) + _t53*_t613 + _t54*_t613 + _t55*_t613 + 0.7e1*_t573 + 0.8e1*_t575 + 0.9e1*_t576 + 0.10e2*_t578 - _t579*_t580 - _t581*_t582 - _t585*_t96 - _t585*_t97 + _t587*_t588 + _t587*_t589 + _t591*_t91 + _t593*_t86 + _t596*_t597 + _t596*_t598 + _t601*_t75 + _t604*_t86 - _t605*_t607 - _t605*_t608 - _t605*_t609 - _t605*_t610 + _t611*_t612 + 0.21e2*_t615 + 0.27e2*_t618 + 0.30e2*_t619 - _t623*_t624 - _t625*_t626 - _t628*_t629 - _t630*_t631 + _t639 + 0.3e1*_t84;
   const double d3F_dna2_dnb = -_t107*_t689 - _t109*_t676 - _t114*_t701 + _t129*_t273 + _t129*_t687 + _t137 + _t139*_t679 + _t139*_t688 + _t144*_t588 + _t144*_t589 + _t147*_t597 + _t147*_t598 + (0.3e1 / 0.4e1)*_t150*_t265 + (0.4e1 / 0.9e1)*_t150*_t632 + (0.7e1 / 0.36e2)*_t150*_t633 + _t157*_t670 - _t179*_t702 - _t181*_t703 - _t183*_t699 + _t202*_t311 + _t202*_t434 + _t202*_t435 + _t221*nb + _t223*_t306 + _t223*_t315 + _t226*_t678 + _t228*_t301 + _t233*_t308 + _t233*_t309 + _t235*_t684 + _t237*_t286 + _t238*_t685 + _t238*_t686 + _t241*_t301 + _t245*_t312 + _t245*_t313 - _t265*_t704 - _t270*_t700 + _t272*_t307 + _t272*_t334 + _t28*_t646 + _t298*_t89 + _t32*_t646 + _t324*_t577 + _t332*_t692 + _t36*_t646 + _t39*_t674 + _t40*_t674 + _t41*_t674 + _t42*_t674 + _t47*_t675 + _t48*_t675 + _t52*_t690 + _t53*_t690 + _t53*_t697 + _t54*_t690 + _t54*_t697 + _t55*_t690 + _t55*_t697 - 0.14e2 / 0.3e1*_t573 - 0.16e2 / 0.3e1*_t575 - 0.20e2 / 0.3e1*_t578 - _t606*_t698 + _t607*_t614 + _t608*_t614 + _t609*_t614 + _t610*_t614 + _t611*_t696 + 0.3e1*_t677 + _t680*_t93 + _t681*_t93 + (0.7e1 / 0.3e1)*_t682 + (0.8e1 / 0.3e1)*_t683 + 0.7e1*_t691 + 0.9e1*_t693 + 0.10e2*_t695 + _t709;
   const double d3F_dna_dnb2 = _t101*_t752 + _t101*_t753 + _t106*_t298 + (0.3e1 / 0.4e1)*_t108*_t373 + (0.4e1 / 0.9e1)*_t108*_t762 + (0.7e1 / 0.36e2)*_t108*_t763 + _t143*_t680 + _t143*_t681 - _t149*_t705 - _t151*_t676 + _t157*_t734 + _t231*_t365 + _t232*_t365 + _t234*_t374 + _t235*_t577 + _t239*_t370 + _t240*_t370 + _t270*_t692 + _t271*_t374 + _t273*_t75 + _t28*_t715 + _t280*_t611 + _t286*_t366 + _t301*_t364 + _t301*_t368 + _t305*_t360 + _t310*_t344 + _t314*_t360 + _t32*_t715 + _t324*_t684 - _t325*_t707 - _t327*_t708 + _t332*_t760 - _t336*_t702 - _t337*_t703 - _t338*_t699 + _t344*_t389 + _t344*_t390 + _t358*na + _t36*_t715 + _t363*_t678 + _t367*_t685 + _t367*_t686 - _t372*_t706 - _t373*_t704 + _t39*_t745 + _t40*_t745 + _t41*_t745 + _t42*_t745 + _t47*_t746 + _t48*_t746 + _t52*_t759 + _t53*_t758 + _t53*_t759 + _t54*_t758 + _t54*_t759 + _t55*_t758 + _t55*_t759 + (0.7e1 / 0.3e1)*_t573 + (0.8e1 / 0.3e1)*_t575 + 0.3e1*_t576 + _t612*_t761 + 0.7e1*_t615 + 0.9e1*_t618 + 0.10e2*_t619 - 0.14e2 / 0.3e1*_t682 - 0.16e2 / 0.3e1*_t683 + 0.14e2*_t691 + 0.20e2*_t695 + _t709 - 0.20e2 / 0.3e1*_t747 + _t749*_t86 + _t75*_t755 + _t750*_t95 + _t751*_t95 + _t757*_t86 + _t84;
@@ -2168,32 +2027,32 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d3F_dna2_dgbb = _t157*_t883 + _t170*_t183*_t863 + _t170*_t242*_t865 + (0.3e1 / 0.16e2)*_t170*_t592 + (0.85e2 / 0.576e3)*_t170*_t603 + _t172*_t888 + _t172*_t890 + _t176*_t687 + _t176*_t858 + _t237*_t422 + _t28*_t878 + _t305*_t420 + _t314*_t420 + _t32*_t878 + _t36*_t878 + _t39*_t885 + _t40*_t885 + _t41*_t885 + _t42*_t885 + _t420*_t887 + _t420*_t889 + _t422*_t854 + _t422*_t857 + _t424*_t856 + _t424*_t860 + _t425*_t89 + _t47*_t886 + _t48*_t886 + _t891;
   const double d3F_dna_dnb_dgaa = _t144*_t855 + _t147*_t859 + _t157*_t903 + _t177*_t383*_t892 + _t179*_t381*_t892 + _t28*_t899 + _t306*_t392 + _t310*_t439 + _t311*_t402 + _t315*_t392 + _t32*_t899 + _t36*_t899 + _t378*_t892 + _t380*_t892 + _t389*_t439 + _t39*_t895 + _t390*_t439 + _t40*_t895 + _t402*_t434 + _t402*_t435 + _t406*_t432 + _t406*_t433 + _t407*nb + _t41*_t895 + _t417*_t441 + _t418*_t441 + _t42*_t895 + _t442*na + _t47*_t904 + _t48*_t904;
   const double d3F_dna_dnb_dgab = _t310*_t410 + _t311*_t410 + _t389*_t410 + _t390*_t410 + _t410*_t434 + _t410*_t435 + _t874;
-  const double d3F_dna_dnb_dgbb = _t101*_t907 + _t157*_t924 + _t28*_t919 + _t305*_t453 + _t310*_t458 + _t311*_t422 + _t314*_t453 + _t32*_t919 + _t335*_t383*_t905 + _t336*_t381*_t905 + _t36*_t919 + _t389*_t458 + _t39*_t915 + _t390*_t458 + _t40*_t915 + _t41*_t915 + _t417*_t461 + _t418*_t461 + _t42*_t915 + _t422*_t434 + _t422*_t435 + _t424*_t432 + _t424*_t433 + _t425*nb + _t446*_t905 + _t447*_t905 + _t462*na + _t47*_t925 + _t48*_t925 + _t906*_t95;
-  const double d3F_dnb2_dgaa = _t106*_t442 + _t155*_t338*_t863 + _t155*_t369*_t865 + (0.3e1 / 0.16e2)*_t155*_t748 + (0.85e2 / 0.576e3)*_t155*_t756 + _t157*_t928 + _t158*_t941 + _t158*_t943 + _t166*_t755 + _t166*_t938 + _t28*_t926 + _t306*_t437 + _t315*_t437 + _t32*_t926 + _t36*_t926 + _t366*_t439 + _t39*_t933 + _t40*_t933 + _t41*_t933 + _t42*_t933 + _t437*_t940 + _t437*_t942 + _t439*_t935 + _t439*_t937 + _t441*_t936 + _t441*_t939 + _t47*_t934 + _t48*_t934 + _t872;
-  const double d3F_dnb2_dgab = _t167*_t755 + _t167*_t938 + _t366*_t410 + _t410*_t935 + _t410*_t937 + _t875;
-  const double d3F_dnb2_dgbb = _hc2[0]*_t870*_t961 + _hc2[0]*_t871*_t962 + _t106*_t462 + _t143*_t906 + _t157*_t956 + _t176*_t755 + _t176*_t938 + _t28*_t950 + _t32*_t950 + _t36*_t950 + _t364*_t453 + _t366*_t458 + _t367*_t907 + _t368*_t453 + _t39*_t958 + _t40*_t958 + _t41*_t958 + _t42*_t958 + _t444*_t960 + _t444*_t964 + _t458*_t935 + _t458*_t937 + _t461*_t936 + _t461*_t939 + _t47*_t959 + _t48*_t959 + _t863*_t961 + _t865*_t962 + _t891;
-  const double d3F_dna_dgaa2 = _t157*_t990 + _t28*_t987 + _t310*_t483 + _t32*_t987 + _t36*_t987 - 0.1e1 / 0.2e1*_t386*_t965 + _t389*_t483 + _t39*_t982 + _t390*_t483 + _t40*_t982 + _t41*_t982 + _t42*_t982 + _t47*_t991 + _t48*_t991 + _t502*_t975*_t978 + _t505*_t978*_t979 - _t965*_t967 - _t965*_t968 - _t969*_t970 - _t970*_t974 - _t971*_t972 - _t972*_t976 + _t973*_t977*_t978;
-  const double d3F_dna_dgaa_dgab = _t310*_t485 + _t389*_t485 + _t390*_t485 + _t993;
-  const double d3F_dna_dgaa_dgbb = _t310*_t486 + _t389*_t486 + _t390*_t486 + _t994;
-  const double d3F_dna_dgab2 = -_t310*_t479 + _t310*_t996 - _t389*_t479 + _t389*_t996 - _t390*_t479 + _t390*_t996 + _t998;
-  const double d3F_dna_dgab_dgbb = -_t1000*na - _t1001*_t479 + _t1001*_t996 - _t1002*_t479 + _t1002*_t996 + _t993 + _t999*na;
-  const double d3F_dna_dgbb2 = -_t1004*_t1005 - _t1006*_t1010 - _t1006*_t969 - _t1007*_t1011 - _t1007*_t971 + (0.1e1 / 0.2e1)*_t1009*_t412 + _t1009*_t60*_t973 + _t1009*_t975*_t98 - _t1012*_t464 - _t1013*_t40 - _t1013*_t41 - _t1013*_t42 + _t1015*_t28 + _t1015*_t32 + _t1015*_t36 + _t1017*_t157 + _t1018*_t47 + _t1018*_t48 - 0.17e2 / 0.96e2*_t104*_t489 + _t310*_t500 + _t389*_t500 + _t390*_t500 - 0.3e1 / 0.16e2*_t489*_t91;
-  const double d3F_dnb_dgaa2 = -_t1019*_t1020 - _t1021*_t969 - _t1021*_t974 - _t1022*_t971 - _t1022*_t976 + _t1023*_t122*_t973 + _t1023*_t145*_t975 + (0.1e1 / 0.2e1)*_t1023*_t427 - _t1024*_t464 - _t1025*_t40 - _t1025*_t41 - _t1025*_t42 + _t1026*_t28 + _t1026*_t32 + _t1026*_t36 + _t1028*_t157 + _t1029*_t47 + _t1029*_t48 - 0.3e1 / 0.16e2*_t142*_t467 - 0.17e2 / 0.96e2*_t148*_t467 + _t311*_t483 + _t434*_t483 + _t435*_t483;
-  const double d3F_dnb_dgaa_dgab = _t311*_t485 + _t434*_t485 + _t435*_t485 + _t993;
-  const double d3F_dnb_dgaa_dgbb = _t311*_t486 + _t434*_t486 + _t435*_t486 + _t994;
-  const double d3F_dnb_dgab2 = -_t311*_t479 + _t311*_t996 - _t434*_t479 + _t434*_t996 - _t435*_t479 + _t435*_t996 + _t998;
-  const double d3F_dnb_dgab_dgbb = -_t1000*nb - _t1030*_t479 + _t1030*_t996 - _t1031*_t479 + _t1031*_t996 + _t993 + _t999*nb;
-  const double d3F_dnb_dgbb2 = -_t1010*_t1035 - _t1011*_t1036 - _t1032*_t1033 - _t1032*_t1034 - 0.1e1 / 0.2e1*_t1032*_t451 - _t1035*_t969 - _t1036*_t971 + _t1037*_t1038*_t973 + _t1038*_t764*_t975 + _t1038*_t765*_t979 + _t1041*_t39 + _t1041*_t40 + _t1041*_t41 + _t1041*_t42 + _t1043*_t28 + _t1043*_t32 + _t1043*_t36 + _t1045*_t157 + _t1046*_t47 + _t1046*_t48 + _t311*_t500 + _t434*_t500 + _t435*_t500;
-  const double d3F_dgaa3 = _t1047*_t1050 + _t1051*_t40 + _t1051*_t41 + _t1051*_t42 + _t1054*_t472 + _t1055*_t47 + _t1055*_t48 - _t1056*_t1059 - _t1060*_t47 - _t1060*_t48 + _t1067*_t28 + _t1067*_t32 + _t1067*_t36;
-  const double d3F_dgaa2_dgab = _t1071;
-  const double d3F_dgaa2_dgbb = _t1072;
-  const double d3F_dgaa_dgab2 = _t1075*_t28 + _t1075*_t32 + _t1075*_t36;
-  const double d3F_dgaa_dgab_dgbb = _t1071;
-  const double d3F_dgaa_dgbb2 = _t1072;
-  const double d3F_dgab3 = _t1076*_t28 + _t1076*_t32 + _t1076*_t36 - _t1077*_t28 - _t1077*_t32 - _t1077*_t36;
-  const double d3F_dgab2_dgbb = _t1073*_t28 + _t1073*_t32 + _t1073*_t36 - _t1074*_t28 - _t1074*_t32 - _t1074*_t36;
-  const double d3F_dgab_dgbb2 = _t1068*_t28 + _t1068*_t32 + _t1068*_t36 - _t1069*_t28 - _t1069*_t32 - _t1069*_t36;
-  const double d3F_dgbb3 = _t1047*_t1080 - _t1056*_t1088 + _t1081*_t40 + _t1081*_t41 + _t1081*_t42 + _t1084*_t494 + _t1085*_t47 + _t1085*_t48 - _t1089*_t47 - _t1089*_t48 + _t1091*_t28 + _t1091*_t32 + _t1091*_t36;
+  const double d3F_dna_dnb_dgbb = _t101*_t907 + _t157*_t923 + _t28*_t918 + _t305*_t453 + _t310*_t458 + _t311*_t422 + _t314*_t453 + _t32*_t918 + _t335*_t383*_t905 + _t336*_t381*_t905 + _t36*_t918 + _t389*_t458 + _t39*_t914 + _t390*_t458 + _t40*_t914 + _t41*_t914 + _t417*_t461 + _t418*_t461 + _t42*_t914 + _t422*_t434 + _t422*_t435 + _t424*_t432 + _t424*_t433 + _t425*nb + _t446*_t905 + _t447*_t905 + _t462*na + _t47*_t924 + _t48*_t924 + _t906*_t95;
+  const double d3F_dnb2_dgaa = _t106*_t442 + _t155*_t338*_t863 + _t155*_t369*_t865 + (0.3e1 / 0.16e2)*_t155*_t748 + (0.85e2 / 0.576e3)*_t155*_t756 + _t157*_t927 + _t158*_t940 + _t158*_t942 + _t166*_t755 + _t166*_t937 + _t28*_t925 + _t306*_t437 + _t315*_t437 + _t32*_t925 + _t36*_t925 + _t366*_t439 + _t39*_t932 + _t40*_t932 + _t41*_t932 + _t42*_t932 + _t437*_t939 + _t437*_t941 + _t439*_t934 + _t439*_t936 + _t441*_t935 + _t441*_t938 + _t47*_t933 + _t48*_t933 + _t872;
+  const double d3F_dnb2_dgab = _t167*_t755 + _t167*_t937 + _t366*_t410 + _t410*_t934 + _t410*_t936 + _t875;
+  const double d3F_dnb2_dgbb = _hc2[0]*_t870*_t960 + _hc2[0]*_t871*_t961 + _t106*_t462 + _t143*_t906 + _t157*_t955 + _t176*_t755 + _t176*_t937 + _t28*_t949 + _t32*_t949 + _t36*_t949 + _t364*_t453 + _t366*_t458 + _t367*_t907 + _t368*_t453 + _t39*_t957 + _t40*_t957 + _t41*_t957 + _t42*_t957 + _t444*_t959 + _t444*_t963 + _t458*_t934 + _t458*_t936 + _t461*_t935 + _t461*_t938 + _t47*_t958 + _t48*_t958 + _t863*_t960 + _t865*_t961 + _t891;
+  const double d3F_dna_dgaa2 = _t157*_t989 + _t28*_t986 + _t310*_t483 + _t32*_t986 + _t36*_t986 - 0.1e1 / 0.2e1*_t386*_t964 + _t389*_t483 + _t39*_t981 + _t390*_t483 + _t40*_t981 + _t41*_t981 + _t42*_t981 + _t47*_t990 + _t48*_t990 + _t502*_t974*_t977 + _t505*_t977*_t978 - _t964*_t966 - _t964*_t967 - _t968*_t969 - _t969*_t973 - _t970*_t971 - _t971*_t975 + _t972*_t976*_t977;
+  const double d3F_dna_dgaa_dgab = _t310*_t485 + _t389*_t485 + _t390*_t485 + _t992;
+  const double d3F_dna_dgaa_dgbb = _t310*_t486 + _t389*_t486 + _t390*_t486 + _t993;
+  const double d3F_dna_dgab2 = -_t310*_t479 + _t310*_t995 - _t389*_t479 + _t389*_t995 - _t390*_t479 + _t390*_t995 + _t997;
+  const double d3F_dna_dgab_dgbb = -_t1000*_t479 + _t1000*_t995 - _t1001*_t479 + _t1001*_t995 + _t992 + _t998*na - _t999*na;
+  const double d3F_dna_dgbb2 = -_t1003*_t1004 - _t1005*_t1009 - _t1005*_t968 - _t1006*_t1010 - _t1006*_t970 + (0.1e1 / 0.2e1)*_t1008*_t412 + _t1008*_t60*_t972 + _t1008*_t974*_t98 - _t1011*_t464 - _t1012*_t40 - _t1012*_t41 - _t1012*_t42 + _t1014*_t28 + _t1014*_t32 + _t1014*_t36 + _t1016*_t157 + _t1017*_t47 + _t1017*_t48 - 0.17e2 / 0.96e2*_t104*_t489 + _t310*_t500 + _t389*_t500 + _t390*_t500 - 0.3e1 / 0.16e2*_t489*_t91;
+  const double d3F_dnb_dgaa2 = -_t1018*_t1019 - _t1020*_t968 - _t1020*_t973 - _t1021*_t970 - _t1021*_t975 + _t1022*_t122*_t972 + _t1022*_t145*_t974 + (0.1e1 / 0.2e1)*_t1022*_t427 - _t1023*_t464 - _t1024*_t40 - _t1024*_t41 - _t1024*_t42 + _t1025*_t28 + _t1025*_t32 + _t1025*_t36 + _t1027*_t157 + _t1028*_t47 + _t1028*_t48 - 0.3e1 / 0.16e2*_t142*_t467 - 0.17e2 / 0.96e2*_t148*_t467 + _t311*_t483 + _t434*_t483 + _t435*_t483;
+  const double d3F_dnb_dgaa_dgab = _t311*_t485 + _t434*_t485 + _t435*_t485 + _t992;
+  const double d3F_dnb_dgaa_dgbb = _t311*_t486 + _t434*_t486 + _t435*_t486 + _t993;
+  const double d3F_dnb_dgab2 = -_t311*_t479 + _t311*_t995 - _t434*_t479 + _t434*_t995 - _t435*_t479 + _t435*_t995 + _t997;
+  const double d3F_dnb_dgab_dgbb = -_t1029*_t479 + _t1029*_t995 - _t1030*_t479 + _t1030*_t995 + _t992 + _t998*nb - _t999*nb;
+  const double d3F_dnb_dgbb2 = -_t1009*_t1034 - _t1010*_t1035 - _t1031*_t1032 - _t1031*_t1033 - 0.1e1 / 0.2e1*_t1031*_t451 - _t1034*_t968 - _t1035*_t970 + _t1036*_t1037*_t972 + _t1037*_t764*_t974 + _t1037*_t765*_t978 + _t1040*_t39 + _t1040*_t40 + _t1040*_t41 + _t1040*_t42 + _t1042*_t28 + _t1042*_t32 + _t1042*_t36 + _t1044*_t157 + _t1045*_t47 + _t1045*_t48 + _t311*_t500 + _t434*_t500 + _t435*_t500;
+  const double d3F_dgaa3 = _t1046*_t1049 + _t1050*_t40 + _t1050*_t41 + _t1050*_t42 + _t1053*_t472 + _t1054*_t47 + _t1054*_t48 - _t1055*_t1058 - _t1059*_t47 - _t1059*_t48 + _t1066*_t28 + _t1066*_t32 + _t1066*_t36;
+  const double d3F_dgaa2_dgab = _t1070;
+  const double d3F_dgaa2_dgbb = _t1071;
+  const double d3F_dgaa_dgab2 = _t1074*_t28 + _t1074*_t32 + _t1074*_t36;
+  const double d3F_dgaa_dgab_dgbb = _t1070;
+  const double d3F_dgaa_dgbb2 = _t1071;
+  const double d3F_dgab3 = _t1075*_t28 + _t1075*_t32 + _t1075*_t36 - _t1076*_t28 - _t1076*_t32 - _t1076*_t36;
+  const double d3F_dgab2_dgbb = _t1072*_t28 + _t1072*_t32 + _t1072*_t36 - _t1073*_t28 - _t1073*_t32 - _t1073*_t36;
+  const double d3F_dgab_dgbb2 = _t1067*_t28 + _t1067*_t32 + _t1067*_t36 - _t1068*_t28 - _t1068*_t32 - _t1068*_t36;
+  const double d3F_dgbb3 = _t1046*_t1079 - _t1055*_t1087 + _t1080*_t40 + _t1080*_t41 + _t1080*_t42 + _t1083*_t494 + _t1084*_t47 + _t1084*_t48 - _t1088*_t47 - _t1088*_t48 + _t1090*_t28 + _t1090*_t32 + _t1090*_t36;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 1] += d3F_dna2_dnb;
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 2] += d3F_dna_dnb2;
@@ -2231,122 +2090,122 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   if(out->v3sigma3 != NULL) out->v3sigma3[ip*p->dim.v3sigma3 + 9] += d3F_dgbb3;
 #endif
 #if _KMAX >= 4
-  const double _t1092 = 0.12e2*params->omega[13];
-  const double _t1093 = pow(na, -0.5e1 / 0.2e1);
-  const double _t1094 = (0.9e1 / 0.16e2)*params->omega[2];
-  const double _t1095 = (0.40e2 / 0.81e2)*params->omega[1];
-  const double _t1096 = (0.40e2 / 0.81e2)*params->omega[3];
-  const double _t1097 = pow(na, -0.17e2 / 0.6e1);
-  const double _t1098 = (0.385e3 / 0.1296e4)*params->omega[0];
-  const double _t1099 = 0.15861304012345664*params->omega[18];
-  const double _t1100 = _t1*_t635;
-  const double _t1101 = 0.24e2*_t1100;
-  const double _t1102 = _t1101 - _t616;
-  const double _t1113 = 0.3e1*_t188;
-  const double _t1114 = 0.3e1*_t513;
-  const double _t1115 = (0.280e3 / 0.9e1)*_t522;
-  const double _t1117 = (0.28e2 / 0.3e1)*_t194;
-  const double _t1118 = _t9/(na * na * na * na * na * POW_1_3(na));
-  const double _t1119 = (0.3640e4 / 0.81e2)*_t1118;
-  const double _t1123 = (_t73 * _t73 * _t73 * _t73);
-  const double _t1125 = (_t203 * _t203);
-  const double _t1127 = 0.4e1*_t512;
-  const double _t1128 = -_t634 + _t716;
-  const double _t1130 = _t203*_t539;
-  const double _t1132 = _t1*_t249;
-  const double _t1133 = -_t1132 + 0.6e1*_t49;
-  const double _t1154 = 0.8e1*params->omega[13];
-  const double _t1155 = _t49*params->omega[16];
-  const double _t1156 = _t1155*_t177;
-  const double _t1157 = _t579*params->omega[4];
-  const double _t1158 = _t581*params->omega[12];
-  const double _t1159 = (0.55e2 / 0.108e3)*_t581;
-  const double _t1160 = (0.40e2 / 0.27e2)*_t11;
-  const double _t1161 = (0.20e2 / 0.27e2)*_t11;
-  const double _t1162 = _t507*params->omega[5];
-  const double _t1163 = _t181*_t572;
-  const double _t1166 = (0.11e2 / 0.3e1)*_t98;
-  const double _t1168 = _t179*_t574;
-  const double _t1169 = (0.20e2 / 0.3e1)*params->omega[11];
-  const double _t1170 = (0.20e2 / 0.81e2)*_t66;
-  const double _t1171 = _t183*_t577;
-  const double _t1173 = (0.55e2 / 0.12e2)*_t242;
-  const double _t1174 = pow(na, -0.13e2 / 0.6e1);
-  const double _t1176 = (0.385e3 / 0.2592e4)*_t1174;
-  const double _t1178 = _t50*_t635;
-  const double _t1179 = _t1178*_t606;
-  const double _t1180 = _t109*_t1178;
-  const double _t1181 = _t1178*_t270;
-  const double _t1182 = _t114*_t1178;
-  const double _t1183 = 0.96e2*_t635;
-  const double _t1184 = _t107*_t1183;
-  const double _t1185 = _t116*_t317;
-  const double _t1186 = _t614*_t633;
-  const double _t1187 = _t265*_t614;
-  const double _t1188 = _t183*params->omega[17];
-  const double _t1189 = _t1188*_t614;
-  const double _t1190 = _t107*_t279;
-  const double _t1191 = _t114*_t1190;
-  const double _t1192 = _t1190*_t270;
-  const double _t1193 = _t109*_t1190;
-  const double _t1194 = _t1190*_t606;
-  const double _t1195 = _t502*params->omega[14];
-  const double _t1196 = _t505*params->omega[15];
-  const double _t1197 = (0.9e1 / 0.16e2)*_t51*params->omega[16];
-  const double _t1198 = _t502*_t628;
-  const double _t1199 = (0.40e2 / 0.81e2)*_t111;
-  const double _t1200 = (0.40e2 / 0.81e2)*_t113;
-  const double _t1201 = _t505*_t625;
-  const double _t1202 = (0.80e2 / 0.27e2)*_t323;
-  const double _t1203 = (0.385e3 / 0.1296e4)*_t268;
-  const double _t1204 = 0.72e2*_t279;
-  const double _t1205 = _t50/pow(_t2, 0.6e1);
-  const double _t1206 = 0.120e3*_t1205;
-  const double _t1207 = _t1206*_t52 + _t1206*_t53 + _t1206*_t54 + _t1206*_t55;
-  const double _t1208 = _t1204*_t52 + _t1204*_t53 + _t1204*_t54 + _t1204*_t55 + _t1207;
-  const double _t1209 = _t1101 - _t696;
-  const double _t1213 = 0.2e1*_t641;
-  const double _t1222 = _t1*_t634;
-  const double _t1226 = -_t251 + _t716;
-  const double _t1251 = 0.3e1*_t412;
-  const double _t1252 = 0.14e2*_t263;
-  const double _t1253 = 0.16e2*_t260;
-  const double _t1254 = 0.18e2*_t316;
-  const double _t1255 = 0.20e2*_t257;
-  const double _t1256 = (0.55e2 / 0.216e3)*_t1158;
-  const double _t1258 = _t587*params->omega[8];
-  const double _t1259 = (0.9e1 / 0.4e1)*_t91;
-  const double _t1261 = _t596*params->omega[9];
-  const double _t1262 = 0.72e2*_t635;
-  const double _t1263 = _t107*_t1262;
-  const double _t1264 = _t1178*_t694;
-  const double _t1265 = _t635*_t761;
-  const double _t1266 = _t1178*_t332;
-  const double _t1267 = _t1178*_t152;
-  const double _t1268 = _t149*_t636;
-  const double _t1269 = _t183*_t256;
-  const double _t1270 = _t116*_t149;
-  const double _t1271 = _t149*_t259;
-  const double _t1272 = _t626*params->omega[15];
-  const double _t1273 = _t149*_t262;
-  const double _t1274 = _t629*params->omega[14];
-  const double _t1275 = (0.3e1 / 0.4e1)*_t623;
-  const double _t1276 = _t149*_t279;
-  const double _t1277 = _t114*_t1276;
-  const double _t1278 = _t1190*_t152;
-  const double _t1279 = _t109*_t1276;
-  const double _t1280 = _t1190*_t151;
-  const double _t1281 = _t1276*_t606;
-  const double _t1282 = _t1190*_t694;
-  const double _t1293 = 0.48e2*_t1100;
-  const double _t1295 = 0.16e2*_t1205;
-  const double _t1296 = _t1*_t616;
-  const double _t1297 = 0.16e2*_t719;
+  const double _t1091 = 0.12e2*params->omega[13];
+  const double _t1092 = pow(na, -0.5e1 / 0.2e1);
+  const double _t1093 = (0.9e1 / 0.16e2)*params->omega[2];
+  const double _t1094 = (0.40e2 / 0.81e2)*params->omega[1];
+  const double _t1095 = (0.40e2 / 0.81e2)*params->omega[3];
+  const double _t1096 = pow(na, -0.17e2 / 0.6e1);
+  const double _t1097 = (0.385e3 / 0.1296e4)*params->omega[0];
+  const double _t1098 = 0.15861304012345664*params->omega[18];
+  const double _t1099 = _t1*_t635;
+  const double _t1100 = 0.24e2*_t1099;
+  const double _t1101 = _t1100 - _t616;
+  const double _t1112 = 0.3e1*_t188;
+  const double _t1113 = 0.3e1*_t513;
+  const double _t1114 = (0.280e3 / 0.9e1)*_t522;
+  const double _t1116 = (0.28e2 / 0.3e1)*_t194;
+  const double _t1117 = _t9/(na * na * na * na * na * POW_1_3(na));
+  const double _t1118 = (0.3640e4 / 0.81e2)*_t1117;
+  const double _t1122 = (_t73 * _t73 * _t73 * _t73);
+  const double _t1124 = (_t203 * _t203);
+  const double _t1126 = 0.4e1*_t512;
+  const double _t1127 = -_t634 + _t716;
+  const double _t1129 = _t203*_t539;
+  const double _t1131 = _t1*_t249;
+  const double _t1132 = -_t1131 + 0.6e1*_t49;
+  const double _t1153 = 0.8e1*params->omega[13];
+  const double _t1154 = _t49*params->omega[16];
+  const double _t1155 = _t1154*_t177;
+  const double _t1156 = _t579*params->omega[4];
+  const double _t1157 = _t581*params->omega[12];
+  const double _t1158 = (0.55e2 / 0.108e3)*_t581;
+  const double _t1159 = (0.40e2 / 0.27e2)*_t11;
+  const double _t1160 = (0.20e2 / 0.27e2)*_t11;
+  const double _t1161 = _t507*params->omega[5];
+  const double _t1162 = _t181*_t572;
+  const double _t1165 = (0.11e2 / 0.3e1)*_t98;
+  const double _t1167 = _t179*_t574;
+  const double _t1168 = (0.20e2 / 0.3e1)*params->omega[11];
+  const double _t1169 = (0.20e2 / 0.81e2)*_t66;
+  const double _t1170 = _t183*_t577;
+  const double _t1172 = (0.55e2 / 0.12e2)*_t242;
+  const double _t1173 = pow(na, -0.13e2 / 0.6e1);
+  const double _t1175 = (0.385e3 / 0.2592e4)*_t1173;
+  const double _t1177 = _t50*_t635;
+  const double _t1178 = _t1177*_t606;
+  const double _t1179 = _t109*_t1177;
+  const double _t1180 = _t1177*_t270;
+  const double _t1181 = _t114*_t1177;
+  const double _t1182 = 0.96e2*_t635;
+  const double _t1183 = _t107*_t1182;
+  const double _t1184 = _t116*_t317;
+  const double _t1185 = _t614*_t633;
+  const double _t1186 = _t265*_t614;
+  const double _t1187 = _t183*params->omega[17];
+  const double _t1188 = _t1187*_t614;
+  const double _t1189 = _t107*_t279;
+  const double _t1190 = _t114*_t1189;
+  const double _t1191 = _t1189*_t270;
+  const double _t1192 = _t109*_t1189;
+  const double _t1193 = _t1189*_t606;
+  const double _t1194 = _t502*params->omega[14];
+  const double _t1195 = _t505*params->omega[15];
+  const double _t1196 = (0.9e1 / 0.16e2)*_t51*params->omega[16];
+  const double _t1197 = _t502*_t628;
+  const double _t1198 = (0.40e2 / 0.81e2)*_t111;
+  const double _t1199 = (0.40e2 / 0.81e2)*_t113;
+  const double _t1200 = _t505*_t625;
+  const double _t1201 = (0.80e2 / 0.27e2)*_t323;
+  const double _t1202 = (0.385e3 / 0.1296e4)*_t268;
+  const double _t1203 = 0.72e2*_t279;
+  const double _t1204 = _t50/pow(_t2, 0.6e1);
+  const double _t1205 = 0.120e3*_t1204;
+  const double _t1206 = _t1205*_t52 + _t1205*_t53 + _t1205*_t54 + _t1205*_t55;
+  const double _t1207 = _t1203*_t52 + _t1203*_t53 + _t1203*_t54 + _t1203*_t55 + _t1206;
+  const double _t1208 = _t1100 - _t696;
+  const double _t1212 = 0.2e1*_t641;
+  const double _t1221 = _t1*_t634;
+  const double _t1225 = -_t251 + _t716;
+  const double _t1250 = 0.3e1*_t412;
+  const double _t1251 = 0.14e2*_t263;
+  const double _t1252 = 0.16e2*_t260;
+  const double _t1253 = 0.18e2*_t316;
+  const double _t1254 = 0.20e2*_t257;
+  const double _t1255 = (0.55e2 / 0.216e3)*_t1157;
+  const double _t1257 = _t587*params->omega[8];
+  const double _t1258 = (0.9e1 / 0.4e1)*_t91;
+  const double _t1260 = _t596*params->omega[9];
+  const double _t1261 = 0.72e2*_t635;
+  const double _t1262 = _t107*_t1261;
+  const double _t1263 = _t1177*_t694;
+  const double _t1264 = _t635*_t761;
+  const double _t1265 = _t1177*_t332;
+  const double _t1266 = _t1177*_t152;
+  const double _t1267 = _t149*_t636;
+  const double _t1268 = _t183*_t256;
+  const double _t1269 = _t116*_t149;
+  const double _t1270 = _t149*_t259;
+  const double _t1271 = _t626*params->omega[15];
+  const double _t1272 = _t149*_t262;
+  const double _t1273 = _t629*params->omega[14];
+  const double _t1274 = (0.3e1 / 0.4e1)*_t623;
+  const double _t1275 = _t149*_t279;
+  const double _t1276 = _t114*_t1275;
+  const double _t1277 = _t1189*_t152;
+  const double _t1278 = _t109*_t1275;
+  const double _t1279 = _t1189*_t151;
+  const double _t1280 = _t1275*_t606;
+  const double _t1281 = _t1189*_t694;
+  const double _t1292 = 0.48e2*_t1099;
+  const double _t1294 = 0.16e2*_t1204;
+  const double _t1295 = _t1*_t616;
+  const double _t1296 = 0.16e2*_t719;
   const double _t1302 = _t107*_t116 - _t186;
   const double _t1304 = 0.2e1*_t722;
   const double _t1317 = _t89*params->omega[10];
   const double _t1318 = _t106*params->omega[10];
-  const double _t1319 = _t1155*_t335;
+  const double _t1319 = _t1154*_t335;
   const double _t1321 = _t337*_t572;
   const double _t1322 = _t336*_t574;
   const double _t1324 = _t338*_t577;
@@ -2355,9 +2214,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1327 = _t1325*_t53;
   const double _t1328 = _t1325*_t54;
   const double _t1329 = _t1325*_t55;
-  const double _t1330 = _t1276*_t152;
-  const double _t1331 = _t1276*_t332;
-  const double _t1332 = _t1276*_t694;
+  const double _t1330 = _t1275*_t152;
+  const double _t1331 = _t1275*_t332;
+  const double _t1332 = _t1275*_t694;
   const double _t1333 = _t338*params->omega[17];
   const double _t1334 = _t605*_t762;
   const double _t1335 = _t605*_t763;
@@ -2375,10 +2234,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1369 = _t766*params->omega[5];
   const double _t1370 = _t809*params->omega[8];
   const double _t1372 = _t815*params->omega[9];
-  const double _t1374 = _t1262*_t149;
+  const double _t1374 = _t1261*_t149;
   const double _t1375 = _t107*_t636;
   const double _t1376 = _t1333*_t614;
-  const double _t1377 = _t1276*_t151;
+  const double _t1377 = _t1275*_t151;
   const double _t1378 = _t764*params->omega[14];
   const double _t1379 = _t256*_t338;
   const double _t1380 = _t765*params->omega[15];
@@ -2388,7 +2247,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1384 = _t628*_t764;
   const double _t1385 = pow(nb, -0.5e1 / 0.2e1);
   const double _t1386 = pow(nb, -0.17e2 / 0.6e1);
-  const double _t1387 = _t1101 + _t616;
+  const double _t1387 = _t1100 + _t616;
   const double _t1388 = (0.280e3 / 0.9e1)*_t771;
   const double _t1390 = (0.28e2 / 0.3e1)*_t342;
   const double _t1391 = _t13/(nb * nb * nb * nb * nb * POW_1_3(nb));
@@ -2408,7 +2267,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1423 = (0.55e2 / 0.12e2)*_t369;
   const double _t1424 = pow(nb, -0.13e2 / 0.6e1);
   const double _t1425 = (0.385e3 / 0.2592e4)*_t1424;
-  const double _t1426 = _t1183*_t149;
+  const double _t1426 = _t1182*_t149;
   const double _t1427 = (0.595e3 / 0.6912e4)*params->omega[4];
   const double _t1428 = (0.3e1 / 0.32e2)*params->omega[5];
   const double _t1429 = (0.5e1 / 0.54e2)*params->omega[6];
@@ -2441,7 +2300,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1520 = _t815*params->omega[7];
   const double _t1529 = _t168*_t770;
   const double _t1530 = (0.140e3 / 0.27e2)*_t1529;
-  const double _t1536 = _t66*_t980;
+  const double _t1536 = _t66*_t979;
   const double _t1542 = _t193*_t465;
   const double _t1543 = (0.7e1 / 0.9e1)*_t1542;
   const double _t1553 = (0.85e2 / 0.1152e4)*params->omega[4];
@@ -2451,7 +2310,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1559 = (0.55e2 / 0.144e3)*params->omega[9];
   const double _t1573 = _t245*params->omega[12];
   const double _t1574 = _t233*params->omega[11];
-  const double _t1598 = _t1039*_t125;
+  const double _t1595 = _t1038*_t125;
   const double _t1611 = _t370*params->omega[12];
   const double _t1612 = _t365*params->omega[11];
   const double _t1613 = _t341*_t487;
@@ -2464,16 +2323,16 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1631 = (0.11e2 / 0.16e2)*params->omega[9];
   const double _t1635 = (0.3e1 / 0.4e1)*params->omega[10];
   const double _t1638 = (0.3e1 / 0.4e1)*_t466;
-  const double _t1641 = _t1057*_t1061;
+  const double _t1641 = _t1056*_t1060;
   const double _t1658 = _t567*params->omega[13];
   const double _t1659 = (0.11e2 / 0.4e1)*_t99;
   const double _t1660 = _t587*params->omega[11];
   const double _t1661 = (0.11e2 / 0.8e1)*_t99;
   const double _t1663 = (0.5e1 / 0.4e1)*_t60;
   const double _t1664 = na*params->omega[13];
-  const double _t1666 = (0.3e1 / 0.4e1)*_t1079;
-  const double _t1678 = _t1086*_t1090;
-  const double _t1682 = (0.3e1 / 0.4e1)*_t1049;
+  const double _t1666 = (0.3e1 / 0.4e1)*_t1078;
+  const double _t1678 = _t1085*_t1089;
+  const double _t1682 = (0.3e1 / 0.4e1)*_t1048;
   const double _t1693 = _t801*params->omega[13];
   const double _t1694 = (0.11e2 / 0.4e1)*_t146;
   const double _t1695 = (0.11e2 / 0.8e1)*_t146;
@@ -2488,453 +2347,454 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t1732 = pow(gbb, -0.7e1 / 0.2e1);
   const double _t1736 = (0.15e2 / 0.16e2)*_t1732;
   const double _t1739 = (0.1e1 / (gbb * gbb * gbb));
-  const double _t1103 = _hc4[39]*_t523;
-  const double _t1104 = _hc4[42]*_t195;
-  const double _t1105 = _hc4[58]*_t188;
-  const double _t1106 = _hc4[44]*_t189;
-  const double _t1107 = _hc4[60]*_t74 - _t1106;
-  const double _t1108 = _hc4[60]*_t189;
-  const double _t1109 = _hc4[67]*_t74 - _t1108;
-  const double _t1110 = _t1104 + _t1105 - _t1107*_t189 + _t1109*_t74;
-  const double _t1111 = _hc4[58]*_t195;
-  const double _t1112 = _hc4[67]*_t189;
-  const double _t1116 = _hc4[42]*_t188;
-  const double _t1120 = (0.6832e4 / 0.81e2)*_hc9[25]*_t6/(_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)) + (0.3640e4 / 0.81e2)*_t198/(_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2));
-  const double _t1121 = _hc3[35]*_t1102 + _hc4[5]*_t1119 + _t1113*_t519 + _t1114*_t191 - _t1115*_t192 + _t1117*_t526 + _t1120 - _t189*(_hc4[39]*_t513 - _hc4[9]*_t523 + _t1110*_t74 - _t189*(_hc4[12]*_t195 + _t1107*_t74 + _t1116 - _t189*(-_hc4[14]*_t189 + _hc4[44]*_t74)) + _t209*_t525 + _t516*_t520) + _t74*(_hc3[55]*_t513 - _t1103 - _t1110*_t189 + _t209*_t516 + _t518*_t520 + _t74*(_hc3[65]*_t188 - _t1109*_t189 + _t1111 + _t74*(_hc3[69]*_t74 - _t1112)));
-  const double _t1122 = -_hc2[5]*_t1102;
-  const double _t1124 = _hc2[14]*_t1123;
-  const double _t1126 = _hc2[9]*_t1125;
-  const double _t1129 = _t1128*_t540;
-  const double _t1131 = _hc2[9]*_t1130;
-  const double _t1134 = _hc2[12]*_t205;
-  const double _t1135 = _t1133*_t1134;
-  const double _t1136 = _t1134*_t539;
-  const double _t1137 = _t1134*_t203;
-  const double _t1138 = _t206*_t537;
-  const double _t1139 = _hc1[5]*_t1102;
-  const double _t1140 = _hc6[6]*_t513;
-  const double _t1141 = _hc6[10]*_t188;
-  const double _t1142 = _hc6[13]*_t550 + _t1141;
-  const double _t1143 = _t1140 + 0.2e1*_t1141*_t74 + _t1142*_t74;
-  const double _t1144 = _hc6[6]*_t523;
-  const double _t1145 = _hc1[9]*_t513;
-  const double _t1146 = _hc6[10]*_t195;
-  const double _t1147 = _hc1[12]*_t188;
-  const double _t1148 = _hc6[13]*_t189;
-  const double _t1149 = _hc1[14]*_t74;
-  const double _t1150 = _t74*(-_t1142*_t189 - _t1144 + _t1145 + _t209*_t555 + _t520*_t558 + _t74*(_t1146 + _t1147 - _t1148*_t74 + _t74*(-_t1148 + _t1149)));
-  const double _t1151 = _hc1[0]*((0.7280e4 / 0.81e2)*_hc6[1]*_t1118 + 0.2e1*_t1139 - _t1143*_t212 + 0.2e1*_t1150 + 0.6e1*_t188*_t559 + (0.56e2 / 0.3e1)*_t194*_t552 + 0.6e1*_t217*_t513 - 0.560e3 / 0.9e1*_t522*_t548) + _hc2[12]*_t1123*_t718 + 0.6e1*((_hc2[9]) * (_hc2[9]))*_t1123 + _t1122*_t77 + _t1124*_t77 + _t1125*_t208 + _t1126*_t77 + _t1127*_t650 + _t1127*_t651 + _t1128*_t543 + _t1129*_t77 + _t1130*_t208 + _t1131*_t77 + _t1133*_t1138 + _t1135*_t77 + _t1136*_t77 + _t1137*_t77 + _t1138*_t539 + 0.6e1*_t204*_t206 + 0.3e1*_t219*_t222 + 0.3e1*_t561*_t85 + _t563*_t82;
-  const double _t1152 = (0.1e1 / 0.2e1)*_hc6[1]*_t1119 + (0.1e1 / 0.2e1)*_t1113*_t559 + (0.1e1 / 0.2e1)*_t1114*_t217 - 0.1e1 / 0.2e1*_t1115*_t548 + (0.1e1 / 0.2e1)*_t1117*_t552 + (0.1e1 / 0.2e1)*_t1122 + (0.1e1 / 0.2e1)*_t1124 + (0.1e1 / 0.2e1)*_t1126 + (0.1e1 / 0.2e1)*_t1129 + (0.1e1 / 0.2e1)*_t1131 + (0.1e1 / 0.2e1)*_t1135 + (0.1e1 / 0.2e1)*_t1136 + (0.1e1 / 0.2e1)*_t1137 + (0.1e1 / 0.2e1)*_t1139 - 0.1e1 / 0.2e1*_t1143*_t189 + (0.1e1 / 0.2e1)*_t1150 + _t512*_t540;
-  const double _t1153 = (0.1e1 / 0.2e1)*_t1151;
-  const double _t1164 = (0.9e1 / 0.32e2)*_t229;
-  const double _t1165 = _t564*params->omega[6];
-  const double _t1167 = _t564*params->omega[7];
-  const double _t1172 = (0.40e2 / 0.81e2)*_t94;
-  const double _t1175 = (0.385e3 / 0.1296e4)*_t243;
-  const double _t1177 = (0.11305e5 / 0.41472e5)*_t247;
-  const double _t1210 = _hc4[67]*_t128*_t74;
-  const double _t1211 = _hc4[58]*_t187 - _t1108*_t128 + _t1210;
-  const double _t1212 = _hc3[69]*_t128 - _hc7[66]*_t284;
-  const double _t1214 = _hc4[39]*_t641;
-  const double _t1215 = _t1105*_t128;
-  const double _t1216 = _hc4[60]*_t128*_t74;
-  const double _t1217 = _hc3[35]*_t1209 - _t1103*_t128 + _t1120 + _t1213*_t191 + _t187*_t519 - _t189*(_t1104*_t128 + _t1211*_t74 + _t1214 + _t1215 + _t187*_t516 - _t189*(_hc4[42]*_t187 - _t1106*_t128 + _t1216)) + _t209*_t645 + _t285*_t513 + _t520*_t643 + _t74*(_hc3[55]*_t641 + _t1111*_t128 - _t1211*_t189 + _t187*_t518 + _t188*_t642 + _t74*(_hc3[65]*_t187 - _t1112*_t128 + _t1212*_t74));
-  const double _t1218 = -_hc2[5]*_t1209;
-  const double _t1219 = _hc2[0]*_hc2[9];
-  const double _t1220 = _t1219*_t287;
-  const double _t1221 = _t207*_t287;
-  const double _t1223 = _hc2[0]*_t1222;
-  const double _t1224 = _hc2[5]*_t719;
-  const double _t1225 = _t540*_t640;
-  const double _t1227 = _t1226*_t540;
-  const double _t1228 = _t291*_t512;
-  const double _t1229 = _hc8[13]*_t284;
-  const double _t1230 = _hc2[14]*_t127 - _t1229;
-  const double _t1231 = _t1230*_t535;
-  const double _t1232 = _t654*_t73;
-  const double _t1233 = _t1232*_t539;
-  const double _t1234 = _t1232*_t203;
-  const double _t1235 = 0.2e1*_t76;
-  const double _t1236 = _t1235*_t656;
-  const double _t1237 = 0.2e1*_t300;
-  const double _t1238 = _hc1[5]*_t1209;
-  const double _t1239 = _t1145*_t128;
-  const double _t1240 = _hc6[6]*_t641;
-  const double _t1241 = _t1141*_t128;
-  const double _t1242 = _hc6[13]*_t662;
-  const double _t1243 = _hc6[10]*_t187 + _t1242;
-  const double _t1244 = _t1240 + _t1241 + _t1243*_t74 + _t187*_t555;
-  const double _t1245 = _hc1[9]*_t641;
-  const double _t1246 = _t74*(_t1146*_t128 + _t1147*_t128 - _t1243*_t189 + _t1245 + _t187*_t558 + _t74*(_hc1[12]*_t187 - _t1148*_t128 + _t1149*_t128));
-  const double _t1247 = _hc1[0]*(0.2e1*_t1238 + 0.2e1*_t1239 - _t1244*_t212 + 0.2e1*_t1246 + 0.4e1*_t217*_t641 + _t287*_t559 - _t545*_t660 + _t547*_t664 + _t549*_t667) - _t1134*_t1223 + _t1218*_t77 - _t1220*_t203 - _t1220*_t539 - _t1221*_t203 - _t1221*_t539 - 0.36e2*_t1224*_t206 + _t1225*_t77 + _t1226*_t543 + _t1227*_t77 + _t1228*_t77 + _t1231*_t77 + _t1233*_t77 + _t1234*_t77 + _t1236*_t203 + _t1236*_t539 + _t1237*_t219 + _t130*_t561 + _t222*_t296 + 0.6e1*_t291*_t538 + _t293*_t534 + _t293*_t536 + _t293*_t541 + _t293*_t542 + _t535*_t537*_t654 + _t543*_t640 + _t544*_t669 + _t672*_t82;
-  const double _t1248 = _hc2[9]*_t187;
-  const double _t1249 = -0.1e1 / 0.2e1*_t1132*_t1134 - 0.1e1 / 0.2e1*_t1144*_t128 + (0.1e1 / 0.2e1)*_t1213*_t217 + (0.1e1 / 0.2e1)*_t1218 + (0.1e1 / 0.2e1)*_t1225 + (0.1e1 / 0.2e1)*_t1227 + (0.1e1 / 0.2e1)*_t1228 + (0.1e1 / 0.2e1)*_t1231 + (0.1e1 / 0.2e1)*_t1233 + (0.1e1 / 0.2e1)*_t1234 + (0.1e1 / 0.2e1)*_t1238 + (0.1e1 / 0.2e1)*_t1239 - 0.1e1 / 0.2e1*_t1244*_t189 + (0.1e1 / 0.2e1)*_t1246 - 0.1e1 / 0.2e1*_t1248*_t203 - 0.1e1 / 0.2e1*_t1248*_t539 + (0.1e1 / 0.2e1)*_t187*_t559 + (0.1e1 / 0.2e1)*_t209*_t664 + (0.1e1 / 0.2e1)*_t520*_t667;
-  const double _t1250 = (0.1e1 / 0.2e1)*_t1247;
-  const double _t1257 = _t673*params->omega[6];
-  const double _t1260 = _t673*params->omega[7];
-  const double _t1283 = _t107*_t332*_t616 + _t1207 + 0.21e2*_t1277 + 0.21e2*_t1278 + 0.27e2*_t1279 + 0.27e2*_t1280 + 0.30e2*_t1281 + 0.30e2*_t1282 + _t149*_t270*_t616 + _t286*_t501 + 0.3e1*_t298;
-  const double _t1284 = _hc4[58]*_t339;
-  const double _t1285 = _hc4[67]*_t346;
-  const double _t1286 = _t1284 + _t1285;
-  const double _t1287 = -_hc7[57]*_t284 + _hc7[66]*_t128;
-  const double _t1288 = _hc3[65]*_t339 + _hc7[56]*_t343 + _t1212*_t128 - _t1287*_t284;
-  const double _t1289 = _hc4[42]*_t339;
-  const double _t1290 = _hc4[60]*_t346;
-  const double _t1291 = _hc3[35]*_t1101 + _t1120;
-  const double _t1292 = -_t117*_t191 + _t1291 + _t188*_t714 - _t189*(-_hc4[39]*_t117 - _hc4[39]*_t511 + 0.4e1*_hc4[58]*_t1*_t116*_t128 + _t1286*_t74 - _t189*(_t1289 + _t1290)) - _t191*_t511 + _t195*_t712 + _t287*_t643 + _t641*_t769 + _t74*(-_hc3[55]*_t117 - _hc3[55]*_t511 + 0.4e1*_t1*_t116*_t642 - _t1286*_t189 + _t1288*_t74);
-  const double _t1294 = -_t1293*_t288;
-  const double _t1298 = 0.2e1*_t291;
-  const double _t1299 = _t203*_t729;
-  const double _t1300 = _hc2[12]*_t351 + _hc8[10]*_t343 - _t1229*_t127 + _t1230*_t127;
-  const double _t1301 = _t1300*_t205;
-  const double _t1303 = _hc1[9]*_t722;
-  const double _t1305 = _hc1[5]*_t1293;
-  const double _t1306 = _t1245*_t128;
+  const double _t1102 = _hc4[12]*_t523;
+  const double _t1103 = _hc4[27]*_t195;
+  const double _t1104 = _hc4[32]*_t188;
+  const double _t1105 = _hc4[53]*_t189;
+  const double _t1106 = _hc4[62]*_t74 - _t1105;
+  const double _t1107 = _hc4[62]*_t189;
+  const double _t1108 = _hc4[67]*_t74 - _t1107;
+  const double _t1109 = _t1103 + _t1104 - _t1106*_t189 + _t1108*_t74;
+  const double _t1110 = _hc4[32]*_t195;
+  const double _t1111 = _hc4[67]*_t189;
+  const double _t1115 = _hc4[27]*_t188;
+  const double _t1119 = (0.6832e4 / 0.81e2)*_hc9[10]*_t6/(_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)) + (0.3640e4 / 0.81e2)*_t198/(_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2));
+  const double _t1120 = _hc3[4]*_t1101 + _hc4[2]*_t1118 + _t1112*_t519 + _t1113*_t191 - _t1114*_t192 + _t1116*_t526 + _t1119 - _t189*(_hc4[12]*_t513 - _hc4[7]*_t523 + _t1109*_t74 - _t189*(_hc4[18]*_t195 + _t1106*_t74 + _t1115 - _t189*(-_hc4[39]*_t189 + _hc4[53]*_t74)) + _t209*_t525 + _t516*_t520) + _t74*(_hc3[14]*_t513 - _t1102 - _t1109*_t189 + _t209*_t516 + _t518*_t520 + _t74*(_hc3[34]*_t188 - _t1108*_t189 + _t1110 + _t74*(_hc3[69]*_t74 - _t1111)));
+  const double _t1121 = -_hc2[2]*_t1101;
+  const double _t1123 = _hc2[14]*_t1122;
+  const double _t1125 = _hc2[5]*_t1124;
+  const double _t1128 = _t1127*_t540;
+  const double _t1130 = _hc2[5]*_t1129;
+  const double _t1133 = _hc2[9]*_t205;
+  const double _t1134 = _t1132*_t1133;
+  const double _t1135 = _t1133*_t539;
+  const double _t1136 = _t1133*_t203;
+  const double _t1137 = _t206*_t537;
+  const double _t1138 = _hc1[2]*_t1101;
+  const double _t1139 = _hc6[4]*_t513;
+  const double _t1140 = _hc6[8]*_t188;
+  const double _t1141 = _hc6[13]*_t551 + _t1140;
+  const double _t1142 = _t1139 + 0.2e1*_t1140*_t74 + _t1141*_t74;
+  const double _t1143 = _hc6[4]*_t523;
+  const double _t1144 = _hc1[5]*_t513;
+  const double _t1145 = _hc6[8]*_t195;
+  const double _t1146 = _hc1[9]*_t188;
+  const double _t1147 = _hc6[13]*_t189;
+  const double _t1148 = _hc1[14]*_t74;
+  const double _t1149 = _t74*(-_t1141*_t189 - _t1143 + _t1144 + _t209*_t555 + _t520*_t558 + _t74*(_t1145 + _t1146 - _t1147*_t74 + _t74*(-_t1147 + _t1148)));
+  const double _t1150 = _hc1[0]*((0.7280e4 / 0.81e2)*_hc6[1]*_t1117 + 0.2e1*_t1138 - _t1142*_t212 + 0.2e1*_t1149 + 0.6e1*_t188*_t559 + (0.56e2 / 0.3e1)*_t194*_t552 + 0.6e1*_t217*_t513 - 0.560e3 / 0.9e1*_t522*_t548) + 0.6e1*((_hc2[5]) * (_hc2[5]))*_t1122 + _hc2[9]*_t1122*_t718 + _t1121*_t77 + _t1123*_t77 + _t1124*_t208 + _t1125*_t77 + _t1126*_t650 + _t1126*_t651 + _t1127*_t543 + _t1128*_t77 + _t1129*_t208 + _t1130*_t77 + _t1132*_t1137 + _t1134*_t77 + _t1135*_t77 + _t1136*_t77 + _t1137*_t539 + 0.6e1*_t204*_t206 + 0.3e1*_t219*_t222 + 0.3e1*_t561*_t85 + _t563*_t82;
+  const double _t1151 = (0.1e1 / 0.2e1)*_hc6[1]*_t1118 + (0.1e1 / 0.2e1)*_t1112*_t559 + (0.1e1 / 0.2e1)*_t1113*_t217 - 0.1e1 / 0.2e1*_t1114*_t548 + (0.1e1 / 0.2e1)*_t1116*_t552 + (0.1e1 / 0.2e1)*_t1121 + (0.1e1 / 0.2e1)*_t1123 + (0.1e1 / 0.2e1)*_t1125 + (0.1e1 / 0.2e1)*_t1128 + (0.1e1 / 0.2e1)*_t1130 + (0.1e1 / 0.2e1)*_t1134 + (0.1e1 / 0.2e1)*_t1135 + (0.1e1 / 0.2e1)*_t1136 + (0.1e1 / 0.2e1)*_t1138 - 0.1e1 / 0.2e1*_t1142*_t189 + (0.1e1 / 0.2e1)*_t1149 + _t512*_t540;
+  const double _t1152 = (0.1e1 / 0.2e1)*_t1150;
+  const double _t1163 = (0.9e1 / 0.32e2)*_t229;
+  const double _t1164 = _t564*params->omega[6];
+  const double _t1166 = _t564*params->omega[7];
+  const double _t1171 = (0.40e2 / 0.81e2)*_t94;
+  const double _t1174 = (0.385e3 / 0.1296e4)*_t243;
+  const double _t1176 = (0.11305e5 / 0.41472e5)*_t247;
+  const double _t1209 = _hc4[67]*_t128*_t74;
+  const double _t1210 = _hc4[32]*_t187 - _t1107*_t128 + _t1209;
+  const double _t1211 = _hc3[69]*_t128 - _hc7[66]*_t284;
+  const double _t1213 = _hc4[12]*_t641;
+  const double _t1214 = _t1104*_t128;
+  const double _t1215 = _hc4[62]*_t128*_t74;
+  const double _t1216 = _hc3[4]*_t1208 - _t1102*_t128 + _t1119 + _t1212*_t191 + _t187*_t519 - _t189*(_t1103*_t128 + _t1210*_t74 + _t1213 + _t1214 + _t187*_t516 - _t189*(_hc4[27]*_t187 - _t1105*_t128 + _t1215)) + _t209*_t645 + _t285*_t513 + _t520*_t643 + _t74*(_hc3[14]*_t641 + _t1110*_t128 - _t1210*_t189 + _t187*_t518 + _t188*_t642 + _t74*(_hc3[34]*_t187 - _t1111*_t128 + _t1211*_t74));
+  const double _t1217 = -_hc2[2]*_t1208;
+  const double _t1218 = _hc2[0]*_hc2[5];
+  const double _t1219 = _t1218*_t287;
+  const double _t1220 = _t207*_t287;
+  const double _t1222 = _hc2[0]*_t1221;
+  const double _t1223 = _hc2[2]*_t719;
+  const double _t1224 = _t540*_t640;
+  const double _t1226 = _t1225*_t540;
+  const double _t1227 = _t291*_t512;
+  const double _t1228 = _hc8[13]*_t284;
+  const double _t1229 = _hc2[14]*_t127 - _t1228;
+  const double _t1230 = _t1229*_t535;
+  const double _t1231 = _t654*_t73;
+  const double _t1232 = _t1231*_t539;
+  const double _t1233 = _t1231*_t203;
+  const double _t1234 = 0.2e1*_t76;
+  const double _t1235 = _t1234*_t656;
+  const double _t1236 = 0.2e1*_t300;
+  const double _t1237 = _hc1[2]*_t1208;
+  const double _t1238 = _t1144*_t128;
+  const double _t1239 = _hc6[4]*_t641;
+  const double _t1240 = _t1140*_t128;
+  const double _t1241 = _hc6[13]*_t662;
+  const double _t1242 = _hc6[8]*_t187 + _t1241;
+  const double _t1243 = _t1239 + _t1240 + _t1242*_t74 + _t187*_t555;
+  const double _t1244 = _hc1[5]*_t641;
+  const double _t1245 = _t74*(_t1145*_t128 + _t1146*_t128 - _t1242*_t189 + _t1244 + _t187*_t558 + _t74*(_hc1[9]*_t187 - _t1147*_t128 + _t1148*_t128));
+  const double _t1246 = _hc1[0]*(0.2e1*_t1237 + 0.2e1*_t1238 - _t1243*_t212 + 0.2e1*_t1245 + 0.4e1*_t217*_t641 + _t287*_t559 - _t545*_t660 + _t547*_t664 + _t549*_t667) - _t1133*_t1222 + _t1217*_t77 - _t1219*_t203 - _t1219*_t539 - _t1220*_t203 - _t1220*_t539 - 0.36e2*_t1223*_t206 + _t1224*_t77 + _t1225*_t543 + _t1226*_t77 + _t1227*_t77 + _t1230*_t77 + _t1232*_t77 + _t1233*_t77 + _t1235*_t203 + _t1235*_t539 + _t1236*_t219 + _t130*_t561 + _t222*_t296 + 0.6e1*_t291*_t538 + _t293*_t534 + _t293*_t536 + _t293*_t541 + _t293*_t542 + _t535*_t537*_t654 + _t543*_t640 + _t544*_t669 + _t672*_t82;
+  const double _t1247 = _hc2[5]*_t187;
+  const double _t1248 = -0.1e1 / 0.2e1*_t1131*_t1133 - 0.1e1 / 0.2e1*_t1143*_t128 + (0.1e1 / 0.2e1)*_t1212*_t217 + (0.1e1 / 0.2e1)*_t1217 + (0.1e1 / 0.2e1)*_t1224 + (0.1e1 / 0.2e1)*_t1226 + (0.1e1 / 0.2e1)*_t1227 + (0.1e1 / 0.2e1)*_t1230 + (0.1e1 / 0.2e1)*_t1232 + (0.1e1 / 0.2e1)*_t1233 + (0.1e1 / 0.2e1)*_t1237 + (0.1e1 / 0.2e1)*_t1238 - 0.1e1 / 0.2e1*_t1243*_t189 + (0.1e1 / 0.2e1)*_t1245 - 0.1e1 / 0.2e1*_t1247*_t203 - 0.1e1 / 0.2e1*_t1247*_t539 + (0.1e1 / 0.2e1)*_t187*_t559 + (0.1e1 / 0.2e1)*_t209*_t664 + (0.1e1 / 0.2e1)*_t520*_t667;
+  const double _t1249 = (0.1e1 / 0.2e1)*_t1246;
+  const double _t1256 = _t673*params->omega[6];
+  const double _t1259 = _t673*params->omega[7];
+  const double _t1282 = _t107*_t332*_t616 + _t1206 + 0.21e2*_t1276 + 0.21e2*_t1277 + 0.27e2*_t1278 + 0.27e2*_t1279 + 0.30e2*_t1280 + 0.30e2*_t1281 + _t149*_t270*_t616 + _t286*_t501 + 0.3e1*_t298;
+  const double _t1283 = _hc4[32]*_t339;
+  const double _t1284 = _hc4[67]*_t346;
+  const double _t1285 = _t1283 + _t1284;
+  const double _t1286 = -_hc7[60]*_t284 + _hc7[66]*_t128;
+  const double _t1287 = _hc3[34]*_t339 + _hc7[31]*_t343 + _t1211*_t128 - _t1286*_t284;
+  const double _t1288 = _hc4[27]*_t339;
+  const double _t1289 = _hc4[62]*_t346;
+  const double _t1290 = _hc3[4]*_t1100 + _t1119;
+  const double _t1291 = -_t117*_t191 + _t1290 + _t188*_t714 - _t189*(-_hc4[12]*_t117 - _hc4[12]*_t511 + 0.4e1*_hc4[32]*_t1*_t116*_t128 + _t1285*_t74 - _t189*(_t1288 + _t1289)) - _t191*_t511 + _t195*_t712 + _t287*_t643 + _t641*_t769 + _t74*(-_hc3[14]*_t117 - _hc3[14]*_t511 + 0.4e1*_t1*_t116*_t642 - _t1285*_t189 + _t1287*_t74);
+  const double _t1293 = -_t1292*_t288;
+  const double _t1297 = 0.2e1*_t291;
+  const double _t1298 = _t203*_t729;
+  const double _t1299 = _hc2[9]*_t351 + _hc8[8]*_t343 - _t1228*_t127 + _t1229*_t127;
+  const double _t1300 = _t1299*_t205;
+  const double _t1301 = _hc8[8]*_t127;
+  const double _t1303 = _hc1[5]*_t722;
+  const double _t1305 = _hc1[2]*_t1292;
+  const double _t1306 = _t1244*_t128;
   const double _t1307 = _t339*_t554;
-  const double _t1308 = _hc1[12]*_t346;
+  const double _t1308 = _hc1[9]*_t346;
   const double _t1309 = _t1302*_t1308;
-  const double _t1310 = _hc6[6]*_t117;
-  const double _t1311 = _hc6[10]*_t128*_t287 + _hc6[13]*_t742 - _hc6[6]*_t511 - _t1310 + _t339*_t555;
-  const double _t1312 = _t74*(0.4e1*_hc1[12]*_t1*_t116*_t128 + _hc1[12]*_t339*_t74 + _hc1[14]*_t346*_t722 - _hc1[9]*_t117 - _hc1[9]*_t511 - _t1148*_t346 - _t339*_t556);
-  const double _t1313 = _hc1[0]*(_t1305 + 0.4e1*_t1306 + 0.2e1*_t1307 + 0.2e1*_t1309 - _t1311*_t212 + 0.2e1*_t1312 + _t209*_t732 + _t209*_t929 - _t217*_t251 - _t217*_t716 + _t649*_t667) - _hc2[0]*_t1232*_t1297 + _t1219*_t1295 + _t1237*_t296 + _t1294 + _t1295*_t207 + _t1296*_t650 + _t1296*_t651 - _t1297*_t656*_t76 + _t1298*_t657 + _t1299*_t77 + _t1301*_t77 + _t204*_t731 + _t206*_t731 + _t219*_t345 + _t347*(_t1302*_t723 + _t1304*(_t1303 + _t215) + _t210 - _t213*_t722) - 0.16e2*_t540*_t720 + 0.4e1*_t640*_t717 + _t647*_t725 + _t648*_t650 + _t648*_t651 + _t652*_t725 + _t655*_t725 + _t669*_t726 + _t733*_t85 + _t82*(_hc1[12]*_t346*_t722 + 0.4e1*_hc1[9]*_t1*_t116*_t128 + _hc1[9]*_t339*_t74 - _t735 - _t737 - _t739 - _t740) + _t881*(-_t353*_t912 + 0.2e1*_t727 + 0.2e1*_t728 + _t796);
-  const double _t1314 = _hc1[5]*_t1101 - _hc2[5]*_t1101;
-  const double _t1315 = 0.4e1*_hc2[9]*_t1205 + (0.1e1 / 0.2e1)*_t1146*_t346 - 0.1e1 / 0.2e1*_t117*_t217 - 0.1e1 / 0.2e1*_t1232*_t649 + (0.1e1 / 0.2e1)*_t1298*_t640 + (0.1e1 / 0.2e1)*_t1299 + (0.1e1 / 0.2e1)*_t1301 + _t1306 + (0.1e1 / 0.2e1)*_t1307 + (0.1e1 / 0.2e1)*_t1309 - 0.1e1 / 0.2e1*_t1311*_t189 + (0.1e1 / 0.2e1)*_t1312 + (0.1e1 / 0.2e1)*_t1314 - 0.1e1 / 0.2e1*_t217*_t511 + (0.1e1 / 0.2e1)*_t251*_t540 + (0.1e1 / 0.2e1)*_t287*_t667 + (0.1e1 / 0.2e1)*_t339*_t553 + (0.1e1 / 0.2e1)*_t540*_t716;
+  const double _t1310 = _hc6[4]*_t117;
+  const double _t1311 = _hc6[13]*_t742 - _hc6[4]*_t511 + _hc6[8]*_t128*_t287 - _t1310 + _t339*_t555;
+  const double _t1312 = _t74*(_hc1[14]*_t346*_t722 - _hc1[5]*_t117 - _hc1[5]*_t511 + 0.4e1*_hc1[9]*_t1*_t116*_t128 + _hc1[9]*_t339*_t74 - _t1147*_t346 - _t339*_t556);
+  const double _t1313 = _hc1[0]*(_t1305 + 0.4e1*_t1306 + 0.2e1*_t1307 + 0.2e1*_t1309 - _t1311*_t212 + 0.2e1*_t1312 + _t209*_t732 + _t209*_t928 - _t217*_t251 - _t217*_t716 + _t649*_t667) - _hc2[0]*_t1231*_t1296 + _t1218*_t1294 + _t1236*_t296 + _t1293 + _t1294*_t207 + _t1295*_t650 + _t1295*_t651 - _t1296*_t656*_t76 + _t1297*_t657 + _t1298*_t77 + _t1300*_t77 + _t204*_t731 + _t206*_t731 + _t219*_t345 + _t347*(_t1302*_t723 + _t1304*(_t1303 + _t215) + _t210 - _t213*_t722) - 0.16e2*_t540*_t720 + 0.4e1*_t640*_t717 + _t647*_t725 + _t648*_t650 + _t648*_t651 + _t652*_t725 + _t655*_t725 + _t669*_t726 + _t733*_t85 + _t82*(0.4e1*_hc1[5]*_t1*_t116*_t128 + _hc1[5]*_t339*_t74 + _hc1[9]*_t346*_t722 - _t735 - _t737 - _t739 - _t740) + _t881*(-_t1301*_t353 + 0.2e1*_t727 + 0.2e1*_t728 + _t796);
+  const double _t1314 = _hc1[2]*_t1100 - _hc2[2]*_t1100;
+  const double _t1315 = 0.4e1*_hc2[5]*_t1204 + (0.1e1 / 0.2e1)*_t1145*_t346 - 0.1e1 / 0.2e1*_t117*_t217 - 0.1e1 / 0.2e1*_t1231*_t649 + (0.1e1 / 0.2e1)*_t1297*_t640 + (0.1e1 / 0.2e1)*_t1298 + (0.1e1 / 0.2e1)*_t1300 + _t1306 + (0.1e1 / 0.2e1)*_t1307 + (0.1e1 / 0.2e1)*_t1309 - 0.1e1 / 0.2e1*_t1311*_t189 + (0.1e1 / 0.2e1)*_t1312 + (0.1e1 / 0.2e1)*_t1314 - 0.1e1 / 0.2e1*_t217*_t511 + (0.1e1 / 0.2e1)*_t251*_t540 + (0.1e1 / 0.2e1)*_t287*_t667 + (0.1e1 / 0.2e1)*_t339*_t553 + (0.1e1 / 0.2e1)*_t540*_t716;
   const double _t1316 = (0.1e1 / 0.2e1)*_t1313;
   const double _t1320 = _t744*params->omega[6];
   const double _t1323 = _t744*params->omega[7];
-  const double _t1339 = _hc7[56]*_t339;
-  const double _t1340 = -_hc7[38]*_t284 + _hc7[57]*_t128;
-  const double _t1341 = _hc7[37]*_t343 + _t128*_t1287 + _t1339 - _t1340*_t284;
-  const double _t1342 = _hc3[55]*_t768 - _hc7[36]*_t772 + _t128*_t1288 + _t1338*_t642 - _t1341*_t284 + _t350*_t713;
-  const double _t1344 = _hc4[39]*_t768;
-  const double _t1345 = _t128*_t1284;
-  const double _t1346 = _hc3[35]*_t696 + _t1132*_t714 + _t1291 + _t1342*_t74 - _t1343*_t285 - _t189*(_t128*_t1286 + _t1344 + 0.2e1*_t1345) - _t249*_t285;
-  const double _t1347 = _hc2[5]*_t634;
-  const double _t1351 = _hc8[10]*_t351;
+  const double _t1339 = _hc7[31]*_t339;
+  const double _t1340 = -_hc7[50]*_t284 + _hc7[60]*_t128;
+  const double _t1341 = _hc7[25]*_t343 + _t128*_t1286 + _t1339 - _t1340*_t284;
+  const double _t1342 = _hc3[14]*_t768 - _hc7[11]*_t772 + _t128*_t1287 + _t1338*_t642 - _t1341*_t284 + _t350*_t713;
+  const double _t1344 = _hc4[12]*_t768;
+  const double _t1345 = _t128*_t1283;
+  const double _t1346 = _hc3[4]*_t696 + _t1131*_t714 + _t1290 + _t1342*_t74 - _t1343*_t285 - _t189*(_t128*_t1285 + _t1344 + 0.2e1*_t1345) - _t249*_t285;
+  const double _t1347 = _hc2[2]*_t634;
+  const double _t1351 = _hc8[8]*_t351;
   const double _t1352 = _hc8[13]*_t790 + _t1351;
-  const double _t1353 = _hc2[9]*_t767 - _hc8[6]*_t772 + _t127*_t1300 + _t1350*_t654 - _t1352*_t284 + _t350*_t912;
+  const double _t1353 = _hc2[5]*_t767 - _hc8[4]*_t772 + _t127*_t1299 + _t1301*_t350 + _t1350*_t654 - _t1352*_t284;
   const double _t1354 = _t1353*_t73;
   const double _t1355 = _hc6[13]*_t778;
-  const double _t1356 = _hc1[9]*_t339;
+  const double _t1356 = _hc1[5]*_t339;
   const double _t1357 = _t216*_t768;
   const double _t1358 = _hc1[14]*_t778;
-  const double _t1359 = _hc6[10]*_t128;
+  const double _t1359 = _hc6[8]*_t128;
   const double _t1360 = _t1359*_t212;
   const double _t1361 = _t666*_t784;
-  const double _t1362 = _hc1[0]*(_hc1[5]*_t616 + _t1222*_t1308 + _t1222*_t1356 + _t1304*_t1358 + _t1305 + _t1338*_t666 - _t1348*_t741 - _t1355*_t212 + 0.2e1*_t1357 - _t1360*_t339 - _t1360*_t784 + 0.2e1*_t1361 - _t213*_t768 - _t634*_t741) + _hc2[5]*_t1348*_t138 - _t1*_t1347*_t359 - _t1223*_t729 + _t1235*_t797 + _t1294 + 0.3e1*_t130*_t733 + _t1347*_t138 + _t1348*_t717 + _t1354*_t77 + 0.6e1*_t138*_t730 - _t288*_t616 - 0.24e2*_t291*_t720 + 0.6e1*_t292*_t359 + 0.3e1*_t296*_t345 + 0.3e1*_t347*(0.2e1*_t1303*_t1349 - _t1349*_t213 + _t294) + _t634*_t717 + _t724*_t779 + _t777*_t82 + _t782*_t82 + _t785*_t82;
-  const double _t1363 = (0.1e1 / 0.2e1)*_hc1[5]*_t696 - 0.1e1 / 0.2e1*_hc2[5]*_t696 + (0.1e1 / 0.2e1)*_t1132*_t1308 + (0.1e1 / 0.2e1)*_t1132*_t1356 - 0.1e1 / 0.2e1*_t1132*_t729 - 0.1e1 / 0.2e1*_t1148*_t778 + (0.1e1 / 0.2e1)*_t1314 + (0.1e1 / 0.2e1)*_t1343*_t291 - 0.1e1 / 0.2e1*_t1343*_t741 + (0.1e1 / 0.2e1)*_t1354 + (0.1e1 / 0.2e1)*_t1357 + (0.1e1 / 0.2e1)*_t1358*_t722 + (0.1e1 / 0.2e1)*_t1361 - 0.1e1 / 0.2e1*_t214*_t768 + (0.1e1 / 0.2e1)*_t249*_t291 - 0.1e1 / 0.2e1*_t249*_t741 - 0.1e1 / 0.2e1*_t339*_t665 + (0.1e1 / 0.2e1)*_t339*_t666 - 0.1e1 / 0.2e1*_t665*_t784;
+  const double _t1362 = _hc1[0]*(_hc1[2]*_t616 + _t1221*_t1308 + _t1221*_t1356 + _t1304*_t1358 + _t1305 + _t1338*_t666 - _t1348*_t741 - _t1355*_t212 + 0.2e1*_t1357 - _t1360*_t339 - _t1360*_t784 + 0.2e1*_t1361 - _t213*_t768 - _t634*_t741) + _hc2[2]*_t1348*_t138 - _t1*_t1347*_t359 - _t1222*_t729 + _t1234*_t797 + _t1293 + 0.3e1*_t130*_t733 + _t1347*_t138 + _t1348*_t717 + _t1354*_t77 + 0.6e1*_t138*_t730 - _t288*_t616 - 0.24e2*_t291*_t720 + 0.6e1*_t292*_t359 + 0.3e1*_t296*_t345 + 0.3e1*_t347*(0.2e1*_t1303*_t1349 - _t1349*_t213 + _t294) + _t634*_t717 + _t724*_t779 + _t777*_t82 + _t782*_t82 + _t785*_t82;
+  const double _t1363 = (0.1e1 / 0.2e1)*_hc1[2]*_t696 - 0.1e1 / 0.2e1*_hc2[2]*_t696 + (0.1e1 / 0.2e1)*_t1131*_t1308 + (0.1e1 / 0.2e1)*_t1131*_t1356 - 0.1e1 / 0.2e1*_t1131*_t729 - 0.1e1 / 0.2e1*_t1147*_t778 + (0.1e1 / 0.2e1)*_t1314 + (0.1e1 / 0.2e1)*_t1343*_t291 - 0.1e1 / 0.2e1*_t1343*_t741 + (0.1e1 / 0.2e1)*_t1354 + (0.1e1 / 0.2e1)*_t1357 + (0.1e1 / 0.2e1)*_t1358*_t722 + (0.1e1 / 0.2e1)*_t1361 - 0.1e1 / 0.2e1*_t214*_t768 + (0.1e1 / 0.2e1)*_t249*_t291 - 0.1e1 / 0.2e1*_t249*_t741 - 0.1e1 / 0.2e1*_t339*_t665 + (0.1e1 / 0.2e1)*_t339*_t666 - 0.1e1 / 0.2e1*_t665*_t784;
   const double _t1364 = (0.1e1 / 0.2e1)*_t1362;
   const double _t1371 = _t798*params->omega[6];
   const double _t1373 = _t798*params->omega[7];
-  const double _t1389 = _hc7[37]*_t339;
-  const double _t1393 = _hc3[35]*_t1387 + _hc7[1]*_t1392 + _t1120 + _t128*_t1342 - _t1388*_t340 + _t1390*_t775 - _t284*(-_hc7[2]*_t772 + _hc7[36]*_t768 + _t128*_t1341 + _t1338*_t713 - _t284*(_hc7[3]*_t343 + _t128*_t1340 + _t1389 - _t284*(_hc7[38]*_t128 - _hc7[4]*_t284)) + _t350*_t774) + 0.3e1*_t285*_t768 + 0.3e1*_t339*_t714;
-  const double _t1394 = _hc1[5]*_t1387;
+  const double _t1389 = _hc7[25]*_t339;
+  const double _t1393 = _hc3[4]*_t1387 + _hc7[1]*_t1392 + _t1119 + _t128*_t1342 - _t1388*_t340 + _t1390*_t775 - _t284*(_hc7[11]*_t768 - _hc7[5]*_t772 + _t128*_t1341 + _t1338*_t713 - _t284*(_hc7[15]*_t343 + _t128*_t1340 + _t1389 - _t284*(-_hc7[35]*_t284 + _hc7[50]*_t128)) + _t350*_t774) + 0.3e1*_t285*_t768 + 0.3e1*_t339*_t714;
+  const double _t1394 = _hc1[2]*_t1387;
   const double _t1396 = _hc1[14]*_t1395;
-  const double _t1398 = _hc1[9]*_t1397;
+  const double _t1398 = _hc1[5]*_t1397;
   const double _t1400 = _t1399*_t741;
   const double _t1404 = _t1308*_t1403;
   const double _t1406 = _t1308*_t1405;
   const double _t1408 = _t1308*_t1407;
   const double _t1409 = _t347*_t780;
-  const double _t1410 = -_hc2[5]*_t1387;
+  const double _t1410 = -_hc2[2]*_t1387;
   const double _t1411 = _t291*_t767;
   const double _t1412 = _t351*_t729;
-  const double _t1413 = _hc8[6]*_t767;
+  const double _t1413 = _hc8[4]*_t767;
   const double _t1414 = 0.2e1*_t127*_t1351 + _t127*_t1352 + _t1413;
   const double _t1415 = _t127*_t1353;
-  const double _t1416 = _hc1[0]*_hc1[9]*_t1338*_t784 + _hc1[0]*_t1401*_t741 + 0.8e1*_hc1[12]*_hc1[5]*_t1395 + 0.6e1*((_hc1[9]) * (_hc1[9]))*_t1395 + _hc2[0]*((0.7280e4 / 0.81e2)*_hc8[1]*_t1391 + 0.2e1*_t1410 + 0.6e1*_t1411 + 0.6e1*_t1412 - _t1414*_t353 + 0.2e1*_t1415 + (0.56e2 / 0.3e1)*_t342*_t792 - 0.560e3 / 0.9e1*_t771*_t788) + _t128*_t1401*_t348 + _t131*_t1394 + _t131*_t1396 + _t131*_t1398 + _t131*_t1400 + _t131*_t1404 + _t131*_t1406 + _t131*_t1408 + _t135*_t797 + 0.3e1*_t138*_t794 + _t1397*_t349 + _t1399*_t786 + _t1402*_t349 + _t1403*_t1409 + _t1405*_t1409 + _t1407*_t1409 + 0.3e1*_t356*_t359;
-  const double _t1417 = (0.1e1 / 0.2e1)*_hc1[9]*_t1402 + (0.1e1 / 0.2e1)*_hc8[1]*_t1392 - 0.1e1 / 0.2e1*_t1388*_t788 + (0.1e1 / 0.2e1)*_t1390*_t792 + (0.1e1 / 0.2e1)*_t1394 + (0.1e1 / 0.2e1)*_t1396 + (0.1e1 / 0.2e1)*_t1398 + (0.1e1 / 0.2e1)*_t1400 + (0.1e1 / 0.2e1)*_t1404 + (0.1e1 / 0.2e1)*_t1406 + (0.1e1 / 0.2e1)*_t1408 + (0.1e1 / 0.2e1)*_t1410 + (0.3e1 / 0.2e1)*_t1411 + (0.3e1 / 0.2e1)*_t1412 - 0.1e1 / 0.2e1*_t1414*_t284 + (0.1e1 / 0.2e1)*_t1415 + _t741*_t768;
+  const double _t1416 = _hc1[0]*_hc1[5]*_t1338*_t784 + _hc1[0]*_t1401*_t741 + 0.8e1*_hc1[2]*_hc1[9]*_t1395 + 0.6e1*((_hc1[5]) * (_hc1[5]))*_t1395 + _hc2[0]*((0.7280e4 / 0.81e2)*_hc8[1]*_t1391 + 0.2e1*_t1410 + 0.6e1*_t1411 + 0.6e1*_t1412 - _t1414*_t353 + 0.2e1*_t1415 + (0.56e2 / 0.3e1)*_t342*_t792 - 0.560e3 / 0.9e1*_t771*_t788) + _t128*_t1401*_t348 + _t131*_t1394 + _t131*_t1396 + _t131*_t1398 + _t131*_t1400 + _t131*_t1404 + _t131*_t1406 + _t131*_t1408 + _t135*_t797 + 0.3e1*_t138*_t794 + _t1397*_t349 + _t1399*_t786 + _t1402*_t349 + _t1403*_t1409 + _t1405*_t1409 + _t1407*_t1409 + 0.3e1*_t356*_t359;
+  const double _t1417 = (0.1e1 / 0.2e1)*_hc1[5]*_t1402 + (0.1e1 / 0.2e1)*_hc8[1]*_t1392 - 0.1e1 / 0.2e1*_t1388*_t788 + (0.1e1 / 0.2e1)*_t1390*_t792 + (0.1e1 / 0.2e1)*_t1394 + (0.1e1 / 0.2e1)*_t1396 + (0.1e1 / 0.2e1)*_t1398 + (0.1e1 / 0.2e1)*_t1400 + (0.1e1 / 0.2e1)*_t1404 + (0.1e1 / 0.2e1)*_t1406 + (0.1e1 / 0.2e1)*_t1408 + (0.1e1 / 0.2e1)*_t1410 + (0.3e1 / 0.2e1)*_t1411 + (0.3e1 / 0.2e1)*_t1412 - 0.1e1 / 0.2e1*_t1414*_t284 + (0.1e1 / 0.2e1)*_t1415 + _t741*_t768;
   const double _t1418 = (0.1e1 / 0.2e1)*_t1416;
   const double _t1430 = _t375*_t476;
-  const double _t1432 = _t1093*_t375;
-  const double _t1443 = _hc6[6]*_t839;
-  const double _t1444 = _hc6[10]*_t831;
-  const double _t1445 = _t74*(_t1141*_t159 + _t1443 - _t555*_t831 + _t74*((0.1e1 / 0.2e1)*_hc6[13]*_t11*_t153*_t74 - _t1444));
-  const double _t1446 = -0.1e1 / 0.2e1*_hc6[1]*_t1442 + (0.1e1 / 0.2e1)*_t1140*_t159 + (0.1e1 / 0.2e1)*_t1445 + (0.1e1 / 0.2e1)*_t520*_t847 + (0.1e1 / 0.2e1)*_t548*_t844 - 0.1e1 / 0.2e1*_t552*_t831;
-  const double _t1447 = _hc4[42]*_t834;
-  const double _t1448 = _hc4[39]*_t839;
-  const double _t1449 = _hc4[44]*_t395;
-  const double _t1450 = _hc4[42]*_t831;
-  const double _t1451 = (0.1e1 / 0.2e1)*_hc4[60]*_t11*_t153*_t74 - _t1449 - _t1450;
-  const double _t1452 = _hc4[60]*_t395;
-  const double _t1453 = _hc4[58]*_t831;
+  const double _t1432 = _t1092*_t375;
+  const double _t1443 = _hc6[4]*_t839;
+  const double _t1444 = _hc6[8]*_t831;
+  const double _t1445 = _t74*(_t1140*_t159 + _t1443 - _t555*_t831 + _t74*(_hc6[13]*_t159*_t74 - _t1444));
+  const double _t1446 = -0.1e1 / 0.2e1*_hc6[1]*_t1442 + (0.1e1 / 0.2e1)*_t1139*_t159 + (0.1e1 / 0.2e1)*_t1445 + (0.1e1 / 0.2e1)*_t520*_t847 + (0.1e1 / 0.2e1)*_t548*_t844 - 0.1e1 / 0.2e1*_t552*_t831;
+  const double _t1447 = _hc4[27]*_t834;
+  const double _t1448 = _hc4[12]*_t839;
+  const double _t1449 = _hc4[53]*_t395;
+  const double _t1450 = _hc4[27]*_t831;
+  const double _t1451 = (0.1e1 / 0.2e1)*_hc4[62]*_t11*_t153*_t74 - _t1449 - _t1450;
+  const double _t1452 = _hc4[62]*_t395;
+  const double _t1453 = _hc4[32]*_t831;
   const double _t1454 = (0.476e3 / 0.27e2)*_t530;
   const double _t1455 = (0.140e3 / 0.27e2)*_t527*_t840;
   const double _t1456 = _t1454 + _t1455;
-  const double _t1457 = (0.1e1 / 0.2e1)*_hc4[39]*_t11*_t153*_t513 - _hc4[5]*_t1442 - 0.140e3 / 0.27e2*_hc4[9]/(na * na * na * na * na * POW_1_3(na) * POW_1_3(na)) - _t1456 + (0.28e2 / 0.9e1)*_t153*_t192*_t193 + 0.2e1*_t188*_t833 - _t189*(_hc4[12]*_t834 + _hc4[9]*_t839 + _t1116*_t159 + _t1451*_t74 - _t189*(-_hc4[12]*_t831 - _hc4[14]*_t395 + (0.1e1 / 0.2e1)*_hc4[44]*_t11*_t153*_t74) - _t525*_t831) + (0.56e2 / 0.9e1)*_t193*_t837*_t9 - _t526*_t831 + _t74*(_t1105*_t159 + _t1447 + _t1448 - _t1451*_t189 - _t516*_t831 + _t74*((0.1e1 / 0.2e1)*_hc4[67]*_t11*_t153*_t74 - _t1452 - _t1453));
+  const double _t1457 = (0.1e1 / 0.2e1)*_hc4[12]*_t11*_t153*_t513 - _hc4[2]*_t1442 - 0.140e3 / 0.27e2*_hc4[7]/(na * na * na * na * na * POW_1_3(na) * POW_1_3(na)) - _t1456 + (0.28e2 / 0.9e1)*_t153*_t192*_t193 + 0.2e1*_t188*_t833 - _t189*(_hc4[18]*_t834 + _hc4[7]*_t839 + _t1115*_t159 + _t1451*_t74 - _t189*(-_hc4[18]*_t831 - _hc4[39]*_t395 + (0.1e1 / 0.2e1)*_hc4[53]*_t11*_t153*_t74) - _t525*_t831) + (0.56e2 / 0.9e1)*_t193*_t837*_t9 - _t526*_t831 + _t74*(_t1104*_t159 + _t1447 + _t1448 - _t1451*_t189 - _t516*_t831 + _t74*((0.1e1 / 0.2e1)*_hc4[67]*_t11*_t153*_t74 - _t1452 - _t1453));
   const double _t1458 = 0.2e1*_t392;
-  const double _t1459 = _hc1[0]*(-0.280e3 / 0.27e2*_hc6[1]*_t1441 + _t1140*_t154 + 0.2e1*_t1445 + (0.56e2 / 0.9e1)*_t548*_t838 + _t549*_t847 - _t552*_t845) + _t1458*_t219 + _t160*_t561 + _t222*_t405 + _t544*_t849 + _t82*_t851;
+  const double _t1459 = _hc1[0]*(-0.280e3 / 0.27e2*_hc6[1]*_t1441 + _t1139*_t154 + 0.2e1*_t1445 + (0.56e2 / 0.9e1)*_t548*_t838 + _t549*_t847 - _t552*_t845) + _t1458*_t219 + _t160*_t561 + _t222*_t405 + _t544*_t849 + _t82*_t851;
   const double _t1460 = (0.1e1 / 0.2e1)*_t1459;
   const double _t1461 = -_t528*_t840 - 0.952e3 / 0.27e2*_t530;
   const double _t1462 = _t1461*_t28 + _t1461*_t32 + _t1461*_t36;
   const double _t1463 = _t1462 + _t410*_t501;
-  const double _t1466 = _hc8[6]*_t512;
+  const double _t1466 = _hc8[4]*_t512;
   const double _t1467 = _hc8[13]*_t535;
-  const double _t1468 = _hc8[10]*_t73;
+  const double _t1468 = _hc8[8]*_t73;
   const double _t1469 = _t1468*_t173;
   const double _t1470 = (0.1e1 / 0.2e1)*_t1466*_t173 + (0.1e1 / 0.2e1)*_t1467*_t173 + (0.1e1 / 0.2e1)*_t1469*_t203 + (0.1e1 / 0.2e1)*_t1469*_t539;
-  const double _t1471 = _hc7[56]*_t74;
+  const double _t1471 = _hc7[31]*_t74;
   const double _t1472 = -_t1454 - _t1455;
-  const double _t1473 = _t1471*_t169*_t188 + _t1472 + _t513*_t876 + _t74*(_hc7[66]*_t173*_t550 + _t188*_t877);
+  const double _t1473 = _t1471*_t169*_t188 + _t1472 + _t513*_t876 + _t74*(_hc7[66]*_t173*_t551 + _t188*_t877);
   const double _t1475 = 0.3e1*_t882;
   const double _t1476 = _t1468*_t423;
-  const double _t1477 = _hc2[5]*_hc8[10]*_t1474*_t535 + _t1235*_t169*_t879 + _t1235*_t539*_t882 + _t1466*_t423 + _t1467*_t423 + _t1475*_t538 + _t1476*_t203 + _t1476*_t539 + _t170*_t534 + _t170*_t536 + _t170*_t541 + _t170*_t542;
+  const double _t1477 = _hc2[2]*_hc8[8]*_t1474*_t535 + _t1234*_t169*_t879 + _t1234*_t539*_t882 + _t1466*_t423 + _t1467*_t423 + _t1475*_t538 + _t1476*_t203 + _t1476*_t539 + _t170*_t534 + _t170*_t536 + _t170*_t541 + _t170*_t542;
   const double _t1478 = (0.1e1 / 0.2e1)*_t1477;
-  const double _t1482 = _t74*(_hc6[10]*_t1481 + _t1242*_t159 - _t128*_t1444);
-  const double _t1483 = (0.1e1 / 0.2e1)*_t1240*_t159 + (0.1e1 / 0.2e1)*_t1241*_t159 + (0.1e1 / 0.2e1)*_t128*_t1443 + (0.1e1 / 0.2e1)*_t1482 + (0.1e1 / 0.2e1)*_t187*_t847 - 0.1e1 / 0.2e1*_t664*_t831;
-  const double _t1484 = _t1214*_t159 + _t1215*_t159 + _t128*_t1447 + _t128*_t1448 + _t1472 + _t187*_t833 - _t189*(_hc4[42]*_t1481 + _t1216*_t159 - _t128*_t1449 - _t128*_t1450) - _t645*_t831 + _t74*(_hc4[58]*_t1481 + _t1210*_t159 - _t128*_t1452 - _t128*_t1453);
-  const double _t1485 = _hc1[0]*(_t1240*_t154 + _t1241*_t154 + 0.2e1*_t1482 + _t287*_t847 + _t660*_t844 - _t664*_t845) + _t130*_t849 + _t160*_t669 + _t219*_t901 + _t296*_t392 + _t300*_t405 + _t82*_t894 + _t85*_t902;
+  const double _t1482 = _t74*(_hc6[8]*_t1481 + _t1241*_t159 - _t128*_t1444);
+  const double _t1483 = (0.1e1 / 0.2e1)*_t1239*_t159 + (0.1e1 / 0.2e1)*_t1240*_t159 + (0.1e1 / 0.2e1)*_t128*_t1443 + (0.1e1 / 0.2e1)*_t1482 + (0.1e1 / 0.2e1)*_t187*_t847 - 0.1e1 / 0.2e1*_t664*_t831;
+  const double _t1484 = _t1213*_t159 + _t1214*_t159 + _t128*_t1447 + _t128*_t1448 + _t1472 + _t187*_t833 - _t189*(_hc4[27]*_t1481 + _t1215*_t159 - _t128*_t1449 - _t128*_t1450) - _t645*_t831 + _t74*(_hc4[32]*_t1481 + _t1209*_t159 - _t128*_t1452 - _t128*_t1453);
+  const double _t1485 = _hc1[0]*(_t1239*_t154 + _t1240*_t154 + 0.2e1*_t1482 + _t287*_t847 + _t660*_t844 - _t664*_t845) + _t130*_t849 + _t160*_t669 + _t219*_t901 + _t296*_t392 + _t300*_t405 + _t82*_t894 + _t85*_t902;
   const double _t1486 = (0.1e1 / 0.2e1)*_t1485;
   const double _t1487 = _t1462 + _t273*_t410;
-  const double _t1488 = _hc8[6]*_t640;
-  const double _t1489 = _t203*_t913;
-  const double _t1490 = _hc8[10]*_t910;
-  const double _t1491 = (0.1e1 / 0.2e1)*_hc8[13]*_t127*_t15*_t168 - _t1490;
+  const double _t1488 = _hc8[4]*_t640;
+  const double _t1489 = _t203*_t912;
+  const double _t1490 = _hc8[8]*_t910;
+  const double _t1491 = _hc8[13]*_t127*_t173 - _t1490;
   const double _t1492 = _t1491*_t205;
   const double _t1493 = -0.1e1 / 0.2e1*_t1468*_t169*_t187 + (0.1e1 / 0.2e1)*_t1488*_t173 + (0.1e1 / 0.2e1)*_t1489 + (0.1e1 / 0.2e1)*_t1492;
-  const double _t1495 = -_hc7[56]*_t910 - _hc7[57]*_t456 + (0.1e1 / 0.2e1)*_hc7[66]*_t128*_t15*_t168;
-  const double _t1496 = _t1471*_t1494 + _t1472 + _t188*_t917 + _t641*_t876 + _t74*(_hc7[56]*_t1494 + _t1495*_t74);
-  const double _t1497 = -_t1476*_t287 + _t1488*_t423 + _t1489*_t77 + _t1492*_t77 + _t170*_t647 + _t170*_t652 + _t170*_t655 - _t170*_t671 + _t204*_t923 + _t206*_t923 - _t649*_t76*_t882 + _t657*_t882 + _t879*_t921 + _t880*_t921 + _t881*(_hc8[10]*_t127*_t169 - _t953);
+  const double _t1495 = -_hc7[31]*_t910 - _hc7[60]*_t456 + (0.1e1 / 0.2e1)*_hc7[66]*_t128*_t15*_t168;
+  const double _t1496 = _t1471*_t1494 + _t1472 + _t188*_t916 + _t641*_t876 + _t74*(_hc7[31]*_t1494 + _t1495*_t74);
+  const double _t1497 = -_t1476*_t287 + _t1488*_t423 + _t1489*_t77 + _t1492*_t77 + _t170*_t647 + _t170*_t652 + _t170*_t655 - _t170*_t671 + _t204*_t922 + _t206*_t922 - _t649*_t76*_t882 + _t657*_t882 + _t879*_t920 + _t880*_t920 + _t881*(_hc8[8]*_t127*_t15*_t168 - _t952);
   const double _t1498 = (0.1e1 / 0.2e1)*_t1497;
-  const double _t1502 = _hc6[10]*_t1*_t11*_t116*_t128*_t153 + (0.1e1 / 0.4e1)*_hc6[10]*_t11*_t153*_t339*_t74 + (0.1e1 / 0.4e1)*_hc6[13]*_t11*_t153*_t346*_t722 - 0.1e1 / 0.2e1*_t1444*_t346 - 0.1e1 / 0.2e1*_t1501*_t436 - 0.1e1 / 0.2e1*_t339*_t846 - 0.1e1 / 0.2e1*_t893;
-  const double _t1503 = _t1284*_t159 + _t1285*_t159;
-  const double _t1504 = -_hc4[39]*_t1501*_t154 + 0.2e1*_hc4[58]*_t1*_t11*_t116*_t128*_t153 - _t1456 + _t1503*_t74 - _t189*(_t1289*_t159 + _t1290*_t159) - _t712*_t831 - _t898;
-  const double _t1505 = _hc1[0]*(0.4e1*_hc6[10]*_t1*_t11*_t116*_t128*_t153 + _hc6[10]*_t11*_t153*_t339*_t74 + _hc6[13]*_t11*_t153*_t346*_t722 - _t1310*_t154 - _t436*_t511 - _t732*_t845 - _t845*_t929) + _t160*_t733 + _t296*_t437 + _t345*_t405 + _t347*(_hc6[6]*_t11*_t153*_t722 - _t404) + _t724*_t931 + _t726*_t902 + _t82*_t930;
+  const double _t1502 = (0.1e1 / 0.4e1)*_hc6[13]*_t11*_t153*_t346*_t722 + _hc6[8]*_t1*_t11*_t116*_t128*_t153 + (0.1e1 / 0.4e1)*_hc6[8]*_t11*_t153*_t339*_t74 - 0.1e1 / 0.2e1*_t1444*_t346 - 0.1e1 / 0.2e1*_t1501*_t436 - 0.1e1 / 0.2e1*_t339*_t846 - 0.1e1 / 0.2e1*_t893;
+  const double _t1503 = _t1283*_t159 + _t1284*_t159;
+  const double _t1504 = -_hc4[12]*_t1501*_t154 + 0.2e1*_hc4[32]*_t1*_t11*_t116*_t128*_t153 - _t1456 + _t1503*_t74 - _t189*(_t1288*_t159 + _t1289*_t159) - _t712*_t831 - _t898;
+  const double _t1505 = _hc1[0]*(_hc6[13]*_t11*_t153*_t346*_t722 + 0.4e1*_hc6[8]*_t1*_t11*_t116*_t128*_t153 + _hc6[8]*_t11*_t153*_t339*_t74 - _t1310*_t154 - _t436*_t511 - _t732*_t845 - _t845*_t928) + _t160*_t733 + _t296*_t437 + _t345*_t405 + _t347*(_hc6[4]*_t11*_t153*_t722 - _t404) + _t724*_t930 + _t726*_t902 + _t82*_t929;
   const double _t1506 = (0.1e1 / 0.2e1)*_t1505;
-  const double _t1507 = _hc8[6]*_t949 - _t127*_t1490 + _t127*_t1491 + _t1351*_t173;
+  const double _t1507 = _hc8[4]*_t948 - _t127*_t1490 + _t127*_t1491 + _t1351*_t173;
   const double _t1508 = _t1507*_t73;
-  const double _t1509 = (0.1e1 / 0.2e1)*_t1475*_t510 + (0.1e1 / 0.2e1)*_t1508 - 0.1e1 / 0.2e1*_t287*_t913 + (0.1e1 / 0.2e1)*_t909;
-  const double _t1510 = -_hc7[37]*_t910 - _hc7[38]*_t456 + (0.1e1 / 0.2e1)*_hc7[57]*_t128*_t15*_t168;
-  const double _t1511 = _hc7[36]*_t949 + _hc7[37]*_t944 + _t128*_t1495 + _t1339*_t173 - _t1510*_t284 - _t713*_t910;
-  const double _t1512 = -_hc7[36]*_t1474*_t510 + 0.4e1*_t1*_t116*_t917 - _t1456 + _t1511*_t74 - _t918;
-  const double _t1513 = -_hc2[0]*_t649*_t913 - _hc8[6]*_t287*_t921 + _t117*_t920 + _t1235*_t957 + _t1508*_t77 + _t170*_t730 + _t170*_t736 + _t170*_t738 - _t170*_t743 + 0.4e1*_t292*_t453 + _t359*_t420 - _t453*_t718*_t719 + _t511*_t920 + _t725*_t922;
+  const double _t1509 = (0.1e1 / 0.2e1)*_t1475*_t510 + (0.1e1 / 0.2e1)*_t1508 - 0.1e1 / 0.2e1*_t287*_t912 + (0.1e1 / 0.2e1)*_t909;
+  const double _t1510 = -_hc7[25]*_t910 - _hc7[50]*_t456 + (0.1e1 / 0.2e1)*_hc7[60]*_t128*_t15*_t168;
+  const double _t1511 = _hc7[11]*_t948 + _hc7[25]*_t943 + _t128*_t1495 + _t1339*_t173 - _t1510*_t284 - _t713*_t910;
+  const double _t1512 = -_hc7[11]*_t1474*_t510 + 0.4e1*_t1*_t116*_t916 - _t1456 + _t1511*_t74 - _t917;
+  const double _t1513 = -_hc2[0]*_t649*_t912 - _hc8[4]*_t287*_t920 + _t117*_t919 + _t1234*_t956 + _t1508*_t77 + _t170*_t730 + _t170*_t736 + _t170*_t738 - _t170*_t743 + 0.4e1*_t292*_t453 + _t359*_t420 - _t453*_t718*_t719 + _t511*_t919 + _t725*_t921;
   const double _t1514 = (0.1e1 / 0.2e1)*_t1513;
-  const double _t1521 = _hc6[10]*_t900;
-  const double _t1522 = (0.1e1 / 0.2e1)*_hc6[6]*_t159*_t768 + (0.1e1 / 0.2e1)*_t1355*_t159 + (0.1e1 / 0.2e1)*_t1521*_t339 + (0.1e1 / 0.2e1)*_t1521*_t784;
+  const double _t1521 = _hc6[8]*_t900;
+  const double _t1522 = (0.1e1 / 0.2e1)*_hc6[4]*_t159*_t768 + (0.1e1 / 0.2e1)*_t1355*_t159 + (0.1e1 / 0.2e1)*_t1521*_t339 + (0.1e1 / 0.2e1)*_t1521*_t784;
   const double _t1523 = _t128*_t1503 + _t1344*_t159 + _t1345*_t154 + _t1472;
-  const double _t1524 = _t1359*_t927;
-  const double _t1525 = 0.3e1*_hc1[5]*_hc6[10]*_t154*_t778 + _t130*_t1338*_t436 + _t1355*_t927 + _t1524*_t339 + _t1524*_t784 + _t155*_t777 + _t155*_t779 + _t155*_t782 + _t155*_t785 + _t436*_t726*_t784 + 0.3e1*_t436*_t781 + _t440*_t768;
+  const double _t1524 = _t1359*_t926;
+  const double _t1525 = 0.3e1*_hc1[2]*_hc6[8]*_t154*_t778 + _t130*_t1338*_t436 + _t1355*_t926 + _t1524*_t339 + _t1524*_t784 + _t155*_t777 + _t155*_t779 + _t155*_t782 + _t155*_t785 + _t436*_t726*_t784 + 0.3e1*_t436*_t781 + _t440*_t768;
   const double _t1526 = (0.1e1 / 0.2e1)*_t1525;
   const double _t1527 = _t444*_t498;
   const double _t1528 = _t1385*_t444;
   const double _t1531 = _t127*_t1507;
-  const double _t1532 = -0.1e1 / 0.2e1*_hc8[1]*_t1530 + (0.1e1 / 0.2e1)*_t1350*_t913 + (0.1e1 / 0.2e1)*_t1413*_t173 + (0.1e1 / 0.2e1)*_t1531 + (0.1e1 / 0.2e1)*_t788*_t951 - 0.1e1 / 0.2e1*_t792*_t910;
-  const double _t1533 = -_hc7[1]*_t1530 - 0.140e3 / 0.27e2*_hc7[2]/(nb * nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb)) + (0.1e1 / 0.2e1)*_hc7[36]*_t15*_t168*_t768 + _t128*_t1511 + (0.56e2 / 0.9e1)*_t13*_t341*_t947 - _t1456 + (0.28e2 / 0.9e1)*_t168*_t340*_t341 - _t284*(_hc7[2]*_t949 + _hc7[3]*_t944 + _t128*_t1510 + _t1389*_t173 - _t284*(-_hc7[3]*_t910 + (0.1e1 / 0.2e1)*_hc7[38]*_t128*_t15*_t168 - _hc7[4]*_t456) - _t774*_t910) + 0.2e1*_t339*_t917 - _t775*_t910;
-  const double _t1534 = _hc2[0]*(-0.280e3 / 0.27e2*_hc8[1]*_t1529 + _t1413*_t169 + 0.2e1*_t1531 + 0.4e1*_t351*_t913 + (0.56e2 / 0.9e1)*_t788*_t948 - _t792*_t952) + _t135*_t957 + _t174*_t794 + _t293*_t955 + _t356*_t923 + _t359*_t460;
+  const double _t1532 = -0.1e1 / 0.2e1*_hc8[1]*_t1530 + (0.1e1 / 0.2e1)*_t1350*_t912 + (0.1e1 / 0.2e1)*_t1413*_t173 + (0.1e1 / 0.2e1)*_t1531 + (0.1e1 / 0.2e1)*_t788*_t950 - 0.1e1 / 0.2e1*_t792*_t910;
+  const double _t1533 = -_hc7[1]*_t1530 + (0.1e1 / 0.2e1)*_hc7[11]*_t15*_t168*_t768 - 0.140e3 / 0.27e2*_hc7[5]/(nb * nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb)) + _t128*_t1511 + (0.56e2 / 0.9e1)*_t13*_t341*_t946 - _t1456 + (0.28e2 / 0.9e1)*_t168*_t340*_t341 - _t284*(_hc7[15]*_t943 + _hc7[5]*_t948 + _t128*_t1510 + _t1389*_t173 - _t284*(-_hc7[15]*_t910 - _hc7[35]*_t456 + (0.1e1 / 0.2e1)*_hc7[50]*_t128*_t15*_t168) - _t774*_t910) + 0.2e1*_t339*_t916 - _t775*_t910;
+  const double _t1534 = _hc2[0]*(-0.280e3 / 0.27e2*_hc8[1]*_t1529 + _t1413*_t169 + 0.2e1*_t1531 + 0.4e1*_t351*_t912 + (0.56e2 / 0.9e1)*_t788*_t947 - _t792*_t951) + _t135*_t956 + _t174*_t794 + _t293*_t954 + _t356*_t922 + _t359*_t460;
   const double _t1535 = (0.1e1 / 0.2e1)*_t1534;
-  const double _t1537 = _hc4[39]*_t1536;
-  const double _t1538 = -_hc4[42]*_t470 + (0.1e1 / 0.4e1)*_hc4[44]*_t475*_t476;
+  const double _t1537 = _hc4[12]*_t1536;
+  const double _t1538 = -_hc4[27]*_t470 + (0.1e1 / 0.4e1)*_hc4[53]*_t475*_t476;
   const double _t1539 = _t1538*_t189;
-  const double _t1540 = -_hc4[58]*_t470 + (0.1e1 / 0.4e1)*_hc4[60]*_t475*_t476;
+  const double _t1540 = -_hc4[32]*_t470 + (0.1e1 / 0.4e1)*_hc4[62]*_t475*_t476;
   const double _t1541 = _t1540*_t74;
-  const double _t1544 = -_hc4[12]*_t470 + (0.1e1 / 0.4e1)*_hc4[14]*_t475*_t476;
-  const double _t1545 = _hc5[15]*_t478;
+  const double _t1544 = -_hc4[18]*_t470 + (0.1e1 / 0.4e1)*_hc4[39]*_t475*_t476;
+  const double _t1545 = _hc5[3]*_t478;
   const double _t1546 = (0.7e1 / 0.9e1)*_t1545*_t199;
   const double _t1547 = -_t1546 + (0.7e1 / 0.9e1)*_t197*_t481;
-  const double _t1548 = -_hc4[5]*_t1543 + _t1536*_t192 + _t1547 + _t188*_t983 - _t189*((0.1e1 / 0.3e1)*_hc4[9]*_t465*_t66 + _t1538*_t74 - _t1544*_t189 - _t475*_t836) + _t195*_t985 + _t475*_t835 + _t74*(_t1537 - _t1539 + _t1541 - _t475*_t830) - _t837*_t845;
-  const double _t1549 = (0.1e1 / 0.3e1)*_hc6[6]*_t465*_t66 - _t470*_t555;
-  const double _t1550 = _hc1[0]*(-0.14e2 / 0.9e1*_hc6[1]*_t1542 + (0.2e1 / 0.3e1)*_hc6[6]*_t465*_t66*_t74 + 0.2e1*_t1549*_t74 - _t551*_t988) + _t1458*_t405 + _t155*_t849 - _t219*_t471 + _t82*_t981 + _t85*_t989;
-  const double _t1551 = -0.1e1 / 0.2e1*_hc6[1]*_t1543 + (0.1e1 / 0.6e1)*_hc6[6]*_t465*_t66*_t74 + (0.1e1 / 0.2e1)*_t1549*_t74 - 0.1e1 / 0.2e1*_t470*_t551;
+  const double _t1548 = -_hc4[2]*_t1543 + _t1536*_t192 + _t1547 + _t188*_t982 - _t189*((0.1e1 / 0.3e1)*_hc4[7]*_t465*_t66 + _t1538*_t74 - _t1544*_t189 - _t475*_t836) + _t195*_t984 + _t475*_t835 + _t74*(_t1537 - _t1539 + _t1541 - _t475*_t830) - _t837*_t845;
+  const double _t1549 = _hc6[4]*_t1536 - _t470*_t555;
+  const double _t1550 = _hc1[0]*(-0.14e2 / 0.9e1*_hc6[1]*_t1542 + (0.2e1 / 0.3e1)*_hc6[4]*_t465*_t66*_t74 + 0.2e1*_t1549*_t74 - _t550*_t987) + _t1458*_t405 + _t155*_t849 - _t219*_t471 + _t82*_t980 + _t85*_t988;
+  const double _t1551 = -0.1e1 / 0.2e1*_hc6[1]*_t1543 + (0.1e1 / 0.6e1)*_hc6[4]*_t465*_t66*_t74 + (0.1e1 / 0.2e1)*_t1549*_t74 - 0.1e1 / 0.2e1*_t470*_t550;
   const double _t1552 = (0.1e1 / 0.2e1)*_t1550;
-  const double _t1555 = _t507*_t965;
-  const double _t1557 = _t505*_t965;
+  const double _t1555 = _t507*_t964;
+  const double _t1557 = _t505*_t964;
   const double _t1560 = _hc1[0]*_t1559;
   const double _t1561 = _hc1[0]*_t1558;
-  const double _t1562 = _t1023*_t979 - _t1027*_t385 + _t273*_t483;
-  const double _t1563 = (0.14e2 / 0.9e1)*_hc9[25]*_t196*_t481 - _t1545*_t841;
+  const double _t1562 = _t1022*_t978 - _t1026*_t385 + _t273*_t483;
+  const double _t1563 = (0.14e2 / 0.9e1)*_hc9[10]*_t196*_t481 - _t1545*_t841;
   const double _t1564 = _t1563*_t28 + _t1563*_t32 + _t1563*_t36;
   const double _t1565 = _t1564 + _t273*_t485;
-  const double _t1566 = _t237*_t992 + _t854*_t992 + _t857*_t992;
-  const double _t1567 = (0.7e1 / 0.9e1)*_hc9[25]*_t196*_t481 - _t1546;
+  const double _t1566 = _t237*_t991 + _t854*_t991 + _t857*_t991;
+  const double _t1567 = (0.7e1 / 0.9e1)*_hc9[10]*_t196*_t481 - _t1546;
   const double _t1568 = _t1567*_t28 + _t1567*_t32 + _t1567*_t36;
   const double _t1569 = _t1568 + _t273*_t486;
-  const double _t1570 = (0.28e2 / 0.9e1)*_hc9[25]*_t196*_t481 - _t1545*_t200;
+  const double _t1570 = (0.28e2 / 0.9e1)*_hc9[10]*_t196*_t481 - _t1545*_t200;
   const double _t1571 = _t1570*_t28 + _t1570*_t32 + _t1570*_t36;
-  const double _t1572 = _t1571 - _t273*_t479 + _t273*_t996;
-  const double _t1575 = -_t1000 + _t1564 + _t999;
-  const double _t1576 = -_hc7[56]*_t492 + (0.1e1 / 0.4e1)*_hc7[57]*_t497*_t498;
-  const double _t1577 = _t1014*_t188 + _t1547 + _t1576*_t550;
-  const double _t1578 = _hc8[6]*_t488;
-  const double _t1579 = -_hc2[5]*_t1578*_t205 + _hc8[1]*_hc8[10]*_t205*_t497*_t498 + _hc8[1]*_hc8[6]*_t203*_t497*_t498 + ((_hc8[6]) * (_hc8[6]))*_t205*_t497*_t498 - _t1004*_t879 - _t1004*_t880 - _t1016*_t204 - _t1016*_t206;
+  const double _t1572 = _t1571 - _t273*_t479 + _t273*_t995;
+  const double _t1575 = _t1564 + _t998 - _t999;
+  const double _t1576 = -_hc7[31]*_t492 + (0.1e1 / 0.4e1)*_hc7[60]*_t497*_t498;
+  const double _t1577 = _t1013*_t188 + _t1547 + _t1576*_t551;
+  const double _t1578 = _hc8[4]*_t488;
+  const double _t1579 = -_hc2[2]*_t1578*_t205 + _hc8[1]*_hc8[4]*_t203*_t497*_t498 + _hc8[1]*_hc8[8]*_t205*_t497*_t498 + ((_hc8[4]) * (_hc8[4]))*_t205*_t497*_t498 - _t1003*_t879 - _t1003*_t880 - _t1015*_t204 - _t1015*_t206;
   const double _t1580 = -0.1e1 / 0.2e1*_t492*_t879 - 0.1e1 / 0.2e1*_t492*_t880;
   const double _t1581 = (0.1e1 / 0.2e1)*_t1579;
   const double _t1582 = _t242*_t489;
   const double _t1583 = _t183*_t489;
   const double _t1584 = _hc2[0]*_t1559;
   const double _t1585 = _hc2[0]*_t1558;
-  const double _t1586 = _t1009*_t979 - _t1016*_t450 + _t273*_t500;
+  const double _t1586 = _t1008*_t978 - _t1015*_t450 + _t273*_t500;
   const double _t1587 = _t465*_t660;
-  const double _t1588 = (0.1e1 / 0.6e1)*_hc6[6]*_t128*_t465*_t66 - 0.1e1 / 0.2e1*_hc6[6]*_t719*_t988 - 0.1e1 / 0.2e1*_t470*_t663;
-  const double _t1589 = _t128*_t1537 - _t128*_t1539 + _t128*_t1541 + _t1547 + _t187*_t983 - _t475*_t896;
-  const double _t1590 = _hc6[6]*_t466;
-  const double _t1591 = _hc1[0]*((0.2e1 / 0.3e1)*_hc6[6]*_t128*_t465*_t66 - _t1590*_t719 - _t663*_t988) + _t130*_t989 + _t155*_t902 - _t296*_t471 + _t405*_t437 - _t470*_t660*_t82;
+  const double _t1588 = (0.1e1 / 0.6e1)*_hc6[4]*_t128*_t465*_t66 - 0.1e1 / 0.2e1*_hc6[4]*_t719*_t987 - 0.1e1 / 0.2e1*_t470*_t663;
+  const double _t1589 = _t128*_t1537 - _t128*_t1539 + _t128*_t1541 + _t1547 + _t187*_t982 - _t475*_t896;
+  const double _t1590 = _hc6[4]*_t466;
+  const double _t1591 = _hc1[0]*((0.2e1 / 0.3e1)*_hc6[4]*_t128*_t465*_t66 - _t1590*_t719 - _t663*_t987) + _t130*_t988 + _t155*_t902 - _t296*_t471 + _t405*_t437 - _t470*_t660*_t82;
   const double _t1592 = (0.1e1 / 0.2e1)*_t1591;
-  const double _t1593 = _t1564 + _t310*_t992 + _t311*_t992 + _t389*_t992 + _t390*_t992 + _t434*_t992 + _t435*_t992;
+  const double _t1593 = _t1564 + _t310*_t991 + _t311*_t991 + _t389*_t991 + _t390*_t991 + _t434*_t991 + _t435*_t991;
   const double _t1594 = _t419*_t487;
-  const double _t1595 = (0.1e1 / 0.3e1)*_hc8[6]*_t125*_t487 - _t492*_t912;
-  const double _t1596 = _t1595*_t73;
-  const double _t1597 = (0.1e1 / 0.2e1)*_hc8[6]*_t1003*_t719 + (0.1e1 / 0.2e1)*_t1596;
-  const double _t1599 = -_hc7[37]*_t492 + (0.1e1 / 0.4e1)*_hc7[38]*_t497*_t498;
-  const double _t1600 = _hc7[36]*_t1598 + _t128*_t1576 - _t1599*_t284 - _t497*_t916;
-  const double _t1601 = _t1014*_t187 + _t1547 + _t1600*_t74;
-  const double _t1602 = _hc2[0]*_t1578*_t719 - _hc8[1]*_hc8[6]*_t1008*_t187 - _t1003*_t138*_t419 - _t1016*_t292 + _t1040*_t1235 + _t1224*_t489 + _t1596*_t77 + 0.2e1*_t170*_t922 + _t420*_t923;
+  const double _t1596 = _hc8[4]*_t1595 - _t1301*_t492;
+  const double _t1597 = _t1596*_t73;
+  const double _t1598 = (0.1e1 / 0.2e1)*_hc8[4]*_t1002*_t719 + (0.1e1 / 0.2e1)*_t1597;
+  const double _t1599 = -_hc7[25]*_t492 + (0.1e1 / 0.4e1)*_hc7[50]*_t497*_t498;
+  const double _t1600 = _hc7[11]*_t1595 + _t128*_t1576 - _t1599*_t284 - _t497*_t915;
+  const double _t1601 = _t1013*_t187 + _t1547 + _t1600*_t74;
+  const double _t1602 = _hc2[0]*_t1578*_t719 - _hc8[1]*_hc8[4]*_t1007*_t187 - _t1002*_t138*_t419 - _t1015*_t292 + _t1039*_t1234 + _t1223*_t489 + _t1597*_t77 + 0.2e1*_t170*_t921 + _t420*_t922;
   const double _t1603 = (0.1e1 / 0.2e1)*_t1602;
-  const double _t1604 = _t1540*_t346 + _t1547 + _t339*_t983;
-  const double _t1605 = -_hc1[5]*_t1590*_t346 + _hc6[1]*_hc6[10]*_t346*_t475*_t476 + _hc6[1]*_hc6[6]*_t339*_t475*_t476 + ((_hc6[6]) * (_hc6[6]))*_t346*_t475*_t476 - _t1019*_t732 - _t1019*_t929 - _t1027*_t345 - _t1027*_t347;
-  const double _t1606 = -0.1e1 / 0.2e1*_t470*_t732 - 0.1e1 / 0.2e1*_t470*_t929;
+  const double _t1604 = _t1540*_t346 + _t1547 + _t339*_t982;
+  const double _t1605 = -_hc1[2]*_t1590*_t346 + _hc6[1]*_hc6[4]*_t339*_t475*_t476 + _hc6[1]*_hc6[8]*_t346*_t475*_t476 + ((_hc6[4]) * (_hc6[4]))*_t346*_t475*_t476 - _t1018*_t732 - _t1018*_t928 - _t1026*_t345 - _t1026*_t347;
+  const double _t1606 = -0.1e1 / 0.2e1*_t470*_t732 - 0.1e1 / 0.2e1*_t470*_t928;
   const double _t1607 = (0.1e1 / 0.2e1)*_t1605;
   const double _t1608 = _t369*_t467;
   const double _t1609 = _t338*_t467;
-  const double _t1610 = _t366*_t992 + _t935*_t992 + _t937*_t992;
-  const double _t1615 = -_hc7[3]*_t492 + (0.1e1 / 0.4e1)*_hc7[4]*_t497*_t498;
-  const double _t1616 = -_hc7[1]*_t1614 + _t1014*_t339 + _t1042*_t343 + _t128*_t1600 + _t1547 + _t1598*_t340 - _t284*(_hc7[2]*_t1598 + _t128*_t1599 - _t1615*_t284 - _t497*_t946) + _t497*_t945 - _t947*_t952;
-  const double _t1617 = _hc2[0]*(-0.14e2 / 0.9e1*_hc8[1]*_t1613 + (0.2e1 / 0.3e1)*_hc8[6]*_t125*_t127*_t487 - _t1003*_t791 + 0.2e1*_t127*_t1595) + _t1040*_t135 + _t1044*_t138 + _t170*_t955 - _t356*_t493 + _t460*_t923;
-  const double _t1618 = -0.1e1 / 0.2e1*_hc8[1]*_t1614 + (0.1e1 / 0.6e1)*_hc8[6]*_t125*_t127*_t487 + (0.1e1 / 0.2e1)*_t127*_t1595 - 0.1e1 / 0.2e1*_t492*_t791;
+  const double _t1610 = _t366*_t991 + _t934*_t991 + _t936*_t991;
+  const double _t1615 = -_hc7[15]*_t492 + (0.1e1 / 0.4e1)*_hc7[35]*_t497*_t498;
+  const double _t1616 = -_hc7[1]*_t1614 + _t1013*_t339 + _t1041*_t343 + _t128*_t1600 + _t1547 + _t1595*_t340 - _t284*((0.1e1 / 0.3e1)*_hc7[5]*_t125*_t487 + _t128*_t1599 - _t1615*_t284 - _t497*_t945) + _t497*_t944 - _t946*_t951;
+  const double _t1617 = _hc2[0]*(-0.14e2 / 0.9e1*_hc8[1]*_t1613 + (0.2e1 / 0.3e1)*_hc8[4]*_t125*_t127*_t487 - _t1002*_t791 + 0.2e1*_t127*_t1596) + _t1039*_t135 + _t1043*_t138 + _t170*_t954 - _t356*_t493 + _t460*_t922;
+  const double _t1618 = -0.1e1 / 0.2e1*_hc8[1]*_t1614 + (0.1e1 / 0.6e1)*_hc8[4]*_t125*_t127*_t487 + (0.1e1 / 0.2e1)*_t127*_t1596 - 0.1e1 / 0.2e1*_t492*_t791;
   const double _t1619 = (0.1e1 / 0.2e1)*_t1617;
-  const double _t1620 = _t1032*_t766;
-  const double _t1621 = _t1032*_t765;
-  const double _t1622 = _hc6[1]*_t1048;
+  const double _t1620 = _t1031*_t766;
+  const double _t1621 = _t1031*_t765;
+  const double _t1622 = _hc6[1]*_t1047;
   const double _t1626 = _t1622*_t179;
   const double _t1628 = _t1622*_t177;
   const double _t1630 = _hc1[0]*_t1629;
   const double _t1632 = _hc1[0]*_t1631;
-  const double _t1633 = _t1058*_t1629;
-  const double _t1634 = _t1058*_t1631;
-  const double _t1636 = _t1048*_t78;
-  const double _t1637 = (0.3e1 / 0.16e2)*_hc6[6]*_t1048*_t11*_t74 - 0.1e1 / 0.4e1*_t1636;
-  const double _t1639 = _hc1[0]*((0.3e1 / 0.4e1)*_hc6[6]*_t1048*_t11*_t74 - _t1636) - _hc6[1]*_t1638*_t405 + _t1054*_t82 + (0.3e1 / 0.2e1)*_t155*_t989;
+  const double _t1633 = _t1057*_t1629;
+  const double _t1634 = _t1057*_t1631;
+  const double _t1636 = _t1047*_t78;
+  const double _t1637 = (0.3e1 / 0.16e2)*_hc6[4]*_t1047*_t11*_t74 - 0.1e1 / 0.4e1*_t1636;
+  const double _t1639 = _hc1[0]*((0.3e1 / 0.4e1)*_hc6[4]*_t1047*_t11*_t74 - _t1636) - _hc6[1]*_t1638*_t405 + _t1053*_t82 + (0.3e1 / 0.2e1)*_t155*_t988;
   const double _t1640 = (0.1e1 / 0.2e1)*_t1639;
-  const double _t1642 = _hc4[39]*_t1053 - _hc4[42]*_t1641 + _t1538*_t159;
-  const double _t1643 = -_hc4[12]*_t1641 + _hc4[9]*_t1053 + _t1544*_t159;
-  const double _t1644 = _t1062*_t68;
+  const double _t1642 = _hc4[12]*_t1052 - _hc4[27]*_t1641 + _t1538*_t159;
+  const double _t1643 = -_hc4[18]*_t1641 + _hc4[7]*_t1052 + _t1544*_t159;
+  const double _t1644 = _t1061*_t68;
   const double _t1645 = (0.1e1 / 0.2e1)*_t1644;
-  const double _t1646 = -0.1e1 / 0.2e1*_hc9[25]*_t1064*_t397 + _t1645;
-  const double _t1647 = (0.1e1 / 0.2e1)*_hc4[9]*_t1057*_t394 - 0.1e1 / 0.2e1*_t1048*_t67 - 0.2e1*_t153*_t66*_t985 + _t1642*_t74 - _t1643*_t189 - _t1646;
-  const double _t1648 = _hc9[25]*_t1064*_t397 - _t1644;
+  const double _t1646 = -0.1e1 / 0.2e1*_hc9[10]*_t1063*_t397 + _t1645;
+  const double _t1647 = (0.1e1 / 0.2e1)*_hc4[7]*_t1056*_t394 - 0.1e1 / 0.2e1*_t1047*_t67 - 0.2e1*_t153*_t66*_t984 + _t1642*_t74 - _t1643*_t189 - _t1646;
+  const double _t1648 = _hc9[10]*_t1063*_t397 - _t1644;
   const double _t1649 = _t1648*_t28 + _t1648*_t32 + _t1648*_t36;
-  const double _t1650 = _t1070*_t310 + _t1070*_t389 + _t1070*_t390 + _t1649;
+  const double _t1650 = _t1069*_t310 + _t1069*_t389 + _t1069*_t390 + _t1649;
   const double _t1651 = -_t1646;
   const double _t1652 = _t1651*_t28 + _t1651*_t32 + _t1651*_t36;
-  const double _t1653 = _t1066*_t310 + _t1066*_t389 + _t1066*_t390 + _t1652;
-  const double _t1654 = 0.2e1*_hc9[25]*_t1064*_t397 - 0.2e1*_t1644;
+  const double _t1653 = _t1065*_t310 + _t1065*_t389 + _t1065*_t390 + _t1652;
+  const double _t1654 = 0.2e1*_hc9[10]*_t1063*_t397 - 0.2e1*_t1644;
   const double _t1655 = _t1654*_t28 + _t1654*_t32 + _t1654*_t36;
-  const double _t1656 = 0.4e1*_hc9[25]*_t1064*_t397 - 0.4e1*_t1644;
+  const double _t1656 = 0.4e1*_hc9[10]*_t1063*_t397 - 0.4e1*_t1644;
   const double _t1657 = _t1656*_t28 + _t1656*_t32 + _t1656*_t36;
-  const double _t1662 = _t1065*params->omega[11];
-  const double _t1665 = _t1063*params->omega[11];
+  const double _t1662 = _t1064*params->omega[11];
+  const double _t1665 = _t1062*params->omega[11];
   const double _t1667 = _hc2[0]*_t1666;
-  const double _t1668 = _t1080*_t60;
-  const double _t1669 = _t1080*_t98;
+  const double _t1668 = _t1079*_t60;
+  const double _t1669 = _t1079*_t98;
   const double _t1670 = _hc2[0]*_t1629;
   const double _t1671 = _hc2[0]*_t1631;
-  const double _t1672 = _t1087*_t1629;
-  const double _t1673 = _t1087*_t1631;
-  const double _t1674 = _t1079*_t419;
+  const double _t1672 = _t1086*_t1629;
+  const double _t1673 = _t1086*_t1631;
+  const double _t1674 = _t1078*_t419;
   const double _t1675 = (0.3e1 / 0.16e2)*_t1674;
-  const double _t1676 = -0.3e1 / 0.2e1*_hc8[1]*_t1086*_t419*_t498 + _hc8[1]*_t1666*_t76 + _t1667*_t419;
+  const double _t1676 = -0.3e1 / 0.2e1*_hc8[1]*_t1085*_t419*_t498 + _hc8[1]*_t1666*_t76 + _t1667*_t419;
   const double _t1677 = (0.1e1 / 0.2e1)*_t1676;
-  const double _t1679 = _hc7[36]*_t1083 - _hc7[37]*_t1678 + _t1599*_t173;
-  const double _t1680 = (0.1e1 / 0.2e1)*_t1064*_t398 - _t1645;
+  const double _t1679 = _hc7[11]*_t1082 - _hc7[25]*_t1678 + _t1599*_t173;
+  const double _t1680 = (0.1e1 / 0.2e1)*_t1063*_t398 - _t1645;
   const double _t1681 = _t1679*_t74 + _t1680;
   const double _t1683 = _hc1[0]*_t1682;
-  const double _t1684 = _t1050*_t122;
-  const double _t1685 = _t1050*_t145;
-  const double _t1686 = _t1049*_t660;
+  const double _t1684 = _t1049*_t122;
+  const double _t1685 = _t1049*_t145;
+  const double _t1686 = _t1048*_t660;
   const double _t1687 = (0.3e1 / 0.16e2)*_t1686;
-  const double _t1688 = -0.3e1 / 0.2e1*_hc6[1]*_t1057*_t476*_t660 + _hc6[1]*_t130*_t1682 + _t1683*_t660;
+  const double _t1688 = -0.3e1 / 0.2e1*_hc6[1]*_t1056*_t476*_t660 + _hc6[1]*_t130*_t1682 + _t1683*_t660;
   const double _t1689 = (0.1e1 / 0.2e1)*_t1688;
   const double _t1690 = _t128*_t1642 + _t1680;
-  const double _t1691 = _t1070*_t311 + _t1070*_t434 + _t1070*_t435 + _t1649;
-  const double _t1692 = _t1066*_t311 + _t1066*_t434 + _t1066*_t435 + _t1652;
-  const double _t1698 = _hc8[1]*_t1078;
+  const double _t1691 = _t1069*_t311 + _t1069*_t434 + _t1069*_t435 + _t1649;
+  const double _t1692 = _t1065*_t311 + _t1065*_t434 + _t1065*_t435 + _t1652;
+  const double _t1698 = _hc8[1]*_t1077;
   const double _t1699 = _t1698*_t336;
   const double _t1700 = _t1698*_t335;
-  const double _t1701 = _t1078*_t132;
-  const double _t1702 = (0.3e1 / 0.16e2)*_hc8[6]*_t1078*_t127*_t15 - 0.1e1 / 0.4e1*_t1701;
-  const double _t1704 = _hc2[0]*((0.3e1 / 0.4e1)*_hc8[6]*_t1078*_t127*_t15 - _t1701) - _hc8[1]*_t1703*_t460 + (0.3e1 / 0.2e1)*_t1044*_t170 + _t1084*_t135;
+  const double _t1701 = _t1077*_t132;
+  const double _t1702 = (0.3e1 / 0.16e2)*_hc8[4]*_t1077*_t127*_t15 - 0.1e1 / 0.4e1*_t1701;
+  const double _t1704 = _hc2[0]*((0.3e1 / 0.4e1)*_hc8[4]*_t1077*_t127*_t15 - _t1701) - _hc8[1]*_t1703*_t460 + (0.3e1 / 0.2e1)*_t1043*_t170 + _t1083*_t135;
   const double _t1705 = (0.1e1 / 0.2e1)*_t1704;
-  const double _t1706 = _hc7[2]*_t1083 - _hc7[3]*_t1678 + _t1615*_t173;
-  const double _t1707 = (0.1e1 / 0.2e1)*_hc7[2]*_t1086*_t455 - 0.2e1*_t1042*_t125*_t168 - 0.1e1 / 0.2e1*_t1078*_t126 + _t128*_t1679 - _t1646 - _t1706*_t284;
+  const double _t1706 = -_hc7[15]*_t1678 + _hc7[5]*_t1082 + _t1615*_t173;
+  const double _t1707 = (0.1e1 / 0.2e1)*_hc7[5]*_t1085*_t455 - 0.2e1*_t1041*_t125*_t168 - 0.1e1 / 0.2e1*_t1077*_t126 + _t128*_t1679 - _t1646 - _t1706*_t284;
   const double _t1710 = _hc6[1]*_t11;
   const double _t1711 = _t1709*_t1710;
   const double _t1712 = (0.15e2 / 0.32e2)*_t1711;
   const double _t1714 = _t1710*_t1713;
   const double _t1715 = _hc1[0]*_t1714;
   const double _t1717 = _t163/pow(_t6, 0.7e1 / 0.2e1);
-  const double _t1719 = -0.15e2 / 0.16e2*_hc9[25]*_t1718*_t480 + (0.15e2 / 0.16e2)*_t1717;
-  const double _t1720 = (0.9e1 / 0.16e2)*_hc4[9]*_t1716*_t476 + (0.1e1 / 0.2e1)*_t11*_t153*_t1643 - _t1638*_t985 - _t1713*_t477 - _t1719;
+  const double _t1719 = -0.15e2 / 0.16e2*_hc9[10]*_t1718*_t480 + (0.15e2 / 0.16e2)*_t1717;
+  const double _t1720 = (0.9e1 / 0.16e2)*_hc4[7]*_t1716*_t476 + (0.1e1 / 0.2e1)*_t11*_t153*_t1643 - _t1638*_t984 - _t1713*_t477 - _t1719;
   const double _t1721 = (0.15e2 / 0.8e1)*_t1717;
-  const double _t1722 = (0.15e2 / 0.8e1)*_hc9[25]*_t1718*_t480 - _t1721;
+  const double _t1722 = (0.15e2 / 0.8e1)*_hc9[10]*_t1718*_t480 - _t1721;
   const double _t1723 = _t1722*_t28 + _t1722*_t32 + _t1722*_t36;
   const double _t1724 = -_t1719;
   const double _t1725 = _t1724*_t28 + _t1724*_t32 + _t1724*_t36;
   const double _t1726 = (0.15e2 / 0.4e1)*_t1717;
-  const double _t1727 = (0.15e2 / 0.4e1)*_hc9[25]*_t1718*_t480 - _t1726;
+  const double _t1727 = (0.15e2 / 0.4e1)*_hc9[10]*_t1718*_t480 - _t1726;
   const double _t1728 = _t1727*_t28 + _t1727*_t32 + _t1727*_t36;
   const double _t1729 = (0.15e2 / 0.2e1)*_t1717;
-  const double _t1730 = (0.15e2 / 0.2e1)*_hc9[25]*_t1718*_t480 - _t1729;
+  const double _t1730 = (0.15e2 / 0.2e1)*_hc9[10]*_t1718*_t480 - _t1729;
   const double _t1731 = 0.15e2*_t1717;
   const double _t1733 = _hc8[1]*_t15;
   const double _t1734 = _t1732*_t1733;
   const double _t1735 = (0.15e2 / 0.32e2)*_t1734;
   const double _t1737 = _t1733*_t1736;
   const double _t1738 = _hc2[0]*_t1737;
-  const double _t1740 = (0.9e1 / 0.16e2)*_hc7[2]*_t1739*_t498 - _t1042*_t1703 + (0.1e1 / 0.2e1)*_t15*_t168*_t1706 - _t1719 - _t1736*_t499;
-  const double d4F_dna4 = _t102*_t1176 + _t103*_t1176 + (0.17e2 / 0.6e1)*_t104*_t564 - 0.35e2 / 0.54e2*_t108*_t1195 - 0.32e2 / 0.27e2*_t108*_t1196 + _t1092*_t202 + _t1093*_t1094 + _t1093*_t1164 + _t1093*_t1197 + _t1095*_t476 + _t1096*_t66 + _t1097*_t1098 + _t1097*_t1203 + _t1099*pow(na, -2.916666666666667) + _t11*_t1202 + _t1121*_t28 + _t1121*_t32 + _t1121*_t36 + _t1151*_t157 + _t1152*_t39 + _t1152*_t40 + _t1152*_t41 + _t1152*_t42 + _t1153*_t47 + _t1153*_t48 + _t1154*_t533*na + 0.9e1*_t1156 - 0.595e3 / 0.864e3*_t1157*_t86 - 0.55e2 / 0.54e2*_t1158*_t75 - _t1159*_t239 - _t1159*_t240 - _t1160*_t234 - _t1160*_t271 - _t1161*_t231 - _t1161*_t232 - 0.3e1 / 0.4e1*_t1162*_t86 + (0.7e1 / 0.3e1)*_t1163 + _t1165*_t235 + _t1166*_t1167 + _t1166*_t562*params->omega[9] + (0.16e2 / 0.3e1)*_t1168 + _t1169*_t183*_t202 + _t1169*_t533*_t60 + _t1170*_t96 + _t1170*_t97 + (0.40e2 / 0.3e1)*_t1171 + _t1172*_t66 + _t1173*_t597 + _t1173*_t598 + _t1174*_t1175 + _t1177/pow(na, 0.31e2 / 0.12e2) - 0.160e3*_t1179 - 0.144e3*_t1180 - 0.128e3*_t1181 - 0.112e3*_t1182 - _t1183*_t611 - _t1184*_t53 - _t1184*_t54 - _t1184*_t55 + _t1185*_t630 + 0.7e1*_t1186 + 0.27e2*_t1187 - 0.80e2 / 0.3e1*_t1188*_t605 + 0.40e2*_t1189 + 0.84e2*_t1191 + 0.96e2*_t1192 + 0.108e3*_t1193 + 0.120e3*_t1194 + (0.35e2 / 0.27e2)*_t1198 + _t1199*_t476 + _t1200*_t66 + (0.64e2 / 0.27e2)*_t1201 + _t1208 + (0.55e2 / 0.6e1)*_t202*_t600 + 0.6e1*_t221 + (0.85e2 / 0.48e2)*_t223*_t603 + _t226*_t562*params->omega[10] + _t235*_t562*params->omega[8] - 0.80e2*_t257 - 0.64e2*_t260 - 0.56e2*_t263 - 0.18e2*_t265*_t605 - 0.72e2*_t316 - _t330*_t630 + (0.22e2 / 0.3e1)*_t533*_t99 + 0.3e1*_t564*_t91 + _t588*_t594 + _t589*_t594 + _t591*_t592 - 0.32e2 / 0.3e1*_t605*_t632 + _t632*_t760 - _t633*_t701;
-  const double d4F_dna3_dnb = -0.9e1 / 0.2e1*_t1156 - 0.595e3 / 0.3456e4*_t1157*_t139 + _t1161*_t323 - 0.3e1 / 0.16e2*_t1162*_t139 - 0.7e1 / 0.6e1*_t1163 + _t1165*_t144 + _t1167*_t147 - 0.8e1 / 0.3e1*_t1168 - 0.20e2 / 0.3e1*_t1171 - 0.120e3*_t1179 - 0.108e3*_t1180 - 0.96e2*_t1181 - 0.84e2*_t1182 + (0.7e1 / 0.2e1)*_t1186 + (0.27e2 / 0.2e1)*_t1187 - _t1188*_t698 + 0.20e2*_t1189 + 0.42e2*_t1191 + 0.48e2*_t1192 + 0.54e2*_t1193 + 0.60e2*_t1194 - 0.35e2 / 0.216e3*_t1195*_t150 - 0.8e1 / 0.27e2*_t1196*_t150 + (0.35e2 / 0.108e3)*_t1198 + (0.16e2 / 0.27e2)*_t1201 + _t1217*_t28 + _t1217*_t32 + _t1217*_t36 + _t1247*_t157 + _t1249*_t39 + _t1249*_t40 + _t1249*_t41 + _t1249*_t42 + _t1250*_t47 + _t1250*_t48 + _t1251*_t670 + _t1252 + _t1253 + _t1254 + _t1255 - _t1256*_t129 + _t1257*_t587 + _t1258*_t670 + _t1259*_t673 + _t1260*_t596 + _t1261*_t670 - _t1262*_t611 - _t1263*_t53 - _t1263*_t54 - _t1263*_t55 - 0.40e2*_t1264 - 0.36e2*_t1265 - 0.32e2*_t1266 - 0.28e2*_t1267 - _t1268*_t52 - _t1268*_t53 - _t1268*_t54 - _t1268*_t55 - _t1269*_t706 - _t1270*_t624 - _t1271*_t626 - _t1272*_t605 - _t1273*_t629 - _t1274*_t605 + _t1275*_t630 + _t1283 - 0.3e1 / 0.8e1*_t150*_t630 + _t286*_t601 + _t301*_t593 + _t301*_t604 + _t306*_t564 - _t307*_t622 - _t308*_t585 - _t309*_t585 + _t311*_t533 - _t312*_t583 - _t313*_t583 + _t315*_t564 - _t334*_t622 + _t427*_t562 + _t432*_t562 + _t433*_t562 + _t434*_t533 + _t435*_t533 + _t569*_t646 + _t571*_t646 + _t590*_t680 + _t590*_t681 + _t594*_t684 + _t595*_t646 + _t599*_t673 + _t602*_t685 + _t602*_t686 - _t605*_t624 + _t632*_t692 - _t820 - _t821 - _t822 - _t823;
-  const double d4F_dna2_dnb2 = -_t107*_t1327 - _t107*_t1328 - _t107*_t1329 + _t109*_t634 + (0.3e1 / 0.2e1)*_t1156 + (0.7e1 / 0.18e2)*_t1163 + (0.8e1 / 0.9e1)*_t1168 + (0.20e2 / 0.9e1)*_t1171 - 0.80e2*_t1179 - 0.72e2*_t1180 - 0.64e2*_t1181 - 0.56e2*_t1182 + _t1188*_t1337 + 0.32e2*_t1190*_t332 + _t1190*_t607 + _t1190*_t608 + _t1190*_t609 + _t1190*_t610 + _t1207 + _t1257*_t143 + _t1260*_t367 - _t1262*_t761 - 0.80e2*_t1264 - 0.64e2*_t1266 - 0.56e2*_t1267 - 0.40e2 / 0.9e1*_t1269*_t149 - 0.3e1*_t1270*_t265 - 0.16e2 / 0.9e1*_t1271*_t179 + _t1272*_t614 - 0.7e1 / 0.9e1*_t1273*_t181 + _t1274*_t614 + 0.32e2*_t1276*_t270 + 0.28e2*_t1277 + 0.28e2*_t1278 + 0.36e2*_t1279 + 0.36e2*_t1280 + 0.40e2*_t1281 + 0.40e2*_t1282 + _t1292*_t28 + _t1292*_t32 + _t1292*_t36 + _t1313*_t157 + _t1315*_t39 + _t1315*_t40 + _t1315*_t41 + _t1315*_t42 + _t1316*_t47 + _t1316*_t48 + _t1317*_t734 + _t1318*_t670 + (0.3e1 / 0.2e1)*_t1319 + _t1320*_t93 + (0.7e1 / 0.18e2)*_t1321 + (0.8e1 / 0.9e1)*_t1322 + _t1323*_t238 + (0.20e2 / 0.9e1)*_t1324 - _t1325*_t1326 - _t1325*_t611 - _t1327*_t149 - _t1328*_t149 - _t1329*_t149 + 0.14e2*_t1330 + 0.16e2*_t1331 + 0.20e2*_t1332 + _t1333*_t1337 - 0.40e2 / 0.9e1*_t1333*_t605 - 0.16e2 / 0.9e1*_t1334 - 0.7e1 / 0.9e1*_t1335 + (0.7e1 / 0.6e1)*_t1336 + _t151*_t634 + _t151*_t824 + _t202*_t273 + _t202*_t755 + _t202*_t938 + _t221 + _t223*_t749 + _t223*_t757 + _t228*_t744 + _t233*_t750 + _t233*_t751 + _t237*_t715 + _t241*_t744 + _t245*_t752 + _t245*_t753 + (0.40e2 / 0.3e1)*_t257 + (0.32e2 / 0.3e1)*_t260 + (0.28e2 / 0.3e1)*_t263 + _t273*_t344 + (0.32e2 / 0.3e1)*_t325 + (0.28e2 / 0.3e1)*_t327 + _t344*_t687 + _t344*_t858 + _t358 + _t360*_t679 + _t360*_t688 + _t364*_t673 + _t365*_t588 + _t365*_t589 + _t366*_t646 + _t368*_t673 + _t370*_t597 + _t370*_t598 + (0.40e2 / 0.3e1)*_t372 - 0.3e1*_t373*_t605 - _t52*_t616 - _t53*_t616 - _t54*_t616 - _t55*_t616 + _t614*_t624 + (0.8e1 / 0.3e1)*_t614*_t762 + _t614*_t826 + _t646*_t935 + _t646*_t937 + _t670*_t936 + _t670*_t939 + _t715*_t854 + _t715*_t857 + _t734*_t856 + _t734*_t860;
-  const double d4F_dna_dnb3 = _t101*_t1373 - 0.35e2 / 0.216e3*_t108*_t1378 - 0.8e1 / 0.27e2*_t108*_t1380 - 0.3e1 / 0.8e1*_t108*_t829 - 0.40e2*_t1179 - 0.36e2*_t1180 - 0.32e2*_t1181 - 0.28e2*_t1182 - _t1252 - _t1253 - _t1254 - _t1255 - _t1262*_t1326 - 0.120e3*_t1264 - 0.108e3*_t1265 - 0.96e2*_t1266 - 0.84e2*_t1267 - _t1270*_t826 - _t1271*_t827 - _t1273*_t828 + _t1275*_t829 + _t1283 - 0.9e1 / 0.2e1*_t1319 + _t1320*_t809 - 0.7e1 / 0.6e1*_t1321 - 0.8e1 / 0.3e1*_t1322 + _t1323*_t815 - 0.20e2 / 0.3e1*_t1324 + 0.42e2*_t1330 + 0.48e2*_t1331 + 0.60e2*_t1332 - _t1333*_t698 - 0.8e1 / 0.3e1*_t1334 - 0.7e1 / 0.6e1*_t1335 + (0.7e1 / 0.2e1)*_t1336 + _t1346*_t28 + _t1346*_t32 + _t1346*_t36 + _t1362*_t157 + _t1363*_t39 + _t1363*_t40 + _t1363*_t41 + _t1363*_t42 + _t1364*_t47 + _t1364*_t48 + _t1365*_t734 - 0.595e3 / 0.3456e4*_t1366*_t86 - _t1368*_t75 - 0.3e1 / 0.16e2*_t1369*_t86 + _t1370*_t734 + _t1371*_t95 + _t1372*_t734 - _t1374*_t53 - _t1374*_t54 - _t1374*_t55 - _t1375*_t53 - _t1375*_t54 - _t1375*_t55 + 0.20e2*_t1376 + 0.54e2*_t1377 - _t1379*_t706 + (0.16e2 / 0.27e2)*_t1381 + _t1382*_t323 + (0.27e2 / 0.2e1)*_t1383 + (0.35e2 / 0.108e3)*_t1384 - _t231*_t808 - _t232*_t808 - _t234*_t825 - _t239*_t807 - _t240*_t807 - _t271*_t825 + _t286*_t817 + _t301*_t812 + _t301*_t819 + _t305*_t798 + _t310*_t776 + _t314*_t798 + _t389*_t776 + _t390*_t776 + _t412*_t795 + _t417*_t795 + _t418*_t795 - _t605*_t826 - _t611*_t636 + _t680*_t810 + _t681*_t810 + _t684*_t813 + _t685*_t818 + _t686*_t818 + _t692*_t762 + _t715*_t802 + _t715*_t804 + _t715*_t814 + _t744*_t811 + _t744*_t816 + _t820 + _t821 + _t822 + _t823;
-  const double d4F_dnb4 = _t102*_t1425 + _t103*_t1425 + _t1092*_t344 + _t1094*_t1385 + _t1095*_t498 + _t1096*_t125 + _t1098*_t1386 + _t1099*pow(nb, -2.916666666666667) + _t1154*_t776*nb + _t1164*_t1385 + _t1169*_t122*_t776 + _t1169*_t338*_t344 + _t1172*_t125 + _t1175*_t1424 + _t1177/pow(nb, 0.31e2 / 0.12e2) - _t1183*_t1326 + _t1185*_t829 + _t1197*_t1385 + _t1199*_t498 + _t1200*_t125 + _t1202*_t15 + _t1203*_t1386 + _t1208 - 0.160e3*_t1264 - 0.144e3*_t1265 - 0.128e3*_t1266 - 0.112e3*_t1267 - 0.18e2*_t1270*_t373 - 0.32e2 / 0.3e1*_t1271*_t336 - 0.55e2 / 0.54e2*_t129*_t1367 + 0.9e1*_t1319 + (0.7e1 / 0.3e1)*_t1321 + (0.16e2 / 0.3e1)*_t1322 + (0.40e2 / 0.3e1)*_t1324 + 0.84e2*_t1330 + 0.96e2*_t1331 + 0.120e3*_t1332 + 0.7e1*_t1336 - 0.595e3 / 0.864e3*_t1366*_t139 - 0.3e1 / 0.4e1*_t1369*_t139 + _t1371*_t324 + _t1373*_t1421 + 0.40e2*_t1376 + 0.108e3*_t1377 - 0.35e2 / 0.54e2*_t1378*_t150 - 0.80e2 / 0.3e1*_t1379*_t149 - 0.32e2 / 0.27e2*_t1380*_t150 + (0.64e2 / 0.27e2)*_t1381 - _t1382*_t308 - _t1382*_t309 + 0.27e2*_t1383 + (0.35e2 / 0.27e2)*_t1384 + _t1393*_t28 + _t1393*_t32 + _t1393*_t36 + _t1416*_t157 + _t1417*_t39 + _t1417*_t40 + _t1417*_t41 + _t1417*_t42 + _t1418*_t47 + _t1418*_t48 - _t1419*_t312 - _t1419*_t313 + 0.3e1*_t142*_t798 - _t1420*_t307 - _t1420*_t334 + _t1421*_t795*params->omega[9] + _t1422*_t96 + _t1422*_t97 + _t1423*_t752 + _t1423*_t753 - _t1426*_t53 - _t1426*_t54 - _t1426*_t55 + (0.22e2 / 0.3e1)*_t146*_t776 + (0.17e2 / 0.6e1)*_t148*_t798 - _t262*_t337*_t708 - 0.72e2*_t318 + _t324*_t795*params->omega[8] - 0.64e2*_t325 - 0.56e2*_t327 - _t329*_t829 + (0.55e2 / 0.6e1)*_t344*_t754 + 0.6e1*_t358 + (0.9e1 / 0.4e1)*_t360*_t748 + (0.85e2 / 0.48e2)*_t360*_t756 + _t363*_t795*params->omega[10] - 0.80e2*_t372 + _t750*_t813 + _t751*_t813 + _t760*_t762;
-  const double d4F_dna3_dgaa = -_hc1[0]*_t1430*_t1433 - _hc1[0]*_t1432*_t1434 - _t1097*_t1428*_t375 + _t1251*_t850 - _t1256*_t166 + _t1258*_t850 + _t1259*_t851 + _t1261*_t850 - _t1427*_t375/pow(na, 0.35e2 / 0.12e2) - _t1429*_t1430 - _t1431*_t1432 - _t1435*_t166 + _t1436*_t402 + _t1437*_t406 + _t1438*_t406 + _t1439*_t851 + _t1440*_t851 + _t1446*_t39 + _t1446*_t40 + _t1446*_t41 + _t1446*_t42 + _t1457*_t28 + _t1457*_t32 + _t1457*_t36 + _t1459*_t157 + _t1460*_t47 + _t1460*_t48 + _t392*_t593 + _t392*_t604 + _t402*_t501 + _t402*_t601 + 0.3e1*_t407 + _t569*_t843 + _t571*_t843 + _t590*_t855 + _t595*_t843 + _t599*_t851 + _t602*_t859;
-  const double d4F_dna3_dgab = -_t1256*_t167 - _t1435*_t167 + _t1436*_t410 + _t1463 + _t410*_t601 + _t569*_t873 + _t571*_t873 + _t595*_t873;
-  const double d4F_dna3_dgbb = -_t11*_t1429*_t170 - 0.595e3 / 0.6912e4*_t1157*_t170 - 0.3e1 / 0.32e2*_t1162*_t170 + _t1251*_t883 - _t1256*_t176 + _t1258*_t883 + _t1259*_t884 + _t1261*_t883 - _t1431*_t170*_t581 - _t1435*_t176 + _t1436*_t422 + _t1437*_t424 + _t1438*_t424 + _t1439*_t884 + _t1440*_t884 + _t1464*_t183*_t420 + _t1465*_t242*_t420 + _t1470*_t39 + _t1470*_t40 + _t1470*_t41 + _t1470*_t42 + _t1473*_t28 + _t1473*_t32 + _t1473*_t36 + _t1477*_t157 + _t1478*_t47 + _t1478*_t48 - _t172*_t583*params->omega[9] - _t172*_t585*params->omega[8] + (0.9e1 / 0.16e2)*_t420*_t592 + (0.85e2 / 0.192e3)*_t420*_t603 + _t422*_t501 + _t422*_t601 + 0.3e1*_t425 + _t569*_t878 + _t571*_t878 + _t595*_t878 + _t599*_t884;
-  const double d4F_dna2_dnb_dgaa = _t1317*_t903 + _t1479*_t894 + _t1480*_t894 + _t1483*_t39 + _t1483*_t40 + _t1483*_t41 + _t1483*_t42 + _t1484*_t28 + _t1484*_t32 + _t1484*_t36 + _t1485*_t157 + _t1486*_t47 + _t1486*_t48 + _t228*_t894 + _t237*_t899 + _t241*_t894 + _t273*_t439 + _t306*_t851 + _t311*_t843 + _t315*_t851 + _t427*_t850 + _t432*_t850 + _t433*_t850 + _t434*_t843 + _t435*_t843 + _t439*_t687 + _t439*_t858 + _t441*_t888 + _t441*_t890 + _t442 + _t505*_t863*_t892 + _t507*_t865*_t892 + _t851*_t940 + _t851*_t942 + _t854*_t899 + _t856*_t903 + _t857*_t899 + _t860*_t903 + _t862*_t892 + _t869*_t892;
+  const double _t1740 = (0.9e1 / 0.16e2)*_hc7[5]*_t1739*_t498 - _t1041*_t1703 + (0.1e1 / 0.2e1)*_t15*_t168*_t1706 - _t1719 - _t1736*_t499;
+  const double d4F_dna4 = _t102*_t1175 + _t103*_t1175 + (0.17e2 / 0.6e1)*_t104*_t564 - 0.35e2 / 0.54e2*_t108*_t1194 - 0.32e2 / 0.27e2*_t108*_t1195 + _t1091*_t202 + _t1092*_t1093 + _t1092*_t1163 + _t1092*_t1196 + _t1094*_t476 + _t1095*_t66 + _t1096*_t1097 + _t1096*_t1202 + _t1098*pow(na, -2.916666666666667) + _t11*_t1201 + _t1120*_t28 + _t1120*_t32 + _t1120*_t36 + _t1150*_t157 + _t1151*_t39 + _t1151*_t40 + _t1151*_t41 + _t1151*_t42 + _t1152*_t47 + _t1152*_t48 + _t1153*_t533*na + 0.9e1*_t1155 - 0.595e3 / 0.864e3*_t1156*_t86 - 0.55e2 / 0.54e2*_t1157*_t75 - _t1158*_t239 - _t1158*_t240 - _t1159*_t234 - _t1159*_t271 - _t1160*_t231 - _t1160*_t232 - 0.3e1 / 0.4e1*_t1161*_t86 + (0.7e1 / 0.3e1)*_t1162 + _t1164*_t235 + _t1165*_t1166 + _t1165*_t562*params->omega[9] + (0.16e2 / 0.3e1)*_t1167 + _t1168*_t183*_t202 + _t1168*_t533*_t60 + _t1169*_t96 + _t1169*_t97 + (0.40e2 / 0.3e1)*_t1170 + _t1171*_t66 + _t1172*_t597 + _t1172*_t598 + _t1173*_t1174 + _t1176/pow(na, 0.31e2 / 0.12e2) - 0.160e3*_t1178 - 0.144e3*_t1179 - 0.128e3*_t1180 - 0.112e3*_t1181 - _t1182*_t611 - _t1183*_t53 - _t1183*_t54 - _t1183*_t55 + _t1184*_t630 + 0.7e1*_t1185 + 0.27e2*_t1186 - 0.80e2 / 0.3e1*_t1187*_t605 + 0.40e2*_t1188 + 0.84e2*_t1190 + 0.96e2*_t1191 + 0.108e3*_t1192 + 0.120e3*_t1193 + (0.35e2 / 0.27e2)*_t1197 + _t1198*_t476 + _t1199*_t66 + (0.64e2 / 0.27e2)*_t1200 + _t1207 + (0.55e2 / 0.6e1)*_t202*_t600 + 0.6e1*_t221 + (0.85e2 / 0.48e2)*_t223*_t603 + _t226*_t562*params->omega[10] + _t235*_t562*params->omega[8] - 0.80e2*_t257 - 0.64e2*_t260 - 0.56e2*_t263 - 0.18e2*_t265*_t605 - 0.72e2*_t316 - _t330*_t630 + (0.22e2 / 0.3e1)*_t533*_t99 + 0.3e1*_t564*_t91 + _t588*_t594 + _t589*_t594 + _t591*_t592 - 0.32e2 / 0.3e1*_t605*_t632 + _t632*_t760 - _t633*_t701;
+  const double d4F_dna3_dnb = -0.9e1 / 0.2e1*_t1155 - 0.595e3 / 0.3456e4*_t1156*_t139 + _t1160*_t323 - 0.3e1 / 0.16e2*_t1161*_t139 - 0.7e1 / 0.6e1*_t1162 + _t1164*_t144 + _t1166*_t147 - 0.8e1 / 0.3e1*_t1167 - 0.20e2 / 0.3e1*_t1170 - 0.120e3*_t1178 - 0.108e3*_t1179 - 0.96e2*_t1180 - 0.84e2*_t1181 + (0.7e1 / 0.2e1)*_t1185 + (0.27e2 / 0.2e1)*_t1186 - _t1187*_t698 + 0.20e2*_t1188 + 0.42e2*_t1190 + 0.48e2*_t1191 + 0.54e2*_t1192 + 0.60e2*_t1193 - 0.35e2 / 0.216e3*_t1194*_t150 - 0.8e1 / 0.27e2*_t1195*_t150 + (0.35e2 / 0.108e3)*_t1197 + (0.16e2 / 0.27e2)*_t1200 + _t1216*_t28 + _t1216*_t32 + _t1216*_t36 + _t1246*_t157 + _t1248*_t39 + _t1248*_t40 + _t1248*_t41 + _t1248*_t42 + _t1249*_t47 + _t1249*_t48 + _t1250*_t670 + _t1251 + _t1252 + _t1253 + _t1254 - _t1255*_t129 + _t1256*_t587 + _t1257*_t670 + _t1258*_t673 + _t1259*_t596 + _t1260*_t670 - _t1261*_t611 - _t1262*_t53 - _t1262*_t54 - _t1262*_t55 - 0.40e2*_t1263 - 0.36e2*_t1264 - 0.32e2*_t1265 - 0.28e2*_t1266 - _t1267*_t52 - _t1267*_t53 - _t1267*_t54 - _t1267*_t55 - _t1268*_t706 - _t1269*_t624 - _t1270*_t626 - _t1271*_t605 - _t1272*_t629 - _t1273*_t605 + _t1274*_t630 + _t1282 - 0.3e1 / 0.8e1*_t150*_t630 + _t286*_t601 + _t301*_t593 + _t301*_t604 + _t306*_t564 - _t307*_t622 - _t308*_t585 - _t309*_t585 + _t311*_t533 - _t312*_t583 - _t313*_t583 + _t315*_t564 - _t334*_t622 + _t427*_t562 + _t432*_t562 + _t433*_t562 + _t434*_t533 + _t435*_t533 + _t569*_t646 + _t571*_t646 + _t590*_t680 + _t590*_t681 + _t594*_t684 + _t595*_t646 + _t599*_t673 + _t602*_t685 + _t602*_t686 - _t605*_t624 + _t632*_t692 - _t820 - _t821 - _t822 - _t823;
+  const double d4F_dna2_dnb2 = -_t107*_t1327 - _t107*_t1328 - _t107*_t1329 + _t109*_t634 + (0.3e1 / 0.2e1)*_t1155 + (0.7e1 / 0.18e2)*_t1162 + (0.8e1 / 0.9e1)*_t1167 + (0.20e2 / 0.9e1)*_t1170 - 0.80e2*_t1178 - 0.72e2*_t1179 - 0.64e2*_t1180 - 0.56e2*_t1181 + _t1187*_t1337 + 0.32e2*_t1189*_t332 + _t1189*_t607 + _t1189*_t608 + _t1189*_t609 + _t1189*_t610 + _t1206 + _t1256*_t143 + _t1259*_t367 - _t1261*_t761 - 0.80e2*_t1263 - 0.64e2*_t1265 - 0.56e2*_t1266 - 0.40e2 / 0.9e1*_t1268*_t149 - 0.3e1*_t1269*_t265 - 0.16e2 / 0.9e1*_t1270*_t179 + _t1271*_t614 - 0.7e1 / 0.9e1*_t1272*_t181 + _t1273*_t614 + 0.32e2*_t1275*_t270 + 0.28e2*_t1276 + 0.28e2*_t1277 + 0.36e2*_t1278 + 0.36e2*_t1279 + 0.40e2*_t1280 + 0.40e2*_t1281 + _t1291*_t28 + _t1291*_t32 + _t1291*_t36 + _t1313*_t157 + _t1315*_t39 + _t1315*_t40 + _t1315*_t41 + _t1315*_t42 + _t1316*_t47 + _t1316*_t48 + _t1317*_t734 + _t1318*_t670 + (0.3e1 / 0.2e1)*_t1319 + _t1320*_t93 + (0.7e1 / 0.18e2)*_t1321 + (0.8e1 / 0.9e1)*_t1322 + _t1323*_t238 + (0.20e2 / 0.9e1)*_t1324 - _t1325*_t1326 - _t1325*_t611 - _t1327*_t149 - _t1328*_t149 - _t1329*_t149 + 0.14e2*_t1330 + 0.16e2*_t1331 + 0.20e2*_t1332 + _t1333*_t1337 - 0.40e2 / 0.9e1*_t1333*_t605 - 0.16e2 / 0.9e1*_t1334 - 0.7e1 / 0.9e1*_t1335 + (0.7e1 / 0.6e1)*_t1336 + _t151*_t634 + _t151*_t824 + _t202*_t273 + _t202*_t755 + _t202*_t937 + _t221 + _t223*_t749 + _t223*_t757 + _t228*_t744 + _t233*_t750 + _t233*_t751 + _t237*_t715 + _t241*_t744 + _t245*_t752 + _t245*_t753 + (0.40e2 / 0.3e1)*_t257 + (0.32e2 / 0.3e1)*_t260 + (0.28e2 / 0.3e1)*_t263 + _t273*_t344 + (0.32e2 / 0.3e1)*_t325 + (0.28e2 / 0.3e1)*_t327 + _t344*_t687 + _t344*_t858 + _t358 + _t360*_t679 + _t360*_t688 + _t364*_t673 + _t365*_t588 + _t365*_t589 + _t366*_t646 + _t368*_t673 + _t370*_t597 + _t370*_t598 + (0.40e2 / 0.3e1)*_t372 - 0.3e1*_t373*_t605 - _t52*_t616 - _t53*_t616 - _t54*_t616 - _t55*_t616 + _t614*_t624 + (0.8e1 / 0.3e1)*_t614*_t762 + _t614*_t826 + _t646*_t934 + _t646*_t936 + _t670*_t935 + _t670*_t938 + _t715*_t854 + _t715*_t857 + _t734*_t856 + _t734*_t860;
+  const double d4F_dna_dnb3 = _t101*_t1373 - 0.35e2 / 0.216e3*_t108*_t1378 - 0.8e1 / 0.27e2*_t108*_t1380 - 0.3e1 / 0.8e1*_t108*_t829 - 0.40e2*_t1178 - 0.36e2*_t1179 - 0.32e2*_t1180 - 0.28e2*_t1181 - _t1251 - _t1252 - _t1253 - _t1254 - _t1261*_t1326 - 0.120e3*_t1263 - 0.108e3*_t1264 - 0.96e2*_t1265 - 0.84e2*_t1266 - _t1269*_t826 - _t1270*_t827 - _t1272*_t828 + _t1274*_t829 + _t1282 - 0.9e1 / 0.2e1*_t1319 + _t1320*_t809 - 0.7e1 / 0.6e1*_t1321 - 0.8e1 / 0.3e1*_t1322 + _t1323*_t815 - 0.20e2 / 0.3e1*_t1324 + 0.42e2*_t1330 + 0.48e2*_t1331 + 0.60e2*_t1332 - _t1333*_t698 - 0.8e1 / 0.3e1*_t1334 - 0.7e1 / 0.6e1*_t1335 + (0.7e1 / 0.2e1)*_t1336 + _t1346*_t28 + _t1346*_t32 + _t1346*_t36 + _t1362*_t157 + _t1363*_t39 + _t1363*_t40 + _t1363*_t41 + _t1363*_t42 + _t1364*_t47 + _t1364*_t48 + _t1365*_t734 - 0.595e3 / 0.3456e4*_t1366*_t86 - _t1368*_t75 - 0.3e1 / 0.16e2*_t1369*_t86 + _t1370*_t734 + _t1371*_t95 + _t1372*_t734 - _t1374*_t53 - _t1374*_t54 - _t1374*_t55 - _t1375*_t53 - _t1375*_t54 - _t1375*_t55 + 0.20e2*_t1376 + 0.54e2*_t1377 - _t1379*_t706 + (0.16e2 / 0.27e2)*_t1381 + _t1382*_t323 + (0.27e2 / 0.2e1)*_t1383 + (0.35e2 / 0.108e3)*_t1384 - _t231*_t808 - _t232*_t808 - _t234*_t825 - _t239*_t807 - _t240*_t807 - _t271*_t825 + _t286*_t817 + _t301*_t812 + _t301*_t819 + _t305*_t798 + _t310*_t776 + _t314*_t798 + _t389*_t776 + _t390*_t776 + _t412*_t795 + _t417*_t795 + _t418*_t795 - _t605*_t826 - _t611*_t636 + _t680*_t810 + _t681*_t810 + _t684*_t813 + _t685*_t818 + _t686*_t818 + _t692*_t762 + _t715*_t802 + _t715*_t804 + _t715*_t814 + _t744*_t811 + _t744*_t816 + _t820 + _t821 + _t822 + _t823;
+  const double d4F_dnb4 = _t102*_t1425 + _t103*_t1425 + _t1091*_t344 + _t1093*_t1385 + _t1094*_t498 + _t1095*_t125 + _t1097*_t1386 + _t1098*pow(nb, -2.916666666666667) + _t1153*_t776*nb + _t1163*_t1385 + _t1168*_t122*_t776 + _t1168*_t338*_t344 + _t1171*_t125 + _t1174*_t1424 + _t1176/pow(nb, 0.31e2 / 0.12e2) - _t1182*_t1326 + _t1184*_t829 + _t1196*_t1385 + _t1198*_t498 + _t1199*_t125 + _t1201*_t15 + _t1202*_t1386 + _t1207 - 0.160e3*_t1263 - 0.144e3*_t1264 - 0.128e3*_t1265 - 0.112e3*_t1266 - 0.18e2*_t1269*_t373 - 0.32e2 / 0.3e1*_t1270*_t336 - 0.55e2 / 0.54e2*_t129*_t1367 + 0.9e1*_t1319 + (0.7e1 / 0.3e1)*_t1321 + (0.16e2 / 0.3e1)*_t1322 + (0.40e2 / 0.3e1)*_t1324 + 0.84e2*_t1330 + 0.96e2*_t1331 + 0.120e3*_t1332 + 0.7e1*_t1336 - 0.595e3 / 0.864e3*_t1366*_t139 - 0.3e1 / 0.4e1*_t1369*_t139 + _t1371*_t324 + _t1373*_t1421 + 0.40e2*_t1376 + 0.108e3*_t1377 - 0.35e2 / 0.54e2*_t1378*_t150 - 0.80e2 / 0.3e1*_t1379*_t149 - 0.32e2 / 0.27e2*_t1380*_t150 + (0.64e2 / 0.27e2)*_t1381 - _t1382*_t308 - _t1382*_t309 + 0.27e2*_t1383 + (0.35e2 / 0.27e2)*_t1384 + _t1393*_t28 + _t1393*_t32 + _t1393*_t36 + _t1416*_t157 + _t1417*_t39 + _t1417*_t40 + _t1417*_t41 + _t1417*_t42 + _t1418*_t47 + _t1418*_t48 - _t1419*_t312 - _t1419*_t313 + 0.3e1*_t142*_t798 - _t1420*_t307 - _t1420*_t334 + _t1421*_t795*params->omega[9] + _t1422*_t96 + _t1422*_t97 + _t1423*_t752 + _t1423*_t753 - _t1426*_t53 - _t1426*_t54 - _t1426*_t55 + (0.22e2 / 0.3e1)*_t146*_t776 + (0.17e2 / 0.6e1)*_t148*_t798 - _t262*_t337*_t708 - 0.72e2*_t318 + _t324*_t795*params->omega[8] - 0.64e2*_t325 - 0.56e2*_t327 - _t329*_t829 + (0.55e2 / 0.6e1)*_t344*_t754 + 0.6e1*_t358 + (0.9e1 / 0.4e1)*_t360*_t748 + (0.85e2 / 0.48e2)*_t360*_t756 + _t363*_t795*params->omega[10] - 0.80e2*_t372 + _t750*_t813 + _t751*_t813 + _t760*_t762;
+  const double d4F_dna3_dgaa = -_hc1[0]*_t1430*_t1433 - _hc1[0]*_t1432*_t1434 - _t1096*_t1428*_t375 + _t1250*_t850 - _t1255*_t166 + _t1257*_t850 + _t1258*_t851 + _t1260*_t850 - _t1427*_t375/pow(na, 0.35e2 / 0.12e2) - _t1429*_t1430 - _t1431*_t1432 - _t1435*_t166 + _t1436*_t402 + _t1437*_t406 + _t1438*_t406 + _t1439*_t851 + _t1440*_t851 + _t1446*_t39 + _t1446*_t40 + _t1446*_t41 + _t1446*_t42 + _t1457*_t28 + _t1457*_t32 + _t1457*_t36 + _t1459*_t157 + _t1460*_t47 + _t1460*_t48 + _t392*_t593 + _t392*_t604 + _t402*_t501 + _t402*_t601 + 0.3e1*_t407 + _t569*_t843 + _t571*_t843 + _t590*_t855 + _t595*_t843 + _t599*_t851 + _t602*_t859;
+  const double d4F_dna3_dgab = -_t1255*_t167 - _t1435*_t167 + _t1436*_t410 + _t1463 + _t410*_t601 + _t569*_t873 + _t571*_t873 + _t595*_t873;
+  const double d4F_dna3_dgbb = -_t11*_t1429*_t170 - 0.595e3 / 0.6912e4*_t1156*_t170 - 0.3e1 / 0.32e2*_t1161*_t170 + _t1250*_t883 - _t1255*_t176 + _t1257*_t883 + _t1258*_t884 + _t1260*_t883 - _t1431*_t170*_t581 - _t1435*_t176 + _t1436*_t422 + _t1437*_t424 + _t1438*_t424 + _t1439*_t884 + _t1440*_t884 + _t1464*_t183*_t420 + _t1465*_t242*_t420 + _t1470*_t39 + _t1470*_t40 + _t1470*_t41 + _t1470*_t42 + _t1473*_t28 + _t1473*_t32 + _t1473*_t36 + _t1477*_t157 + _t1478*_t47 + _t1478*_t48 - _t172*_t583*params->omega[9] - _t172*_t585*params->omega[8] + (0.9e1 / 0.16e2)*_t420*_t592 + (0.85e2 / 0.192e3)*_t420*_t603 + _t422*_t501 + _t422*_t601 + 0.3e1*_t425 + _t569*_t878 + _t571*_t878 + _t595*_t878 + _t599*_t884;
+  const double d4F_dna2_dnb_dgaa = _t1317*_t903 + _t1479*_t894 + _t1480*_t894 + _t1483*_t39 + _t1483*_t40 + _t1483*_t41 + _t1483*_t42 + _t1484*_t28 + _t1484*_t32 + _t1484*_t36 + _t1485*_t157 + _t1486*_t47 + _t1486*_t48 + _t228*_t894 + _t237*_t899 + _t241*_t894 + _t273*_t439 + _t306*_t851 + _t311*_t843 + _t315*_t851 + _t427*_t850 + _t432*_t850 + _t433*_t850 + _t434*_t843 + _t435*_t843 + _t439*_t687 + _t439*_t858 + _t441*_t888 + _t441*_t890 + _t442 + _t505*_t863*_t892 + _t507*_t865*_t892 + _t851*_t939 + _t851*_t941 + _t854*_t899 + _t856*_t903 + _t857*_t899 + _t860*_t903 + _t862*_t892 + _t869*_t892;
   const double d4F_dna2_dnb_dgab = _t1487 + _t237*_t873 + _t311*_t873 + _t410*_t687 + _t410*_t858 + _t434*_t873 + _t435*_t873 + _t854*_t873 + _t857*_t873;
-  const double d4F_dna2_dnb_dgbb = _t1317*_t924 + _t1479*_t914 + _t1480*_t914 + _t1493*_t39 + _t1493*_t40 + _t1493*_t41 + _t1493*_t42 + _t1496*_t28 + _t1496*_t32 + _t1496*_t36 + _t1497*_t157 + _t1498*_t47 + _t1498*_t48 + _t228*_t914 + _t233*_t906 + _t237*_t919 + _t241*_t914 + _t245*_t907 + _t273*_t458 + _t306*_t884 + _t311*_t878 + _t315*_t884 + _t427*_t883 + _t432*_t883 + _t433*_t883 + _t434*_t878 + _t435*_t878 + _t453*_t679 + _t453*_t688 + _t458*_t687 + _t458*_t858 + _t461*_t888 + _t461*_t890 + _t462 + _t854*_t919 + _t856*_t924 + _t857*_t919 + _t860*_t924 + _t884*_t940 + _t884*_t942;
-  const double d4F_dna_dnb2_dgaa = _t1318*_t903 + _t1499*_t894 + _t1500*_t894 + _t1502*_t39 + _t1502*_t40 + _t1502*_t41 + _t1502*_t42 + _t1504*_t28 + _t1504*_t32 + _t1504*_t36 + _t1505*_t157 + _t1506*_t47 + _t1506*_t48 + _t273*_t402 + _t305*_t932 + _t310*_t926 + _t314*_t932 + _t364*_t894 + _t365*_t855 + _t366*_t899 + _t368*_t894 + _t370*_t859 + _t389*_t926 + _t390*_t926 + _t392*_t749 + _t392*_t757 + _t402*_t755 + _t402*_t938 + _t406*_t941 + _t406*_t943 + _t407 + _t412*_t928 + _t417*_t928 + _t418*_t928 + _t887*_t932 + _t889*_t932 + _t899*_t935 + _t899*_t937 + _t903*_t936 + _t903*_t939;
-  const double d4F_dna_dnb2_dgab = _t1487 + _t310*_t873 + _t366*_t873 + _t389*_t873 + _t390*_t873 + _t410*_t755 + _t410*_t938 + _t873*_t935 + _t873*_t937;
-  const double d4F_dna_dnb2_dgbb = _t1318*_t924 + _t1499*_t914 + _t1500*_t914 + _t1509*_t39 + _t1509*_t40 + _t1509*_t41 + _t1509*_t42 + _t1512*_t28 + _t1512*_t32 + _t1512*_t36 + _t1513*_t157 + _t1514*_t47 + _t1514*_t48 + _t273*_t422 + _t305*_t957 + _t310*_t950 + _t314*_t957 + _t364*_t914 + _t366*_t919 + _t368*_t914 + _t389*_t950 + _t390*_t950 + _t412*_t956 + _t417*_t956 + _t418*_t956 + _t422*_t755 + _t422*_t938 + _t424*_t941 + _t424*_t943 + _t425 + _t765*_t863*_t905 + _t766*_t865*_t905 + _t887*_t957 + _t889*_t957 + _t905*_t960 + _t905*_t964 + _t919*_t935 + _t919*_t937 + _t924*_t936 + _t924*_t939;
-  const double d4F_dnb3_dgaa = _t1365*_t928 - 0.595e3 / 0.6912e4*_t1366*_t155 - _t1368*_t166 - 0.3e1 / 0.32e2*_t1369*_t155 + _t1370*_t928 + _t1372*_t928 - _t1429*_t15*_t155 - _t1431*_t155*_t806 + _t1464*_t338*_t437 + _t1465*_t369*_t437 - _t1515*_t166 + _t1516*_t439 + _t1517*_t441 + _t1518*_t441 + _t1519*_t932 + _t1520*_t932 + _t1522*_t39 + _t1522*_t40 + _t1522*_t41 + _t1522*_t42 + _t1523*_t28 + _t1523*_t32 + _t1523*_t36 + _t1525*_t157 + _t1526*_t47 + _t1526*_t48 - _t158*_t807*params->omega[9] - _t158*_t808*params->omega[8] + (0.9e1 / 0.16e2)*_t437*_t748 + (0.85e2 / 0.192e3)*_t437*_t756 + _t439*_t501 + _t439*_t817 + 0.3e1*_t442 + _t802*_t926 + _t804*_t926 + _t811*_t932 + _t814*_t926 + _t816*_t932;
+  const double d4F_dna2_dnb_dgbb = _t1317*_t923 + _t1479*_t913 + _t1480*_t913 + _t1493*_t39 + _t1493*_t40 + _t1493*_t41 + _t1493*_t42 + _t1496*_t28 + _t1496*_t32 + _t1496*_t36 + _t1497*_t157 + _t1498*_t47 + _t1498*_t48 + _t228*_t913 + _t233*_t906 + _t237*_t918 + _t241*_t913 + _t245*_t907 + _t273*_t458 + _t306*_t884 + _t311*_t878 + _t315*_t884 + _t427*_t883 + _t432*_t883 + _t433*_t883 + _t434*_t878 + _t435*_t878 + _t453*_t679 + _t453*_t688 + _t458*_t687 + _t458*_t858 + _t461*_t888 + _t461*_t890 + _t462 + _t854*_t918 + _t856*_t923 + _t857*_t918 + _t860*_t923 + _t884*_t939 + _t884*_t941;
+  const double d4F_dna_dnb2_dgaa = _t1318*_t903 + _t1499*_t894 + _t1500*_t894 + _t1502*_t39 + _t1502*_t40 + _t1502*_t41 + _t1502*_t42 + _t1504*_t28 + _t1504*_t32 + _t1504*_t36 + _t1505*_t157 + _t1506*_t47 + _t1506*_t48 + _t273*_t402 + _t305*_t931 + _t310*_t925 + _t314*_t931 + _t364*_t894 + _t365*_t855 + _t366*_t899 + _t368*_t894 + _t370*_t859 + _t389*_t925 + _t390*_t925 + _t392*_t749 + _t392*_t757 + _t402*_t755 + _t402*_t937 + _t406*_t940 + _t406*_t942 + _t407 + _t412*_t927 + _t417*_t927 + _t418*_t927 + _t887*_t931 + _t889*_t931 + _t899*_t934 + _t899*_t936 + _t903*_t935 + _t903*_t938;
+  const double d4F_dna_dnb2_dgab = _t1487 + _t310*_t873 + _t366*_t873 + _t389*_t873 + _t390*_t873 + _t410*_t755 + _t410*_t937 + _t873*_t934 + _t873*_t936;
+  const double d4F_dna_dnb2_dgbb = _t1318*_t923 + _t1499*_t913 + _t1500*_t913 + _t1509*_t39 + _t1509*_t40 + _t1509*_t41 + _t1509*_t42 + _t1512*_t28 + _t1512*_t32 + _t1512*_t36 + _t1513*_t157 + _t1514*_t47 + _t1514*_t48 + _t273*_t422 + _t305*_t956 + _t310*_t949 + _t314*_t956 + _t364*_t913 + _t366*_t918 + _t368*_t913 + _t389*_t949 + _t390*_t949 + _t412*_t955 + _t417*_t955 + _t418*_t955 + _t422*_t755 + _t422*_t937 + _t424*_t940 + _t424*_t942 + _t425 + _t765*_t863*_t905 + _t766*_t865*_t905 + _t887*_t956 + _t889*_t956 + _t905*_t959 + _t905*_t963 + _t918*_t934 + _t918*_t936 + _t923*_t935 + _t923*_t938;
+  const double d4F_dnb3_dgaa = _t1365*_t927 - 0.595e3 / 0.6912e4*_t1366*_t155 - _t1368*_t166 - 0.3e1 / 0.32e2*_t1369*_t155 + _t1370*_t927 + _t1372*_t927 - _t1429*_t15*_t155 - _t1431*_t155*_t806 + _t1464*_t338*_t437 + _t1465*_t369*_t437 - _t1515*_t166 + _t1516*_t439 + _t1517*_t441 + _t1518*_t441 + _t1519*_t931 + _t1520*_t931 + _t1522*_t39 + _t1522*_t40 + _t1522*_t41 + _t1522*_t42 + _t1523*_t28 + _t1523*_t32 + _t1523*_t36 + _t1525*_t157 + _t1526*_t47 + _t1526*_t48 - _t158*_t807*params->omega[9] - _t158*_t808*params->omega[8] + (0.9e1 / 0.16e2)*_t437*_t748 + (0.85e2 / 0.192e3)*_t437*_t756 + _t439*_t501 + _t439*_t817 + 0.3e1*_t442 + _t802*_t925 + _t804*_t925 + _t811*_t931 + _t814*_t925 + _t816*_t931;
   const double d4F_dnb3_dgab = -_t1368*_t167 + _t1463 - _t1515*_t167 + _t1516*_t410 + _t410*_t817 + _t802*_t873 + _t804*_t873 + _t814*_t873;
-  const double d4F_dnb3_dgbb = -_hc2[0]*_t1433*_t1527 - _hc2[0]*_t1434*_t1528 + _t1365*_t956 - _t1368*_t176 + _t1370*_t956 + _t1372*_t956 - _t1386*_t1428*_t444 - _t1427*_t444/pow(nb, 0.35e2 / 0.12e2) - _t1429*_t1527 - _t1431*_t1528 - _t1515*_t176 + _t1516*_t458 + _t1517*_t461 + _t1518*_t461 + _t1519*_t957 + _t1520*_t957 + _t1532*_t39 + _t1532*_t40 + _t1532*_t41 + _t1532*_t42 + _t1533*_t28 + _t1533*_t32 + _t1533*_t36 + _t1534*_t157 + _t1535*_t47 + _t1535*_t48 + _t453*_t812 + _t453*_t819 + _t458*_t501 + _t458*_t817 + 0.3e1*_t462 + _t802*_t950 + _t804*_t950 + _t810*_t906 + _t811*_t957 + _t814*_t950 + _t816*_t957 + _t818*_t907;
-  const double d4F_dna2_dgaa2 = _t1097*_t1559*_t978 + _t1317*_t990 - _t1428*_t502*_t965 + _t1479*_t981 + _t1480*_t981 + _t1548*_t28 + _t1548*_t32 + _t1548*_t36 + _t1550*_t157 + _t1551*_t39 + _t1551*_t40 + _t1551*_t41 + _t1551*_t42 + _t1552*_t47 + _t1552*_t48 - _t1553*_t867*_t965 - _t1554*_t1555 - _t1555*_t1560 - _t1556*_t1557 - _t1557*_t1561 + _t1558*_t978/(na * na * na) + _t1562 + _t228*_t981 + _t237*_t987 + _t241*_t981 + _t483*_t687 + _t483*_t858 + _t854*_t987 + _t856*_t990 + _t857*_t987 + _t860*_t990;
+  const double d4F_dnb3_dgbb = -_hc2[0]*_t1433*_t1527 - _hc2[0]*_t1434*_t1528 + _t1365*_t955 - _t1368*_t176 + _t1370*_t955 + _t1372*_t955 - _t1386*_t1428*_t444 - _t1427*_t444/pow(nb, 0.35e2 / 0.12e2) - _t1429*_t1527 - _t1431*_t1528 - _t1515*_t176 + _t1516*_t458 + _t1517*_t461 + _t1518*_t461 + _t1519*_t956 + _t1520*_t956 + _t1532*_t39 + _t1532*_t40 + _t1532*_t41 + _t1532*_t42 + _t1533*_t28 + _t1533*_t32 + _t1533*_t36 + _t1534*_t157 + _t1535*_t47 + _t1535*_t48 + _t453*_t812 + _t453*_t819 + _t458*_t501 + _t458*_t817 + 0.3e1*_t462 + _t802*_t949 + _t804*_t949 + _t810*_t906 + _t811*_t956 + _t814*_t949 + _t816*_t956 + _t818*_t907;
+  const double d4F_dna2_dgaa2 = _t1096*_t1559*_t977 + _t1317*_t989 - _t1428*_t502*_t964 + _t1479*_t980 + _t1480*_t980 + _t1548*_t28 + _t1548*_t32 + _t1548*_t36 + _t1550*_t157 + _t1551*_t39 + _t1551*_t40 + _t1551*_t41 + _t1551*_t42 + _t1552*_t47 + _t1552*_t48 - _t1553*_t867*_t964 - _t1554*_t1555 - _t1555*_t1560 - _t1556*_t1557 - _t1557*_t1561 + _t1558*_t977/(na * na * na) + _t1562 + _t228*_t980 + _t237*_t986 + _t241*_t980 + _t483*_t687 + _t483*_t858 + _t854*_t986 + _t856*_t989 + _t857*_t986 + _t860*_t989;
   const double d4F_dna2_dgaa_dgab = _t1565 + _t1566 + _t485*_t687 + _t485*_t858;
-  const double d4F_dna2_dgaa_dgbb = _t1569 + _t237*_t986 + _t486*_t687 + _t486*_t858 + _t854*_t986 + _t857*_t986;
-  const double d4F_dna2_dgab2 = _t1572 + _t237*_t997 - _t479*_t687 - _t479*_t858 + _t687*_t996 + _t854*_t997 + _t857*_t997 + _t858*_t996;
-  const double d4F_dna2_dgab_dgbb = _t1566 - _t1573*_t479 + _t1573*_t996 - _t1574*_t479 + _t1574*_t996 + _t1575;
-  const double d4F_dna2_dgbb2 = _t1009*_t1558*_t183 + _t1009*_t1559*_t242 - _t1012*_t413 - _t1012*_t414 - _t1012*_t415 - _t1012*_t416 + _t1015*_t237 + _t1015*_t854 + _t1015*_t857 + _t1017*_t1317 + _t1017*_t856 + _t1017*_t860 - _t1554*_t1582 - _t1556*_t1583 + _t157*_t1579 + _t1577*_t28 + _t1577*_t32 + _t1577*_t36 + _t1580*_t39 + _t1580*_t40 + _t1580*_t41 + _t1580*_t42 + _t1581*_t47 + _t1581*_t48 - _t1582*_t1584 - _t1583*_t1585 + _t1586 - 0.3e1 / 0.32e2*_t489*_t592 - 0.85e2 / 0.1152e4*_t489*_t603 + _t500*_t687 + _t500*_t858;
-  const double d4F_dna_dnb_dgaa2 = _t1026*_t310 + _t1026*_t389 + _t1026*_t390 + _t1028*_t412 + _t1028*_t417 + _t1028*_t418 + _t157*_t1591 - _t1587*_t177*_t971 - _t1587*_t179*_t969 - _t1587*_t967 - _t1587*_t968 + _t1588*_t39 + _t1588*_t40 + _t1588*_t41 + _t1588*_t42 + _t1589*_t28 + _t1589*_t32 + _t1589*_t36 + _t1592*_t47 + _t1592*_t48 + _t306*_t981 + _t311*_t987 + _t315*_t981 + _t427*_t990 + _t432*_t990 + _t433*_t990 + _t434*_t987 + _t435*_t987 + _t940*_t981 + _t942*_t981;
+  const double d4F_dna2_dgaa_dgbb = _t1569 + _t237*_t985 + _t486*_t687 + _t486*_t858 + _t854*_t985 + _t857*_t985;
+  const double d4F_dna2_dgab2 = _t1572 + _t237*_t996 - _t479*_t687 - _t479*_t858 + _t687*_t995 + _t854*_t996 + _t857*_t996 + _t858*_t995;
+  const double d4F_dna2_dgab_dgbb = _t1566 - _t1573*_t479 + _t1573*_t995 - _t1574*_t479 + _t1574*_t995 + _t1575;
+  const double d4F_dna2_dgbb2 = _t1008*_t1558*_t183 + _t1008*_t1559*_t242 - _t1011*_t413 - _t1011*_t414 - _t1011*_t415 - _t1011*_t416 + _t1014*_t237 + _t1014*_t854 + _t1014*_t857 + _t1016*_t1317 + _t1016*_t856 + _t1016*_t860 - _t1554*_t1582 - _t1556*_t1583 + _t157*_t1579 + _t1577*_t28 + _t1577*_t32 + _t1577*_t36 + _t1580*_t39 + _t1580*_t40 + _t1580*_t41 + _t1580*_t42 + _t1581*_t47 + _t1581*_t48 - _t1582*_t1584 - _t1583*_t1585 + _t1586 - 0.3e1 / 0.32e2*_t489*_t592 - 0.85e2 / 0.1152e4*_t489*_t603 + _t500*_t687 + _t500*_t858;
+  const double d4F_dna_dnb_dgaa2 = _t1025*_t310 + _t1025*_t389 + _t1025*_t390 + _t1027*_t412 + _t1027*_t417 + _t1027*_t418 + _t157*_t1591 - _t1587*_t177*_t970 - _t1587*_t179*_t968 - _t1587*_t966 - _t1587*_t967 + _t1588*_t39 + _t1588*_t40 + _t1588*_t41 + _t1588*_t42 + _t1589*_t28 + _t1589*_t32 + _t1589*_t36 + _t1592*_t47 + _t1592*_t48 + _t306*_t980 + _t311*_t986 + _t315*_t980 + _t427*_t989 + _t432*_t989 + _t433*_t989 + _t434*_t986 + _t435*_t986 + _t939*_t980 + _t941*_t980;
   const double d4F_dna_dnb_dgaa_dgab = _t1593;
-  const double d4F_dna_dnb_dgaa_dgbb = _t1568 + _t310*_t986 + _t311*_t986 + _t389*_t986 + _t390*_t986 + _t434*_t986 + _t435*_t986;
-  const double d4F_dna_dnb_dgab2 = _t1571 + _t310*_t997 + _t311*_t997 + _t389*_t997 + _t390*_t997 + _t434*_t997 + _t435*_t997;
+  const double d4F_dna_dnb_dgaa_dgbb = _t1568 + _t310*_t985 + _t311*_t985 + _t389*_t985 + _t390*_t985 + _t434*_t985 + _t435*_t985;
+  const double d4F_dna_dnb_dgab2 = _t1571 + _t310*_t996 + _t311*_t996 + _t389*_t996 + _t390*_t996 + _t434*_t996 + _t435*_t996;
   const double d4F_dna_dnb_dgab_dgbb = _t1593;
-  const double d4F_dna_dnb_dgbb2 = _t1015*_t311 + _t1015*_t434 + _t1015*_t435 + _t1017*_t427 + _t1017*_t432 + _t1017*_t433 - _t1033*_t1594 - _t1034*_t1594 + _t1040*_t305 + _t1040*_t314 + _t1040*_t887 + _t1040*_t889 + _t1043*_t310 + _t1043*_t389 + _t1043*_t390 + _t1045*_t412 + _t1045*_t417 + _t1045*_t418 + _t157*_t1602 - _t1594*_t335*_t971 - _t1594*_t336*_t969 + _t1597*_t39 + _t1597*_t40 + _t1597*_t41 + _t1597*_t42 + _t1601*_t28 + _t1601*_t32 + _t1601*_t36 + _t1603*_t47 + _t1603*_t48;
-  const double d4F_dnb2_dgaa2 = _t1023*_t1558*_t338 + _t1023*_t1559*_t369 - _t1024*_t428 - _t1024*_t429 - _t1024*_t430 - _t1024*_t431 + _t1026*_t366 + _t1026*_t935 + _t1026*_t937 + _t1028*_t1318 + _t1028*_t936 + _t1028*_t939 - _t1554*_t1608 - _t1556*_t1609 - _t1560*_t1608 - _t1561*_t1609 + _t1562 + _t157*_t1605 + _t1604*_t28 + _t1604*_t32 + _t1604*_t36 + _t1606*_t39 + _t1606*_t40 + _t1606*_t41 + _t1606*_t42 + _t1607*_t47 + _t1607*_t48 - 0.3e1 / 0.32e2*_t467*_t748 - 0.85e2 / 0.1152e4*_t467*_t756 + _t483*_t755 + _t483*_t938;
-  const double d4F_dnb2_dgaa_dgab = _t1565 + _t1610 + _t485*_t755 + _t485*_t938;
-  const double d4F_dnb2_dgaa_dgbb = _t1569 + _t366*_t986 + _t486*_t755 + _t486*_t938 + _t935*_t986 + _t937*_t986;
-  const double d4F_dnb2_dgab2 = _t1572 + _t366*_t997 - _t479*_t755 - _t479*_t938 + _t755*_t996 + _t935*_t997 + _t937*_t997 + _t938*_t996;
-  const double d4F_dnb2_dgab_dgbb = _t1575 + _t1610 - _t1611*_t479 + _t1611*_t996 - _t1612*_t479 + _t1612*_t996;
-  const double d4F_dnb2_dgbb2 = -_t1032*_t1428*_t764 - _t1032*_t1553*_t963 + _t1038*_t1386*_t1559 + _t1038*_t1558/(nb * nb * nb) + _t1040*_t1499 + _t1040*_t1500 + _t1040*_t364 + _t1040*_t368 + _t1043*_t366 + _t1043*_t935 + _t1043*_t937 + _t1045*_t1318 + _t1045*_t936 + _t1045*_t939 - _t1554*_t1620 - _t1556*_t1621 + _t157*_t1617 - _t1584*_t1620 - _t1585*_t1621 + _t1586 + _t1616*_t28 + _t1616*_t32 + _t1616*_t36 + _t1618*_t39 + _t1618*_t40 + _t1618*_t41 + _t1618*_t42 + _t1619*_t47 + _t1619*_t48 + _t500*_t755 + _t500*_t938;
-  const double d4F_dna_dgaa3 = -_t1058*_t1635*_t505 + _t1067*_t310 + _t1067*_t389 + _t1067*_t390 + _t157*_t1639 + _t1622*_t1623*_t376 + _t1622*_t1624*_t181 + (0.3e1 / 0.4e1)*_t1622*_t386 + _t1625*_t1626 + _t1626*_t1630 + _t1627*_t1628 + _t1628*_t1632 - _t1633*_t977 - _t1634*_t502 + _t1637*_t39 + _t1637*_t40 + _t1637*_t41 + _t1637*_t42 + _t1640*_t47 + _t1640*_t48 + _t1647*_t28 + _t1647*_t32 + _t1647*_t36;
+  const double d4F_dna_dnb_dgbb2 = _t1014*_t311 + _t1014*_t434 + _t1014*_t435 + _t1016*_t427 + _t1016*_t432 + _t1016*_t433 - _t1032*_t1594 - _t1033*_t1594 + _t1039*_t305 + _t1039*_t314 + _t1039*_t887 + _t1039*_t889 + _t1042*_t310 + _t1042*_t389 + _t1042*_t390 + _t1044*_t412 + _t1044*_t417 + _t1044*_t418 + _t157*_t1602 - _t1594*_t335*_t970 - _t1594*_t336*_t968 + _t1598*_t39 + _t1598*_t40 + _t1598*_t41 + _t1598*_t42 + _t1601*_t28 + _t1601*_t32 + _t1601*_t36 + _t1603*_t47 + _t1603*_t48;
+  const double d4F_dnb2_dgaa2 = _t1022*_t1558*_t338 + _t1022*_t1559*_t369 - _t1023*_t428 - _t1023*_t429 - _t1023*_t430 - _t1023*_t431 + _t1025*_t366 + _t1025*_t934 + _t1025*_t936 + _t1027*_t1318 + _t1027*_t935 + _t1027*_t938 - _t1554*_t1608 - _t1556*_t1609 - _t1560*_t1608 - _t1561*_t1609 + _t1562 + _t157*_t1605 + _t1604*_t28 + _t1604*_t32 + _t1604*_t36 + _t1606*_t39 + _t1606*_t40 + _t1606*_t41 + _t1606*_t42 + _t1607*_t47 + _t1607*_t48 - 0.3e1 / 0.32e2*_t467*_t748 - 0.85e2 / 0.1152e4*_t467*_t756 + _t483*_t755 + _t483*_t937;
+  const double d4F_dnb2_dgaa_dgab = _t1565 + _t1610 + _t485*_t755 + _t485*_t937;
+  const double d4F_dnb2_dgaa_dgbb = _t1569 + _t366*_t985 + _t486*_t755 + _t486*_t937 + _t934*_t985 + _t936*_t985;
+  const double d4F_dnb2_dgab2 = _t1572 + _t366*_t996 - _t479*_t755 - _t479*_t937 + _t755*_t995 + _t934*_t996 + _t936*_t996 + _t937*_t995;
+  const double d4F_dnb2_dgab_dgbb = _t1575 + _t1610 - _t1611*_t479 + _t1611*_t995 - _t1612*_t479 + _t1612*_t995;
+  const double d4F_dnb2_dgbb2 = -_t1031*_t1428*_t764 - _t1031*_t1553*_t962 + _t1037*_t1386*_t1559 + _t1037*_t1558/(nb * nb * nb) + _t1039*_t1499 + _t1039*_t1500 + _t1039*_t364 + _t1039*_t368 + _t1042*_t366 + _t1042*_t934 + _t1042*_t936 + _t1044*_t1318 + _t1044*_t935 + _t1044*_t938 - _t1554*_t1620 - _t1556*_t1621 + _t157*_t1617 - _t1584*_t1620 - _t1585*_t1621 + _t1586 + _t1616*_t28 + _t1616*_t32 + _t1616*_t36 + _t1618*_t39 + _t1618*_t40 + _t1618*_t41 + _t1618*_t42 + _t1619*_t47 + _t1619*_t48 + _t500*_t755 + _t500*_t937;
+  const double d4F_dna_dgaa3 = -_t1057*_t1635*_t505 + _t1066*_t310 + _t1066*_t389 + _t1066*_t390 + _t157*_t1639 + _t1622*_t1623*_t376 + _t1622*_t1624*_t181 + (0.3e1 / 0.4e1)*_t1622*_t386 + _t1625*_t1626 + _t1626*_t1630 + _t1627*_t1628 + _t1628*_t1632 - _t1633*_t976 - _t1634*_t502 + _t1637*_t39 + _t1637*_t40 + _t1637*_t41 + _t1637*_t42 + _t1640*_t47 + _t1640*_t48 + _t1647*_t28 + _t1647*_t32 + _t1647*_t36;
   const double d4F_dna_dgaa2_dgab = _t1650;
   const double d4F_dna_dgaa2_dgbb = _t1653;
-  const double d4F_dna_dgaa_dgab2 = _t1075*_t310 + _t1075*_t389 + _t1075*_t390 + _t1655;
+  const double d4F_dna_dgaa_dgab2 = _t1074*_t310 + _t1074*_t389 + _t1074*_t390 + _t1655;
   const double d4F_dna_dgaa_dgab_dgbb = _t1650;
   const double d4F_dna_dgaa_dgbb2 = _t1653;
-  const double d4F_dna_dgab3 = _t1063*_t569 + _t1063*_t571 + _t1063*_t595 - _t1065*_t569 - _t1065*_t571 - _t1065*_t595 + _t1657;
-  const double d4F_dna_dgab2_dgbb = _t1063*_t1658 + _t1063*_t1659 + _t1063*_t1660 - _t1065*_t1658 - _t1065*_t1659 - _t1065*_t1660 + _t1655;
-  const double d4F_dna_dgab_dgbb2 = _t1063*_t1661 - _t1065*_t1661 + _t1073*_t1664 - _t1074*_t1664 + _t1649 - _t1662*_t1663 + _t1663*_t1665;
-  const double d4F_dna_dgbb3 = _t1005*_t1667 + (0.17e2 / 0.64e2)*_t104*_t1080 + _t1047*_t1674 + (0.9e1 / 0.32e2)*_t1080*_t91 - 0.3e1 / 0.4e1*_t1088*_t412 + _t1091*_t310 + _t1091*_t389 + _t1091*_t390 + _t157*_t1676 + _t1625*_t1668 + _t1627*_t1669 + _t1668*_t1670 + _t1669*_t1671 - _t1672*_t498*_t60 - _t1673*_t498*_t98 + _t1675*_t40 + _t1675*_t41 + _t1675*_t42 + _t1677*_t47 + _t1677*_t48 + _t1681*_t28 + _t1681*_t32 + _t1681*_t36;
-  const double d4F_dnb_dgaa3 = _t1020*_t1683 + _t1047*_t1686 + (0.9e1 / 0.32e2)*_t1050*_t142 + (0.17e2 / 0.64e2)*_t1050*_t148 - 0.3e1 / 0.4e1*_t1059*_t427 + _t1067*_t311 + _t1067*_t434 + _t1067*_t435 - _t122*_t1633*_t476 - _t145*_t1634*_t476 + _t157*_t1688 + _t1625*_t1684 + _t1627*_t1685 + _t1630*_t1684 + _t1632*_t1685 + _t1687*_t40 + _t1687*_t41 + _t1687*_t42 + _t1689*_t47 + _t1689*_t48 + _t1690*_t28 + _t1690*_t32 + _t1690*_t36;
+  const double d4F_dna_dgab3 = _t1062*_t569 + _t1062*_t571 + _t1062*_t595 - _t1064*_t569 - _t1064*_t571 - _t1064*_t595 + _t1657;
+  const double d4F_dna_dgab2_dgbb = _t1062*_t1658 + _t1062*_t1659 + _t1062*_t1660 - _t1064*_t1658 - _t1064*_t1659 - _t1064*_t1660 + _t1655;
+  const double d4F_dna_dgab_dgbb2 = _t1062*_t1661 - _t1064*_t1661 + _t1072*_t1664 - _t1073*_t1664 + _t1649 - _t1662*_t1663 + _t1663*_t1665;
+  const double d4F_dna_dgbb3 = _t1004*_t1667 + (0.17e2 / 0.64e2)*_t104*_t1079 + _t1046*_t1674 + (0.9e1 / 0.32e2)*_t1079*_t91 - 0.3e1 / 0.4e1*_t1087*_t412 + _t1090*_t310 + _t1090*_t389 + _t1090*_t390 + _t157*_t1676 + _t1625*_t1668 + _t1627*_t1669 + _t1668*_t1670 + _t1669*_t1671 - _t1672*_t498*_t60 - _t1673*_t498*_t98 + _t1675*_t40 + _t1675*_t41 + _t1675*_t42 + _t1677*_t47 + _t1677*_t48 + _t1681*_t28 + _t1681*_t32 + _t1681*_t36;
+  const double d4F_dnb_dgaa3 = _t1019*_t1683 + _t1046*_t1686 + (0.9e1 / 0.32e2)*_t1049*_t142 + (0.17e2 / 0.64e2)*_t1049*_t148 - 0.3e1 / 0.4e1*_t1058*_t427 + _t1066*_t311 + _t1066*_t434 + _t1066*_t435 - _t122*_t1633*_t476 - _t145*_t1634*_t476 + _t157*_t1688 + _t1625*_t1684 + _t1627*_t1685 + _t1630*_t1684 + _t1632*_t1685 + _t1687*_t40 + _t1687*_t41 + _t1687*_t42 + _t1689*_t47 + _t1689*_t48 + _t1690*_t28 + _t1690*_t32 + _t1690*_t36;
   const double d4F_dnb_dgaa2_dgab = _t1691;
   const double d4F_dnb_dgaa2_dgbb = _t1692;
-  const double d4F_dnb_dgaa_dgab2 = _t1075*_t311 + _t1075*_t434 + _t1075*_t435 + _t1655;
+  const double d4F_dnb_dgaa_dgab2 = _t1074*_t311 + _t1074*_t434 + _t1074*_t435 + _t1655;
   const double d4F_dnb_dgaa_dgab_dgbb = _t1691;
   const double d4F_dnb_dgaa_dgbb2 = _t1692;
-  const double d4F_dnb_dgab3 = _t1063*_t802 + _t1063*_t804 + _t1063*_t814 - _t1065*_t802 - _t1065*_t804 - _t1065*_t814 + _t1657;
-  const double d4F_dnb_dgab2_dgbb = _t1063*_t1693 + _t1063*_t1694 - _t1065*_t1693 - _t1065*_t1694 + _t1655 - _t1662*_t809 + _t1665*_t809;
-  const double d4F_dnb_dgab_dgbb2 = _t1063*_t1695 - _t1065*_t1695 + _t1073*_t1697 - _t1074*_t1697 + _t1649 - _t1662*_t1696 + _t1665*_t1696;
-  const double d4F_dnb_dgbb3 = -_t1037*_t1672 - _t1087*_t1635*_t765 + _t1091*_t311 + _t1091*_t434 + _t1091*_t435 + _t157*_t1704 + _t1623*_t1698*_t445 + _t1624*_t1698*_t337 + _t1625*_t1699 + _t1627*_t1700 + _t1670*_t1699 + _t1671*_t1700 - _t1673*_t764 + (0.3e1 / 0.4e1)*_t1698*_t451 + _t1702*_t39 + _t1702*_t40 + _t1702*_t41 + _t1702*_t42 + _t1705*_t47 + _t1705*_t48 + _t1707*_t28 + _t1707*_t32 + _t1707*_t36;
+  const double d4F_dnb_dgab3 = _t1062*_t802 + _t1062*_t804 + _t1062*_t814 - _t1064*_t802 - _t1064*_t804 - _t1064*_t814 + _t1657;
+  const double d4F_dnb_dgab2_dgbb = _t1062*_t1693 + _t1062*_t1694 - _t1064*_t1693 - _t1064*_t1694 + _t1655 - _t1662*_t809 + _t1665*_t809;
+  const double d4F_dnb_dgab_dgbb2 = _t1062*_t1695 - _t1064*_t1695 + _t1072*_t1697 - _t1073*_t1697 + _t1649 - _t1662*_t1696 + _t1665*_t1696;
+  const double d4F_dnb_dgbb3 = -_t1036*_t1672 - _t1086*_t1635*_t765 + _t1090*_t311 + _t1090*_t434 + _t1090*_t435 + _t157*_t1704 + _t1623*_t1698*_t445 + _t1624*_t1698*_t337 + _t1625*_t1699 + _t1627*_t1700 + _t1670*_t1699 + _t1671*_t1700 - _t1673*_t764 + (0.3e1 / 0.4e1)*_t1698*_t451 + _t1702*_t39 + _t1702*_t40 + _t1702*_t41 + _t1702*_t42 + _t1705*_t47 + _t1705*_t48 + _t1707*_t28 + _t1707*_t32 + _t1707*_t36;
   const double d4F_dgaa4 = -_t1708*_t1711 - _t1712*_t40 - _t1712*_t41 - _t1712*_t42 - _t1714*_t472 - _t1715*_t47 - _t1715*_t48 + (0.15e2 / 0.16e2)*_t1716*_t27*_t474*_t476*params->omega[8] + (0.15e2 / 0.16e2)*_t1716*_t31*_t474*_t476*params->omega[9] + (0.15e2 / 0.16e2)*_t1716*_t35*_t474*_t476*params->omega[10] + _t1720*_t27*params->omega[11] + _t1720*_t31*params->omega[12] + _t1720*_t35*params->omega[13];
   const double d4F_dgaa3_dgab = _t1723;
   const double d4F_dgaa3_dgbb = _t1725;
@@ -2945,10 +2805,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double d4F_dgaa_dgab2_dgbb = _t1728;
   const double d4F_dgaa_dgab_dgbb2 = _t1723;
   const double d4F_dgaa_dgbb3 = _t1725;
-  const double d4F_dgab4 = 0.15e2*_hc9[25]*_t1718*_t27*_t480*params->omega[11] + 0.15e2*_hc9[25]*_t1718*_t31*_t480*params->omega[12] + 0.15e2*_hc9[25]*_t1718*_t35*_t480*params->omega[13] - _t1731*_t28 - _t1731*_t32 - _t1731*_t36;
-  const double d4F_dgab3_dgbb = (0.15e2 / 0.2e1)*_hc9[25]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.2e1)*_hc9[25]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.2e1)*_hc9[25]*_t1718*_t35*_t480*params->omega[13] - _t1729*_t28 - _t1729*_t32 - _t1729*_t36;
-  const double d4F_dgab2_dgbb2 = (0.15e2 / 0.4e1)*_hc9[25]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.4e1)*_hc9[25]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.4e1)*_hc9[25]*_t1718*_t35*_t480*params->omega[13] - _t1726*_t28 - _t1726*_t32 - _t1726*_t36;
-  const double d4F_dgab_dgbb3 = (0.15e2 / 0.8e1)*_hc9[25]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.8e1)*_hc9[25]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.8e1)*_hc9[25]*_t1718*_t35*_t480*params->omega[13] - _t1721*_t28 - _t1721*_t32 - _t1721*_t36;
+  const double d4F_dgab4 = 0.15e2*_hc9[10]*_t1718*_t27*_t480*params->omega[11] + 0.15e2*_hc9[10]*_t1718*_t31*_t480*params->omega[12] + 0.15e2*_hc9[10]*_t1718*_t35*_t480*params->omega[13] - _t1731*_t28 - _t1731*_t32 - _t1731*_t36;
+  const double d4F_dgab3_dgbb = (0.15e2 / 0.2e1)*_hc9[10]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.2e1)*_hc9[10]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.2e1)*_hc9[10]*_t1718*_t35*_t480*params->omega[13] - _t1729*_t28 - _t1729*_t32 - _t1729*_t36;
+  const double d4F_dgab2_dgbb2 = (0.15e2 / 0.4e1)*_hc9[10]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.4e1)*_hc9[10]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.4e1)*_hc9[10]*_t1718*_t35*_t480*params->omega[13] - _t1726*_t28 - _t1726*_t32 - _t1726*_t36;
+  const double d4F_dgab_dgbb3 = (0.15e2 / 0.8e1)*_hc9[10]*_t1718*_t27*_t480*params->omega[11] + (0.15e2 / 0.8e1)*_hc9[10]*_t1718*_t31*_t480*params->omega[12] + (0.15e2 / 0.8e1)*_hc9[10]*_t1718*_t35*_t480*params->omega[13] - _t1721*_t28 - _t1721*_t32 - _t1721*_t36;
   const double d4F_dgbb4 = -_t1708*_t1734 - _t1735*_t40 - _t1735*_t41 - _t1735*_t42 - _t1737*_t494 - _t1738*_t47 - _t1738*_t48 + (0.15e2 / 0.16e2)*_t1739*_t27*_t496*_t498*params->omega[8] + (0.15e2 / 0.16e2)*_t1739*_t31*_t496*_t498*params->omega[9] + (0.15e2 / 0.16e2)*_t1739*_t35*_t496*_t498*params->omega[10] + _t1740*_t27*params->omega[11] + _t1740*_t31*params->omega[12] + _t1740*_t35*params->omega[13];
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 1] += d4F_dna3_dnb;

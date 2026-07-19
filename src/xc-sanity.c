@@ -191,16 +191,16 @@ int main(void) {
       int do_v2rho2 = 1;
       int do_v3rho3 = 1;
       int do_v4rho4 = 1;
-#ifdef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER < 1
       do_vrho = do_v2rho2 = do_v3rho3 = do_v4rho4 = 0;
 #endif
-#ifdef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER < 2
       do_v2rho2 = do_v3rho3 = do_v4rho4 = 0;
 #endif
-#ifdef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER < 3
       do_v3rho3 = do_v4rho4 = 0;
 #endif
-#ifdef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER < 4
       do_v4rho4 = 0;
 #endif
 

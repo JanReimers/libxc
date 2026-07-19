@@ -9,64 +9,42 @@
 #define maple2c_order 4
 #define MAPLE2C_FLAGS (XC_FLAGS_I_HAVE_EXC | XC_FLAGS_I_HAVE_VXC | XC_FLAGS_I_HAVE_FXC | XC_FLAGS_I_HAVE_KXC | XC_FLAGS_I_HAVE_LXC)
 
-/* ---- helpers ---- */
-
-GPU_DEVICE_FUNCTION static inline void z_thr(const xc_func_type *p, double z, double *out) {
-
-  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
-  const double _t2 = p->zeta_threshold - 0.1e1;
-  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
-#ifndef XC_DONT_COMPILE_FXC
-  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
-#endif
-
-  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
-  out[1] = df_dz;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dz2 = _t4;
-  out[2] = d2f_dz2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dz3 = _t4;
-  out[3] = d3f_dz3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dz4 = _t4;
-  out[4] = d4f_dz4;
-#endif
-}
-
-GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, double xs, double *out) {
-
-
-  const double f = 0.1e1;
-  out[0] = f;
-#ifndef XC_DONT_COMPILE_VXC
-  const double df_dxs = 0;
-  out[1] = df_dxs;
-#endif
-#ifndef XC_DONT_COMPILE_FXC
-  const double d2f_dxs2 = 0;
-  out[2] = d2f_dxs2;
-#endif
-#ifndef XC_DONT_COMPILE_KXC
-  const double d3f_dxs3 = 0;
-  out[3] = d3f_dxs3;
-#endif
-#ifndef XC_DONT_COMPILE_LXC
-  const double d4f_dxs4 = 0;
-  out[4] = d4f_dxs4;
-#endif
-}
-
 /* ---- top-level dispatch ---- */
 
 #define _GGA_C_OP_XALPHA_KERNEL_BODY
-#ifndef XC_DONT_COMPILE_EXC
+#define _KMAX 0
+#define _GGA_C_OP_XALPHA_HELPER_BODIES
+#include "gga_c_op_xalpha.c"
+#undef _GGA_C_OP_XALPHA_HELPER_BODIES
+#undef _KMAX
+#if XC_MAXORDER >= 1
+#define _KMAX 1
+#define _GGA_C_OP_XALPHA_HELPER_BODIES
+#include "gga_c_op_xalpha.c"
+#undef _GGA_C_OP_XALPHA_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 2
+#define _KMAX 2
+#define _GGA_C_OP_XALPHA_HELPER_BODIES
+#include "gga_c_op_xalpha.c"
+#undef _GGA_C_OP_XALPHA_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 3
+#define _KMAX 3
+#define _GGA_C_OP_XALPHA_HELPER_BODIES
+#include "gga_c_op_xalpha.c"
+#undef _GGA_C_OP_XALPHA_HELPER_BODIES
+#undef _KMAX
+#endif
+#if XC_MAXORDER >= 4
+#define _KMAX 4
+#define _GGA_C_OP_XALPHA_HELPER_BODIES
+#include "gga_c_op_xalpha.c"
+#undef _GGA_C_OP_XALPHA_HELPER_BODIES
+#undef _KMAX
+#endif
 #define _KMAX 0
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_exc_unpol
@@ -74,8 +52,6 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_EXC
 #define _KMAX 0
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_exc_pol
@@ -83,8 +59,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _KMAX
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
-#endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_vxc_unpol
@@ -93,7 +68,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_VXC
+#if XC_MAXORDER >= 1
 #define _KMAX 1
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_vxc_pol
@@ -102,7 +77,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_fxc_unpol
@@ -111,7 +86,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_FXC
+#if XC_MAXORDER >= 2
 #define _KMAX 2
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_fxc_pol
@@ -120,7 +95,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_kxc_unpol
@@ -129,7 +104,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_KXC
+#if XC_MAXORDER >= 3
 #define _KMAX 3
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_kxc_pol
@@ -138,7 +113,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 1
 #define FUNC_NAME func_lxc_unpol
@@ -147,7 +122,7 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
-#ifndef XC_DONT_COMPILE_LXC
+#if XC_MAXORDER >= 4
 #define _KMAX 4
 #define _SPIN_UNPOL 0
 #define FUNC_NAME func_lxc_pol
@@ -156,6 +131,62 @@ GPU_DEVICE_FUNCTION static inline void op_enhancement(const xc_func_type *p, dou
 #undef _SPIN_UNPOL
 #undef FUNC_NAME
 #endif
+#elif defined(_GGA_C_OP_XALPHA_HELPER_BODIES)
+
+/* ---- helpers (one graded body -> <name>_k<order>) ---- */
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(z_thr_k, _KMAX)(const xc_func_type *p, double z, double *out) {
+
+  const double _t1 = z + 0.1e1 <= p->zeta_threshold;
+  const double _t2 = p->zeta_threshold - 0.1e1;
+  const double _t3 = 0.1e1 - z <= p->zeta_threshold;
+#if _KMAX >= 2
+  const double _t4 = my_piecewise5(_t1, 0, _t3, 0, 0);
+#endif
+
+  const double f = my_piecewise5(_t1, _t2, _t3, -_t2, z);
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dz = my_piecewise5(_t1, 0, _t3, 0, 0.1e1);
+  out[1] = df_dz;
+#endif
+#if _KMAX >= 2
+  const double d2f_dz2 = _t4;
+  out[2] = d2f_dz2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dz3 = _t4;
+  out[3] = d3f_dz3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dz4 = _t4;
+  out[4] = d4f_dz4;
+#endif
+}
+
+GPU_DEVICE_FUNCTION static inline void XC_CAT(op_enhancement_k, _KMAX)(const xc_func_type *p, double xs, double *out) {
+
+
+  const double f = 0.1e1;
+  out[0] = f;
+#if _KMAX >= 1
+  const double df_dxs = 0;
+  out[1] = df_dxs;
+#endif
+#if _KMAX >= 2
+  const double d2f_dxs2 = 0;
+  out[2] = d2f_dxs2;
+#endif
+#if _KMAX >= 3
+  const double d3f_dxs3 = 0;
+  out[3] = d3f_dxs3;
+#endif
+#if _KMAX >= 4
+  const double d4f_dxs4 = 0;
+  out[4] = d4f_dxs4;
+#endif
+}
+
 #else  /* re-inclusion: one graded body -> func_<order>_<spin> */
 GPU_DEVICE_FUNCTION static inline void
 FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sigma, xc_gga_out_params *out)
@@ -163,8 +194,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #if _SPIN_UNPOL
   const double na = rho[0];
 
-  double _hc0[5];
-  op_enhancement(p, 0, _hc0);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(op_enhancement_k, _KMAX)(p, 0, _hc0);
   const double _t1 = (0.1e1 / 0.2e1)*na <= p->dens_threshold;
   const double _t2 = _t1 || 0.1e1 <= p->zeta_threshold;
   const double _t3 = M_CBRTPI/(M_CBRT3*_hc0[0]);
@@ -286,20 +317,20 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t14 = (0.1e1 / (M_CBRT3));
   const double _t20 = -p->dens_threshold + na <= 0;
   const double _t23 = -_t3 - p->dens_threshold <= 0;
-  double _hc0[5];
-  z_thr(p, _t2*na - _t2*nb, _hc0);
-  double _hc1[5];
-  z_thr(p, _hc0[0], _hc1);
-  double _hc2[5];
-  op_enhancement(p, 0, _hc2);
-  double _hc3[5];
-  z_thr(p, -_hc0[0], _hc3);
-  double _hc4[5];
-  z_thr(p, _t5, _hc4);
-  double _hc5[5];
-  z_thr(p, _hc4[0], _hc5);
-  double _hc6[5];
-  z_thr(p, -_hc4[0], _hc6);
+  double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _t2*na - _t2*nb, _hc0);
+  double _hc1[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _hc0[0], _hc1);
+  double _hc2[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(op_enhancement_k, _KMAX)(p, 0, _hc2);
+  double _hc3[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, -_hc0[0], _hc3);
+  double _hc4[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _t5, _hc4);
+  double _hc5[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, _hc4[0], _hc5);
+  double _hc6[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
+  XC_CAT(z_thr_k, _KMAX)(p, -_hc4[0], _hc6);
   const double _t9 = _hc4[0] + 0.1e1;
   const double _t10 = 0.1e1 - _hc4[0];
   const double _t11 = _t10*_t9;

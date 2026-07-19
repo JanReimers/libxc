@@ -239,10 +239,7 @@ AS_IF([test "$dep_used" = "yes"],
 AS_CASE([$maxorder], [0|1|2|3|4], [],
         [AC_MSG_ERROR([--enable-maxorder must be an integer 0..4 (got '$maxorder')])])
 AC_MSG_NOTICE([building derivatives up to order $maxorder])
-AS_IF([test "$maxorder" -lt 1], [AC_DEFINE(XC_DONT_COMPILE_VXC, 1, [defined if first derivatives are disabled])])
-AS_IF([test "$maxorder" -lt 2], [AC_DEFINE(XC_DONT_COMPILE_FXC, 1, [defined if second derivatives are disabled])])
-AS_IF([test "$maxorder" -lt 3], [AC_DEFINE(XC_DONT_COMPILE_KXC, 1, [defined if third derivatives are disabled])])
-AS_IF([test "$maxorder" -lt 4], [AC_DEFINE(XC_DONT_COMPILE_LXC, 1, [defined if fourth derivatives are disabled])])
+AC_DEFINE_UNQUOTED(XC_MAXORDER, $maxorder, [highest derivative order compiled])
 
 AC_ARG_ENABLE([fhc],
 	      AS_HELP_STRING([--disable-fhc], [do not enforce Fermi hole curvature]),
