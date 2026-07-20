@@ -145,9 +145,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _SPIN_UNPOL
   const double na = rho[0];
 
-  const double _t1 = POW_1_3(0.6e1);
+  const double _t1 = xc_powr(0.6e1, 1, 3);
   const double _t2 = _t1/M_CBRTPI;
-  const double _t3 = _t2/POW_1_3(na);
+  const double _t3 = _t2/xc_powr(na, 1, 3);
   const double _t4 = (0.1e1 / 0.2e1)*_t3 + params->b;
   const double _t5 = params->a/_t4;
   const double zk = _t5;
@@ -160,20 +160,20 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _KMAX >= 2
   const double _t7 = (0.1e1 / 0.9e1)*params->a;
   const double _t8 = _t2*_t6;
-  const double _t9 = (POW_1_3(0.6e1) * POW_1_3(0.6e1))*params->a/((M_CBRTPI * M_CBRTPI)*(_t4 * _t4 * _t4));
+  const double _t9 = xc_powr(0.6e1, 2, 3)*params->a/((M_CBRTPI * M_CBRTPI)*(_t4 * _t4 * _t4));
   const double _t10 = (0.1e1 / 0.18e2)*_t9;
-  const double d2F_dna2 = _t10/(na * POW_1_3(na) * POW_1_3(na)) + _t7*_t8/(na * POW_1_3(na));
+  const double d2F_dna2 = _t10/xc_powr(na, 5, 3) + _t7*_t8/xc_powr(na, 4, 3);
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
 #endif
 #if _KMAX >= 3
-  const double _t11 = (0.1e1 / (M_PI));
+  const double _t11 = (0.1e1 / M_PI);
   const double _t12 = (0.1e1 / (_t4 * _t4 * _t4 * _t4));
   const double _t13 = _t8*params->a;
-  const double d3F_dna3 = -_t10/(na * na * POW_1_3(na) * POW_1_3(na)) + (0.1e1 / 0.6e1)*_t11*_t12*params->a/(na * na * na) - 0.4e1 / 0.27e2*_t13/(na * na * POW_1_3(na));
+  const double d3F_dna3 = -_t10/xc_powr(na, 8, 3) + (0.1e1 / 0.6e1)*_t11*_t12*params->a/(na * na * na) - 0.4e1 / 0.27e2*_t13/xc_powr(na, 7, 3);
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 #endif
 #if _KMAX >= 4
-  const double d4F_dna4 = _t1*_t7/((M_PI * M_CBRTPI)*pow(_t4, 0.5e1)*(na * na * na * na * POW_1_3(na))) - 0.2e1 / 0.3e1*_t11*_t12*params->a/(na * na * na * na) + (0.28e2 / 0.81e2)*_t13/(na * na * na * POW_1_3(na)) + (0.8e1 / 0.81e2)*_t9/(na * na * na * POW_1_3(na) * POW_1_3(na));
+  const double d4F_dna4 = _t1*_t7/((M_PI * M_CBRTPI)*xc_powi(_t4, 5)*xc_powr(na, 13, 3)) - 0.2e1 / 0.3e1*_t11*_t12*params->a/(na * na * na * na) + (0.28e2 / 0.81e2)*_t13/xc_powr(na, 10, 3) + (0.8e1 / 0.81e2)*_t9/xc_powr(na, 11, 3);
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
 #endif
 #else
@@ -182,9 +182,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 
   const double _t1 = na + nb;
   const double _t2 = (0.1e1 / (_t1 * _t1));
-  const double _t3 = POW_1_3(0.6e1);
+  const double _t3 = xc_powr(0.6e1, 1, 3);
   const double _t4 = _t3/M_CBRTPI;
-  const double _t5 = params->b + (0.1e1 / 0.2e1)*_t4/POW_1_3(_t1);
+  const double _t5 = params->b + (0.1e1 / 0.2e1)*_t4/xc_powr(_t1, 1, 3);
   const double _t6 = params->a/_t5;
   const double _t7 = 0.4e1*_t6;
   const double _t8 = _t2*_t7;
@@ -195,7 +195,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _KMAX >= 1
   const double _t11 = _t7/_t1;
   const double _t12 = _t4/(_t5 * _t5);
-  const double _t13 = _t12/(_t1 * _t1 * POW_1_3(_t1));
+  const double _t13 = _t12/xc_powr(_t1, 7, 3);
   const double _t14 = (0.2e1 / 0.3e1)*params->a;
   const double _t15 = _t13*_t14;
   const double _t16 = _t15*na;
@@ -214,11 +214,11 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t23 = _t18*_t22;
   const double _t24 = _t23*na;
   const double _t25 = _t12*params->a;
-  const double _t26 = _t25/(_t1 * _t1 * _t1 * POW_1_3(_t1));
+  const double _t26 = _t25/xc_powr(_t1, 10, 3);
   const double _t27 = (0.20e2 / 0.9e1)*_t26;
   const double _t28 = _t27*na;
-  const double _t29 = (POW_1_3(0.6e1) * POW_1_3(0.6e1))/((M_CBRTPI * M_CBRTPI)*(_t5 * _t5 * _t5));
-  const double _t30 = _t29/(_t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
+  const double _t29 = xc_powr(0.6e1, 2, 3)/((M_CBRTPI * M_CBRTPI)*(_t5 * _t5 * _t5));
+  const double _t30 = _t29/xc_powr(_t1, 11, 3);
   const double _t31 = _t30*params->a;
   const double _t32 = (0.2e1 / 0.9e1)*_t31;
   const double _t33 = _t32*na;
@@ -238,7 +238,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t39 = _t6/(_t1 * _t1 * _t1 * _t1);
   const double _t40 = _t39*nb;
   const double _t41 = 0.24e2*_t40;
-  const double _t42 = pow(_t1, -0.5e1);
+  const double _t42 = xc_powi(_t1, -5);
   const double _t43 = _t42*nb;
   const double _t44 = _t43*na;
   const double _t45 = 0.1e1/(M_PI*(_t5 * _t5 * _t5 * _t5));
@@ -246,8 +246,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t47 = (0.2e1 / 0.3e1)*_t46;
   const double _t48 = na*nb;
   const double _t49 = _t29*params->a;
-  const double _t50 = _t49/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1));
-  const double _t51 = _t25/(_t1 * _t1 * _t1 * _t1 * POW_1_3(_t1));
+  const double _t50 = _t49/xc_powr(_t1, 14, 3);
+  const double _t51 = _t25/xc_powr(_t1, 13, 3);
   const double _t52 = -_t41*na + _t44*_t47 - 0.14e2 / 0.9e1*_t48*_t50 + (0.236e3 / 0.27e2)*_t48*_t51;
   const double _t53 = 0.16e2*_t35;
   const double _t54 = (0.40e2 / 0.9e1)*_t26;
@@ -266,7 +266,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t57 = _t43*_t46;
   const double _t58 = _t50*nb;
   const double _t59 = _t51*nb;
-  const double _t60 = 0.96e2*_t44*_t6 - 0.8e1*_t46*_t48/pow(_t1, 0.6e1) - 0.3392e4 / 0.81e2*_t25*_t48/(_t1 * _t1 * _t1 * _t1 * _t1 * POW_1_3(_t1)) + (0.824e3 / 0.81e2)*_t48*_t49/(_t1 * _t1 * _t1 * _t1 * _t1 * POW_1_3(_t1) * POW_1_3(_t1)) + (0.4e1 / 0.9e1)*_t3*_t48*params->a/((M_PI * M_CBRTPI)*(_t1 * _t1 * _t1 * _t1 * _t1 * _t1 * POW_1_3(_t1))*pow(_t5, 0.5e1));
+  const double _t60 = 0.96e2*_t44*_t6 - 0.8e1*_t46*_t48/xc_powi(_t1, 6) - 0.3392e4 / 0.81e2*_t25*_t48/xc_powr(_t1, 16, 3) + (0.824e3 / 0.81e2)*_t48*_t49/xc_powr(_t1, 17, 3) + (0.4e1 / 0.9e1)*_t3*_t48*params->a/((M_PI * M_CBRTPI)*xc_powr(_t1, 19, 3)*xc_powi(_t5, 5));
   const double _t61 = _t39*na;
   const double _t62 = _t42*na;
   const double _t63 = _t50*na;

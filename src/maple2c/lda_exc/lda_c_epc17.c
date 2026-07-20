@@ -167,12 +167,12 @@ GPU_DEVICE_FUNCTION static inline void XC_CAT(z_thr_k, _KMAX)(const xc_func_type
 GPU_DEVICE_FUNCTION static inline void XC_CAT(epc17_E_k, _KMAX)(const xc_func_type *p, double rho_ep, double *out) {
   const lda_c_epc17_params *params = (const lda_c_epc17_params *)(p->params);
 
-  const double _t1 = sqrt(rho_ep);
+  const double _t1 = xc_powr(rho_ep, 1, 2);
   const double _t2 = -_t1*params->b + params->a + params->c*rho_ep;
-  const double _t3 = (0.1e1 / (_t2));
+  const double _t3 = (0.1e1 / _t2);
 #if _KMAX >= 1
   const double _t4 = (0.1e1 / (_t2 * _t2));
-  const double _t5 = (0.1e1 / (_t1));
+  const double _t5 = (0.1e1 / _t1);
   const double _t6 = _t5*params->b;
   const double _t7 = (0.1e1 / 0.2e1)*_t6;
   const double _t8 = _t7 - params->c;
@@ -185,7 +185,7 @@ GPU_DEVICE_FUNCTION static inline void XC_CAT(epc17_E_k, _KMAX)(const xc_func_ty
   const double _t13 = _t10*_t12;
 #endif
 #if _KMAX >= 3
-  const double _t14 = pow(rho_ep, -0.3e1 / 0.2e1);
+  const double _t14 = xc_powr(rho_ep, -3, 2);
   const double _t15 = _t4*params->b;
   const double _t16 = _t10*_t11;
   const double _t17 = (0.1e1 / (_t2 * _t2 * _t2 * _t2));
@@ -214,7 +214,7 @@ GPU_DEVICE_FUNCTION static inline void XC_CAT(epc17_E_k, _KMAX)(const xc_func_ty
   out[3] = d3f_drho_ep3;
 #endif
 #if _KMAX >= 4
-  const double d4f_drho_ep4 = _t10*_t18*_t23 - 0.3e1 / 0.8e1*_t11*((params->b) * (params->b))/(rho_ep * rho_ep) + (0.5e1 / 0.4e1)*_t12*_t21 - 0.9e1 / 0.16e2*_t15/pow(rho_ep, 0.5e1 / 0.2e1) + (0.7e1 / 0.8e1)*_t16*_t21 - _t18*_t22*rho_ep*(0.2e1*_t6 - 0.4e1*params->c)/pow(_t2, 0.5e1) + _t19*_t6 - 0.4e1*_t20 + _t22*_t23;
+  const double d4f_drho_ep4 = _t10*_t18*_t23 - 0.3e1 / 0.8e1*_t11*((params->b) * (params->b))/(rho_ep * rho_ep) + (0.5e1 / 0.4e1)*_t12*_t21 - 0.9e1 / 0.16e2*_t15/xc_powr(rho_ep, 5, 2) + (0.7e1 / 0.8e1)*_t16*_t21 - _t18*_t22*rho_ep*(0.2e1*_t6 - 0.4e1*params->c)/xc_powi(_t2, 5) + _t19*_t6 - 0.4e1*_t20 + _t22*_t23;
   out[4] = d4f_drho_ep4;
 #endif
 }
@@ -231,14 +231,14 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 
   const double _t1 = (na * na);
   const double _t2 = -p->dens_threshold + (0.1e1 / 0.2e1)*na <= 0;
-  const double _t3 = (0.1e1 / (na));
+  const double _t3 = (0.1e1 / na);
   double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1] = {0.};
   if(!(_t2)) XC_CAT(epc17_E_k, _KMAX)(p, (0.1e1 / 0.4e1)*_t1, _hc0);
   const double _t4 = my_piecewise3(_t2, 0, _hc0[0]*_t3);
   const double zk = _t4;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
 #if _KMAX >= 1
-  const double _t5 = (0.1e1 / (_t1));
+  const double _t5 = (0.1e1 / _t1);
   const double _t6 = my_piecewise3(_t2, 0, -_hc0[0]*_t5 + (0.1e1 / 0.2e1)*_hc0[1]);
   const double dF_dna = _t4 + _t6*na;
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 0] += dF_dna;
@@ -246,7 +246,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _KMAX >= 2
   const double _t7 = (0.1e1 / 0.4e1)*na;
   const double _t8 = (na * na * na);
-  const double _t9 = (0.1e1 / (_t8));
+  const double _t9 = (0.1e1 / _t8);
   const double _t10 = my_piecewise3(_t2, 0, 0.2e1*_hc0[0]*_t9 - 0.1e1 / 0.2e1*_hc0[1]*_t3 + _hc0[2]*_t7);
   const double d2F_dna2 = _t10*na + 0.2e1*_t6;
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
@@ -257,7 +257,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 #endif
 #if _KMAX >= 4
-  const double d4F_dna4 = 0.4e1*_t11 + na*my_piecewise3(_t2, 0, 0.24e2*_hc0[0]/pow(na, 0.5e1) - 0.6e1*_hc0[1]*_t9 + (0.3e1 / 0.4e1)*_hc0[2]*_t3 + _hc0[3]*_t7 + (0.1e1 / 0.16e2)*_hc0[4]*_t8);
+  const double d4F_dna4 = 0.4e1*_t11 + na*my_piecewise3(_t2, 0, 0.24e2*_hc0[0]/xc_powi(na, 5) - 0.6e1*_hc0[1]*_t9 + (0.3e1 / 0.4e1)*_hc0[2]*_t3 + _hc0[3]*_t7 + (0.1e1 / 0.16e2)*_hc0[4]*_t8);
   if(out->v4rho4 != NULL) out->v4rho4[ip*p->dim.v4rho4 + 0] += d4F_dna4;
 #endif
 #else
@@ -266,7 +266,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 
   const double _t1 = na - nb;
   const double _t2 = na + nb;
-  const double _t3 = (0.1e1 / (_t2));
+  const double _t3 = (0.1e1 / _t2);
   const double _t4 = _t1*_t3;
   const double _t5 = (_t2 * _t2);
   const double _t10 = na <= p->dens_threshold && nb <= p->dens_threshold;
@@ -284,7 +284,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double zk = _t11;
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
 #if _KMAX >= 1
-  const double _t12 = (0.1e1 / (_t5));
+  const double _t12 = (0.1e1 / _t5);
   const double _t14 = 0.2e1*na;
   const double _t15 = 0.2e1*nb;
   const double _t16 = _t14 + _t15;
@@ -556,7 +556,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
 #endif
 #if _KMAX >= 4
-  const double _t260 = 0.24e2/pow(_t2, 0.5e1);
+  const double _t260 = 0.24e2/xc_powi(_t2, 5);
   const double _t262 = 0.24e2*_t96;
   const double _t264 = 0.12e2*_t35;
   const double _t270 = (0.3e1 / 0.4e1)*_t5;

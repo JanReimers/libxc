@@ -159,7 +159,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #endif
 #if _KMAX >= 2
   const double _t7 = 0.2e1*_t5;
-  const double _t8 = (0.1e1 / (na));
+  const double _t8 = (0.1e1 / na);
   const double _t9 = ((params->alpha) * (params->alpha));
   const double _t10 = _t3*_t9;
   const double d2F_dna2 = _t1*_t4 + _t10*_t8 + _t6*_t8 + _t7*params->alpha + _t7;
@@ -171,7 +171,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t13 = 0.3e1*_t5;
   const double _t14 = _t8*params->alpha;
   const double _t15 = _t8*_t9;
-  const double _t16 = (0.1e1 / (_t2));
+  const double _t16 = (0.1e1 / _t2);
   const double _t17 = ((params->alpha) * (params->alpha) * (params->alpha));
   const double _t18 = _t17*_t3;
   const double d3F_dna3 = _t12*params->alpha + _t12 + _t13*_t14 + _t13*_t15 + _t16*_t18 - _t16*_t6;
@@ -207,7 +207,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _KMAX >= 2
   const double _t8 = _t2*params->a3;
   const double _t9 = 0.2e1*_t5;
-  const double _t10 = (0.1e1 / (_t1));
+  const double _t10 = (0.1e1 / _t1);
   const double _t11 = ((params->alpha) * (params->alpha));
   const double _t12 = _t11*_t4;
   const double _t13 = 0.2e1*_t1*_t8 + _t10*_t12 + _t10*_t6 + _t9*params->alpha + _t9;
@@ -223,7 +223,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double _t15 = 0.3e1*_t5;
   const double _t16 = _t10*params->alpha;
   const double _t17 = _t10*_t11;
-  const double _t18 = (0.1e1 / (_t3));
+  const double _t18 = (0.1e1 / _t3);
   const double _t19 = ((params->alpha) * (params->alpha) * (params->alpha));
   const double _t20 = _t19*_t4;
   const double _t21 = _t14*params->alpha + _t14 + _t15*_t16 + _t15*_t17 + _t18*_t20 - _t18*_t6;
