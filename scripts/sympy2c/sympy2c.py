@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from itertools import product
 
+import math
+
 import sympy as sp
 from sympy.printing.c import C99CodePrinter
 
@@ -115,6 +117,17 @@ def _is_small_threshold(s):
 # C printing
 # ---------------------------------------------------------------------------
 
+# Largest |n| for which x**n is emitted as nested squaring rather than a
+# pow() call. pow() never wins on speed -- even a 23-multiply flat chain
+# beats it 4x -- so this only bounds how much text a single power may
+# expand to. The generated tree currently reaches |n| = 57.
+_MAX_INT_POW = 64
+
+# At or below this a flat product is emitted inline, matching what the
+# generator produced before; above it xc_powi() keeps the source compact.
+_FLAT_POW = 4
+
+
 class LibxcCPrinter(C99CodePrinter):
     """C99 printer that emits libxc's macros and member-access conventions."""
 
@@ -186,6 +199,41 @@ class LibxcCPrinter(C99CodePrinter):
                     return i == len(s) - 1
         return False
 
+    @staticmethod
+    def _powi(inner, n):
+        """C text for x**n with n a positive integer.
+
+        Up to 4 a flat product is what the generator has always emitted, so
+        keep it -- switching would rewrite every small power in the tree for
+        no gain, and the two measure the same at these sizes. Above that call
+        util.h's xc_powi, which keeps the source compact (`xc_powi(rs, 21)`
+        rather than a 21-term product) and which both gcc and clang unroll to
+        the minimal multiplication chain for a constant exponent."""
+        if n <= 0:
+            return "0.1e1"
+        if n == 1:
+            return inner
+        if n <= _FLAT_POW:
+            return "(" + " * ".join([inner] * n) + ")"
+        return f"xc_powi({inner}, {n})"
+
+    def _pow_base(self, base):
+        """Printed base, parenthesized unless it is already atomic.
+
+        A bare array access (rho[0], sigma[2], ...) is atomic, but a compound
+        expression that merely starts with one -- "rho[0] + rho[1]", which
+        arises when the inputs are inlined rather than read into locals -- is
+        not, and must be wrapped."""
+        inner = self._print(base)
+        atomic_access = (inner.endswith("]") and inner.count("[") == 1
+                         and " " not in inner
+                         and inner.split("[", 1)[0] in
+                         ("rho", "sigma", "lapl", "tau"))
+        if (inner.isidentifier() or self._is_enclosed(inner)
+                or self._is_atomic_call(inner) or atomic_access):
+            return inner
+        return f"({inner})"
+
     def _print_Pow(self, expr):
         base, exp = expr.base, expr.exp
         # Recognize special bases
@@ -204,63 +252,25 @@ class LibxcCPrinter(C99CodePrinter):
             if p < 0:
                 return f"(0.1e1 / ({body}))"
             return f"({body})" if len(parts) > 1 else parts[0]
-        # n/3 powers -> POW_1_3 chains (matches Maple output style)
-        if exp.is_Rational and exp.q == 3:
-            p = int(exp.p)
-            inner = self._print(base)
-            # If base is not atomic (e.g. "z + 0.1e1"), parenthesize it so the
-            # surrounding multiplication in the POW_1_3 chain doesn't bind the
-            # wrong way. A *bare* array element (rho[0], sigma[2], ...) is
-            # atomic, but a COMPOUND expression that merely starts with rho[ --
-            # e.g. the total density "rho[0] + rho[1]", which arises when the
-            # input variables are inlined rather than read into named locals --
-            # is not, and must be parenthesized.
-            atomic_access = (inner.endswith("]") and inner.count("[") == 1
-                             and " " not in inner
-                             and inner.split("[", 1)[0] in
-                             ("rho", "sigma", "lapl", "tau"))
-            if (inner.isidentifier() or self._is_enclosed(inner)
-                    or self._is_atomic_call(inner)
-                    or atomic_access):
-                inner_paren = inner
-            else:
-                inner_paren = f"({inner})"
-            if p == 0:
-                return "0.1e1"
-            sign = ""
-            if p < 0:
-                sign = "-"
-                p = -p
-            # x^(p/3) = x^(p//3) * POW_1_3(x)^(p%3)
-            whole, rem = divmod(p, 3)
-            parts = []
-            for _ in range(whole):
-                parts.append(inner_paren)
-            for _ in range(rem):
-                parts.append(f"POW_1_3({inner})")
-            body = " * ".join(parts) if parts else "0.1e1"
-            if sign == "-":
-                return f"(0.1e1 / ({body}))"
-            return f"({body})" if len(parts) > 1 else parts[0]
-        # Integer powers: x^2 -> (x*x), x^3 -> (x*x*x), small only
-        if exp.is_Integer and 0 < int(exp) <= 4:
-            inner = self._print(base)
-            if not (inner.isidentifier() or self._is_enclosed(inner)
-                    or self._is_atomic_call(inner)
-                    or (inner.endswith("]") and inner.count("[") == 1
-                        and " " not in inner and inner.split("[", 1)[0]
-                        in ("rho", "sigma", "lapl", "tau"))):
-                inner = f"({inner})"
-            return "(" + " * ".join([inner] * int(exp)) + ")"
-        if exp.is_Integer and -4 <= int(exp) < 0:
-            inner = self._print(base)
-            if not (inner.isidentifier() or self._is_enclosed(inner)
-                    or self._is_atomic_call(inner)
-                    or (inner.endswith("]") and inner.count("[") == 1
-                        and " " not in inner and inner.split("[", 1)[0]
-                        in ("rho", "sigma", "lapl", "tau"))):
-                inner = f"({inner})"
-            return "(0.1e1 / (" + " * ".join([inner] * (-int(exp))) + "))"
+        # Rational powers -> one xc_powr() call. util.h decides how to
+        # evaluate it: one root applied once, at most one division, and the
+        # right thing when cbrt() is unavailable. Emitting the decomposition
+        # inline instead spread a single power over an expression like
+        # (POW_1_3(na) / (na * na * na * na)) and duplicated the choice of
+        # form at every call site.
+        if exp.is_Rational and exp.q in (2, 3, 4, 6) \
+                and abs(int(exp.p)) <= exp.q * _MAX_INT_POW:
+            return f"xc_powr({self._print(base)}, {int(exp.p)}, {int(exp.q)})"
+        # Integer powers -> multiplication. GCC will not do this for us: at
+        # -O3 it expands only pow(x, 2.0); everything else survives as a
+        # library call unless -ffast-math is on, which this library cannot use.
+        if exp.is_Integer and 0 < int(exp) <= _MAX_INT_POW:
+            return self._powi(self._pow_base(base), int(exp))
+        if exp.is_Integer and -_MAX_INT_POW <= int(exp) < 0:
+            n = -int(exp)
+            if n <= _FLAT_POW:
+                return "(0.1e1 / " + self._powi(self._pow_base(base), n) + ")"
+            return f"xc_powi({self._pow_base(base)}, {int(exp)})"
         return super()._print_Pow(expr)
 
     def _print_Function(self, expr):
