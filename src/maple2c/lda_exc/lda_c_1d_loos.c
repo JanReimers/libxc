@@ -138,17 +138,17 @@
 GPU_DEVICE_FUNCTION static inline void XC_CAT(t_k, _KMAX)(const xc_func_type *p, double rs, double *out) {
 
   const double _t1 = 1.657016*rs + 0.1e1;
-  const double _t2 = sqrt(_t1);
+  const double _t2 = xc_powr(_t1, 1, 2);
   const double _t3 = _t2 + 0.1e1;
 #if _KMAX >= 1
   const double _t4 = (0.1e1 / (_t3 * _t3));
 #endif
 #if _KMAX >= 2
-  const double _t5 = pow(_t1, -0.3e1 / 0.2e1);
+  const double _t5 = xc_powr(_t1, -3, 2);
   const double _t6 = (0.1e1 / (_t3 * _t3 * _t3));
 #endif
 #if _KMAX >= 3
-  const double _t7 = pow(_t1, -0.5e1 / 0.2e1);
+  const double _t7 = xc_powr(_t1, -5, 2);
   const double _t8 = (0.1e1 / (_t1 * _t1));
   const double _t9 = (0.1e1 / (_t3 * _t3 * _t3 * _t3));
 #endif
@@ -168,7 +168,7 @@ GPU_DEVICE_FUNCTION static inline void XC_CAT(t_k, _KMAX)(const xc_func_type *p,
   out[3] = d3f_drs3;
 #endif
 #if _KMAX >= 4
-  const double d4f_drs4 = 33.924958227015729*_t7*_t9 + 22.616638818010486*_t8/pow(_t3, 0.5e1) + 28.270798522513108*_t6/(_t1 * _t1 * _t1) + 14.135399261256556*_t4/pow(_t1, 0.7e1 / 0.2e1);
+  const double d4f_drs4 = 33.924958227015729*_t7*_t9 + 22.616638818010486*_t8/xc_powi(_t3, 5) + 28.270798522513108*_t6/(_t1 * _t1 * _t1) + 14.135399261256556*_t4/xc_powr(_t1, 7, 2);
   out[4] = d4f_drs4;
 #endif
 }
@@ -180,9 +180,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
 #if _SPIN_UNPOL
   const double na = rho[0];
 
-  const double _t1 = (0.1e1 / (na));
+  const double _t1 = (0.1e1 / na);
   const double _t4 = 0.020398113234875219 - 0.1e1 / 0.72e2*(M_PI * M_PI);
-  const double _t6 = log(M_SQRT2*sqrt(M_PI));
+  const double _t6 = log(xc_powr(0.2e1, 1, 2)*xc_powr(M_PI, 1, 2));
   const double _t7 = 0.31069049999999998 - 0.41425400000000001*_t6;
   const double _t9 = 1.3387289587889073 - 1.657016*_t6;
   double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
@@ -239,8 +239,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 0] += d2F_dna2;
 #endif
 #if _KMAX >= 3
-  const double _t47 = pow(na, -0.5e1);
-  const double _t54 = pow(na, -0.6e1);
+  const double _t47 = xc_powi(na, -5);
+  const double _t54 = xc_powi(na, -6);
   const double _t48 = _hc0[0]*_hc0[3];
   const double _t49 = _t11*_t48;
   const double _t50 = _hc0[2]*_t47;
@@ -264,8 +264,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 0] += d3F_dna3;
 #endif
 #if _KMAX >= 4
-  const double _t69 = pow(na, -0.7e1);
-  const double _t79 = pow(na, -0.8e1);
+  const double _t69 = xc_powi(na, -7);
+  const double _t79 = xc_powi(na, -8);
   const double _t93 = 0.24e2*_t47;
   const double _t68 = 0.6e1*_t11;
   const double _t70 = _t11*_t69;
@@ -306,9 +306,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   const double nb = rho[1];
 
   const double _t1 = na + nb;
-  const double _t2 = (0.1e1 / (_t1));
+  const double _t2 = (0.1e1 / _t1);
   const double _t5 = 0.020398113234875219 - 0.1e1 / 0.72e2*(M_PI * M_PI);
-  const double _t7 = log(M_SQRT2*sqrt(M_PI));
+  const double _t7 = log(xc_powr(0.2e1, 1, 2)*xc_powr(M_PI, 1, 2));
   const double _t8 = 0.31069049999999998 - 0.41425400000000001*_t7;
   const double _t10 = 1.3387289587889073 - 1.657016*_t7;
   double _hc0[(_KMAX) >= 4 ? 5 : (_KMAX) >= 3 ? 4 : (_KMAX) >= 2 ? 3 : (_KMAX) >= 1 ? 2 : 1];
@@ -373,8 +373,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v2rho2 != NULL) out->v2rho2[ip*p->dim.v2rho2 + 2] += d2F_dnb2;
 #endif
 #if _KMAX >= 3
-  const double _t50 = pow(_t1, -0.5e1);
-  const double _t57 = pow(_t1, -0.6e1);
+  const double _t50 = xc_powi(_t1, -5);
+  const double _t57 = xc_powi(_t1, -6);
   const double _t51 = _hc0[0]*_hc0[3];
   const double _t52 = _t12*_t51;
   const double _t53 = _hc0[2]*_t50;
@@ -405,8 +405,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, xc_lda_out_params
   if(out->v3rho3 != NULL) out->v3rho3[ip*p->dim.v3rho3 + 3] += d3F_dnb3;
 #endif
 #if _KMAX >= 4
-  const double _t73 = pow(_t1, -0.7e1);
-  const double _t83 = pow(_t1, -0.8e1);
+  const double _t73 = xc_powi(_t1, -7);
+  const double _t83 = xc_powi(_t1, -8);
   const double _t97 = 0.24e2*_t50;
   const double _t72 = 0.6e1*_t12;
   const double _t74 = _t12*_t73;

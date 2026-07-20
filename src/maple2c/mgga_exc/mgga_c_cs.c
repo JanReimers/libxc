@@ -378,16 +378,16 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double la = (lapl != NULL) ? lapl[0] : 0.0;
   const double ta = tau[0];
 
-  const double _t1 = (0.1e1 / (na * POW_1_3(na) * POW_1_3(na)));
-  const double _t2 = (POW_1_3(0.2e1) * POW_1_3(0.2e1));
+  const double _t1 = xc_powr(na, -5, 3);
+  const double _t2 = xc_powr(0.2e1, 2, 3);
   const double _t3 = _t1*_t2;
-  const double _t4 = (0.1e1 / (na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t4 = xc_powr(na, -8, 3);
   const double _t5 = (0.1e1 / 0.8e1)*_t1;
-  const double _t7 = (0.1e1 / (POW_1_3(na)));
+  const double _t7 = xc_powr(na, -1, 3);
   const double _t8 = exp(-0.25329999999999997*_t7);
   const double _t9 = 0.26400000000000001*_t8;
   const double _t11 = 0.34899999999999998*_t7 + 0.1e1;
-  const double _t12 = (0.1e1 / (_t11));
+  const double _t12 = (0.1e1 / _t11);
   const double _t13 = 0.049180000000000001*_t12;
   double _hc0[(_KMAX) >= 4 ? 15 : (_KMAX) >= 3 ? 10 : (_KMAX) >= 2 ? 6 : (_KMAX) >= 1 ? 3 : 1];
   XC_CAT(cs_thf_z0_k, _KMAX)(p, _t3*la, _t3*ta, _hc0);
@@ -399,10 +399,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #if _KMAX >= 1
   const double _t15 = (0.1e1 / (_t11 * _t11));
   const double _t16 = _t15*_t7;
-  const double _t17 = (0.1e1 / (na * POW_1_3(na)));
+  const double _t17 = xc_powr(na, -4, 3);
   const double _t18 = _t17*_t8;
   const double _t19 = 0.022290399999999998*_t18;
-  const double _t20 = (0.1e1 / (na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t20 = xc_powr(na, -11, 3);
   const double _t21 = (0.5e1 / 0.24e2)*_t4;
   const double _t22 = (0.10e2 / 0.3e1)*_t4;
   const double _t29 = _t13*na;
@@ -422,7 +422,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double dF_dna = -0.005721273333333333*_t10*_t16 - _t14 - _t28*_t29;
   const double dF_dgaa = _t1*_t31;
   const double dF_dla = -_t33*na;
-  const double dF_dta = -_t23*_t34/(POW_1_3(na) * POW_1_3(na));
+  const double dF_dta = -_t23*_t34/xc_powr(na, 2, 3);
   if(out->vrho != NULL) out->vrho[ip*p->dim.vrho + 0] += dF_dna;
   if(out->vsigma != NULL) out->vsigma[ip*p->dim.vsigma + 0] += dF_dgaa;
   if(out->vlapl != NULL) out->vlapl[ip*p->dim.vlapl + 0] += dF_dla;
@@ -432,9 +432,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t35 = (0.1e1 / (_t11 * _t11 * _t11));
   const double _t38 = 0.098360000000000003*_t12;
   const double _t41 = 0.0018820527733333329*_t4;
-  const double _t42 = (0.1e1 / (na * na * POW_1_3(na)));
+  const double _t42 = xc_powr(na, -7, 3);
   const double _t43 = 0.02972053333333333*_t42;
-  const double _t44 = (0.1e1 / (na * na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t44 = xc_powr(na, -14, 3);
   const double _t45 = (0.5e1 / 0.9e1)*_t20;
   const double _t46 = (0.80e2 / 0.9e1)*_t20;
   const double _t49 = 0.044580799999999997*_t18;
@@ -480,18 +480,18 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t67 = 0.0001589079891617777*_t55;
   const double _t68 = _t20*_t8;
   const double _t69 = 0.0075282110933333306*_t68;
-  const double _t70 = (0.1e1 / (na * na * na * POW_1_3(na)));
+  const double _t70 = xc_powr(na, -10, 3);
   const double _t71 = 0.069347911111111105*_t70;
-  const double _t72 = (0.1e1 / (na * na * na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t72 = xc_powr(na, -17, 3);
   const double _t73 = (0.55e2 / 0.27e2)*_t44;
   const double _t74 = (0.880e3 / 0.27e2)*_t44;
   const double _t78 = 0.0056461583199999988*_t4;
   const double _t79 = 0.089161599999999994*_t42;
   const double _t80 = 0.066871199999999992*_t18;
-  const double _t82 = (0.1e1 / (na * na * na * na * POW_1_3(na)));
+  const double _t82 = xc_powr(na, -13, 3);
   const double _t83 = 0.011442546666666666*_t16;
-  const double _t84 = _t8/(na * na * na * na * na * POW_1_3(na));
-  const double _t85 = pow(na, -0.5e1);
+  const double _t84 = _t8/xc_powr(na, 16, 3);
+  const double _t85 = xc_powi(na, -5);
   const double _t86 = _t44*_t8;
   const double _t87 = 0.018575333333333333*_t8*_t85 - 0.00023525659666666661*_t84 - 0.32266666666666671*_t86;
   const double _t88 = _t35*_t8;
@@ -527,15 +527,15 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #endif
 #if _KMAX >= 4
   const double _t92 = _t8*_t85;
-  const double _t93 = (0.1e1 / (na * na * na * na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t93 = xc_powr(na, -20, 3);
   const double _t94 = _t72*la;
   const double _t96 = _t35*_t63;
   const double _t97 = 0.011442546666666666*_t64;
   const double _t95 = _t48*_t8;
   const double _t98 = _t58*_t8;
   const double _t99 = _t23*_t86;
-  const double d4F_dna4 = -0.0079868975733333319*_t1*_t35*_t50 + 0.0018582848353955552*_t10*_t54*_t62 - 0.00021618046918434953*_t10*_t82/pow(_t11, 0.5e1) - 0.19672000000000001*_t12*_t81 + 0.020342305185185185*_t15*_t28*_t42 - 0.022885093333333332*_t16*_t81 - 0.0023664881698765424*_t20*_t36 + 0.0053245983822222216*_t28*_t35*_t4 - 0.001858284835395555*_t28*_t51*_t62 - _t29*(0.089161599999999994*_t18*_t76 + 0.00063563195664711081*_t27*_t55 - 0.030112844373333326*_t27*_t68 + 0.011292316639999998*_t4*_t95 - 0.2311597037037037*_t40*_t82 - 0.17832319999999996*_t42*_t95 + 1.3417131218226094e-5*_t6*_t84 + 0.03345871597037036*_t6*_t86 - 0.0012712639132942216*_t6*_t92 + 0.27739164444444442*_t70*_t77 + _t9*((0.12320e5 / 0.81e2)*_t24*_t72 + (0.12320e5 / 0.81e2)*_t25*_t94 - 0.2618e4 / 0.81e2*_t93*gaa + (0.770e3 / 0.81e2)*_t94)) - 0.011866344691358026*_t37*_t70 - 0.022885093333333328*_t50*_t64;
-  const double d4F_dna3_dgaa = -0.00016782401777777777*_t15*_t92 - _t29*(1.5057777777777777*_t72*_t8 - 1.9863498645222213e-5*_t8*_t93 - 0.12012048888888888*_t8/pow(na, 0.6e1) + 0.0028230791599999994*_t8/(na * na * na * na * na * na * POW_1_3(na))) - 4.3927936653333333e-5*_t35*_t84 - _t56*_t96 - _t56*_t97 + 1.5330849892013331e-5*_t62*_t72*_t8 - _t65*_t87 - _t66*_t87;
+  const double d4F_dna4 = -0.0079868975733333319*_t1*_t35*_t50 + 0.0018582848353955552*_t10*_t54*_t62 - 0.00021618046918434953*_t10*_t82/xc_powi(_t11, 5) - 0.19672000000000001*_t12*_t81 + 0.020342305185185185*_t15*_t28*_t42 - 0.022885093333333332*_t16*_t81 - 0.0023664881698765424*_t20*_t36 + 0.0053245983822222216*_t28*_t35*_t4 - 0.001858284835395555*_t28*_t51*_t62 - _t29*(0.089161599999999994*_t18*_t76 + 0.00063563195664711081*_t27*_t55 - 0.030112844373333326*_t27*_t68 + 0.011292316639999998*_t4*_t95 - 0.2311597037037037*_t40*_t82 - 0.17832319999999996*_t42*_t95 + 1.3417131218226094e-5*_t6*_t84 + 0.03345871597037036*_t6*_t86 - 0.0012712639132942216*_t6*_t92 + 0.27739164444444442*_t70*_t77 + _t9*((0.12320e5 / 0.81e2)*_t24*_t72 + (0.12320e5 / 0.81e2)*_t25*_t94 - 0.2618e4 / 0.81e2*_t93*gaa + (0.770e3 / 0.81e2)*_t94)) - 0.011866344691358026*_t37*_t70 - 0.022885093333333328*_t50*_t64;
+  const double d4F_dna3_dgaa = -0.00016782401777777777*_t15*_t92 - _t29*(1.5057777777777777*_t72*_t8 - 1.9863498645222213e-5*_t8*_t93 - 0.12012048888888888*_t8/xc_powi(na, 6) + 0.0028230791599999994*_t8/xc_powr(na, 19, 3)) - 4.3927936653333333e-5*_t35*_t84 - _t56*_t96 - _t56*_t97 + 1.5330849892013331e-5*_t62*_t72*_t8 - _t65*_t87 - _t66*_t87;
   const double d4F_dna3_dla = 0.0013425921422222222*_t15*_t32*_t42*_t8 - _t29*(_t32*_t67 - _t32*_t69 + _t57*_t71 + _t78*_t98 - _t79*_t98 + _t80*_t89 + _t9*(-_t73 - _t75)) + 0.00035142349322666666*_t32*_t35*_t4*_t8 - 0.00012264679913610664*_t32*_t52*_t62 - _t59*_t96 - _t59*_t97 - _t65*_t90 - _t66*_t90;
   const double d4F_dna3_dta = 0.0026851842844444443*_hc1[1]*_t15*_t2*_t54*_t8 + 0.00070284698645333332*_hc1[1]*_t2*_t35*_t8*_t82 - _t29*(0.00031781597832355541*_t23*_t72*_t8 - 0.033876949919999996*_t23*_t84 + 1.0303118222222221*_t23*_t92 - 8.6044444444444448*_t99) - _t61*_t96 - _t61*_t97 - 0.00024529359827221329*_t62*_t99 - _t65*_t91 - _t66*_t91;
   const double d4F_dna2_dla2 = 0;
@@ -580,18 +580,18 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 
   const double _t1 = na - nb;
   const double _t2 = na + nb;
-  const double _t3 = (0.1e1 / (_t2));
+  const double _t3 = (0.1e1 / _t2);
   const double _t4 = _t1*_t3;
   const double _t5 = -_t4;
-  const double _t6 = (0.1e1 / (na * POW_1_3(na) * POW_1_3(na)));
+  const double _t6 = xc_powr(na, -5, 3);
   const double _t7 = _t6*la;
-  const double _t8 = (0.1e1 / (nb * POW_1_3(nb) * POW_1_3(nb)));
+  const double _t8 = xc_powr(nb, -5, 3);
   const double _t9 = _t8*lb;
   const double _t10 = (0.1e1 / (_t2 * _t2));
-  const double _t11 = (0.1e1 / (POW_1_3(_t2)));
+  const double _t11 = xc_powr(_t2, -1, 3);
   const double _t12 = 0.34899999999999998*_t11 + 0.1e1;
-  const double _t13 = (0.1e1 / (_t12));
-  const double _t14 = (0.1e1 / (_t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t13 = (0.1e1 / _t12);
+  const double _t14 = xc_powr(_t2, -8, 3);
   const double _t15 = gaa + 0.2e1*gab + gbb;
   const double _t18 = M_CBRT2;
   const double _t19 = (0.1e1 / 0.32e2)*_t18;
@@ -616,19 +616,19 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   if(out->zk != NULL) out->zk[ip*p->dim.zk + 0] += zk;
 #if _KMAX >= 1
   const double _t28 = 0.19672000000000001*_t3;
-  const double _t29 = _t21/(_t2 * POW_1_3(_t2));
+  const double _t29 = _t21/xc_powr(_t2, 4, 3);
   const double _t30 = 0.022290399999999998*_t29;
-  const double _t32 = (0.1e1 / (na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t32 = xc_powr(na, -8, 3);
   const double _t33 = (0.5e1 / 0.3e1)*_t32;
-  const double _t36 = (0.1e1 / (_t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t36 = xc_powr(_t2, -11, 3);
   const double _t37 = (0.1e1 / 0.3e1)*_t15*_t36;
   const double _t38 = -_t3;
   const double _t39 = _t1*_t10;
   const double _t40 = _t38 + _t39;
   const double _t41 = -_t40;
-  const double _t50 = (0.1e1 / (_t2 * _t2 * POW_1_3(_t2)));
+  const double _t50 = xc_powr(_t2, -7, 3);
   const double _t51 = (0.1e1 / (_t12 * _t12));
-  const double _t57 = (0.1e1 / (nb * nb * POW_1_3(nb) * POW_1_3(nb)));
+  const double _t57 = xc_powr(nb, -8, 3);
   const double _t58 = (0.5e1 / 0.3e1)*_t57;
   const double _t61 = _t3 + _t39;
   const double _t62 = -_t61;
@@ -639,8 +639,8 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t75 = 0.051934080000000007*_t74;
   const double _t77 = na*nb;
   const double _t81 = _t21*_t75;
-  const double _t82 = (0.1e1 / (POW_1_3(na) * POW_1_3(na)));
-  const double _t85 = (0.1e1 / (POW_1_3(nb) * POW_1_3(nb)));
+  const double _t82 = xc_powr(na, -2, 3);
+  const double _t85 = xc_powr(nb, -2, 3);
   double _hc4[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
   XC_CAT(cs_thf_k, _KMAX)(p, _t4, 0, 0, _hc4);
   double _hc5[(_KMAX) >= 4 ? 35 : (_KMAX) >= 3 ? 20 : (_KMAX) >= 2 ? 10 : (_KMAX) >= 1 ? 4 : 1];
@@ -702,9 +702,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #if _KMAX >= 2
   const double _t88 = 0.39344000000000001*_t3;
   const double _t91 = 0.19672000000000001*_t74;
-  const double _t92 = (0.1e1 / (na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t92 = xc_powr(na, -11, 3);
   const double _t93 = (0.40e2 / 0.9e1)*_t92;
-  const double _t96 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t96 = xc_powr(_t2, -14, 3);
   const double _t97 = -0.11e2 / 0.9e1*_t15*_t96;
   const double _t98 = 0.2e1*_t10;
   const double _t99 = (0.1e1 / (_t2 * _t2 * _t2));
@@ -719,11 +719,11 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t120 = 0.02972053333333333*_t50;
   const double _t125 = _t50*_t51;
   const double _t132 = (0.1e1 / (_t12 * _t12 * _t12));
-  const double _t137 = (0.1e1 / (_t2 * _t2 * _t2 * POW_1_3(_t2)));
+  const double _t137 = xc_powr(_t2, -10, 3);
   const double _t139 = _t91*nb;
   const double _t151 = _t41*_t62;
   const double _t155 = 0.022885093333333332*_t77;
-  const double _t158 = (0.1e1 / (nb * nb * nb * POW_1_3(nb) * POW_1_3(nb)));
+  const double _t158 = xc_powr(nb, -11, 3);
   const double _t159 = (0.40e2 / 0.9e1)*_t158;
   const double _t162 = _t101 + _t98;
   const double _t163 = -_t162;
@@ -737,7 +737,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t181 = _t13*_t180;
   const double _t182 = 0.0064917600000000009*_t181;
   const double _t183 = _t182*na;
-  const double _t184 = pow(_t2, -0.5e1);
+  const double _t184 = xc_powi(_t2, -5);
   const double _t185 = _t179*na + _t183*nb - 0.00075520807999999995*_t184*_t21*_t51*na*nb;
   const double _t186 = 0.0064917600000000009*_t13*_t21*_t36*nb - _t185;
   const double _t187 = -0.0055725999999999996*_t177 + 0.17599999999999999*_t21*_t36;
@@ -907,9 +907,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #endif
 #if _KMAX >= 3
   const double _t247 = 0.59016000000000002*_t74;
-  const double _t251 = (0.1e1 / (na * na * na * na * POW_1_3(na) * POW_1_3(na)));
+  const double _t251 = xc_powr(na, -14, 3);
   const double _t252 = (0.440e3 / 0.27e2)*_t251;
-  const double _t255 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t255 = xc_powr(_t2, -17, 3);
   const double _t256 = (0.154e3 / 0.27e2)*_t15*_t255;
   const double _t257 = 0.6e1*_t99;
   const double _t258 = _t1*_t176;
@@ -936,7 +936,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t314 = _t139*na;
   const double _t316 = _t132*_t36;
   const double _t319 = 1.18032*_t99;
-  const double _t323 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * POW_1_3(_t2)));
+  const double _t323 = xc_powr(_t2, -13, 3);
   const double _t327 = _t184*nb;
   const double _t328 = (0.1e1 / (_t12 * _t12 * _t12 * _t12));
   const double _t331 = 0.001858284835395555*na;
@@ -962,7 +962,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t399 = (0.10e2 / 0.3e1)*_t61;
   const double _t401 = _t162*_t41;
   const double _t409 = 0.022885093333333332*na;
-  const double _t412 = (0.1e1 / (nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb)));
+  const double _t412 = xc_powr(nb, -14, 3);
   const double _t413 = (0.440e3 / 0.27e2)*_t412;
   const double _t416 = _t257 + _t259;
   const double _t417 = -_t416;
@@ -978,11 +978,11 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t444 = 0.015973795146666664*_t316;
   const double _t448 = _t178*_t333;
   const double _t449 = -0.0015104161599999999*_t184*_t21*_t51*nb + _t190;
-  const double _t450 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2)));
+  const double _t450 = xc_powr(_t2, -16, 3);
   const double _t451 = _t21*_t450;
   const double _t452 = -0.32266666666666671*_t180 + 0.018575333333333333*_t184*_t21 - 0.00023525659666666661*_t451;
   const double _t453 = _t139*_t452;
-  const double _t454 = pow(_t2, -0.6e1);
+  const double _t454 = xc_powi(_t2, -6);
   const double _t455 = _t21*_t454;
   const double _t456 = _t455*_t51;
   const double _t457 = _t456*nb;
@@ -990,7 +990,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t459 = _t178*nb;
   const double _t460 = 0.045770186666666664*_t125;
   const double _t461 = _t459*_t460;
-  const double _t462 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2)));
+  const double _t462 = xc_powr(_t2, -19, 3);
   const double _t463 = -0.39344000000000001*_t10*_t13*_t178*na*nb - 0.012983520000000002*_t13*_t21*_t255*na*nb - 0.0001757117466133333*_t132*_t21*_t462*na*nb + _t453*na + _t458*na + _t461*na;
   const double _t464 = -_t448*nb - _t449 - _t463;
   const double _t465 = _t187*_t333;
@@ -1324,9 +1324,9 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
 #endif
 #if _KMAX >= 4
   const double _t571 = 0.78688000000000002*_t74;
-  const double _t575 = (0.6160e4 / 0.81e2)/(na * na * na * na * na * POW_1_3(na) * POW_1_3(na));
+  const double _t575 = (0.6160e4 / 0.81e2)/xc_powr(na, 17, 3);
   const double _t576 = _t575*la;
-  const double _t577 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t577 = xc_powr(_t2, -20, 3);
   const double _t578 = (0.2618e4 / 0.81e2)*_t15*_t577;
   const double _t579 = -_t578;
   const double _t580 = 0.24e2*_t176;
@@ -1386,7 +1386,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t729 = 0.18e2*_t258;
   const double _t734 = 0.2e1*_t163;
   const double _t737 = (0.80e2 / 0.3e1)*_t158*lb;
-  const double _t745 = (0.6160e4 / 0.81e2)/(nb * nb * nb * nb * nb * POW_1_3(nb) * POW_1_3(nb));
+  const double _t745 = (0.6160e4 / 0.81e2)/xc_powr(nb, 17, 3);
   const double _t746 = _t745*lb;
   const double _t747 = _t580 + _t581;
   const double _t748 = -_t747;
@@ -1403,10 +1403,10 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t762 = -1.5057777777777777*_t21*_t255 + 0.12012048888888888*_t455 + 1.9863498645222213e-5*_t761;
   const double _t763 = _t459*na;
   const double _t764 = _t13*_t319;
-  const double _t765 = _t132*_t21*_t77/(_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2));
+  const double _t765 = _t132*_t21*_t77/xc_powr(_t2, 22, 3);
   const double _t766 = _t488*_t761;
-  const double _t767 = pow(_t2, -0.7e1);
-  const double _t768 = (0.1e1 / (_t2 * _t2 * _t2 * _t2 * _t2 * _t2 * _t2 * POW_1_3(_t2) * POW_1_3(_t2)));
+  const double _t767 = xc_powi(_t2, -7);
+  const double _t768 = xc_powr(_t2, -23, 3);
   const double _t769 = -0.59016000000000002*_t10*_t13*_t452*na*nb - 0.22885093333333331*_t137*_t178*_t51*na*nb - 6.1323399568053322e-5*_t21*_t328*_t768*na*nb - 0.0099016170488888874*_t21*_t51*_t767*na*nb + _t444*_t763 + _t452*_t684*_t77 + _t763*_t764 + 0.0012299822262933332*_t765 + 0.038950560000000002*_t766;
   const double _t770 = _t314*(0.0028230791599999994*_t21*_t462 - _t762) + _t769;
   const double _t771 = 1.18032*_t10*_t13*_t178*nb + 0.038950560000000002*_t13*_t21*_t255*nb + 0.00052713523983999994*_t132*_t21*_t462*nb - _t452*_t649 - 0.0075520807999999995*_t457 - _t459*_t760 - _t770;
@@ -1485,7 +1485,7 @@ FUNC_NAME(const xc_func_type *p, size_t ip, const double *rho, const double *sig
   const double _t642 = _t315*na;
   const double _t644 = _t642*_t643;
   const double _t647 = _t642*_t646;
-  const double _t648 = 0.24374828149728389*_t133*_t255*_t77 - 0.022299418024746661*_t23*_t328*_t454*na*nb - 1.4375228997530862*_t23*_t450*_t51*na*nb + 4.7212800000000001*_t24*_t327*na + 0.00086472187673739811*_t23*_t462*_t77/pow(_t12, 0.5e1);
+  const double _t648 = 0.24374828149728389*_t133*_t255*_t77 - 0.022299418024746661*_t23*_t328*_t454*na*nb - 1.4375228997530862*_t23*_t450*_t51*na*nb + 4.7212800000000001*_t24*_t327*na + 0.00086472187673739811*_t23*_t462*_t77/xc_powi(_t12, 5);
   const double _t650 = _t324*na;
   const double _t651 = _t184*_t329;
   const double _t654 = _hc3[9]*_t101;
