@@ -1,21 +1,37 @@
+## [7.1.2] - 2026-07-20
+
+Performance and accuracy release: the generated code no longer evaluates integer and simple rational powers through `pow()`, which is both several times slower and, for a few exponents, less accurate than the arithmetic it replaces.
+
+### Fixed
+- Integer and rational powers in the generated sources went through `pow()` — 11881 calls, for exponents as ordinary as `rs**5` and `x*sqrt(x)`, with integer exponents reaching |n| = 57. No compiler will clean this up: at `-O3` gcc expands `pow(x, 2.0)` and nothing else, and only `-ffast-math`, which libxc cannot use, removes the rest. Measured per evaluation, `pow()` costs ~37 ns against ~2 ns for the equivalent arithmetic, and `pow(x, -1/2)` 36.7 ns against 11.9 ns for `1/sqrt(x)` (!818).
+- Accuracy of several rational powers. A root is now applied once, with the integer part taken separately, rather than raising the root to a power — which multiplies its half-ulp error by the exponent. `x**(5/3)`, the Thomas–Fermi exponent and one of the most common in the library, halves its error from 9.5 to 4.6 ulp; `x**(2/3)` from 9.1 to 4.9. Swept over every rational exponent with denominator 2, 3, 4 or 6 and |numerator| ≤ 13, all forms now land between 0.9 and 5.9 ulp (!818).
+
+### Changed
+- Two helpers in `util.h`, `xc_powi(x, n)` and `xc_powr(x, p, q)`, now carry the power evaluation for the generated code; both fold to optimal inline code for constant exponents on gcc and clang. The Maple pipeline's fixed-exponent macros — `POW_2`, `POW_3`, `POW_1_2`, `POW_1_3`, `POW_1_4`, `POW_3_2`, `POW_2_3`, `POW_4_3`, `POW_5_3`, `POW_7_3` — had no users left and are gone; use `CBRT` for the cube root. These are internal (`util.h` is not installed), so nothing in the public API changes (!818).
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
+
+### Removed
+- `src/maple2c/mgga_exc/mgga_x_mvsb.c`, generated code for a functional removed earlier, along with two `.maple_backup` files committed by accident. None were built, but they were shipping in `make dist` (!818).
+
 ## [7.1.1] - 2026-07-19
 
 Bugfix release: a large performance regression in the range-separated functionals, floating-point exceptions in debug builds, a regression in the deprecated derivative-order switches, an incorrect functional, and a Fortran example fix.
 
 ### Changed
-- Internally, the derivative order is now carried as a single number, `XC_MAXORDER`, instead of the four `XC_DONT_COMPILE_VXC`/`FXC`/`KXC`/`LXC` booleans the configuration expanded it into — one of which, `XC_DONT_COMPILE_EXC`, was never defined by anything. The `--enable-maxorder` / `-DMAXORDER` options and the deprecated `--disable-*xc` / `-DDISABLE_*XC` switches are unaffected. A build hand-passing `-DXC_DONT_COMPILE_FXC` in its own flags still lowers the compiled order, though that spelling is deprecated (!815).
-- The test suite checks two code-generation invariants directly, without a build: that regenerating a functional is reproducible, and that each helper's result array matches the slots the helper writes (!815).
+- Internally, the derivative order is now carried as a single number, `XC_MAXORDER`, instead of the four `XC_DONT_COMPILE_VXC`/`FXC`/`KXC`/`LXC` booleans the configuration expanded it into — one of which, `XC_DONT_COMPILE_EXC`, was never defined by anything. The `--enable-maxorder` / `-DMAXORDER` options and the deprecated `--disable-*xc` / `-DDISABLE_*XC` switches are unaffected. A build hand-passing `-DXC_DONT_COMPILE_FXC` in its own flags still lowers the compiled order, though that spelling is deprecated (!818).
+- The test suite checks two code-generation invariants directly, without a build: that regenerating a functional is reproducible, and that each helper's result array matches the slots the helper writes (!818).
 
 ### Fixed
 - Performance regression in HSE06 and WPBEH, reported at roughly 10-43x by CP2K. A helper written as the usual two-regime piecewise — each branch's argument clamped into its own valid domain — was emitted as *two unconditional calls* plus a select that discarded one result, so every grid point paid for both regimes. `GGA_X_WPBEH` was the worst case, evaluating a ~2400-line series expansion alongside the closed form it was not using. The code generator now determines which branch a call's results are read under and emits the call behind a real branch when the helper is expensive; the same pass also skips helper evaluation at density-screened points. Measured 2.4-4.9x on WPBEH and HSE06 against 7.1.0, together with the change below (#630, !815).
-- Every derivative order now evaluates only the helper slots it needs. The kernels were already compiled once per order and dispatched on the call, but all orders shared a single copy of each helper, which computed and reserved space for every slot the build compiled: an energy-only call ran a five-argument helper to all 21 slots of a `MAXORDER=2` build to read one of them. Helpers are now order-graded the same way the kernels are, so the cost of a call scales with the derivative order requested instead of being flat (!815).
-- The code generator produced different output on every run. Two passes iterated an unordered set, so helpers with no dependencies between them — any topological order is valid — came out shuffled, and regenerating a functional on the same machine gave a different file each time. Generation is now reproducible; this normalizes the affected helpers to definition order once (!815).
+- Every derivative order now evaluates only the helper slots it needs. The kernels were already compiled once per order and dispatched on the call, but all orders shared a single copy of each helper, which computed and reserved space for every slot the build compiled: an energy-only call ran a five-argument helper to all 21 slots of a `MAXORDER=2` build to read one of them. Helpers are now order-graded the same way the kernels are, so the cost of a call scales with the derivative order requested instead of being flat (!818).
+- The code generator produced different output on every run. Two passes iterated an unordered set, so helpers with no dependencies between them — any topological order is valid — came out shuffled, and regenerating a functional on the same machine gave a different file each time. Generation is now reproducible; this normalizes the affected helpers to definition order once (!818).
 - Spurious `sqrt(sigma_ss)` in the spin-scaled exchange channel: helpers depending on the reduced gradient only through its square are now automatically emitted in "p form" by the code generator, so the chain rule no longer routes through `d(sqrt(sigma))`. This removes the resulting `1/sigma^(k/2)` terms — which cancel only in exact arithmetic — from the higher derivatives of the affected meta-GGA exchange functionals, fixing a SIGFPE in debug builds (notably `HYB_MGGA_XC_WB97M_V`) and improving accuracy in the low-density tail (#629, !812).
 - SIGFPE in `xc_E1_scaled_jet` for large arguments: the asymptotic series evaluated `pow(z, m+1+k)`, which overflows before the series is truncated. The terms are now generated by a ratio recurrence with optimal truncation (#629, !811).
 - LDA_C_RPAF: corrected the `cL` log coefficient (a transcription typo confirmed by the author), which made the correlation energy per particle positive at spin-polarized points. The functional additionally has genuine poles at zeta ~ 0.510 and ~ 0.999 that stem from the published parametrization itself; these are now documented in the source (!810).
 - The deprecated `DISABLE_VXC`/`DISABLE_FXC`/`DISABLE_KXC`/`DISABLE_LXC` CMake options and `--disable-{vxc,fxc,kxc,lxc}` configure switches acted only as caps on the new `MAXORDER` (default 2), so e.g. `--disable-lxc` silently built order 2 instead of the documented order 3. They again set the derivative order from the highest order not disabled (!809).
 - Fortran basic example: use the `c_size_t` kind for `np` (!808).
-- 32-bit x86 builds used the 387 unit, which keeps intermediates in 80-bit registers and rounds them on spill, so results depended on register allocation rather than on the arithmetic: on i686 the regression suite missed `GGA_X_HJS_PBE`'s `v2sigma2` by twice its tolerance and `MGGA_X_2D_PRHG07_PRP10`'s `v2rho2` by a factor of 2000. Both build systems now probe for `-msse2 -mfpmath=sse` and use it, which is the arithmetic every 64-bit target already gets. This makes SSE2 (Pentium 4 / Athlon 64 and later) the effective baseline for 32-bit x86; a compiler without it warns rather than failing (!815).
+- 32-bit x86 builds used the 387 unit, which keeps intermediates in 80-bit registers and rounds them on spill, so results depended on register allocation rather than on the arithmetic: on i686 the regression suite missed `GGA_X_HJS_PBE`'s `v2sigma2` by twice its tolerance and `MGGA_X_2D_PRHG07_PRP10`'s `v2rho2` by a factor of 2000. Both build systems now probe for `-msse2 -mfpmath=sse` and use it, which is the arithmetic every 64-bit target already gets. This makes SSE2 (Pentium 4 / Athlon 64 and later) the effective baseline for 32-bit x86; a compiler without it warns rather than failing (!818).
 
 ## [7.1.0] - 2026-07-17
 
@@ -81,6 +97,8 @@ This release introduces significant improvements to GPU support (which previousl
 
 ### Deprecated
 - The Autotools build system is deprecated and will be removed in 8.0.0; use the CMake build system instead.
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
 
 ### Removed
 - Legacy memory management functions that are now unused. (ABI breaking) (!749).
@@ -191,6 +209,8 @@ This is a bugfix release, which also adds some functionals.
 ### Added
 - HYB_GGA functionals: XC_RELPBE0
 - HYB_MGGA functionals: XC_GAS22, XC_R2SCANH, XC_R2SCAN0, XC_R2SCAN50
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
 
 ### Removed
 - GGA_X_HERMAN was incorrect: the functional is really a meta-GGA but its form was unclear and it seems numerically unstable (#399)
@@ -364,6 +384,8 @@ access has been improved, resulting in significant speedups on GPUs.
 - The threshold for the reduced gradient is now initialized based on the density threshold, instead of a hard-coded definition
 - The CMake build system now generates pkgconfig files for the Fortran libraries
 
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
+
 ### Removed
 - The GGA functionals LCGAU, LCGAU_CORE, and LC2GAU, since the implementation was not complete; the functionals have range-separation terms that cannot be described by the infrastructure in the version 5 series. The correct implementations are included in the version 6 branch
 
@@ -401,6 +423,8 @@ access has been improved, resulting in significant speedups on GPUs.
 - Incorrect parameter of GGA_C_GAPC.
 - Incorrect definition of MGGA_C_KCIS.
 - Incorrect definition of GGA_C_OPTC.
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
 
 ### Removed
 - xc_mix_func function from public API.
@@ -560,6 +584,8 @@ access has been improved, resulting in significant speedups on GPUs.
 ### Added
 - XC_FLAGS_DEVELOPMENT flag to XC_MGGA_C_KCIS, XC_HYB_MGGA_XC_B0KCIS, XC_HYB_MGGA_XC_MPW1KCIS, XC_HYB_MGGA_XC_MPWKCIS1K, XC_HYB_MGGA_XC_PBE1KCIS, and XC_HYB_MGGA_XC_TPSS1KCIS.
 
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
+
 ### Removed
 - XC_FLAGS_DEVELOPMENT flag from MGGA_C_SCAN.
 
@@ -594,6 +620,8 @@ access has been improved, resulting in significant speedups on GPUs.
 - GGA_X_BGCP and GGA_C_BGCP to GGA_X_BCGP and GGA_C_BCGP, respectively, keeping the old constants for backward compatibility.
 - MGGA_C_CC06 to MGGA_XC_CC06, as the functional includes an exchange part, keeping the old constant for backward compatibility.
 
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
+
 ### Removed
 - Helper functionals that could be used in error instead of the true hybrid functional: MGGA_X_M05, MGGA_X_M05_2X, MGGA_X_M06_2X, MGGA_X_M06_HF, MGGA_X_M06, MGGA_X_M08_SO, MGGA_X_M08_HF, MGGA_X_M11.
 - Exchange-correlation functional wrappers: HYB_MGGA_XC_M05, HYB_MGGA_XC_M05_2X, HYB_MGGA_XC_M06_2X, HYB_MGGA_XC_M06_HF, HYB_MGGA_XC_M06, HYB_MGGA_XC_M08_SO, HYB_MGGA_XC_M08_HF, HYB_MGGA_XC_M11. Replaced by e.g. the combination HYB_MGGA_X_M11+MGGA_C_M11.
@@ -619,6 +647,8 @@ access has been improved, resulting in significant speedups on GPUs.
 ### Changed
 - GGA_XC_HCTH_A to GGA_C_HCTH_A, as it does not include exchange (it uses a different form for exchange than the other functionals from the HCTH family), keeping the old constant for backward compatibility.
 - GGA_C_VPBE to GGA_C_regTPSS, as that is the name used in the paper, keeping the old constant for backward compatibility.
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
 
 ### Removed
 * Helper functionals that can be used in error instead of the true hybrid functional: GGA_XC_B97, GGA_XC_B97_1, GGA_XC_B97_2, GGA_XC_B97_K, GGA_XC_B97_3, GGA_XC_SB98_1a, GGA_XC_SB98_1b, GGA_XC_SB98_1c, GGA_XC_SB98_2a, GGA_XC_SB98_2b, GGA_XC_SB98_2c, GGA_XC_WB97, GGA_XC_WB97X, GGA_XC_WB97X_V, GGA_C_WB97X_D, MGGA_X_MN12_SX.
@@ -714,6 +744,8 @@ access has been improved, resulting in significant speedups on GPUs.
 
 ### Changed
 - xc_gga_exx_coef function to xc_hyb_gga_exx_coef.
+
+- The pytest suite was registered with ctest as a single test, so a run reported one pass/fail line after a couple of minutes and could not use `ctest -j` at all. It is now one test per regression family, plus the API/util tests and the code-generation invariants: 21 tests in place of 1, the same 10541 tests, and 16 s of wall clock instead of 148 s. `xc-run_pytest` takes paths and defaults to `-q`, so a passing run shows what ran; with no arguments it behaves as before. The atomic tier stays opt-in — run it with `pytest -m atomic testsuite/atomic` (!817).
 
 ### Removed
 - LCA functionals.
