@@ -183,7 +183,17 @@ set(raw_sources_list_f90
 #   system to be found
 file(READ ${src_prefix}xc.h _src_contents)
 string(REPLACE "<xc_version.h>" "\"xc_version.h\"" _quoted_src "${_src_contents}")
-file(WRITE ${PROJECT_BINARY_DIR}/${src_prefix}xc.h "${_quoted_src}")
+# Local patch: write only when the content actually changes, so the generated xc.h keeps a stable
+# mtime across reconfigures.  An unconditional file(WRITE) bumps the mtime on every cmake run and forces
+# everything that #includes <src/xc.h> to recompile (matches configure_file's skip-if-unchanged behaviour).
+set(_xc_h_dest ${PROJECT_BINARY_DIR}/${src_prefix}xc.h)
+set(_xc_h_existing "")
+if(EXISTS ${_xc_h_dest})
+  file(READ ${_xc_h_dest} _xc_h_existing)
+endif()
+if(NOT _xc_h_existing STREQUAL _quoted_src)
+  file(WRITE ${_xc_h_dest} "${_quoted_src}")
+endif()
 
 # provide basic installed rpath, so Fortran lib can find C lib
 if (APPLE)
